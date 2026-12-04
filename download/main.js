@@ -691,7 +691,7 @@ cv.addEventListener('mousedown', () => {
   if (state.dlg) E.dlgNext(); else if (state.noteOpen) closeNote(); else doInteract();
   if (document.pointerLockElement !== cv) lock();
 });
-E.lockPtr = () => { if (!IS_TOUCH) lock(); };
+E.lockPtr = () => { if (!IS_TOUCH && !state.paused && state.started) lock(); };
 function lock() { try { const p = cv.requestPointerLock && cv.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
 let everLocked = false;
 document.addEventListener('pointerlockchange', () => {
@@ -768,6 +768,7 @@ let CAP0 = CAPS.find(c => c.id === params.get('cap')) || null;
 E.marcaCap = id => { if (REPLAY || !E.META) return; E.META.caps = E.META.caps || {}; if (!E.META.caps[id]) { E.META.caps[id] = 1; E.salvarMeta(); } };
 const finalD = () => { try { return (JSON.parse(localStorage.getItem('registro1367-finais')) || []).includes('D'); } catch (e) { return false; } };
 const capLiberado = c => (E.META && E.META.caps && E.META.caps[c.id]) || (c.secreto ? finalD() : DONE.has(c.fase)) || (c.id === 'casa');
+E.buildFases = () => buildFases();
 function buildFases() {
   const M = E.META || { coins: {}, coinTot: {}, ovos: {}, ovoLvl: {} };
   $('faseList').innerHTML = CAPS.map((c, i) => {

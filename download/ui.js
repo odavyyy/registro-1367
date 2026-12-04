@@ -1,3 +1,4 @@
+import { instalarMenu } from './menu.js';
 import { listaHTML, abrirCreditos } from './creditos.js';
 // Interface: menus, tela cheia, ícones em pixel art e editor dos controles de toque.
 const $ = id => document.getElementById(id);
@@ -31,27 +32,6 @@ export function instalarUI(E, api) {
   const css = document.createElement('style');
   css.textContent = `
   .pxi{image-rendering:pixelated;vertical-align:middle;pointer-events:none}
-  /* ---------- menus: botões de tamanho previsível, rolam quando não cabem ---------- */
-  #menu,#pause,#extrasP{justify-content:safe center;overflow-y:auto;touch-action:pan-y;padding:56px 16px 20px;gap:12px;background:linear-gradient(90deg,rgba(4,3,9,.94),rgba(4,3,9,.72));cursor:default;z-index:30}
-  #menu *,#pause *,#extrasP *{touch-action:pan-y}
-  #menu>*,#pause>*,#extrasP>*{flex-shrink:0}
-  #menu .mtitle h1,#pause .mtitle h1,#extrasP .mtitle h1{font-size:clamp(30px,7vmin,64px)}
-  #menu .mtitle p{font-size:clamp(15px,2.6vmin,20px);margin:.2em 0}
-  #menu .mbtns,#pause .mbtns,#extrasP .mbtns{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important;width:min(100%,640px)!important;min-width:0}
-  .menu .mbtns button,.menu .mbtns .mlink{font-size:clamp(19px,3.8vmin,28px)!important;min-height:52px;padding:8px 14px!important;border-radius:8px;background:rgba(24,19,38,.92)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;box-sizing:border-box}
-  .menu .mbtns button small{font-size:.62em}
-  .menu .mbtns button:hover,.menu .mbtns .mlink:hover,.menu .mbtns .foco{background:#ffd94a!important;color:#1a1300!important;border-color:#ffd94a!important;outline:none}
-  #menu #mCont,#menu #mNew,#pause #pCont{grid-column:1/-1;min-height:62px;font-size:clamp(23px,4.6vmin,34px)!important}
-  #menu #mNew,#pause #pCont{border-color:#ffd94a;color:#ffd94a}
-  #menu #mCont:not(.hidden){background:#ffd94a!important;color:#1a1300!important}
-  #menu .mbtns .hidden{display:none!important}
-  #extrasP .backMenu{grid-column:1/-1}
-  #pause .promo{font-size:16px;margin-top:4px} #pause .promo p{display:none} #pause .promo .ig{font-size:18px}
-  #cred{justify-content:flex-start;overflow:auto;touch-action:pan-y;padding-top:56px} #cred>*{flex-shrink:0;touch-action:pan-y} #cred .listaCred{max-width:640px} #cred .listaCred h3{font-weight:400;color:#ffd94a;margin:.8em 0 .2em} #cred .listaCred p{margin:.35em 0;line-height:1.15} #cred .listaCred b{font-weight:400;color:#ff8f6a}
-  #verCred{font:inherit;font-size:22px;color:#1a1300;background:#ffd94a;border:0;border-radius:8px;padding:8px 20px;cursor:pointer}
-  #opts{padding-top:56px!important}
-  .menu .small{font-size:15px!important}
-  .panel{padding:56px 16px 20px}
   .panel .back,#criaP .ok{font-size:clamp(20px,4vmin,28px)!important;min-height:48px;min-width:200px;border-radius:8px}
   #optList{width:min(100%,640px);min-width:0;gap:10px} #optList label,#optList .tog{font-size:clamp(17px,3.2vmin,23px)} #optList .tog{min-height:42px;border-radius:8px}
   #optList input[type=range]{height:26px}
@@ -79,9 +59,10 @@ export function instalarUI(E, api) {
   const cheia = () => document.fullscreenElement || document.webkitFullscreenElement;
   function alterna() {
     try {
-      if (cheia()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+      if (cheia()) { try { localStorage.setItem('registro1367-telacheia', '0'); } catch (e) {} (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
       const rq = raiz.requestFullscreen || raiz.webkitRequestFullscreen;
       if (!rq) { E.toast && E.toast('Tela cheia indisponível aqui<small>no iPhone: Compartilhar → Adicionar à Tela de Início</small>'); return; }
+      try { localStorage.setItem('registro1367-telacheia', '1'); } catch (e) {}
       const p = rq.call(raiz);
       const deita = () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} };
       if (p && p.then) p.then(deita).catch(() => {});
@@ -173,4 +154,5 @@ export function instalarUI(E, api) {
       d.remove(); document.body.classList.remove('editando'); $('bCap').style.display = cap; voltar.forEach(o => o.classList.remove('hidden')); aplica();
     });
   };
+  instalarMenu(E, api);
 }
