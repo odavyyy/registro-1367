@@ -270,7 +270,7 @@ export function build(E, L) {
   };
 
   L.enter = () => {
-    E.later(5, () => E.tutorial('amarelas', 'As salas amarelas', [['Shift', '🏃', 'correr'], ['H', '💡', 'o passarinho guia mostra a saída'], ['E', '✋', 'pegar as penas escondidas (3)'], ['não olhe', '', 'se ele aparecer no fim do corredor, não fique olhando']], 'Ache a saída: a porta com arco-íris. Perto dela, ele vai correr atrás de você.'));
+    E.later(5, () => E.tutorial('amarelas', 'As salas amarelas', [['Shift', 'botão correr', 'correr'], ['H', 'botão dica', 'o passarinho guia mostra a saída'], ['E', 'botão da mão', 'pegar as penas escondidas (3)'], ['não olhe', '', 'se ele aparecer no fim do corredor, não fique olhando']], 'Ache a saída: a porta com arco-íris. Perto dela, ele vai correr atrás de você.'));
     E.later(1, () => E.voice('n_amarelas', 'Nenhuma planta da casa tem esses corredores.', 'nar'));
     E.later(5, () => { E.say('(Isso não é a casinha.)', 3); E.toast('As salas amarelas<small>explore · [H] dica</small>'); });
   };

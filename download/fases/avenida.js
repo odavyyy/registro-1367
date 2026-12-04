@@ -401,7 +401,7 @@ export function build(E, L) {
   };
   let bark = 9, chirp = 0, ringT = 0;
   L.enter = () => {
-    E.later(12, () => E.tutorial('avenida', 'A avenida de Naviraí', [['E', '✋', 'atender o orelhão, falar com o Serjão, entrar na escola'], ['clique', 'toque', 'na folhinha: escolha uma cor e clique na parte do desenho'], ['🪙', '🪙', 'moedas: é só passar por cima']], 'Siga a avenida. Um orelhão vai tocar.'));
+    E.later(12, () => E.tutorial('avenida', 'A avenida de Naviraí', [['E', 'botão da mão', 'atender o orelhão, falar com o Serjão, entrar na escola'], ['clique', 'toque', 'na folhinha: escolha uma cor e clique na parte do desenho'], ['🪙', '🪙', 'moedas: é só passar por cima']], 'Siga a avenida. Um orelhão vai tocar.'));
     E.later(1, () => E.voice('n_avenida', 'Avenida principal de Naviraí. A data da gravação foi apagada.', 'nar'));
     E.later(6.5, () => E.toast(`A avenida de Naviraí<small>${noite ? 'quase meia-noite' : 'fim de tarde'} · [H] dica</small>`));
     E.later(9, () => E.say('(Naviraí? Eu moro aqui. Mas tá tudo fechado.)', 4));

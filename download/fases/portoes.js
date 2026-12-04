@@ -1,3 +1,4 @@
+import { abrirCreditos } from '../creditos.js';
 // FIM · Os Portões do Clubex. Depois da fita, um hino sobe pro céu e você chega nos portões, acima das nuvens.
 // O Homem-Distinto te recebe ("Eu sei."), os portões se abrem e lá dentro fica o salão dos segredos do Clubex:
 // o elenco em pedestais, a história da Confraria e dos Bacanos, a jukebox com "Portões Abertos do Clubex" e a porta do fim.
@@ -304,6 +305,8 @@ export function build(E, L) {
     const pistas = ['recorte', 'diario', 'colorir'].filter(k => S.clues[k]).length;
     const nConq = Object.keys(E.META.conq).length;
     E.clearSave();
+    // primeiro os créditos; o resultado do final fica por trás, pra quem quiser ver
+    abrirCreditos(E, { aoMenu: () => E.voltarMenu(), aoResultado: () => {} });
     E.end(`<div class="fimBox">
       <h1>■ ${T[0]}</h1>
       <p>${T[1]}</p>
@@ -323,7 +326,7 @@ export function build(E, L) {
         ${FAQ.map(f => `<p><b>${f[0]}</b><br>${f[1]}</p>`).join('')}
       </details>
       </div>
-      <div class="fimBtns"><button data-fim="1">↻ JOGAR DE NOVO <small>[R]</small></button></div>`);
+      <div class="fimBtns"><button data-fim="1">⌂ VOLTAR AO MENU <small>[R]</small></button></div>`, { semMusica: true });
   }
 
   L.ambience = bus => { E.loopNoise('lowpass', 500, 0, .02, bus); hinoBus = E.gain(.9, bus); };

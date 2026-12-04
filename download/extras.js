@@ -1,3 +1,4 @@
+import { criarAvatar } from './avatar.js';
 // Coisas que valem o jogo inteiro: conversas com caixa de diálogo, moedas, conquistas, skins e a câmera em 3ª pessoa.
 // Tudo que precisa durar entre partidas fica em localStorage 'registro1367-meta'.
 export function instalar(E) {
@@ -142,61 +143,23 @@ export function instalar(E) {
     { id: 'homem', nome: 'Homem-Distinto', info: 'conquista “Sabe demasiado” ou 30 moedas', club: 'homemDistinto', conq: 'segredos', preco: 30 },
     { id: 'passarex', nome: 'Passarex', info: 'final secreto ou 40 moedas', club: 'passarex', conq: 'final_c', preco: 40 },
   ];
-  const ROUPAS = [
-    { id: 'bone', nome: 'Boné vermelho', info: 'padrão' },
-    { id: 'cartola', nome: 'Mini cartola', info: 'a dos Acerolitos · 5 moedas', preco: 5 },
-    { id: 'dourado', nome: 'Boné Douradex', info: 'o do El Rosengo · 8 moedas', preco: 8 },
-    { id: 'capa', nome: 'Capa vermelha', info: 'distinta · 10 moedas', preco: 10 },
-    { id: 'corrente', nome: 'Corrente de ouro', info: 'Rei da Expedição · 12 moedas', preco: 12 },
-    { id: 'fleguis', nome: 'Uper fléguis', info: 'os tênis sagrados · 15 moedas', preco: 15 },
-    { id: 'aureola', nome: 'Auréola de aura', info: 'conquista “Portões abertos”', conq: 'portoes' },
-  ];
-  E.SKINS = SKINS; E.ROUPAS = ROUPAS;
+  E.SKINS = SKINS;
   E.liberarTudo = () => {   // código 1367: libera capítulos, skins, roupas, conquistas e os finais
-    META.zerou = true; META.ted = 1; for (const it of [...SKINS, ...ROUPAS]) META.owned[it.id] = 1;
+    META.zerou = true; META.ted = 1; for (const it of SKINS) META.owned[it.id] = 1; AV.liberarTudo();
     for (const c of CONQ) if (!META.conq[c[0]]) META.conq[c[0]] = Date.now();
     salvar();
     try { const f = JSON.parse(localStorage.getItem('registro1367-finais')) || []; localStorage.setItem('registro1367-finais', JSON.stringify([...new Set([...f, 'A', 'B', 'C', 'D'])])); } catch (e) {}
   };
   const liberado = it => META.owned[it.id] || (it.conq && META.conq[it.conq]) || (it.id === 'acerolito' && META.zerou);
-  // desenho de "você" com a roupa escolhida (pixel art, de frente)
-  // aparência escolhida no começo do jogo (menino/menina, pele, cabelo)
-  const PELES = ['#f6d6b8', '#eec29a', '#d6a072', '#b07a4e', '#8a5634', '#5e3a22'];
-  const CABELOS = ['#1a1412', '#4a2a18', '#8a5a2a', '#d8b060', '#c8502a', '#e8e4dc', '#4a7ad8', '#d85a9a'];
-  const corpo = () => Object.assign({ genero: 'menino', pele: '#f2c8a0', cabelo: '#3a2418' }, META.corpo || {});
-  E.corpo = corpo;
-  function desenhaVoce(g, w, h, roupa, cp, passo = 0) {
-    const s = h / 64; g.save(); g.scale(s, s); g.translate((w / s - 32) / 2, 0);
-    const C = cp || corpo(), menina = C.genero === 'menina';
-    if (menina) { g.fillStyle = C.cabelo; g.fillRect(7, 12, 18, 20); }   // cabelo comprido, atrás da cabeça
-    if (roupa === 'capa') { g.fillStyle = '#b8202c'; g.beginPath(); g.moveTo(8, 24); g.lineTo(24, 24); g.lineTo(28, 54); g.lineTo(4, 54); g.fill(); }
-    const pe = passo === 1 ? [-1.5, -2.5, 1.5, 0] : passo === -1 ? [-1.5, 0, 1.5, -2.5] : [0, 0, 0, 0];   // [dx esq, sobe esq, dx dir, sobe dir]
-    g.fillStyle = roupa === 'fleguis' ? '#f2f2f2' : '#3a2a2a'; g.fillRect(9 + pe[0], 58 + pe[1], 6, 4); g.fillRect(17 + pe[2], 58 + pe[3], 6, 4);
-    if (roupa === 'fleguis') { g.fillStyle = '#e8c84a'; g.fillRect(9 + pe[0], 60 + pe[1], 6, 1); g.fillRect(17 + pe[2], 60 + pe[3], 6, 1); }
-    g.fillStyle = '#2a3a6a'; g.fillRect(10 + pe[0], 42, 5, 16 + pe[1]); g.fillRect(17 + pe[2], 42, 5, 16 + pe[3]);
-    if (menina) { g.fillStyle = '#7a3a6a'; g.fillRect(8, 40, 16, 8); }   // saia
-    g.fillStyle = menina ? '#f0d8e4' : '#e8e0d0'; g.fillRect(8, 24, 16, 19); g.fillStyle = menina ? '#d8b8c8' : '#c8c0b0'; g.fillRect(8, 40, 16, 3);
-    g.fillStyle = C.pele; g.fillRect(5, 26, 3, 12); g.fillRect(24, 26, 3, 12);
-    g.fillStyle = C.pele; g.beginPath(); g.arc(16, 16, 8, 0, 7); g.fill();
-    g.fillStyle = C.cabelo; g.beginPath(); g.arc(16, 13, 8.5, Math.PI * 1.05, Math.PI * 1.95); g.fill(); g.fillRect(8, 9, 16, 4);   // franja
-    if (menina) { g.fillRect(7, 12, 3, 14); g.fillRect(22, 12, 3, 14); }
-    g.fillStyle = '#1a1a1a'; g.fillRect(12, 15, 2, 2); g.fillRect(18, 15, 2, 2); g.fillRect(14, 20, 4, 1);
-    if (menina) { g.fillStyle = '#e88aa8'; g.fillRect(11, 18, 2, 1); g.fillRect(19, 18, 2, 1); }
-    if (roupa === 'corrente') { g.strokeStyle = '#ffd23a'; g.lineWidth = 1.5; g.beginPath(); g.arc(16, 25, 6, .2, Math.PI - .2); g.stroke(); g.fillStyle = '#ffd23a'; g.fillRect(14, 30, 4, 4); }
-    if (roupa === 'bone' || roupa === 'capa' || roupa === 'corrente' || roupa === 'fleguis') { g.fillStyle = '#c8302c'; g.fillRect(7, 7, 18, 5); g.fillRect(20, 10, 9, 3); }
-    if (roupa === 'dourado') { g.fillStyle = '#d8a020'; g.fillRect(7, 7, 18, 5); g.fillRect(20, 10, 9, 3); g.fillStyle = '#fff2a0'; g.fillRect(14, 8, 4, 2); }
-    if (roupa === 'cartola') { g.fillStyle = '#17151c'; g.fillRect(10, -2, 12, 11); g.fillRect(7, 8, 18, 2); g.fillStyle = '#c8202c'; g.fillRect(10, 5, 12, 2); }
-    if (roupa === 'aureola') { g.strokeStyle = '#fff2a0'; g.lineWidth = 2; g.beginPath(); g.ellipse(16, 4, 9, 2.5, 0, 0, 7); g.stroke(); g.fillStyle = '#5a3a22'; g.fillRect(9, 7, 14, 4); }
-    g.restore();
-  }
+  const AV = criarAvatar(E, META, salvar, () => pintaSkin());
+  E.corpo = AV.corpo; E.avatar = AV;
   // a figura atual (skin ou você + roupa), de frente e de costas
   const skinC = document.createElement('canvas'); skinC.width = 96; skinC.height = 128;
   const skinB = document.createElement('canvas'); skinB.width = 96; skinB.height = 128;
-  function costas() {   // de costas: a mesma silhueta espelhada, sem rosto, com sombra (e o boné/cabelo por trás)
+  function costas() {   // de costas: o boneco 3D virado; as skins do elenco viram uma silhueta sombreada
     const b = skinB.getContext('2d'); b.clearRect(0, 0, 96, 128);
-    b.save(); b.translate(96, 0); b.scale(-1, 1); b.drawImage(skinC, 0, 0); b.restore();
-    b.globalCompositeOperation = 'source-atop'; b.fillStyle = 'rgba(26,18,22,.55)'; b.fillRect(0, 0, 96, 128); b.globalCompositeOperation = 'source-over';
-    if (META.skin === 'voce') { const s = 2, C = corpo(); b.fillStyle = C.cabelo; b.beginPath(); b.arc(48, 32, 8 * s, 0, 7); b.fill(); if (C.genero === 'menina') b.fillRect(32, 32, 32, 30); if (['bone', 'capa', 'corrente', 'fleguis', 'dourado'].includes(META.roupa)) { b.fillStyle = META.roupa === 'dourado' ? '#b8901a' : '#a82a26'; b.fillRect(32, 14, 32, 10); } }
+    if (META.skin === 'voce') AV.desenha(b, 96, 128, META.look, null, Math.PI);
+    else { b.save(); b.translate(96, 0); b.scale(-1, 1); b.drawImage(skinC, 0, 0); b.restore(); b.globalCompositeOperation = 'source-atop'; b.fillStyle = 'rgba(26,18,22,.55)'; b.fillRect(0, 0, 96, 128); b.globalCompositeOperation = 'source-over'; }
     if (avTex) { avTex.needsUpdate = true; avTexB.needsUpdate = true; }
   }
   const passoC = [document.createElement('canvas'), document.createElement('canvas')]; passoC.forEach(c => { c.width = 96; c.height = 128; });
@@ -206,7 +169,7 @@ export function instalar(E) {
     const g = skinC.getContext('2d'); g.clearRect(0, 0, 96, 128);
     const sk = SKINS.find(s => s.id === META.skin) || SKINS[0];
     if (sk.club) { const ci = E.clubImg(sk.club); ci.ready.then(() => { const h = 128, w = Math.min(96, h * ci.aspect), hh = w / ci.aspect; g.clearRect(0, 0, 96, 128); g.drawImage(ci.img, (96 - w) / 2, 128 - hh, w, hh); costas(); }); }
-    else { desenhaVoce(g, 96, 128, META.roupa); costas(); passoC.forEach((c, i) => { const x = c.getContext('2d'); x.clearRect(0, 0, 96, 128); desenhaVoce(x, 96, 128, META.roupa, null, i ? -1 : 1); }); temPasso = true; if (avPasso) avPasso.forEach(t => t.needsUpdate = true); }
+    else { AV.desenha(g, 96, 128, META.look); costas(); passoC.forEach((c, i) => AV.desenha(c.getContext('2d'), 96, 128, META.look, null, 0, i ? -1 : 1)); temPasso = true; if (avPasso) avPasso.forEach(t => t.needsUpdate = true); }
   }
   E.skinCanvas = () => skinC;
 
@@ -274,73 +237,28 @@ export function instalar(E) {
   };
 
   /* ---------------- criar personagem (no começo do jogo e no painel de skins) ---------------- */
-  const pCria = document.createElement('div'); pCria.className = 'overlay hidden panel'; pCria.id = 'criaP'; pCria.style.zIndex = 48;
-  pCria.innerHTML = `<h2>QUEM É VOCÊ?</h2><p class="dim">Monte o seu personagem. Ele aparece na 3ª pessoa e na luta.</p>
-    <div style="display:flex;gap:4vmin;align-items:center;flex-wrap:wrap;justify-content:center">
-      <canvas id="criaCv" width="96" height="128" style="width:24vmin;height:32vmin;image-rendering:pixelated;background:rgba(255,255,255,.05)"></canvas>
-      <div style="font-family:VT323,monospace;font-size:3.4vmin;color:#ece6cf;text-align:left">
-        <div>VOCÊ É</div><div class="cria-g" style="display:flex;gap:1vmin;margin:.3em 0 .7em"><button data-g="menino" style="font-size:3.6vmin;padding:.3em 1em">👦 MENINO</button><button data-g="menina" style="font-size:3.6vmin;padding:.3em 1em">👧 MENINA</button></div>
-        <div>PELE</div><div class="cria-p" style="display:flex;gap:1vmin;flex-wrap:wrap;margin:.3em 0 .7em"></div>
-        <div>CABELO</div><div class="cria-c" style="display:flex;gap:1vmin;flex-wrap:wrap;margin:.3em 0 .7em"></div>
-      </div>
-    </div><button class="ok" style="margin-top:1em;font-size:4.4vmin;padding:.3em 2em">PRONTO ▶</button>`;
-  document.body.appendChild(pCria);
-  const bola = (cor, attr) => `<button ${attr}="${cor}" style="width:6vmin;height:6vmin;min-width:0;padding:0;border-radius:50%;background:${cor};border:3px solid rgba(255,255,255,.25)"></button>`;
-  pCria.querySelector('.cria-p').innerHTML = PELES.map(c => bola(c, 'data-p')).join('');
-  pCria.querySelector('.cria-c').innerHTML = CABELOS.map(c => bola(c, 'data-c')).join('');
-  let rasc = null;
-  const previa = () => {
-    const g = pCria.querySelector('#criaCv').getContext('2d'); g.clearRect(0, 0, 96, 128); desenhaVoce(g, 96, 128, 'nada', rasc);
-    pCria.querySelectorAll('[data-g]').forEach(b => b.style.outline = b.dataset.g === rasc.genero ? '3px solid #9fe3aa' : '');
-    pCria.querySelectorAll('[data-p]').forEach(b => b.style.borderColor = b.dataset.p === rasc.pele ? '#9fe3aa' : 'rgba(255,255,255,.25)');
-    pCria.querySelectorAll('[data-c]').forEach(b => b.style.borderColor = b.dataset.c === rasc.cabelo ? '#9fe3aa' : 'rgba(255,255,255,.25)');
-  };
-  pCria.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b || !rasc) return;
-    if (b.dataset.g) rasc.genero = b.dataset.g; if (b.dataset.p) rasc.pele = b.dataset.p; if (b.dataset.c) rasc.cabelo = b.dataset.c;
-    E.tone && E.tone(600, .05, .03, 'square');
-    if (b.classList.contains('ok')) { META.corpo = rasc; rasc = null; salvar(); pintaSkin(); pCria.classList.add('hidden'); E.lockPtr && E.lockPtr(); const r = pCria._res; pCria._res = null; r && r(); return; }
-    previa();
+  function skinsLista() {
+    return SKINS.map(s => { const z = META.zerou || s.id === 'voce', l = z && liberado(s), uso = META.skin === s.id, pode = z && !l && s.preco && E.saldo() >= s.preco;
+      return `<button class="item ${uso ? 'sel' : l ? 'livre' : 'trava'}" data-s="${s.id}">${s.nome}<small>${uso ? '✔ em uso' : !z ? 'BLOQUEADO · zere o jogo' : l ? 'LIBERADO' : pode ? `comprar por ${s.preco} moedas` : 'BLOQUEADO · ' + s.info}</small></button>`; }).join('');
+  }
+  skinsLista.depois = lista => lista.querySelectorAll('[data-s]').forEach(b => b.onclick = ev => {
+    ev.stopPropagation(); const s = SKINS.find(x => x.id === b.dataset.s);
+    if (s.id !== 'voce' && !META.zerou) return;
+    if (!liberado(s)) { if (!s.preco || E.saldo() < s.preco) return; META.gastas = (META.gastas || 0) + s.preco; META.owned[s.id] = 1; }
+    META.skin = s.id; salvar(); pintaSkin(); lista.innerHTML = skinsLista(); skinsLista.depois(lista);
   });
-  E.criarPersonagem = () => new Promise(res => {
-    rasc = Object.assign({}, corpo(), META.corpo ? {} : { pele: PELES[1], cabelo: CABELOS[1] });
-    pCria._res = res; previa(); pCria.classList.remove('hidden');
-    try { document.exitPointerLock && document.exitPointerLock(); } catch (e) {}
-  });
+  E.criarPersonagem = () => AV.abrir(skinsLista);
 
   /* ---------------- painéis do menu: conquistas e skins ---------------- */
   const mk = (id, titulo, sub) => { const d = document.createElement('div'); d.className = 'overlay hidden panel'; d.id = id; d.style.zIndex = 47; d.innerHTML = `<h2>${titulo}</h2><p class="dim">${sub}</p><div class="grid3"></div><button class="back">VOLTAR</button>`; document.body.appendChild(d); d.querySelector('.back').onclick = () => d.classList.add('hidden'); return d; };
-  const pConq = mk('conqP', 'CONQUISTAS', ''), pSkin = mk('skinP', 'SKINS E ROUPAS', '');
-  { const bt = document.createElement('button'); bt.textContent = 'MUDAR APARÊNCIA'; bt.onclick = () => { pSkin.classList.add('hidden'); E.criarPersonagem().then(() => E.abrirSkins()); }; pSkin.insertBefore(bt, pSkin.querySelector('.back')); }
+  const pConq = mk('conqP', 'CONQUISTAS', '');
   E.abrirConquistas = () => {
     const n = Object.keys(META.conq).length;
     pConq.querySelector('.dim').textContent = `${n}/${CONQ.length} conquistas · 🪙 ${E.totalMoedas()} moedas juntadas · segredos do Clubex ${E.ovosAchados ? E.ovosAchados() : 0}/${E.OVOS_TOTAL || 12}`;
     pConq.querySelector('.grid3').innerHTML = CONQ.map(([id, t, d]) => `<div class="c ${META.conq[id] ? 'ok' : 'lock'}">${META.conq[id] ? '🏆' : '🔒'} ${t}<small>${d}</small></div>`).join('');
     pConq.classList.remove('hidden');
   };
-  E.abrirSkins = () => {
-    const z = META.zerou;
-    pSkin.querySelector('.dim').textContent = (z ? 'Escolha quem você é. ' : 'Zere o jogo para liberar os personagens. As roupas você já pode usar. ') + `🪙 ${E.saldo()} moedas · a skin aparece na 3ª pessoa (opção em OPÇÕES ou tecla V) e na luta.`;
-    const card = (it, tipo) => {
-      const ok = liberado(it), bloqueadoZerar = tipo === 'skin' && !z && it.id !== 'voce';
-      const sel = tipo === 'skin' ? META.skin === it.id : META.skin === 'voce' && META.roupa === it.id;
-      const podeComprar = !ok && it.preco && !bloqueadoZerar && E.saldo() >= it.preco;
-      return `<div class="c ${sel ? 'sel' : ok && !bloqueadoZerar ? 'ok' : 'lock'}" data-t="${tipo}" data-id="${it.id}"><canvas width="48" height="64"></canvas>${it.nome}<small>${bloqueadoZerar ? 'zere o jogo' : ok ? (sel ? 'em uso' : 'liberado · clique pra usar') : podeComprar ? `comprar por 🪙 ${it.preco}` : it.info}</small></div>`;
-    };
-    pSkin.querySelector('.grid3').innerHTML = SKINS.map(s => card(s, 'skin')).join('') + ROUPAS.map(r => card(r, 'roupa')).join('');
-    pSkin.querySelectorAll('.c').forEach(c => {
-      const cv = c.querySelector('canvas'), g = cv.getContext('2d'), it = (c.dataset.t === 'skin' ? SKINS : ROUPAS).find(x => x.id === c.dataset.id);
-      if (it.club) E.clubImg(it.club).ready.then(ci => { const w = Math.min(48, 64 * ci.aspect), h = w / ci.aspect; g.drawImage(ci.img, (48 - w) / 2, 64 - h, w, h); });
-      else desenhaVoce(g, 48, 64, c.dataset.t === 'roupa' ? it.id : META.roupa);
-      c.onclick = () => {
-        if (c.dataset.t === 'skin' && !z && it.id !== 'voce') return;
-        if (!liberado(it)) { if (it.preco && E.saldo() >= it.preco) { META.gastas = (META.gastas || 0) + it.preco; META.owned[it.id] = 1; E.tone(1046, .2, .05, 'triangle'); } else return; }
-        if (c.dataset.t === 'skin') META.skin = it.id; else { META.roupa = it.id; META.skin = 'voce'; }
-        salvar(); pintaSkin(); E.abrirSkins();
-      };
-    });
-    pSkin.classList.remove('hidden');
-  };
+  E.abrirSkins = () => AV.abrir(skinsLista, 'chapeu');
 
   /* ---------------- tutoriais, objetivo na tela e cartão de capítulo ---------------- */
   const css2 = document.createElement('style');
@@ -381,9 +299,9 @@ export function instalar(E) {
   E.tutorialBasico = (sempre) => E.tutorial('basico', 'O básico', [
     ['W A S D', 'joystick (esquerda)', 'andar'],
     ['mouse', 'arrastar (direita)', 'olhar em volta'],
-    ['E', '✋ ou tocar na tela', 'interagir, pegar, conversar, passar o diálogo'],
-    ['Shift', '🏃', 'correr'],
-    ['H', '💡', 'dica: um passarinho amarelo mostra o caminho'],
+    ['E', 'botão da mão ou tocar na tela', 'interagir, pegar, conversar, passar o diálogo'],
+    ['Shift', 'botão correr', 'correr'],
+    ['H', 'botão dica', 'dica: um passarinho amarelo mostra o caminho'],
     ['V', 'OPÇÕES', 'trocar a câmera (1ª pessoa, por trás, de frente)'],
     ['Esc', '❚❚', 'pausa'],
   ], 'O objetivo de cada parte fica no canto de cima da tela.', sempre);
@@ -444,7 +362,7 @@ export function instalar(E) {
     armas: { nome: 'Máquinas de goiaba', info: 'Doce atira rápido, azeda bate forte. Montadas pelo Macaco.', cor: '#3a6a2a' },
     cafe: { nome: 'Café de Naviraí', info: 'O único jeito de fazer o soro.', cor: '#2a3a8a' },
     espetoInf: { nome: 'Espetinhos infinitos do Serjão', info: 'Presente do Rosengo. Nunca acabam.', segura: true, cor: '#c8782a' },
-    boneRosengo: { nome: 'Boné do Rosengo', info: 'Emprestado. Aperte Q (no celular, o botão 🧢). El Rosengo.', cor: '#d8b040' },
+    boneRosengo: { nome: 'Boné do Rosengo', info: 'Emprestado. Aperte Q (no celular, o botão do boné). El Rosengo.', cor: '#d8b040' },
   };
   META.inv = META.inv || {};
   const invLista = () => {
@@ -456,7 +374,7 @@ export function instalar(E) {
     if (E.L && E.L.temCafe && E.L.temCafe()) out.push(['cafe', 1]);
     return out;
   };
-  E.ganhaItem = (id, n = 1) => { META.inv[id] = (META.inv[id] || 0) + n; salvar(); E.toast(`🎒 ${ITENS[id].nome}<small>no inventário · ${E.isTouch ? 'botão 🎒' : 'tecla I'}</small>`); };
+  E.ganhaItem = (id, n = 1) => { META.inv[id] = (META.inv[id] || 0) + n; salvar(); E.toast(`🎒 ${ITENS[id].nome}<small>no inventário · ${E.isTouch ? 'botão da mochila' : 'tecla I'}</small>`); };
   const ehEspeto = id => id === 'espeto' || id === 'espetoInf';   // os que dá pra comer
   function icone(g, id, w, h) {
     const it = ITENS[id]; g.clearRect(0, 0, w, h);
@@ -573,7 +491,7 @@ export function instalar(E) {
       E.scene.add(barra);
     }
     barra.visible = true;
-    E.toast((tipo === 'supino' ? 'Supino' : 'Agachamento') + `<small>${E.isTouch ? '✋' : 'E'} pra parar · só pela saúde, não ganha nada</small>`);
+    E.toast((tipo === 'supino' ? 'Supino' : 'Agachamento') + `<small>${E.isTouch ? 'botão da mão' : 'E'} pra parar · só pela saúde, não ganha nada</small>`);
   };
   E.sairExerc = () => { if (!S.exerc) return; S.exerc = null; if (barra) barra.visible = false; if (av) { av.rotation.set(0, 0, 0); av.scale.set(1, 1, 1); } E.say('(Bom treino. Corpoleo saudável.)', 2.5); };
   E.exercTick = dt => {

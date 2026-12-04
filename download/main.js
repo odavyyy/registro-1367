@@ -18,6 +18,7 @@ import * as ilha from './fases/ilha.js';
 import * as matagale from './fases/matagale.js';
 import * as arvore from './fases/arvore.js';
 import { instalar as instalarExtras } from './extras.js';
+import { instalarUI, img as pxImg } from './ui.js';
 
 const FASES = { casa, colinas, amarelas, vilasol, estrelas, reino, brinquedo, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha };
 const $ = id => document.getElementById(id);
@@ -442,15 +443,15 @@ $('tchoice').addEventListener('touchstart', e => {
   e.preventDefault(); e.stopPropagation(); pick(+b.dataset.i);
 }, { passive: false });
 $('tchoice').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(+b.dataset.i); });
-E.end = html => {
+E.end = (html, o = {}) => {
   if (state.ended) return;
   state.ended = true;
   document.exitPointerLock && document.exitPointerLock();
   if (AC && L.bus) L.bus.gain.setTargetAtTime(0, AC.currentTime + .4, .3);
-  setTimeout(() => setMusic('musica', .45), 1500);
+  if (o.semMusica) setMusic(null); else setTimeout(() => setMusic('musica', .45), 1500);
   setTimeout(() => {
     const e = $('end'); e.innerHTML = html; e.classList.remove('hidden'); e.scrollTop = 0;
-    const deNovo = () => { if (REPLAY) irPara({}); else location.reload(); };
+    const deNovo = () => voltarMenu();
     // na tela grande do final, só o botão reinicia (clicar em link, no tira-dúvidas ou rolar não pode reiniciar o jogo)
     e.onclick = ev => { if (ev.target.closest('[data-fim]')) return deNovo(); if (e.querySelector('.fimBox') || ev.target.closest('a, details, summary, button')) return; deNovo(); };
   }, 900);
@@ -675,7 +676,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyH') hint();
   if (state.choosing && /^(Digit|Numpad)[1-9]$/.test(e.code)) { const n = +e.code.slice(-1) - 1; if (document.querySelectorAll("#choice .opt").length > n) pick(n); }
   if (e.code === 'Backquote') $('debug').classList.toggle('hidden');
-  if (e.code === 'KeyR' && state.ended) location.reload();
+  if (e.code === 'KeyR' && state.ended && $('end').querySelector('[data-fim]')) voltarMenu();
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
@@ -727,10 +728,10 @@ E.save = (extra = {}) => {
   } catch (e) {}
 };
 E.clearSave = () => { if (REPLAY) return; try { localStorage.removeItem(SAVE_KEY); } catch (e) {} };
-const SAVE0 = params.get('fase') || params.get('cap') ? null : readSave();
+let SAVE0 = params.get('fase') || params.get('cap') ? null : readSave();
 
 /* ============ fases terminadas (dá pra repetir pelo menu) ============ */
-const REPLAY = params.has('repetir');
+let REPLAY = params.has('repetir');
 const FASE_ORDER = ['casa', 'colinas', 'amarelas', 'vilasol', 'estrelas', 'reino', 'brinquedo', 'navio', 'salabranca', 'avenida', 'centro', 'floresta', 'matagale', 'arvore'];
 const DONE_KEY = 'registro1367-fases';
 const DONE = new Set((() => { try { return JSON.parse(localStorage.getItem(DONE_KEY)) || []; } catch (e) { return []; } })());
@@ -763,7 +764,7 @@ const CAPS = [
   { id: 'ilha', nome: '★ A ilha dos Passarex', fase: 'ilha', secreto: true },   // só aparece com o final D ou com o código
 ];
 E.CAPS = CAPS;
-const CAP0 = CAPS.find(c => c.id === params.get('cap')) || null;
+let CAP0 = CAPS.find(c => c.id === params.get('cap')) || null;
 E.marcaCap = id => { if (REPLAY || !E.META) return; E.META.caps = E.META.caps || {}; if (!E.META.caps[id]) { E.META.caps[id] = 1; E.salvarMeta(); } };
 const finalD = () => { try { return (JSON.parse(localStorage.getItem('registro1367-finais')) || []).includes('D'); } catch (e) { return false; } };
 const capLiberado = c => (E.META && E.META.caps && E.META.caps[c.id]) || (c.secreto ? finalD() : DONE.has(c.fase)) || (c.id === 'casa');
@@ -781,12 +782,34 @@ function buildFases() {
 // troca de capítulo / volta ao menu sem perder os parâmetros que já vêm no endereço
 // (o itch serve o jogo com uma chave no final do link; se ela sumir, o servidor responde 404)
 function irPara(novos) {
-  const q = new URLSearchParams(location.search);
-  ['cap', 'fase', 'repetir'].forEach(k => q.delete(k));
-  for (const k in novos) q.set(k, novos[k]);
-  const qs = q.toString();
-  location.href = location.pathname + (qs ? '?' + qs : '') + location.hash;
+  const c = novos.cap && CAPS.find(x => x.id === novos.cap);
+  voltarMenu();
+  if (!c) return;
+  REPLAY = true; CAP0 = c; SAVE0 = null;
+  if (c.Q) state.flags.centro = JSON.parse(JSON.stringify(c.Q));
+  if (c.flags) Object.assign(state.flags, c.flags);
+  if (!state.flags.rota) state.flags.rota = 'noite';
+  load(c.fase); begin(false);
 }
+function voltarMenu() {
+  try { document.exitPointerLock && document.exitPointerLock(); } catch (e) {}
+  state.started = false; state.paused = false; state.ended = false; state.noteOpen = false; state.painting = false;
+  state.dead = false; state.trans = null; state.exerc = null; state.ultimoCap = null;
+  E.dlgFechar && E.dlgFechar();
+  if (state.choosing) { state.choosing = null; $('choice').classList.add('hidden'); $('tchoice').classList.add('hidden'); }
+  for (const id of ['end', 'pause', 'note', 'lost', 'loading', 'scare', 'gtext']) $(id).classList.add('hidden');
+  for (const el of document.querySelectorAll('.panel')) if (el.id !== 'radioP') el.classList.add('hidden');
+  postU.fade.value = 0; postU.pull.value = 0; postU.red.value = 0; postU.glitch.value = 0;
+  Object.assign(state, { noticed: 0, clues: {}, penas: 0, flags: {}, rota: null });
+  REPLAY = false; CAP0 = null; starting = false; resumePos = null; touch.run = false;
+  SAVE0 = readSave();
+  load('casa'); if (L) L.pull = 0;
+  $('mCont').classList.toggle('hidden', !SAVE0);
+  if (SAVE0) $('mCont').querySelector('small').textContent = NOMES[SAVE0.fase];
+  $('obj') && ($('obj').innerHTML = '');
+  show('menu'); applyOpt();
+}
+E.voltarMenu = voltarMenu;
 // código secreto: 1367 libera todos os capítulos, skins e roupas
 $('codigoBtn').addEventListener('click', () => { $('codigoForm').classList.remove('hidden'); $('codigoBtn').classList.add('hidden'); $('codigoIn').focus(); });
 $('codigoIn').addEventListener('keydown', e => e.stopPropagation());
@@ -874,7 +897,8 @@ function buildOpts() {
     <label>Sensibilidade da câmera <span>${OPT.sens.toFixed(1)}x</span><input type="range" min=".4" max="2" step=".1" value="${OPT.sens}" data-k="sens"></label>
     <button class="tog" data-t="cam">Câmera: <b>${['1ª PESSOA', '3ª PESSOA (POR TRÁS)', '3ª PESSOA (DE FRENTE)'][(OPT.cam | 0) % 3]}</b> <small>(V)</small></button>
     <button class="tog" data-t="tutor">Ver o tutorial de novo</button>
-    <button class="tog" data-t="full">Tela cheia</button>
+    <button class="tog" data-t="full">Tela cheia <small>(G)</small></button>
+    ${IS_TOUCH ? '<button class="tog" data-t="controles">Ajustar os botões na tela</button>' : ''}
     <button class="tog" data-t="apagar">🗑 Apagar meus dados deste jogo</button>
     <button class="tog" data-t="lang" data-no-tr>🌐 Idioma / Language: <b>${window.I18N && I18N.lang === 'en' ? 'ENGLISH' : 'PORTUGUÊS'}</b></button>`;
 }
@@ -889,7 +913,8 @@ $('optList').addEventListener('click', e => {
     try { Object.keys(localStorage).filter(k => k.startsWith('registro1367-')).forEach(k => localStorage.removeItem(k)); } catch (er) {}
     window.__apagando = true; location.reload(); return;
   }
-  if (t.dataset.t === 'full') { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (er) {} return; }
+  if (t.dataset.t === 'full') { E.telaCheia(); return; }
+  if (t.dataset.t === 'controles') { E.editarControles(); return; }
   OPT[t.dataset.t] = !OPT[t.dataset.t]; saveOpt(); buildOpts();
 });
 function openOpts(from) { optBack = from; buildOpts(); if (from === 'pause') { $('pause').classList.add('hidden'); $('opts').classList.remove('hidden'); } else show('opts'); }
@@ -925,7 +950,6 @@ if (params.get('fase') || CAP0) { $('start').addEventListener('click', () => beg
 let starting = false;
 async function begin(cont) {
   if (starting) return; starting = true;
-  goFullscreen();
   initAudio(); AC.resume();
   show(null); $('loading').classList.remove('hidden');
   if (!IS_TOUCH) lock();
@@ -949,7 +973,7 @@ async function begin(cont) {
 function resume() { AC && AC.resume(); $('pause').classList.add('hidden'); $('opts').classList.add('hidden'); state.paused = false; applyOpt(); if (!IS_TOUCH) lock(); }
 $('pCont').addEventListener('click', resume);
 $('pOpt').addEventListener('click', () => openOpts('pause'));
-$('pMenu').addEventListener('click', () => { E.save(); if (REPLAY) irPara({}); else location.reload(); });
+$('pMenu').addEventListener('click', () => { E.save(); voltarMenu(); });
 new MutationObserver(() => applyOpt()).observe($('pause'), { attributes: true, attributeFilter: ['class'] });
 applyOpt();
 $('note').addEventListener('click', () => closeNote());
@@ -1005,15 +1029,6 @@ if (IS_TOUCH) {
     const opts = [...document.querySelectorAll('#choice .opt')], i = opts.indexOf(e.target.closest('.opt'));
     if (i >= 0) pick(i);
   });
-}
-function goFullscreen() {
-  if (!IS_TOUCH) return;
-  try {
-    const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
-    const p = rq && rq.call(el);
-    const lockO = () => { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} };
-    if (p && p.then) p.then(lockO).catch(() => {}); else lockO();
-  } catch (e) {}
 }
 function updateTouchUI() {
   if (!IS_TOUCH) return;
@@ -1192,7 +1207,7 @@ function update(dt) {
 
   target = findTarget();
   const label = target ? target.userData.it.label() : '';
-  $('prompt').textContent = IS_TOUCH ? label.replace('[E]', '✋') : label;
+  { const pr = $('prompt'), k = (IS_TOUCH ? 't' : 'p') + label; if (pr.dataset.k !== k) { pr.dataset.k = k; pr.textContent = label.replace('[E]', IS_TOUCH ? '' : '[E]').trim(); if (IS_TOUCH && label.startsWith('[E]')) pr.insertAdjacentHTML('afterbegin', pxImg('mao', 22) + ' '); } }
   $('cross').classList.toggle('on', label.startsWith('[E]'));
 
   postU.pull.value = L.pull || 0;
@@ -1220,6 +1235,7 @@ function frame(now) {
 }
 
 instalarExtras(E);
+instalarUI(E, { state, OPT, temSave: () => !!SAVE0, pausar: () => { state.paused = true; document.exitPointerLock && document.exitPointerLock(); $('pause').classList.remove('hidden'); } });
 if (CAP0) { if (CAP0.Q) state.flags.centro = JSON.parse(JSON.stringify(CAP0.Q)); if (CAP0.flags) Object.assign(state.flags, CAP0.flags); if (!state.flags.rota) state.flags.rota = 'noite'; }
 const startAt = CAP0 ? CAP0.fase : FASES[params.get('fase')] ? params.get('fase') : 'casa';
 // a primeira fase só monta depois que a imagem do Passarex está pronta (senão as figurinhas dele ficariam vazias)

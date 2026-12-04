@@ -534,7 +534,7 @@ export function build(E, L) {
     L.enter = () => {
       if (entrou) return; entrou = true;
       E.later(.6, () => falaSerj(0, 'É AGORA! Corre que eu vou atrás!'));
-      E.later(1.2, () => E.toast(`FUJA COM O SERJÃO<small>${E.isTouch ? 'ligue o botão 🏃' : 'segure SHIFT pra correr'} · ele não aguenta um golpe</small>`));
+      E.later(1.2, () => E.toast(`FUJA COM O SERJÃO<small>${E.isTouch ? 'ligue o botão de correr' : 'segure SHIFT pra correr'} · ele não aguenta um golpe</small>`));
     };
     L.update = dt => {
       const p = E.player.pos;

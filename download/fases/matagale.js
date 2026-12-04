@@ -218,8 +218,8 @@ export function build(E, L) {
       ['VOCÊ', '(Não faço a menor ideia de como eu entendi isso.)'],
     ]);
     Q.mata = 2; E.save(); E.sfx.chime(); E.tone(392, .5, .05, 'triangle'); E.tone(587, .7, .05, 'triangle', null, .18);
-    E.toast(`🧢 Boné do Rosengo<small>${E.isTouch ? 'botão 🧢' : 'aperte Q'} pra trocar de lado</small>`);
-    E.later(4.4, () => E.tutorial && E.tutorial('bone', 'O boné do Rosengo', [['Q', '🧢', 'vira o boné e troca de dimensão']], 'Do outro lado, paredes somem, outras aparecem e pontes surgem. O Passarex sente cada troca.'));
+    E.toast(`🧢 Boné do Rosengo<small>${E.isTouch ? 'botão do boné' : 'aperte Q'} pra trocar de lado</small>`);
+    E.later(4.4, () => E.tutorial && E.tutorial('bone', 'O boné do Rosengo', [['Q', 'botão do boné', 'vira o boné e troca de dimensão']], 'Do outro lado, paredes somem, outras aparecem e pontes surgem. O Passarex sente cada troca.'));
   });
   async function recompensa() {
     await E.conversa([

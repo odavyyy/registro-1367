@@ -179,7 +179,7 @@ export function build(E, L) {
   L.ambience = bus => { E.loopNoise('bandpass', 4600, 8, .01, bus); E.loopNoise('lowpass', 210, 0, .035, bus); };
   L.enter = () => {
     L.anuncia();
-    E.tutorial('sonho', 'Os lugares que a fita sonha', [['W A S D', 'joystick (esquerda)', 'andar pelo caminho'], ['Shift', '🏃', 'correr'], ['H', '💡', 'o passarinho guia mostra o caminho'], ['E', '✋', 'olhar de perto']], 'Siga o caminho até o portal. Olhe em volta: não tem pressa.');
+    E.tutorial('sonho', 'Os lugares que a fita sonha', [['W A S D', 'joystick (esquerda)', 'andar pelo caminho'], ['Shift', 'botão correr', 'correr'], ['H', 'botão dica', 'o passarinho guia mostra o caminho'], ['E', 'botão da mão', 'olhar de perto']], 'Siga o caminho até o portal. Olhe em volta: não tem pressa.');
   };
   L.update = dt => tr.passo(dt);
   L.idle = () => tr.idle();

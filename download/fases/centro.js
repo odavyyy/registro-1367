@@ -1,3 +1,4 @@
+import { img as pxImg } from '../ui.js';
 // FASE 7 · O centro de Naviraí: a praça redonda com a catedral, a Pobresa Conveniência e o IFMS.
 // 1) ache o Passarex escondido nos três lugares; 2) missão do Mago e do Macaco (com o Pássaro Cocô e o Pássaro das Esferas)
 // para ganhar as máquinas de goiaba; 3) a luta na praça; 4) a cidade destruída: leve o café de Naviraí para a polícia antes que ele acorde.
@@ -769,7 +770,7 @@ export function build(E, L) {
   const latido = (k = C.cao) => { const [a, b] = CAES[k].tom; E.tone(a, .12, .06, 'square'); E.tone(b, .14, .06, 'square', null, .14); };
   const heartT = E.canvasTex(16, 16, g => { g.fillStyle = '#ff5d8a'; g.beginPath(); g.moveTo(8, 14); g.bezierCurveTo(-2, 7, 3, 0, 8, 5); g.bezierCurveTo(13, 0, 18, 7, 8, 14); g.fill(); });
   const coracoes = (x, z, n) => { for (let k = 0; k < n; k++) { const h = E.add(new THREE.Mesh(new THREE.PlaneGeometry(.22, .22), basic({ map: heartT, transparent: true, depthWrite: false }))); h.position.set(x + (Math.random() - .5) * .5, 1 + k * .15, z + (Math.random() - .5) * .5); h.userData.v = .6 + Math.random() * .4; hearts.push(h); L.billboards.push(h); } };
-  // o cachorro escolhido: vem quando você chama ([C] ou o botão 🐕), passeia por perto e aceita carinho
+  // o cachorro escolhido: vem quando você chama ([C] ou o botão CHAMAR), passeia por perto e aceita carinho
   L.onCall = () => {
     const d = dogs[C.cao];
     if (!d.obj || C.mount) return;
@@ -829,11 +830,11 @@ export function build(E, L) {
       E.interact(E.hitbox(1, 1.1, 1, 0, .55, 0, d.obj), { label: () => C.mount || !d.obj.visible || S.dlg ? '' : '[E] ' + (k === 'ted' ? 'TED' : 'Orelha'), act: () => falarCao(k) });
     }
     if (E.isTouch) {
-      const mk = (txt, css, fn) => { const b = document.createElement('button'); b.textContent = txt; b.style.cssText = 'position:absolute;z-index:21;font-family:VT323,monospace;font-size:20px;padding:6px 10px;border-radius:10px;border:2px solid rgba(255,233,168,.6);background:rgba(20,16,30,.55);color:#ffe9a8;' + css; b.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); fn(); }, { passive: false }); (document.getElementById('touch') || document.body).appendChild(b); return b; };
+      const mk = (txt, css, fn) => { const b = document.createElement('button'); b.innerHTML = txt; b.className = 'btxt'; b.style.cssText = 'position:absolute;z-index:21;font-family:VT323,monospace;font-size:20px;padding:6px 10px;border-radius:10px;border:2px solid rgba(255,233,168,.6);background:rgba(20,16,30,.55);color:#ffe9a8;' + css; b.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); fn(); }, { passive: false }); (document.getElementById('touch') || document.body).appendChild(b); return b; };
       const tam = 'width:118px;height:48px;white-space:nowrap;line-height:1;box-sizing:border-box;';   // tamanho fixo: um embaixo do outro sem encavalar
-      botaoChamar = mk('🐕 CHAMAR', tam + 'right:138px;top:22%;', () => L.onCall());
-      botaoMarcha = mk('⚙ MARCHA', tam + 'right:12px;top:22%;display:none;', () => L.onGear((C.marcha + 1) % 3));
-      botaoTroca = mk('🔁 TROCAR', tam + 'right:138px;top:calc(22% + 56px);display:none;', () => L.onSwap());
+      botaoChamar = mk(pxImg('pata') + 'CHAMAR', tam + 'right:138px;top:22%;', () => L.onCall());
+      botaoMarcha = mk(pxImg('marcha') + 'MARCHA', tam + 'right:12px;top:22%;display:none;', () => L.onGear((C.marcha + 1) % 3));
+      botaoTroca = mk(pxImg('troca') + 'TROCAR', tam + 'right:138px;top:calc(22% + 56px);display:none;', () => L.onSwap());
     }
   }
   // PC: as teclas dos cachorros sempre escritas na tela
@@ -880,7 +881,7 @@ export function build(E, L) {
     if (APOC) E.loopNoise('bandpass', 1400, .8, .02, bus); else E.loopNoise('bandpass', 4300, 8, .015, bus);
   };
   L.enter = () => {
-    E.later(9, () => E.tutorial('centro', 'O centro de Naviraí', [['E', '✋', 'subir no patinete ou chamar o Orelha pra montar'], ['1 2 3', 'MARCHA', 'marchas do cachorro (velocidade)'], ['C', '🐕 CHAMAR', 'o cachorro vem até você'], ['E sem mirar', '✋', 'descer do patinete ou do cachorro']], 'A praça, a Pobresa e o IF ficam aqui. O Passarex está escondido nos três.'));
+    E.later(9, () => E.tutorial('centro', 'O centro de Naviraí', [['E', 'botão da mão', 'subir no patinete ou chamar o Orelha pra montar'], ['1 2 3', 'MARCHA', 'marchas do cachorro (velocidade)'], ['C', '🐕 CHAMAR', 'o cachorro vem até você'], ['E sem mirar', 'botão da mão', 'descer do patinete ou do cachorro']], 'A praça, a Pobresa e o IF ficam aqui. O Passarex está escondido nos três.'));
     if (APOC) {
       E.later(1, () => E.voice('n_apoc', 'Depois da luta, a cidade ficou assim. Ele ainda respira.', 'nar'));
       E.later(5.5, () => E.voice('n_cafe', 'Só o café de Naviraí faz o soro. A delegacia fica do outro lado da praça.', 'nar'));

@@ -183,7 +183,7 @@ export function build(E, L) {
   };
   let creakT = 3;
   L.enter = () => {
-    E.later(4, () => E.tutorial('navio', 'O navio de 1491', [['E', '✋', 'falar com a tripulação e pegar o leme (fica lá atrás, na popa)'], ['A  D', 'joystick pros lados', 'virar o navio quando estiver no leme'], ['ouvido', 'fone de ouvido', 'o fiu fiu vem do lado da terra: siga o som'], ['E sem mirar', '✋', 'largar o leme']], 'Leve o navio até a terra. A tela mostra pra que lado virar.'));
+    E.later(4, () => E.tutorial('navio', 'O navio de 1491', [['E', 'botão da mão', 'falar com a tripulação e pegar o leme (fica lá atrás, na popa)'], ['A  D', 'joystick pros lados', 'virar o navio quando estiver no leme'], ['ouvido', 'fone de ouvido', 'o fiu fiu vem do lado da terra: siga o som'], ['E sem mirar', 'botão da mão', 'largar o leme']], 'Leve o navio até a terra. A tela mostra pra que lado virar.'));
     E.later(1, () => E.voice('n_1491', 'Registro mil quatrocentos e noventa e um. Um ano antes de Colombo.', 'nar'));
     E.later(6.5, () => E.toast('Oceano Atlântico, 1491<small>o leme fica lá atrás, na popa · [H] dica</small>'));
     E.later(30, () => { if (!C.helm && !C.talked.tonho) { C.talked.tonho = true; v('t_leme', 'TONHO: O leme é seu, chefe. Eu só obedeço.', tonho); E.later(3, () => E.say('(O leme fica lá atrás, subindo a escadinha. Vire e vá até lá.)', 4)); } });
