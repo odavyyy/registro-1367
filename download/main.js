@@ -1,5 +1,6 @@
 // REGISTRO 1367 · motor do jogo (render PS1 + VHS, jogador, interação, som, HUD, fases)
 import * as THREE from 'three';
+import { decorar as decorarNatal } from './natal.js';
 import * as casa from './fases/casa.js';
 import * as colinas from './fases/colinas.js';
 import * as amarelas from './fases/amarelas.js';
@@ -1113,6 +1114,7 @@ function load(id) {
   scene.add(L.group);
   scene.fog = null; scene.background = new THREE.Color(0); camera.far = 90;
   FASES[id].build(E, L);
+  try { decorarNatal(E, L); } catch (e) { console.error('natal ' + id, e); }
   // chão em camadas (rua, calçada, caminho, tapete...) piscava: cada camada plana perto do chão ganha um "empurrão" de profundidade
   L.group.updateMatrixWorld(true);
   const up = new THREE.Vector3(), nq = new THREE.Quaternion();
@@ -1174,6 +1176,7 @@ function update(dt) {
   for (let i = L.events.length - 1; i >= 0; i--) if (L.t >= L.events[i].at) { const ev = L.events.splice(i, 1)[0]; ev.fn(); }
   // um erro numa fase não pode congelar o jogo: registra uma vez e segue desenhando
   try { L.update && L.update(dt); } catch (e) { if (!L.erroLogado) { L.erroLogado = true; console.error('fase ' + L.id, e); } }
+  try { L.natal && L.natal(dt); } catch (e) { L.natal = null; console.error('natal', e); }
   updateGuide(dt);
 
   if (state.choosing) {
@@ -1209,6 +1212,7 @@ function frame(now) {
     camera.position.set(player.pos.x, player.camY, player.pos.z); camera.rotation.set(player.pitch, player.yaw, 0);
     camera.getWorldDirection(fwd);
     L.idle && L.idle(now / 1000);
+    L.natal && L.natal(dt);
   }
   renderer.setRenderTarget(rt); renderer.render(scene, camera);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam);

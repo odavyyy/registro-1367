@@ -577,6 +577,7 @@ export function trilho(E, L, K, trechos, destino) {
   };
 
   // caminhar só em cima do trilho (ou nas clareiras)
+  L.trechos = T;   // usado pela decoração de Natal
   const distSeg = (px, pz, [ax, az], [bx, bz]) => { const dx = bx - ax, dz = bz - az, k = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz || 1))); return [Math.hypot(px - ax - dx * k, pz - az - dz * k), k]; };
   L.walkable = (x, z) => {
     const t = T[atual], lx = x - t.ox;
