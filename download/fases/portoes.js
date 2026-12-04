@@ -304,6 +304,7 @@ export function build(E, L) {
     let got = []; try { got = JSON.parse(localStorage.getItem('registro1367-finais')) || []; } catch (e) {}
     const pistas = ['recorte', 'diario', 'colorir'].filter(k => S.clues[k]).length;
     const nConq = Object.keys(E.META.conq).length;
+    const corrida = E.sr.zerou(), tempo = S.flags.t || 0;
     E.clearSave();
     // primeiro os créditos; o resultado do final fica por trás, pra quem quiser ver
     abrirCreditos(E, { aoMenu: () => E.voltarMenu(), aoResultado: () => {} });
@@ -311,8 +312,9 @@ export function build(E, L) {
       <h1>■ ${T[0]}</h1>
       <p>${T[1]}</p>
       <p class="dim">Você passou pelos Portões do Clubex. O Homem-Distinto já sabia.</p>
-      <div class="stats"><span>Pistas ${pistas}/3</span><span>Penas ${S.penas}/3</span><span>Ele te notou ${S.noticed}x</span><span>Segredos ${E.ovosAchados()}/${E.OVOS_TOTAL}</span><span>🪙 ${E.totalMoedas()}</span><span>🏆 ${nConq}/${E.CONQ.length}</span></div>
+      <div class="stats"><span>⏱ ${Math.floor(tempo / 60)}:${(tempo % 60).toFixed(2).padStart(5, '0')}${corrida && corrida.novo ? ' · RECORDE' : ''}</span><span>${E.dif().nome}</span><span>Pistas ${pistas}/3</span><span>Penas ${S.penas}/3</span><span>Ele te notou ${S.noticed}x</span><span>Segredos ${E.ovosAchados()}/${E.OVOS_TOTAL}</span><span>🪙 ${E.totalMoedas()}</span><span>🏆 ${nConq}/${E.CONQ.length}</span></div>
       <p>Finais encontrados: ${got.filter(f => f !== 'D').length}/3${got.includes('D') ? ' + ★ o final do tempo' : ''}</p>
+      <p class="dim"><b>DIFICULDADES LIBERADAS</b>: escolha no menu, em “Desafios”.</p>
       <p class="dim"><b>SKINS LIBERADAS</b>: troque no menu em “Skins e roupas”.</p>
       <p class="codigo">🔑 Perdeu o save? No menu, vá em <b style="font-size:1em;letter-spacing:0">CAPÍTULOS</b> → <b style="font-size:1em;letter-spacing:0">TENHO UM CÓDIGO</b> e digite <b>1367</b>. Libera tudo de novo.</p>
       ${E.promo}

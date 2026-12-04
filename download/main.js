@@ -17,6 +17,9 @@ import * as portoes from './fases/portoes.js';
 import * as ilha from './fases/ilha.js';
 import * as matagale from './fases/matagale.js';
 import * as arvore from './fases/arvore.js';
+import { instalarDesafio, fmt as fmtT } from './desafio.js';
+import { instalarFoto } from './foto.js';
+import { instalarGrafico, detalhe } from './grafico.js';
 import { instalar as instalarExtras } from './extras.js';
 import { instalarUI, img as pxImg } from './ui.js';
 
@@ -46,14 +49,14 @@ const rt = new THREE.WebGLRenderTarget(RW, RH, { minFilter: THREE.NearestFilter,
 
 const postU = E.post = {
   tDiffuse: { value: rt.texture }, time: { value: 0 }, glitch: { value: 0 }, pull: { value: 0 },
-  red: { value: 0 }, fade: { value: 0 }, res: { value: new THREE.Vector2(854, 480) }
+  red: { value: 0 }, fade: { value: 0 }, real: { value: 1 }, res: { value: new THREE.Vector2(854, 480) }
 };
 const postMat = new THREE.ShaderMaterial({
   uniforms: postU,
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform float time, glitch, pull, red, fade; uniform vec2 res; varying vec2 vUv;
-    const float VHS = .85;   // intensidade do visual de fita (1.0 = como era até a v2.8); sustos e transições não mudam
+    uniform sampler2D tDiffuse; uniform float time, glitch, pull, red, fade, real; uniform vec2 res; varying vec2 vUv;
+    #define VHS (mix(.85, .28, real))   // intensidade do visual de fita (1.0 = como era até a v2.8); sustos e transições não mudam
     float rnd(vec2 c){ return fract(sin(dot(c, vec2(12.9898,78.233))) * 43758.5453); }
     vec2 curve(vec2 uv){ uv = uv*2.-1.; vec2 o = abs(uv.yx)/vec2(5.5,4.5); uv += uv*o*o; return uv*.5+.5; }
     void main(){
@@ -72,6 +75,13 @@ const postMat = new THREE.ShaderMaterial({
       col.b = texture2D(tDiffuse, uv - vec2(ca,0.)).b;
       col += texture2D(tDiffuse, uv - vec2(.006,0.)).rgb*(.12*VHS);
       col *= 1. - .1*VHS;
+      if(real > .5){   // imagem de filme: brilho que vaza das luzes e um pouco mais de contraste
+        vec3 halo = vec3(0.);
+        for(int i=0;i<8;i++){ float an = float(i)*.785398; vec3 s = texture2D(tDiffuse, uv + vec2(cos(an), sin(an)*1.7778)*(i<4?.006:.0075)).rgb; halo += max(s - .5, 0.); }
+        col += halo*.12*pow(1. - clamp(dot(col, vec3(.299,.587,.114)), 0., 1.), 1.6);
+        vec3 curva = clamp(col,0.,1.); col = mix(col, curva*curva*(3.-2.*curva), .22);
+        col = mix(vec3(dot(col, vec3(.299,.587,.114))), col, 1.08);
+      }
       col *= (1. - .16*VHS) + .16*VHS*sin(gl_FragCoord.y*3.14159*.5);
       float n = rnd(uv*res + time*61.);
       col += (n-.5)*(.07*VHS + glitch*.25 + pull*.3);
@@ -98,7 +108,10 @@ addEventListener('resize', resize); resize();
 /* ============ materiais e texturas ============ */
 const snapU = { value: new THREE.Vector2(RW / 2, RH / 2) };
 function psx(mat) {
+  const real = mat.isMeshLambertMaterial;
+  mat.customProgramCacheKey = () => real ? 'psx-real' : 'psx';
   mat.onBeforeCompile = sh => {
+    if (real) detalhe(sh);
     sh.uniforms.uSnap = snapU;
     sh.vertexShader = 'uniform vec2 uSnap;\n' + sh.vertexShader.replace('#include <project_vertex>',
       `#include <project_vertex>
@@ -654,7 +667,7 @@ function move(dt) {
   if (l > .08) {
     const m = Math.min(1, l); vx /= l; vz /= l;
     const run = keys.ShiftLeft || keys.ShiftRight || touch.run;
-    const sp = L.speed * (run ? 1.5 : 1) * m * dt * (1 - (L.pull || 0) * .8), p = player.pos;
+    const sp = L.speed * E.dif().vel * (run ? 1.5 : 1) * m * dt * (1 - (L.pull || 0) * .8), p = player.pos;
     if (!blocked(p.x + vx * sp, p.z)) p.x += vx * sp;
     if (!blocked(p.x, p.z + vz * sp)) p.z += vz * sp;
     player.run = !!run && !L.speedFixa;
@@ -696,7 +709,7 @@ function lock() { try { const p = cv.requestPointerLock && cv.requestPointerLock
 let everLocked = false;
 document.addEventListener('pointerlockchange', () => {
   if (document.pointerLockElement === cv) { everLocked = true; return; }
-  if (everLocked && state.started && !state.ended && !state.painting) {
+  if (everLocked && state.started && !state.ended && !state.painting && !state.foto) {
     if (state.noteOpen) closeNote();
     state.paused = true; $('pause').classList.remove('hidden');
   }
@@ -769,6 +782,7 @@ E.marcaCap = id => { if (REPLAY || !E.META) return; E.META.caps = E.META.caps ||
 const finalD = () => { try { return (JSON.parse(localStorage.getItem('registro1367-finais')) || []).includes('D'); } catch (e) { return false; } };
 const capLiberado = c => (E.META && E.META.caps && E.META.caps[c.id]) || (c.secreto ? finalD() : DONE.has(c.fase)) || (c.id === 'casa');
 E.buildFases = () => buildFases();
+E.nomeFase = id => NOMES[id] || id;
 function buildFases() {
   const M = E.META || { coins: {}, coinTot: {}, ovos: {}, ovoLvl: {} };
   $('faseList').innerHTML = CAPS.map((c, i) => {
@@ -794,6 +808,7 @@ function irPara(novos) {
 }
 function voltarMenu() {
   try { document.exitPointerLock && document.exitPointerLock(); } catch (e) {}
+  E.sr && E.sr.sair();
   state.started = false; state.paused = false; state.ended = false; state.noteOpen = false; state.painting = false;
   state.dead = false; state.trans = null; state.exerc = null; state.ultimoCap = null;
   E.dlgFechar && E.dlgFechar();
@@ -832,10 +847,11 @@ $('codigoForm').addEventListener('submit', e => {
 $('faseList').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) irPara({ cap: b.dataset.c, repetir: 1 }); });
 function fimRepeticao() {
   if (state.ended) return;
+  E.sr.fimCapitulo();
   state.ended = true; document.exitPointerLock && document.exitPointerLock();
   if (AC && L.bus) L.bus.gain.setTargetAtTime(0, AC.currentTime + .3, .3);
   const e = $('end');
-  e.innerHTML = `<h1>■ FASE CONCLUÍDA</h1><p>${NOMES[L.id]}</p><p class="go">[ clique para voltar ao menu ]</p>`;
+  e.innerHTML = `<h1>■ FASE CONCLUÍDA</h1><p>${NOMES[L.id]}</p><p>Tempo: ${fmtT(state.flags.t || 0)}</p><p class="go">[ clique para voltar ao menu ]</p>`;
   e.classList.remove('hidden'); e.onclick = () => { irPara({}); };
 }
 
@@ -964,7 +980,9 @@ async function begin(cont) {
   startAmb();
   $('loading').classList.add('hidden');
   if (!E.META.corpo && E.criarPersonagem && !REPLAY) await E.criarPersonagem();
+  if (cont && SAVE0 && !(SAVE0.flags || {}).t) state.flags.semRecorde = true;
   state.started = true; if (!IS_TOUCH) lock();
+  E.sr.sair(); E.sr.entrou(L.id, !(cont && SAVE0 && SAVE0.pos));
   E.save(cont && SAVE0 && SAVE0.pos ? { pos: SAVE0.pos } : {});
   L.enter && L.enter();
   capituloEntra();
@@ -1140,9 +1158,11 @@ function load(id) {
     const y = o.getWorldPosition(new THREE.Vector3()).y - (L.ground ? L.ground(o.position.x, o.position.z) : 0);
     if (up.y < .95 || y > .4 || y < -.05) return;
     const lvl = 1 + Math.round(y * 50);
-    o.material = o.material.clone(); o.material.polygonOffset = true; o.material.polygonOffsetFactor = -lvl; o.material.polygonOffsetUnits = -lvl * 4;
+    const orig = o.material; o.material = orig.clone(); o.material.onBeforeCompile = orig.onBeforeCompile; o.material.customProgramCacheKey = orig.customProgramCacheKey; o.material.polygonOffset = true; o.material.polygonOffsetFactor = -lvl; o.material.polygonOffsetUnits = -lvl * 4;
   });
   camera.updateProjectionMatrix();
+  E.grafico && E.grafico.fase(L);
+  if (state.started && E.sr) E.sr.entrou(L.id, !resumePos);
   player.pos.set(L.spawn.x, 0, L.spawn.z); player.yaw = L.spawn.yaw || 0; player.pitch = L.spawn.pitch || 0;
   if (resumePos) { player.pos.set(resumePos.x, 0, resumePos.z); player.yaw = resumePos.yaw || 0; resumePos = null; }
   player.camY = E.ground(player.pos.x, player.pos.z) + L.eye;
@@ -1220,7 +1240,10 @@ function update(dt) {
 }
 function frame(now) {
   if (!L) { last = now; requestAnimationFrame(frame); return; }   // primeira fase ainda esperando a imagem do Passarex
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const real = Math.min(1, Math.max(0, (now - last) / 1000));
+  const dt = Math.min(.05, real); last = now;
+  E.sr && E.sr.tick(real);
+  E.grafico && E.grafico.tick(player.pos);
   postU.time.value = now / 1000;
   updateTouchUI();
   if (state.started && !state.paused && !state.ended) update(dt);
@@ -1235,6 +1258,10 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+E.render = { renderer, scene, camera, rt, postScene, postCam, postU };
+instalarDesafio(E, { state, OPT, nomes: NOMES, repetindo: () => REPLAY });
+instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque: IS_TOUCH });
+instalarFoto(E, { state, player, nomes: NOMES });
 instalarExtras(E);
 instalarUI(E, { state, OPT, temSave: () => !!SAVE0, pausar: () => { state.paused = true; document.exitPointerLock && document.exitPointerLock(); $('pause').classList.remove('hidden'); } });
 if (CAP0) { if (CAP0.Q) state.flags.centro = JSON.parse(JSON.stringify(CAP0.Q)); if (CAP0.flags) Object.assign(state.flags, CAP0.flags); if (!state.flags.rota) state.flags.rota = 'noite'; }

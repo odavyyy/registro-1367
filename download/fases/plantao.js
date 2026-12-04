@@ -281,17 +281,18 @@ export function abrirPlantao(E, fim) {
 
   /* ---------------- noite ---------------- */
   function chega(bot, nome, lado, dt) {   // quem está na porta: fechou, desiste; não fechou a tempo, entra
-    bot.porta += dt;
+    bot.porta += dt * E.dif().ia;
     if (G.porta[lado]) { bot.fecha = (bot.fecha || 0) + dt; if (bot.fecha > 1.6) { bot.i = 0; bot.porta = bot.fecha = 0; bot.cd = 9 + Math.random() * 6; E.noiseHit(.3, .25, 250); diz(nome === 'acerolito' ? 'ACEROLITO: Que isso?' : '(Passos indo embora.)', 2); } }
     else if (bot.porta > 7) pega(nome);
   }
-  function anda(bot, dt, base) { bot.cd -= dt * (1 + G.t / (HORA * 12)); if (bot.cd > 0) return false; bot.cd = base * (.8 + Math.random() * .5); bot.i++; E.noiseHit(.12, .05, 1800, null, 'highpass'); if (G.cams) estatica(.18); return true; }
+  function anda(bot, dt, base) { bot.cd -= dt * E.dif().ia * (1 + G.t / (HORA * 12)); if (bot.cd > 0) return false; bot.cd = base * (.8 + Math.random() * .5); bot.i++; E.noiseHit(.12, .05, 1800, null, 'highpass'); if (G.cams) estatica(.18); return true; }
   function noite(dt) {
     G.t += dt;
+    const Df = E.dif(), di = dt * Df.ia;
     if (G.t >= HORA * 6) return vence();
     const olhando = G.cams && G.quebrada !== G.cam ? G.cam : -1;
     // bateria: base pequena e cada sistema ligado soma
-    if (G.bat > 0) { G.bat -= dt * (.16 + (G.porta.L ? .42 : 0) + (G.porta.R ? .42 : 0) + (G.duto ? .3 : 0) + (G.luz.L || G.luz.R ? .35 : 0) + (G.cams ? .2 : 0) + (G.vent ? .07 : 0));
+    if (G.bat > 0) { G.bat -= dt * Df.dreno * (.16 + (G.porta.L ? .42 : 0) + (G.porta.R ? .42 : 0) + (G.duto ? .3 : 0) + (G.luz.L || G.luz.R ? .35 : 0) + (G.cams ? .2 : 0) + (G.vent ? .07 : 0));
       if (G.bat <= 0) { G.bat = 0; G.porta.L = G.porta.R = G.duto = G.cams = G.vent = false; G.luz.L = G.luz.R = false; sync(); E.tone(200, 1.2, .1, 'sawtooth', null, 0, 0, 30); diz('SEM BATERIA. Reze pelas 6h.', 6); } }
     else { G.semBat += dt; if (G.semBat > 9 + Math.random() * 40) return pega('passarex'); }
     G.som = Math.max(0, G.som - dt);
@@ -300,19 +301,19 @@ export function abrirPlantao(E, fim) {
     // Douradex: a luz manda ele embora
     const D = G.dou; if (D.i >= D.rota.length) { if (G.luz.R && !G.porta.R) { D.banho += dt; if (D.banho > 1.4) { D.i = 0; D.porta = D.banho = 0; D.cd = 12; diz('DOURADEX: Minha vista! Confia não!', 2); } } else chega(D, 'douradex', 'R', dt); } else anda(D, dt, 8.5);
     // RataBrumga: duto
-    const T = G.rat; if (T.i >= T.rota.length) { T.porta += dt; if (G.duto) { if (T.porta > 1) { T.i = 0; T.porta = 0; T.cd = 15 + Math.random() * 8; E.noiseHit(.3, .3, 1200); diz('(Um guincho se afasta pelo duto.)', 2); } } else if (T.porta > 6) pega('ratabrumga'); if (Math.random() < dt * 3) E.noiseHit(.05, .08, 2600, null, 'highpass'); } else anda(T, dt, 9);
+    const T = G.rat; if (T.i >= T.rota.length) { T.porta += di; if (G.duto) { if (T.porta > 1) { T.i = 0; T.porta = 0; T.cd = 15 + Math.random() * 8; E.noiseHit(.3, .3, 1200); diz('(Um guincho se afasta pelo duto.)', 2); } } else if (T.porta > 6) pega('ratabrumga'); if (Math.random() < dt * 3) E.noiseHit(.05, .08, 2600, null, 'highpass'); } else anda(T, dt, 9);
     // El Rosengo: se anima quando ninguém olha
     const O = G.ros;
-    if (O.corre > 0) { O.corre += dt; if (G.porta.L && O.corre > 2.2) { O.corre = 0; O.fase = 0; G.bat -= 2; [0, .25, .5].forEach(d => E.tone(80, .12, .15, 'square', null, d)); diz('EL ROSENGO! (bateu na porta e voltou)', 2.5); } else if (O.corre > 4.5) pega('rosengo'); }
-    else { O.anima = Math.max(0, O.anima + (olhando === DEP ? -dt * 4 : dt)); if (O.anima > 11 && G.t > 8) { O.anima = 0; O.fase++; if (O.fase >= 3) { O.corre = .01; diz('(Alguém saiu correndo do depósito!)', 2); } } }
+    if (O.corre > 0) { O.corre += di; if (G.porta.L && O.corre > 2.2) { O.corre = 0; O.fase = 0; G.bat -= 2; [0, .25, .5].forEach(d => E.tone(80, .12, .15, 'square', null, d)); diz('EL ROSENGO! (bateu na porta e voltou)', 2.5); } else if (O.corre > 4.5) pega('rosengo'); }
+    else { O.anima = Math.max(0, O.anima + (olhando === DEP ? -dt * 4 : di)); if (O.anima > 11 && G.t > 8) { O.anima = 0; O.fase++; if (O.fase >= 3) { O.corre = .01; diz('(Alguém saiu correndo do depósito!)', 2); } } }
     // Bibilulu
     const B = G.bib;
-    if (B.vida > 0) { B.vida += dt; G.bat -= dt * .35; if (B.vida > 9) pega('bibilulu'); }
-    else { B.cd -= dt; if (B.cam < 0 && B.cd <= 0) { B.cam = [PORT, CALC, MATA, COZ][(Math.random() * 4) | 0]; B.sala = 0; } if (B.cam >= 0) { B.sala += dt; if (olhando === B.cam || B.sala > 9) { B.vida = .01; B.cam = -1; B.x = (Math.random() - .5) * 2.4; estatica(.7); diz('Uma bolha saiu da câmera pro escritório!', 3); } } }
+    if (B.vida > 0) { B.vida += di; G.bat -= dt * .35; if (B.vida > 9) pega('bibilulu'); }
+    else { B.cd -= di; if (B.cam < 0 && B.cd <= 0) { B.cam = [PORT, CALC, MATA, COZ][(Math.random() * 4) | 0]; B.sala = 0; } if (B.cam >= 0) { B.sala += dt; if (olhando === B.cam || B.sala > 9) { B.vida = .01; B.cam = -1; B.x = (Math.random() - .5) * 2.4; estatica(.7); diz('Uma bolha saiu da câmera pro escritório!', 3); } } }
     // Passarex
     const P = G.pas;
-    if (P.janela > 0) { P.janela += dt; const quieto = !G.cams && !G.luz.L && !G.luz.R; P.quieto = quieto ? P.quieto + dt : 0; if (P.quieto > 3) { P.janela = 0; P.fase = 0; P.cd = 17; diz('(O fiu fiu foi se afastando...)', 3); } else if (P.janela > 6.5) pega('passarex'); }
-    else if (G.t > 2 * HORA) { P.cd -= dt; if (olhando === PORT && P.fase === 1 || olhando === COZ && P.fase === 2) { P.olhado += dt; if (P.olhado > 2.2) { P.cd -= dt * 3; if (Math.random() < dt * 6) estatica(.1); } } else P.olhado = 0; if (P.cd <= 0) { P.fase++; P.cd = 9; if (P.fase >= 3) { P.janela = .01; P.quieto = 0; E.whistle && E.whistle(.16); diz('fiu fiu.', 2.5); } } }
+    if (P.janela > 0) { P.janela += di; const quieto = !G.cams && !G.luz.L && !G.luz.R; P.quieto = quieto ? P.quieto + dt : 0; if (P.quieto > 3) { P.janela = 0; P.fase = 0; P.cd = 17; diz('(O fiu fiu foi se afastando...)', 3); } else if (P.janela > 6.5) pega('passarex'); }
+    else if (G.t > 2 * HORA) { P.cd -= di; if (olhando === PORT && P.fase === 1 || olhando === COZ && P.fase === 2) { P.olhado += dt; if (P.olhado > 2.2) { P.cd -= dt * 3; if (Math.random() < dt * 6) estatica(.1); } } else P.olhado = 0; if (P.cd <= 0) { P.fase++; P.cd = 9; if (P.fase >= 3) { P.janela = .01; P.quieto = 0; E.whistle && E.whistle(.16); diz('fiu fiu.', 2.5); } } }
     // eventos aleatórios
     G.evento -= dt;
     if (G.evento <= 0) { G.evento = 13 + Math.random() * 9; const r = (Math.random() * 5) | 0;

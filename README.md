@@ -12,9 +12,15 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 > 🚧 **O jogo está em ALFA** e recebe atualização quase todo dia. Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** que a gente corrige o mais rápido possível.
 >
-> 📼 A mais nova: a **v2.12.1** refez o menu. Antes dela veio o **Plantão no Clubex em 3D**, o novo criador de personagem, os créditos e o especial de Natal. Veja a lista em [Atualizações](#atualizações).
+> 📼 A mais nova: a **v2.13** trouxe **modo speedrun**, dificuldades, **modo foto** e gráficos mais realistas. Veja a lista em [Atualizações](#atualizações).
 
 ## Atualizações
+
+### v2.13 · Speedrun, modo foto e gráficos (04/12/2026)
+- **Modo speedrun**: Cronômetro na tela, melhor tempo por capítulo e recordes do jogo inteiro.
+- **Dificuldades**: Ao zerar: Fácil demais, Normal, Difícil e Pesadelo.
+- **Modo foto**: Tecla **O** ou pela pausa: câmera solta, molduras (fita VHS, TV de tubo, Polaroid), filtros, formatos pro Instagram e salvar a imagem.
+- **Gráficos realistas**: Mais resolução, sombras, textura nas superfícies e luzes com brilho. O visual antigo continua em Opções › Fita PS1.
 
 ### v2.12.1 · Menu refeito (03/12/2026)
 - **Uma tela só**: Botões e abas à esquerda, conteúdo à direita. Opções, capítulos, controles e créditos abrem ali mesmo.

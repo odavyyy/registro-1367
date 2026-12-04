@@ -1,5 +1,6 @@
 // Menu novo: uma tela só. À esquerda os botões grandes e as abas; à direita o conteúdo.
 // Nada de entrar e sair de telas: opções, capítulos, controles e créditos abrem ali mesmo.
+import { DIFS, fmt } from './desafio.js';
 const $ = id => document.getElementById(id);
 const PREF = 'registro1367-telacheia';
 
@@ -67,7 +68,7 @@ export function instalarMenu(E, api) {
 
   const el = (tag, cls, html) => { const d = document.createElement(tag); if (cls) d.className = cls; if (html !== undefined) d.innerHTML = html; return d; };
   const conteudo = el('div', 'conteudo');
-  const pg = {}; for (const k of ['inicio', 'capitulos', 'opcoes', 'controles', 'mais', 'creditos']) { pg[k] = el('div', 'pg'); pg[k].hidden = true; conteudo.appendChild(pg[k]); }
+  const pg = {}; for (const k of ['inicio', 'capitulos', 'desafios', 'opcoes', 'controles', 'mais', 'creditos']) { pg[k] = el('div', 'pg'); pg[k].hidden = true; conteudo.appendChild(pg[k]); }
 
   /* ---------- início ---------- */
   pg.inicio.innerHTML = `<h2>Bem-vindo à fita</h2><p>Escolha <b style="color:#ffd94a;font-weight:400">CONTINUAR</b> ou <b style="color:#ffd94a;font-weight:400">NOVO JOGO</b> ao lado. O jogo salva sozinho.</p>
@@ -88,6 +89,7 @@ export function instalarMenu(E, api) {
       ${escolha('cheia', 'Tela cheia', [[1, 'LIGADA'], [0, 'DESLIGADA']], cheia() ? 1 : 0, E.isTouch ? 'Fica ligada até você desligar aqui.' : 'Tecla G. Se o Esc tirar, CONTINUAR volta sozinho.')}
       ${escolha('cam', 'Câmera', [[0, '1ª PESSOA'], [1, 'POR TRÁS'], [2, 'DE FRENTE']], (OPT.cam | 0) % 3)}
       ${passo('sens', 'Sensibilidade da câmera', .4, 2, .2, OPT.sens.toFixed(1) + 'x')}
+      ${escolha('grafico', 'Gráficos', [['real', 'REALISTA'], ['fita', 'FITA PS1']], OPT.grafico === 'fita' ? 'fita' : 'real', 'Se travar, use FITA PS1.')}
       <h3>Som</h3>
       ${passo('vol', 'Volume geral', 0, 1, .1, pct(OPT.vol))}
       ${passo('music', 'Música', 0, 1, .1, pct(OPT.music))}
@@ -102,6 +104,7 @@ export function instalarMenu(E, api) {
     const { k, d, e: campo, v, a } = b.dataset;
     if (k) { const [min, max] = LIMITES[k]; OPT[k] = Math.round(Math.max(min, Math.min(max, OPT[k] + +d)) * 100) / 100; E.salvarOpt(); }
     if (campo === 'cheia') { if ((v === '1') !== cheia()) E.telaCheia(); setTimeout(opcoes, 350); return; }
+    if (campo === 'grafico') { OPT.grafico = v; E.salvarOpt(); E.grafico.aplica(); }
     if (campo === 'cam') { OPT.cam = +v; OPT.third = OPT.cam > 0; E.salvarOpt(); }
     if (campo === 'menuMusic' || campo === 'subs') { OPT[campo] = v === '1'; E.salvarOpt(); }
     if (campo === 'lang') { if (window.I18N && v !== I18N.lang) I18N.set(v); return; }
@@ -116,9 +119,27 @@ export function instalarMenu(E, api) {
   });
   for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { if (!pg.opcoes.hidden) opcoes(); });
 
+  /* ---------- desafios: speedrun, dificuldade e recordes ---------- */
+  function desafios() {
+    const livre = !!(E.META && E.META.zerou), rec = E.sr.rec(), atualD = E.difId();
+    const nomes = E.CAPS ? Object.fromEntries(E.CAPS.map(c => [c.fase || c.id, c.nome])) : {};
+    pg.desafios.innerHTML = `<h2>Desafios</h2><h3>Modo speedrun</h3>
+      ${escolha('speedrun', 'Cronômetro na tela', [[1, 'LIGADO'], [0, 'DESLIGADO']], OPT.speedrun ? 1 : 0, 'Não conta pausa. Recorde do jogo inteiro: comece em NOVO JOGO.')}
+      <h3>Dificuldade</h3>${livre ? '' : '<p>🔒 Zere o jogo para liberar. (Código 1367 em Capítulos também libera.)</p>'}
+      ${Object.entries(DIFS).map(([id, d]) => `<div class="linha"><span>${d.nome}<small>${d.info}</small></span><span class="escolha"><button data-dif="${id}" class="${atualD === id ? 'sel' : ''}" ${livre || id === 'normal' ? '' : 'disabled style="opacity:.4"'}>${atualD === id ? 'EM USO' : 'ESCOLHER'}</button></span></div>`).join('')}
+      <h3>Recordes do jogo inteiro</h3>${rec.jogo.length ? rec.jogo.slice(0, 5).map((r, i) => `<p>${i + 1}º · ${fmt(r.t)} · ${(DIFS[r.dif] || DIFS.normal).nome} · ${r.data}</p>`).join('') : '<p>Nenhum ainda.</p>'}
+      <h3>Melhores tempos por capítulo</h3>${Object.keys(rec.cap).length ? Object.entries(rec.cap).map(([k, t]) => `<p>${E.nomeFase(k)}: ${fmt(t)}</p>`).join('') : '<p>Nenhum ainda.</p>'}`;
+  }
+  pg.desafios.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return; e.stopPropagation();
+    if (b.dataset.e === 'speedrun') OPT.speedrun = b.dataset.v === '1';
+    if (b.dataset.dif) OPT.dif = b.dataset.dif;
+    E.salvarOpt(); const sc = conteudo.scrollTop; desafios(); conteudo.scrollTop = sc;
+  });
+
   /* ---------- controles ---------- */
   const teclas = l => `<div class="teclas">${l.map(([t, d]) => `<kbd>${t}</kbd><span>${d}</span>`).join('')}</div>`;
-  const pc = [['W A S D', 'andar'], ['Mouse', 'olhar'], ['E', 'interagir e passar diálogo'], ['Shift', 'correr'], ['H', 'dica'], ['P', 'pausar sem sair da tela cheia'], ['G', 'tela cheia'], ['Tab', 'mochila'], ['V', 'trocar a câmera']];
+  const pc = [['W A S D', 'andar'], ['Mouse', 'olhar'], ['E', 'interagir e passar diálogo'], ['Shift', 'correr'], ['H', 'dica'], ['P', 'pausar sem sair da tela cheia'], ['O', 'modo foto'], ['G', 'tela cheia'], ['Tab', 'mochila'], ['V', 'trocar a câmera']];
   const cel = [['Esquerda', 'joystick: andar'], ['Direita', 'arrastar: olhar'], ['Mão', 'interagir'], ['Boneco', 'correr'], ['Lâmpada', 'dica'], ['❚❚', 'menu']];
   const luta = [...document.querySelectorAll('#how .cols>div')].pop();
   pg.controles.innerHTML = `<h2>Como jogar</h2><h3>${E.isTouch ? 'No celular' : 'No computador'}</h3>${teclas(E.isTouch ? cel : pc)}<h3>Na luta</h3>${luta ? [...luta.querySelectorAll('p')].map(p => `<p>${p.innerHTML}</p>`).join('') : ''}<p style="color:#a99fd0">O objetivo de cada parte aparece no canto de cima. Perdido? Peça uma dica.</p>`;
@@ -132,6 +153,8 @@ export function instalarMenu(E, api) {
   let atual = 'inicio', dono = null; const navs = [];
   function aba(k) {
     if (k === 'personagem') return E.abrirSkins();
+    if (k === 'foto') return E.modoFoto();
+    if (k === 'desafios') desafios();
     atual = k; for (const n in pg) pg[n].hidden = n !== k;
     navs.forEach(n => n.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.p === k)));
     if (k === 'opcoes') opcoes();
@@ -146,8 +169,8 @@ export function instalarMenu(E, api) {
   }
   $('pCont').textContent = '▶ CONTINUAR'; $('pMenu').textContent = 'SALVAR E SAIR PRO MENU';
   const hubs = {
-    menu: monta('menu', 'REGISTRO 1367<small>Arquivo Passarex</small>', ['mCont', 'mNew'], [['inicio', 'Início'], ['capitulos', 'Capítulos'], ['personagem', 'Personagem'], ['opcoes', 'Opções'], ['controles', 'Como jogar'], ['mais', 'Mais'], ['creditos', 'Créditos']]),
-    pause: monta('pause', `PAUSADO<small>${E.isTouch ? 'o jogo está parado' : 'P volta pro jogo'}</small>`, ['pCont'], [['opcoes', 'Opções'], ['controles', 'Como jogar'], ['personagem', 'Personagem'], ['mais', 'Mais']], ['pMenu']),
+    menu: monta('menu', 'REGISTRO 1367<small>Arquivo Passarex</small>', ['mCont', 'mNew'], [['inicio', 'Início'], ['capitulos', 'Capítulos'], ['desafios', 'Desafios'], ['personagem', 'Personagem'], ['opcoes', 'Opções'], ['controles', 'Como jogar'], ['mais', 'Mais'], ['creditos', 'Créditos']]),
+    pause: monta('pause', `PAUSADO<small>${E.isTouch ? 'o jogo está parado' : 'P volta pro jogo'}</small>`, ['pCont'], [['opcoes', 'Opções'], ['foto', '📷 Modo foto'], ['desafios', 'Desafios'], ['controles', 'Como jogar'], ['personagem', 'Personagem'], ['mais', 'Mais']], ['pMenu']),
   };
   let pausouEm = 0;
   function olha() {

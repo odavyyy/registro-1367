@@ -95,11 +95,11 @@ export function lutar(E, opts = {}) {
 
     const R = RATA ? criaRata({ E, W, H, GY, g, P: () => P, B: () => B, add: f => foes.push(f), fx: f => fx.push(f), say: (t, d) => say(t, d), hurt: () => hurt(), tremer: v => { wob = v; } }) : null;
     function reset() {
-      const easy = Math.min(3, tries);
-      P = { x: 70, y: GY, vx: 0, vy: 0, ground: true, face: 1, hp: (COL ? 7 : 6) + (easy > 0 ? 1 : 0) + (easy > 2 ? 1 : 0), inv: 0, dash: 0, dashCd: 0, fireT: 0, gun: 0, jumps: 0, cards: 0, jumpT: 0, super: 0 };
+      const D = E.dif(), easy = E.difId() === 'pesadelo' ? 0 : Math.min(3, tries);
+      P = { x: 70, y: GY, vx: 0, vy: 0, ground: true, face: 1, hp: (COL ? 7 : 6) + (easy > 0 ? 1 : 0) + (easy > 2 ? 1 : 0) + D.vida, inv: 0, dash: 0, dashCd: 0, fireT: 0, gun: 0, jumps: 0, cards: 0, jumpT: 0, super: 0 };
       B = { x: 380, y: GY, hp: (COL ? 230 : 280) * (1 - easy * .15), max: 0, cd: 2.6, atk: null, t: 0, flash: 0, ph: 1, lean: 0, neck: 0, spin: 0, puff: 0, dir: -1, atras: 0, last2: null };   // dir: pra onde ele olha (-1 = esquerda)
       if (RATA) { B.hp = 195 * (1 - easy * .15); R.reset(B); }
-      B.max = B.hp;
+      B.hp *= D.chefe; B.max = B.hp;
       shots = []; foes = []; fx = []; items = [];
       barris = COL ? [{ x: 150, hp: 3, resp: 0 }, { x: 292, hp: 3, resp: 0 }] : [];   // Colombo: barris na areia (dá pra subir e se esconder)
       Object.assign(B, { tonto: 0, mareT: 0, mare: 0, luneta: 0 });
