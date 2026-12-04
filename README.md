@@ -12,9 +12,27 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 > 🚧 **O jogo está em ALFA** e recebe atualização quase todo dia. Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** que a gente corrige o mais rápido possível.
 >
-> 📼 A mais nova: a **v2.10** trouxe **três fases novas**, a floresta refeita com **dragões**, vozes, música nova e tela **16:9**. Veja a lista em [Atualizações](#atualizações).
+> 📼 A mais nova: a **v2.12.1** refez o menu. Antes dela veio o **Plantão no Clubex em 3D**, o novo criador de personagem, os créditos e o especial de Natal. Veja a lista em [Atualizações](#atualizações).
 
 ## Atualizações
+
+### v2.12.1 · Menu refeito (03/12/2026)
+- **Uma tela só**: Botões e abas à esquerda, conteúdo à direita. Opções, capítulos, controles e créditos abrem ali mesmo.
+- **Pausa**: A tecla **P** pausa e volta ao jogo sem sair da tela cheia.
+- **Tela cheia**: Se o Esc tirar a tela cheia, o **Continuar** devolve.
+- **Opções**: Mudam na hora, com botões Ligada/Desligada e − / +.
+
+### v2.12 · Plantão em 3D, novo criador e créditos (03/12/2026)
+- **Plantão no Clubex**: Agora em 3D: uma noite rápida, 8 câmeras e seis visitantes, cada um com um jeito próprio e um susto próprio. Tem eventos aleatórios.
+- **Criador de personagem**: Boneco 3D que gira, novas roupas e acessórios, itens por desafios e segredos.
+- **Celular**: Ícones próprios em pixel art; dá pra arrastar, redimensionar e salvar os botões.
+- **Créditos**: Rolagem depois da porta final, com música e o elenco aprontando. Também no menu e no site.
+- **Corrigido**: Voltar ao menu e trocar de capítulo não recarregam mais a página.
+
+### v2.11 · Especial de Natal (03/12/2026)
+- **Fases decoradas**: Árvores, presentes, bonecos de neve, luzes, gorros e neve.
+- **Presépio**: Montado na catedral.
+- **Site**: Também entrou no clima de Natal.
 
 ### v2.10 · Dragões e lugares de sonho (28/11/2026)
 - **Três fases novas**: Depois das salas amarelas, a porta do arco-íris leva a **A vila do sol que dorme**, **A estrada das estrelas** e **O reino adormecido**: dez lugares pra andar e explorar, no clima dark fantasy.
