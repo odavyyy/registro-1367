@@ -494,10 +494,11 @@ export function instalarNet(E, { state, player, OPT }) {
     #cxHud{left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 0 4px #000,0 0 2px #000;font-size:clamp(20px,3.6vmin,32px);z-index:34}
     #cxHud .l{font-size:.7em;line-height:1.05;color:#ffe9a8;margin-top:2px;white-space:pre-line}
     #cxFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:70;transition:opacity .5s}
-    #cxJump,#cxAct{position:fixed;z-index:35;width:78px;height:78px;border-radius:50%;font-size:30px;background:rgba(18,14,34,.55);border:3px solid rgba(255,217,74,.7);color:#fff;display:none;touch-action:none}
-    body.touch.cxJogo #cxJump,body.touch.cxJogo #cxAct{display:block}
-    @media (pointer:coarse){body.cxJogo #cxJump,body.cxJogo #cxAct{display:block}}
-    #cxJump{right:calc(26px + env(safe-area-inset-right));bottom:128px}#cxAct{right:calc(116px + env(safe-area-inset-right));bottom:26px}
+    #cxJump,#cxAct{position:fixed;z-index:35;width:72px;height:72px;border-radius:14px;font-size:30px;display:none;align-items:center;justify-content:center;padding:0;background:rgba(14,11,26,.62);border:2px solid rgba(255,233,168,.55);box-shadow:0 3px 0 rgba(0,0,0,.5);color:#ece6cf;touch-action:none}
+    #cxJump:active,#cxAct:active{background:rgba(255,217,74,.45)}
+    body.touch.cxJogo #cxJump,body.touch.cxJogo #cxAct{display:flex}
+    @media (pointer:coarse){body.cxJogo #cxJump,body.cxJogo #cxAct{display:flex}}
+    #cxJump{right:calc(200px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}#cxAct{right:calc(200px + env(safe-area-inset-right));bottom:calc(104px + env(safe-area-inset-bottom))}
     `; document.head.appendChild(css);
     const mk = (tag, id, cls, html, pai = document.body) => { const d = document.createElement(tag); if (id) d.id = id; d.className = cls || ''; if (html) d.innerHTML = html; pai.appendChild(d); return d; };
     ui.chat = mk('div', 'cxChat', 'cxUI', '<div class="tools"><button type="button" data-t="emotes">😀 Emotes</button><button type="button" data-t="oi">🤝 Oi</button><button type="button" data-t="sala">👥 Sala</button><button type="button" data-t="mural">🎪 Mural</button><button type="button" data-t="x">✕</button></div><div class="log"></div><div class="fast"></div><form autocomplete="off"><input maxlength="120" placeholder="mensagem... (Enter envia, Esc fecha)"></form>');
