@@ -4,9 +4,7 @@ import { decorar as decorarNatal } from './natal.js';
 import * as casa from './fases/casa.js';
 import * as colinas from './fases/colinas.js';
 import * as amarelas from './fases/amarelas.js';
-import * as vilasol from './fases/vilasol.js';
-import * as estrelas from './fases/estrelas.js';
-import * as reino from './fases/reino.js';
+import * as sonho from './fases/sonho.js';
 import * as brinquedo from './fases/brinquedo.js';
 import * as avenida from './fases/avenida.js';
 import * as navio from './fases/navio.js';
@@ -26,7 +24,7 @@ import { instalarGrafico, detalhe } from './grafico.js';
 import { instalar as instalarExtras } from './extras.js';
 import { instalarUI, img as pxImg } from './ui.js';
 
-const FASES = { casa, colinas, amarelas, vilasol, estrelas, reino, brinquedo, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha, clubex };
+const FASES = { casa, colinas, amarelas, sonho, brinquedo, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
 const $ = id => document.getElementById(id);
 const RW = 426, RH = 240;   // 16:9 (era 4:3, 320x240, até a v2.9.1)
 const params = new URLSearchParams(location.search);
@@ -375,7 +373,7 @@ function duckMusic() {   // abaixa a música enquanto uma voz fala
 }
 E.setMusic = setMusic; E.MUS = MUS; E.loadSfx = loadSfx;
 // a trilha toca em loop o jogo inteiro; a floresta e os lugares do sonho têm a música dark fantasy deles
-const MUSICA_FASE = { floresta: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['adormecido', .32] };
+const MUSICA_FASE = { floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
 function levelMusic() {
   if (RADIO_ON) return;
   const [nome, vol] = (L && MUSICA_FASE[L.id]) || ['trilha', .22];
@@ -728,7 +726,7 @@ E.promo = `<div class="promo big">
 
 /* ============ save (fica no navegador de quem joga) ============ */
 const SAVE_KEY = 'registro1367-save';
-const NOMES = { ilha: 'a ilha dos Passarex', casa: 'a sala de casa', colinas: 'as colinas', amarelas: 'as salas amarelas', vilasol: 'a vila do sol que dorme', estrelas: 'a estrada das estrelas', reino: 'o reino adormecido', brinquedo: 'a sala de brincar', avenida: 'a avenida de Naviraí', navio: 'o navio de 1491', salabranca: 'a sala branca', centro: 'o centro de Naviraí', floresta: 'a floresta de cogumelos', matagale: 'Matagalé', arvore: 'a árvore do Passarex', portoes: 'os Portões do Clubex' };
+const NOMES = { ilha: 'a ilha dos Passarex', casa: 'a sala de casa', colinas: 'as colinas', amarelas: 'as salas amarelas', sonho: 'a vila do sol que dorme', vilasol: 'a vila do sol que dorme', estrelas: 'a estrada das estrelas', reino: 'o reino adormecido', brinquedo: 'a sala de brincar', avenida: 'a avenida de Naviraí', navio: 'o navio de 1491', salabranca: 'a sala branca', centro: 'o centro de Naviraí', floresta: 'a floresta de cogumelos', matagale: 'Matagalé', arvore: 'a árvore do Passarex', portoes: 'os Portões do Clubex' };
 function readSave() {
   try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && FASES[s.fase] ? s : null; } catch (e) { return null; }
 }
@@ -748,24 +746,22 @@ let SAVE0 = params.get('fase') || params.get('cap') ? null : readSave();
 
 /* ============ fases terminadas (dá pra repetir pelo menu) ============ */
 let REPLAY = params.has('repetir');
-const FASE_ORDER = ['casa', 'colinas', 'amarelas', 'vilasol', 'estrelas', 'reino', 'brinquedo', 'navio', 'salabranca', 'avenida', 'centro', 'floresta', 'matagale', 'arvore'];
+const FASE_ORDER = ['casa', 'colinas', 'amarelas', 'sonho', 'brinquedo', 'navio', 'salabranca', 'avenida', 'centro', 'floresta', 'matagale', 'arvore'];
 const DONE_KEY = 'registro1367-fases';
 const DONE = new Set((() => { try { return JSON.parse(localStorage.getItem(DONE_KEY)) || []; } catch (e) { return []; } })());
 function markDone(id) {
   if (REPLAY || !FASE_ORDER.includes(id) || DONE.has(id)) return;
   DONE.add(id); try { localStorage.setItem(DONE_KEY, JSON.stringify([...DONE])); } catch (e) {}
 }
-if (SAVE0) FASE_ORDER.slice(0, Math.max(0, FASE_ORDER.indexOf(SAVE0.fase))).forEach(markDone);   // quem já tinha save não perde nada
-if (DONE.has('brinquedo')) for (const id of ['vilasol', 'estrelas', 'reino']) { DONE.add(id); try { localStorage.setItem(DONE_KEY, JSON.stringify([...DONE])); } catch (e) {} }   // fases novas: já liberadas pra quem tinha passado dali
+if (SAVE0) FASE_ORDER.slice(0, Math.max(0, FASE_ORDER.indexOf(['vilasol', 'estrelas', 'reino'].includes(SAVE0.fase) ? 'sonho' : SAVE0.fase))).forEach(markDone);   // quem já tinha save não perde nada
+if (DONE.has('brinquedo') || DONE.has('reino') || DONE.has('vilasol')) for (const id of ['sonho']) { DONE.add(id); try { localStorage.setItem(DONE_KEY, JSON.stringify([...DONE])); } catch (e) {} }   // fases novas: já liberadas pra quem tinha passado dali
 /* ============ capítulos: dá pra voltar em qualquer um que você já alcançou (pra pegar o que faltou) ============ */
 const ACHOU = { st: 1, found: { praca: 1, pobreza: 1, if: 1 } };
 const CAPS = [
   { id: 'casa', nome: 'A fita', fase: 'casa' },
   { id: 'colinas', nome: 'As colinas', fase: 'colinas' },
   { id: 'amarelas', nome: 'As salas amarelas', fase: 'amarelas' },
-  { id: 'vilasol', nome: 'A vila do sol que dorme', fase: 'vilasol' },
-  { id: 'estrelas', nome: 'A estrada das estrelas', fase: 'estrelas' },
-  { id: 'reino', nome: 'O reino adormecido', fase: 'reino' },
+  { id: 'sonho', nome: 'Os lugares que a fita sonha', fase: 'sonho' },
   { id: 'brinquedo', nome: 'A sala de brincar', fase: 'brinquedo' },
   { id: 'navio', nome: 'Registro 1491', fase: 'navio' },
   { id: 'salabranca', nome: 'A sala branca', fase: 'salabranca' },
@@ -783,7 +779,7 @@ E.CAPS = CAPS;
 let CAP0 = CAPS.find(c => c.id === params.get('cap')) || null;
 E.marcaCap = id => { if (REPLAY || !E.META) return; E.META.caps = E.META.caps || {}; if (!E.META.caps[id]) { E.META.caps[id] = 1; E.salvarMeta(); } };
 const finalD = () => { try { return (JSON.parse(localStorage.getItem('registro1367-finais')) || []).includes('D'); } catch (e) { return false; } };
-const capLiberado = c => (E.META && E.META.caps && E.META.caps[c.id]) || (c.secreto ? finalD() : DONE.has(c.fase)) || (c.id === 'casa');
+const capLiberado = c => (E.META && E.META.caps && E.META.caps[c.id]) || (c.secreto ? finalD() : DONE.has(c.fase)) || (c.id === 'casa') || (c.id === 'sonho' && ['vilasol', 'estrelas', 'reino'].some(k => E.META && E.META.caps && E.META.caps[k]));
 E.buildFases = () => buildFases();
 E.nomeFase = id => NOMES[id] || id;
 function buildFases() {
@@ -993,7 +989,7 @@ async function begin(cont) {
   if (!IS_TOUCH) lock();
   if (cont && SAVE0) {
     state.noticed = SAVE0.noticed || 0; state.clues = SAVE0.clues || {}; state.penas = SAVE0.penas || 0; state.flags = SAVE0.flags || {};
-    resumePos = SAVE0.pos; load(SAVE0.fase);
+    resumePos = ['vilasol', 'estrelas', 'reino'].includes(SAVE0.fase) ? null : SAVE0.pos; load(SAVE0.fase);   // save antigo de um sonho começa o sonho novo do início
   } else if (SAVE0) { E.clearSave(); load(L.id); }
   await Promise.race([Promise.all([loadVoices(), loadSfx(['fiufiu', 'jumpscare']), window.PX_PRONTO]), new Promise(r => setTimeout(r, 8000))]);
   setMusic(null);
@@ -1121,9 +1117,7 @@ const HIST = {
   casa: [12, 'O Arquivo Passarex guarda fitas de quem viu o pássaro. Esta é a de número mil trezentos e sessenta e sete.'],
   colinas: [6, 'Quem assiste a fita entra nela. Os relatos de Naviraí falam de um pássaro com rosto de gente, que só assobia.'],
   amarelas: [6, 'Sessenta e sete relatos. Todos falam de corredores amarelos, de um zumbido e de um assobio no fim.'],
-  vilasol: [9, 'Atrás da porta do arco-íris não tinha sala nenhuma. Os relatos chamam isto de os lugares que a fita sonha.'],
-  estrelas: [10, 'Quem anda aqui não lembra de ter começado. Siga as luzes, e não discuta com quem for maior que você.'],
-  reino: [10, 'No fim do sonho tem um reino. Todo mundo aqui dorme. Não acorde ninguém.'],
+  sonho: [9, 'Atrás da porta do arco-íris não tinha sala nenhuma. Os relatos chamam isto de os lugares que a fita sonha.'],
   brinquedo: [9, 'Cada porta leva a uma lembrança. Uma delas leva até ele.'],
   navio: [12, 'Antes de Naviraí, antes de tudo: o pássaro já mostrava o caminho. O Douradex foi o primeiro a confiar nele.'],
   salabranca: [6, 'Entre um registro e outro, a fita grava esta sala. Ninguém sabe de quem é o computador.'],
@@ -1153,7 +1147,7 @@ function load(id) {
   state.prevId = L ? L.id : null;
   E.dlgFechar && E.dlgFechar();
   if (L && state.started && L.id !== id && !state.clubex) markDone(L.id);
-  if (FASES[id] && ['casa', 'colinas', 'amarelas', 'vilasol', 'estrelas', 'reino', 'brinquedo', 'navio', 'salabranca', 'avenida', 'floresta', 'matagale', 'arvore', 'portoes'].includes(id) && !(id === 'casa' && state.flags.final)) E.marcaCap && E.marcaCap(id);
+  if (FASES[id] && ['casa', 'colinas', 'amarelas', 'sonho', 'brinquedo', 'navio', 'salabranca', 'avenida', 'floresta', 'matagale', 'arvore', 'portoes'].includes(id) && !(id === 'casa' && state.flags.final)) E.marcaCap && E.marcaCap(id);
   if (L) {
     L.exit && L.exit();
     scene.remove(L.group);

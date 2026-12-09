@@ -9,6 +9,22 @@ export function build(E, L) {
   L.speed = 2.5; L.eye = 1.6; L.reach = 2.4;
   L.clock = t => Math.floor(t * 1.2) % 6 === 0 ? '??:??' : '03:67';
   const Z = kit(E, L), R = Z.R, V3 = THREE.Vector3;
+  const trechos = trechosDe(E, L, Z);
+
+  const tr = trilho(E, L, Z, trechos, 'reino');
+  L.ambience = bus => { E.loopNoise('bandpass', 3200, 6, .008, bus); E.loopNoise('lowpass', 180, 0, .04, bus); };
+  L.enter = () => L.anuncia();
+  L.update = dt => tr.passo(dt);
+  L.idle = () => tr.idle();
+  L.exit = () => Z.soltar();
+  L.hint = tr.dica;
+  L.debug = { tr };
+}
+
+
+/* os trechos, separados da fase pra a fase "sonho" poder juntar os melhores */
+export function trechosDe(E, L, Z) {
+  const { THREE } = E, R = Z.R, V3 = THREE.Vector3;
 
   /* ---------- o gigante de pedra com veias de luz: os olhos seguem você ---------- */
   function gigante(A, x, z) {
@@ -229,13 +245,5 @@ export function build(E, L) {
       },
     },
   ];
-
-  const tr = trilho(E, L, Z, trechos, 'reino');
-  L.ambience = bus => { E.loopNoise('bandpass', 3200, 6, .008, bus); E.loopNoise('lowpass', 180, 0, .04, bus); };
-  L.enter = () => L.anuncia();
-  L.update = dt => tr.passo(dt);
-  L.idle = () => tr.idle();
-  L.exit = () => Z.soltar();
-  L.hint = tr.dica;
-  L.debug = { tr };
+  return trechos;
 }

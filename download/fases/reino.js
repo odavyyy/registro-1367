@@ -9,6 +9,22 @@ export function build(E, L) {
   L.speed = 2.4; L.eye = 1.6; L.reach = 2.4;
   L.clock = t => Math.floor(t * .8) % 8 === 0 ? '--:--' : '18:67';
   const Z = kit(E, L), R = Z.R;
+  const trechos = trechosDe(E, L, Z);
+
+  const tr = trilho(E, L, Z, trechos, 'brinquedo');
+  L.ambience = bus => { E.loopNoise('lowpass', 420, 0, .045, bus); E.loopNoise('bandpass', 5200, 10, .006, bus); };
+  L.enter = () => L.anuncia();
+  L.update = dt => tr.passo(dt);
+  L.idle = () => tr.idle();
+  L.exit = () => Z.soltar();
+  L.hint = tr.dica;
+  L.debug = { tr };
+}
+
+
+/* os trechos, separados da fase pra a fase "sonho" poder juntar os melhores */
+export function trechosDe(E, L, Z) {
+  const { THREE } = E, R = Z.R;
 
   // pedra com textura de verdade (granulada, com musgo por cima)
   const pedraTex = (base, claras, musgo) => Z.tela(128, 128, g => {
@@ -279,13 +295,5 @@ export function build(E, L) {
       },
     },
   ];
-
-  const tr = trilho(E, L, Z, trechos, 'brinquedo');
-  L.ambience = bus => { E.loopNoise('lowpass', 420, 0, .045, bus); E.loopNoise('bandpass', 5200, 10, .006, bus); };
-  L.enter = () => L.anuncia();
-  L.update = dt => tr.passo(dt);
-  L.idle = () => tr.idle();
-  L.exit = () => Z.soltar();
-  L.hint = tr.dica;
-  L.debug = { tr };
+  return trechos;
 }

@@ -12,9 +12,13 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 > 🚧 **O jogo está em ALFA** e recebe atualização quase todo dia. Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** que a gente corrige o mais rápido possível.
 >
-> 🎪 A mais nova: a **v2.14** trouxe o **Clubex**, o pós-game **multiplayer** com parkour, minigames, batalha de goiabas, sinuca, emotes e chat. Veja a lista em [Atualizações](#atualizações).
+> 🌙 A mais nova: a **v2.15** juntou as 3 fases de sonho em uma só, bem mais curta. Antes, a **v2.14** trouxe o **Clubex**, o pós-game **multiplayer** com parkour, minigames, batalha de goiabas, sinuca, emotes e chat. Veja a lista em [Atualizações](#atualizações).
 
 ## Atualizações
+
+### v2.15 · O sonho encurtou (09/12/2026)
+- **Sonho em uma fase só**: depois das salas amarelas, as 3 fases de caminhada (A vila do sol que dorme, A estrada das estrelas, O reino adormecido; 11 trechos) viraram **uma fase curta** com 4 lugares misturando as estéticas: a vila do sol, a cidade do gigante, a praia da lua e o vale da lua vermelha. Menos caminhar, mesma atmosfera.
+- **Saves antigos**: quem estava em uma das 3 fases antigas recomeça o sonho novo do início; capítulos já liberados continuam liberados. A campanha depois do sonho (sala de brincar, navio, etc.) não mudou.
 
 ### v2.14 · CLUBEX, o multiplayer (09/12/2026)
 - **Clubex**: Depois de zerar (ou com o código 1367), abre o hub multiplayer. Salas pelo **código** ou **link de convite** (`?clubex=CÓDIGO`), amigos com status online/offline e convite direto (tecla **M**). Sem servidor próprio: os jogadores se ligam direto por WebRTC (PeerJS); o anfitrião da sala decide as partidas.

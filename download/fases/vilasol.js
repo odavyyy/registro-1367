@@ -9,6 +9,25 @@ export function build(E, L) {
   L.speed = 2.5; L.eye = 1.6; L.reach = 2.4;
   L.clock = t => Math.floor(t * 1.1) % 7 === 0 ? '--:--' : '06:67';
   const Z = kit(E, L), R = Z.R;
+  const trechos = trechosDe(E, L, Z);
+
+  const tr = trilho(E, L, Z, trechos, 'estrelas');
+  L.ambience = bus => { E.loopNoise('bandpass', 4600, 8, .01, bus); E.loopNoise('lowpass', 210, 0, .035, bus); };
+  L.enter = () => {
+    L.anuncia();
+    E.tutorial('sonho', 'Os lugares que a fita sonha', [['W A S D', 'joystick (esquerda)', 'andar pelo caminho'], ['Shift', 'botão correr', 'correr'], ['H', 'botão dica', 'o passarinho guia mostra o caminho'], ['E', 'botão da mão', 'olhar de perto']], 'Siga o caminho até o portal. Olhe em volta: não tem pressa.');
+  };
+  L.update = dt => tr.passo(dt);
+  L.idle = () => tr.idle();
+  L.exit = () => Z.soltar();
+  L.hint = tr.dica;
+  L.debug = { tr };
+}
+
+
+/* os trechos, separados da fase pra a fase "sonho" poder juntar os melhores */
+export function trechosDe(E, L, Z) {
+  const { THREE } = E, R = Z.R;
   const AM = '#ffd27a';
 
   /* ---------- o sol que dorme (desenho do jogo: cara redonda, bochechas, raios que giram) ---------- */
@@ -174,16 +193,5 @@ export function build(E, L) {
       },
     },
   ];
-
-  const tr = trilho(E, L, Z, trechos, 'estrelas');
-  L.ambience = bus => { E.loopNoise('bandpass', 4600, 8, .01, bus); E.loopNoise('lowpass', 210, 0, .035, bus); };
-  L.enter = () => {
-    L.anuncia();
-    E.tutorial('sonho', 'Os lugares que a fita sonha', [['W A S D', 'joystick (esquerda)', 'andar pelo caminho'], ['Shift', 'botão correr', 'correr'], ['H', 'botão dica', 'o passarinho guia mostra o caminho'], ['E', 'botão da mão', 'olhar de perto']], 'Siga o caminho até o portal. Olhe em volta: não tem pressa.');
-  };
-  L.update = dt => tr.passo(dt);
-  L.idle = () => tr.idle();
-  L.exit = () => Z.soltar();
-  L.hint = tr.dica;
-  L.debug = { tr };
+  return trechos;
 }
