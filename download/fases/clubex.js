@@ -16,8 +16,8 @@ const TIPOS = [   // goiabas da batalha
 export function build(E, L) {
   const { THREE } = E, S = E.state, NET = E.net, lam = E.lam, basic = E.basic, player = E.player;
   const me = NET.me;
-  E.scene.background = new THREE.Color(0x120a26);
-  E.scene.fog = new THREE.FogExp2(0x1a0f36, .0085);
+  E.scene.background = new THREE.Color(0xf6e2c8);
+  E.scene.fog = new THREE.FogExp2(0xfbeedc, .0042);
   E.camera.far = 260;
   L.floor = 'stone'; L.speed = 3.1; L.eye = 1.62; L.reach = 2.6; L.semAssombro = true;
   L.spawn = { x: 0, z: 7, yaw: 0, pitch: .02 };
@@ -26,15 +26,16 @@ export function build(E, L) {
   const T = () => NET.now();
 
   /* ============ luz, céu ============ */
-  E.add(new THREE.HemisphereLight(0xb9a4ff, 0x2a1840, 1.05));
-  const sol = E.add(new THREE.DirectionalLight(0xffd8f0, .8)); sol.position.set(-30, 50, 20);
-  const ceuT = E.canvasTex(256, 128, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#07041a'); gr.addColorStop(.6, '#2a1250'); gr.addColorStop(1, '#6a2a6a'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    const r = mulberry(5); for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(255,255,255,${.3 + r() * .7})`; g.fillRect(r() * w, r() * h * .8, 1 + (r() > .9), 1); }
+  { const nM = lam({ color: 0xffffff, emissive: 0x555555 }), r = mulberry(11);
+    for (let i = 0; i < 90; i++) { const a = r() * 6.28, d = 24 + r() * 140; const n = E.add(new THREE.Mesh(new THREE.IcosahedronGeometry(3 + r() * 6, 0), nM)); n.position.set(Math.cos(a) * d, -9 - r() * 8, Math.sin(a) * d - 60); n.scale.y = .55; } }
+  E.add(new THREE.HemisphereLight(0xfff6e0, 0xc8b8e0, 1.45));
+  const sol = E.add(new THREE.DirectionalLight(0xfff0c8, 1.1)); sol.position.set(-30, 50, 20);
+  const ceuT = E.canvasTex(8, 128, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#8ab8f0'); gr.addColorStop(.45, '#f6d8e8'); gr.addColorStop(.55, '#fff0d8'); gr.addColorStop(1, '#fffaf0'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
   });
   const dome = E.add(new THREE.Mesh(new THREE.SphereGeometry(240, 16, 10), new THREE.MeshBasicMaterial({ map: ceuT, side: THREE.BackSide, fog: false, depthWrite: false })));
   dome.renderOrder = -2;
-  const lua = E.add(new THREE.Mesh(new THREE.CircleGeometry(14, 24), new THREE.MeshBasicMaterial({ color: 0xffe9b0, fog: false, depthWrite: false }))); lua.position.set(-80, 90, -170); lua.lookAt(0, 0, 0);
+  const lua = E.add(new THREE.Mesh(new THREE.CircleGeometry(16, 24), new THREE.MeshBasicMaterial({ color: 0xfff2c0, fog: false, depthWrite: false }))); lua.position.set(-80, 90, -170); lua.lookAt(0, 0, 0);
 
   /* ============ plataformas (chão, percursos, pisos) + física vertical ============ */
   const PL = [], SOL = [];
@@ -42,7 +43,7 @@ export function build(E, L) {
   function plat(o) {
     o.th = o.th ?? .6; o.x0 = o.x; o.z0 = o.z; o.dx = o.dz = 0; o.ativa = true; o.drop = 0;
     const geo = o.k === 'c' ? new THREE.CylinderGeometry(o.r, o.r, o.th, 28) : new THREE.BoxGeometry(o.w, o.th, o.d);
-    const m = new THREE.Mesh(geo, o.mat || lam({ color: o.cor ?? 0x3a2a68 })); o.zf = (PL.length % 7) * .006; m.position.set(o.x, o.top - o.th / 2 - o.zf, o.z); L.group.add(m); o.mesh = m; if (m.material) { m.material.polygonOffset = true; m.material.polygonOffsetFactor = 1; m.material.polygonOffsetUnits = 1 + PL.length % 5; } L.occluders.push(m);
+    const m = new THREE.Mesh(geo, o.mat || lam({ color: o.cor ?? 0xf0e4cc })); o.zf = (PL.length % 7) * .006; m.position.set(o.x, o.top - o.th / 2 - o.zf, o.z); L.group.add(m); o.mesh = m; if (m.material) { m.material.polygonOffset = true; m.material.polygonOffsetFactor = 1; m.material.polygonOffsetUnits = 1 + PL.length % 5; } L.occluders.push(m);
     PL.push(o); if (o.solid) SOL.push(o); return o;
   }
   const dentro = (o, x, z) => o.k === 'c' ? Math.hypot(x - o.x, z - o.z) <= o.r : Math.abs(x - o.x) <= o.w / 2 && Math.abs(z - o.z) <= o.d / 2;
@@ -65,27 +66,32 @@ export function build(E, L) {
   };
   const REGIOES = [   // onde dá pra andar (o resto é vazio ou parede invisível)
     (x, z) => Math.hypot(x, z) < 19,
-    (x, z) => Math.abs(x) < 46 && z < -14 && z > -270,                  // parkour
+    (x, z) => z < -24 && z > -305 && ((x > -41.5 && x < -22) || (x > -8 && x < 7) || (x > 20 && x < 36.5)),   // corredores dos 3 percursos
+    (x, z) => z < -15 && z > -21.6 && Math.abs(x) < 28.6,               // passarela da praça até os percursos
+    (x, z) => z < -19 && z > -34.5 && [-28, 0, 28].some(cx => Math.abs(x - cx) < 4.5),   // plataformas de largada
     (x, z) => Math.abs(z) < 3.4 && x > 14 && x < 36,                    // caminho leste
-    (x, z) => Math.hypot(x - 52, z) < 17.5,                             // arena de goiabas
+    (x, z) => Math.hypot(x - 52, z) < 16.8,                             // arena de goiabas
     (x, z) => Math.abs(z) < 3.4 && x < -14 && x > -34,                  // caminho oeste
-    (x, z) => Math.hypot(x + 54, z) < 22,                               // piso instável
+    (x, z) => Math.abs(x + 54) < 11.7 && Math.abs(z) < 11.7,                // piso instável (só onde tem chão)
+    (x, z) => (Math.abs(x + 39.7) < 2.75 || Math.abs(x + 68.3) < 2.75) && Math.abs(z) < 3.5,
+    (x, z) => Math.abs(x + 54) < 3.5 && Math.abs(z) < 17,
     (x, z) => Math.abs(x) < 3.4 && z > 14 && z < 34,                    // caminho sul
-    (x, z) => Math.hypot(x, z - 54) < 21,                               // pátio
+    (x, z) => Math.hypot(x, z - 54) < 20.5,                               // pátio
   ];
   const mundoOk = (x, z) => REGIOES.some(f => f(x, z));
 
   /* ============ praça ============ */
-  const pisoT = E.canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#2a1c4e'; g.fillRect(0, 0, w, h); g.fillStyle = '#34246a'; g.fillRect(0, 0, 32, 32); g.fillRect(32, 32, 32, 32); g.strokeStyle = '#5a3aa8'; g.lineWidth = 2; g.strokeRect(0, 0, w, h); }, [14, 14]);
+  const pisoT = E.canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#fff2d8'; g.fillRect(0, 0, w, h); g.fillStyle = '#f6e6c4'; g.fillRect(0, 0, 32, 32); g.fillRect(32, 32, 32, 32); g.strokeStyle = '#e8c870'; g.lineWidth = 2; g.strokeRect(0, 0, w, h); }, [14, 14]);
   plat({ k: 'c', x: 0, z: 0, r: 19, top: 0, th: 1.2, mat: lam({ map: pisoT }) });
+  plat({ x: 0, z: -16.5, w: 57.2, d: 3, top: 0, th: 1.2, mat: lam({ map: pisoT }) });   // fecha o vão entre a praça e a passarela dos percursos
   // parquinho da praça: cama elástica nos cantos (pule em cima!)
   for (const [px, pz, cor] of [[11, 11, 0xff5a8a], [-11, 11, 0x4ad0ff], [11, -11, 0xffd94a], [-11, -11, 0x7dff8a]]) {
     const t = plat({ k: 'c', x: px, z: pz, r: 1.9, top: .3, th: .5, mola: 11.5, mat: lam({ color: cor, flatShading: true }) });
-    const aro = E.add(new THREE.Mesh(new THREE.TorusGeometry(1.9, .16, 6, 20), lam({ color: 0x2a2050 }))); aro.rotation.x = Math.PI / 2; aro.position.set(px, .32, pz);
+    const aro = E.add(new THREE.Mesh(new THREE.TorusGeometry(1.9, .16, 6, 20), lam({ color: 0xe8b830 }))); aro.rotation.x = Math.PI / 2; aro.position.set(px, .32, pz);
   }
   const neon = (cor, r, y) => { const m = E.add(new THREE.Mesh(new THREE.RingGeometry(r, r + .35, 48), basic({ color: cor, side: THREE.DoubleSide }))); m.rotation.x = -Math.PI / 2; m.position.y = y; return m; };
   neon(0xff5ad0, 9, .02); neon(0x5ad8ff, 17.4, .02); neon(0xffd94a, 5.5, .02);
-  const palco = E.add(new THREE.Mesh(new THREE.CylinderGeometry(3.6, 4, .5, 24), lam({ color: 0x5a2a8a }))); palco.position.y = .25;
+  const palco = E.add(new THREE.Mesh(new THREE.CylinderGeometry(3.6, 4, .5, 24), lam({ color: 0xf8e8c0 }))); palco.position.y = .25;
   const letreiro = E.add(new THREE.Mesh(new THREE.PlaneGeometry(9, 2.6), basic({ transparent: true, side: THREE.DoubleSide, map: E.canvasTex(256, 74, (g, w, h) => { g.clearRect(0, 0, w, h); g.font = 'bold 64px VT323, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#ff3ad0'; g.shadowBlur = 14; g.fillStyle = '#fff'; g.fillText('CLUBEX', w / 2, h / 2 + 2); }) }))); letreiro.position.set(0, 4.6, 0);
   L.billboards.push(letreiro);
   const goiabaG = E.add(new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), lam({ color: 0x8ac048, flatShading: true }))); goiabaG.position.set(0, 2.2, 0);
@@ -93,16 +99,17 @@ export function build(E, L) {
   for (let i = 0; i < 14; i++) {   // postes de luz
     const a = i / 14 * 6.2832, x = Math.cos(a) * 17.6, z = Math.sin(a) * 17.6;
     if (Math.abs(x) < 4 && z < 0 || Math.abs(z) < 4 && Math.abs(x) > 12 || Math.abs(x) < 4 && z > 0) continue;
-    const p = E.add(new THREE.Mesh(new THREE.CylinderGeometry(.1, .14, 3.2, 6), lam({ color: 0x3a3a5a }))); p.position.set(x, 1.6, z);
+    const p = E.add(new THREE.Mesh(new THREE.CylinderGeometry(.1, .14, 3.2, 6), lam({ color: 0xe8dcc0 }))); p.position.set(x, 1.6, z);
     const b = E.add(new THREE.Mesh(new THREE.SphereGeometry(.38, 8, 6), basic({ color: [0xffd94a, 0xff8ad8, 0x8ae8ff][i % 3] }))); b.position.set(x, 3.4, z); E.circle(x, z, .25);
   }
   const placa = (txt, x, z, ry, cor = '#ffd94a', w = 5.2) => {
     const m = E.add(new THREE.Mesh(new THREE.PlaneGeometry(w, w * .3), basic({ transparent: true, side: THREE.DoubleSide, map: E.canvasTex(256, 76, (g, ww, hh) => { g.fillStyle = 'rgba(14,8,30,.88)'; g.fillRect(0, 0, ww, hh); g.strokeStyle = cor; g.lineWidth = 4; g.strokeRect(3, 3, ww - 6, hh - 6); g.fillStyle = cor; g.font = '34px VT323, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; const ls = txt.split('\n'); ls.forEach((l, i) => g.fillText(l, ww / 2, hh / 2 + (i - (ls.length - 1) / 2) * 30, ww - 14)); }) })));
     m.position.set(x, 2.6, z); m.rotation.y = ry; return m;
   };
-  const pilar = (x, z, h = 2.6) => { const m = E.add(new THREE.Mesh(new THREE.BoxGeometry(.3, h, .3), lam({ color: 0x4a3a7a }))); m.position.set(x, h / 2, z); };
+  const pilar = (x, z, h = 3.4) => { const m = E.add(new THREE.Mesh(new THREE.BoxGeometry(.5, h, .5), lam({ color: 0xfff2e0 }))); m.position.set(x, h / 2, z); const b = E.add(new THREE.Mesh(new THREE.SphereGeometry(.38, 8, 6), lam({ color: 0xe8b830 }))); b.position.set(x, h + .2, z); };
   function portao(x, z, txt, cor, ry, acao, rotulo) {
-    pilar(x - 2.4, z); pilar(x + 2.4, z); placa(txt, x, z, ry, cor);
+    pilar(x - 2.9, z); pilar(x + 2.9, z); placa(txt, x, z, ry, cor);
+    { const vg = E.add(new THREE.Mesh(new THREE.BoxGeometry(5.8, .3, .5), lam({ color: 0xe8b830 }))); vg.position.set(x, 3.45, z); vg.rotation.y = ry === 0 || ry === Math.PI ? 0 : Math.PI / 2; }
     const hb = E.hitbox(5, 2.6, 1.4, x, 1.3, z); E.interact(hb, { label: () => rotulo(), act: acao });
     return hb;
   }
@@ -114,7 +121,7 @@ export function build(E, L) {
     const sz = [4.2, 3.2, 2.5][dif], gMin = [1.5, 2.2, 2.9][dif], gMax = [2.2, 3.0, 3.5][dif], beam = [1.8, 1.3, 1], cps = [{ x: x0, y: 0, z: z0 }];
     let z = z0, y = 0, x = x0;
     const gap = () => gMin + r() * (gMax - gMin);
-    plat({ x: x0, z: z0, w: 9, d: 9, top: 0, th: 1, cor: 0x2e2060 });
+    plat({ x: x0, z: z0, w: 9, d: 9, top: 0, th: 1, cor: 0xe8dcc0 });
     z -= 4.5;
     const caixa = (cx, cz, w, d, top, o = {}) => plat(Object.assign({ x: cx, z: cz, w, d, top, mat, th: .7 }, o));
     const tipos = dif === 0 ? ['reta', 'reta', 'viga', 'escada', 'zig'] : dif === 1 ? ['reta', 'viga', 'movel', 'pisca', 'zig', 'mola', 'escada'] : ['reta', 'viga', 'movel', 'pisca', 'zig', 'mola', 'movel', 'pisca'];
@@ -145,8 +152,8 @@ export function build(E, L) {
   const PONTOS = [-8, 0, 8];
   gerarCurso(0, -28, -30, 8, 0, 101); gerarCurso(1, 0, -30, 10, 1, 202); gerarCurso(2, 28, -30, 12, 2, 303);
   // a ligação da praça até as três pistas (plataformas largas)
-  plat({ x: -28, z: -22, w: 9, d: 6, top: 0, th: 1, cor: 0x2e2060 }); plat({ x: 0, z: -22, w: 9, d: 6, top: 0, th: 1, cor: 0x2e2060 }); plat({ x: 28, z: -22, w: 9, d: 6, top: 0, th: 1, cor: 0x2e2060 });
-  plat({ x: -14, z: -19.5, w: 28.6, d: 4, top: 0, th: 1, cor: 0x2e2060 }); plat({ x: 14, z: -19.5, w: 28.6, d: 4, top: 0, th: 1, cor: 0x2e2060 });
+  plat({ x: -28, z: -22, w: 9, d: 6, top: 0, th: 1, cor: 0xe8dcc0 }); plat({ x: 0, z: -22, w: 9, d: 6, top: 0, th: 1, cor: 0xe8dcc0 }); plat({ x: 28, z: -22, w: 9, d: 6, top: 0, th: 1, cor: 0xe8dcc0 });
+  plat({ x: -14, z: -19.5, w: 28.6, d: 4, top: 0, th: 1, cor: 0xe8dcc0 }); plat({ x: 14, z: -19.5, w: 28.6, d: 4, top: 0, th: 1, cor: 0xe8dcc0 });
   // segredo: goiaba dourada num cantinho difícil de alcançar
   { const sx = -39, sz = -60, sy = 7; plat({ x: sx, z: sz, w: 2.4, d: 2.4, top: sy, cor: 0xffd23a, th: .5 });
     plat({ x: -36, z: -52, w: 2.4, d: 2.4, top: 3.6, cor: 0xffd23a, th: .5 }); plat({ x: -39, z: -56, w: 2.2, d: 2.2, top: 5.4, cor: 0xffd23a, th: .5 });
@@ -155,12 +162,12 @@ export function build(E, L) {
 
   /* ============ arena da Batalha de Goiabas ============ */
   const ARENA = { x: 52, z: 0, r: 15.5 };
-  plat({ k: 'c', x: ARENA.x, z: ARENA.z, r: 17, top: 0, th: 1.2, mat: lam({ color: 0x4a2a5a }) });
+  plat({ k: 'c', x: ARENA.x, z: ARENA.z, r: 17, top: 0, th: 1.2, mat: lam({ map: pisoT }) });
   { const m = E.add(new THREE.Mesh(new THREE.TorusGeometry(15.6, .35, 6, 40), basic({ color: 0xff5a8a }))); m.rotation.x = Math.PI / 2; m.position.set(ARENA.x, .25, ARENA.z); }
   const cobertura = [];
   for (const [dx, dz] of [[0, 0], [7, 0], [-7, 0], [0, 7], [0, -7], [4.6, 4.6], [-4.6, -4.6], [4.6, -4.6], [-4.6, 4.6]]) {
-    if (!dx && !dz) { E.circle(ARENA.x, ARENA.z, 1.3); cobertura.push({ x: ARENA.x, z: ARENA.z, r: 1.3 }); const c = E.add(new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, 3, 8), lam({ color: 0x7a3a8a }))); c.position.set(ARENA.x, 1.5, ARENA.z); continue; }
-    const c = E.add(new THREE.Mesh(new THREE.CylinderGeometry(.9, 1, 2.2, 7), lam({ color: 0x5a3a9a, flatShading: true }))); c.position.set(ARENA.x + dx, 1.1, ARENA.z + dz); E.circle(ARENA.x + dx, ARENA.z + dz, .95); cobertura.push({ x: ARENA.x + dx, z: ARENA.z + dz, r: .95 });
+    if (!dx && !dz) { E.circle(ARENA.x, ARENA.z, 1.3); cobertura.push({ x: ARENA.x, z: ARENA.z, r: 1.3 }); const c = E.add(new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, 3, 8), lam({ color: 0xf0c8f0 }))); c.position.set(ARENA.x, 1.5, ARENA.z); continue; }
+    const c = E.add(new THREE.Mesh(new THREE.CylinderGeometry(.9, 1, 2.2, 7), lam({ color: 0xcfc0f4, flatShading: true }))); c.position.set(ARENA.x + dx, 1.1, ARENA.z + dz); E.circle(ARENA.x + dx, ARENA.z + dz, .95); cobertura.push({ x: ARENA.x + dx, z: ARENA.z + dz, r: .95 });
   }
   const SPAWNS_PVP = Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.2832 + .3; return { x: ARENA.x + Math.cos(a) * 12.5, z: ARENA.z + Math.sin(a) * 12.5, yaw: Math.atan2(-Math.cos(a), Math.sin(a)) + 0 }; });
 
@@ -169,15 +176,15 @@ export function build(E, L) {
   const tiles = [];
   for (let i = 0; i < PISO.n; i++) for (let j = 0; j < PISO.n; j++) {
     const x = PISO.x + (i - 3) * PISO.s, z = PISO.z + (j - 3) * PISO.s;
-    const t = plat({ x, z, w: PISO.s - .12, d: PISO.s - .12, top: .5, th: .5, mat: lam({ color: (i + j) % 2 ? 0x4ab0e8 : 0x8a6ae8, transparent: true }), tile: true }); t.idx = tiles.length; tiles.push(t);
+    const t = plat({ x, z, w: PISO.s - .03, d: PISO.s - .03, top: .5, th: .5, mat: lam({ color: (i + j) % 2 ? 0x4ab0e8 : 0x8a6ae8, transparent: true }), tile: true }); t.idx = tiles.length; tiles.push(t);
   }
   const pads = [[-3 - 3.4 * 0 + 0, 0]].length && [
-    { x: PISO.x + 4 * PISO.s + 1, z: PISO.z, w: 4, d: 7 }, { x: PISO.x - 4 * PISO.s - 1, z: PISO.z, w: 4, d: 7 }, { x: PISO.x, z: PISO.z + 4 * PISO.s + 1, w: 7, d: 4 }, { x: PISO.x, z: PISO.z - 4 * PISO.s - 1, w: 7, d: 4 },
-  ].map(p => plat({ x: p.x, z: p.z, w: p.w, d: p.d, top: 0, th: 1, cor: 0x2e2060 }));
-  plat({ x: -30, z: 0, w: 22, d: 6, top: 0, th: 1, cor: 0x2e2060 });
-  plat({ x: -22, z: 0, w: 18, d: 6, top: 0, th: 1, cor: 0x2e2060 });
-  plat({ x: -41, z: 0, w: 8, d: 6, top: 0, th: 1, cor: 0x2e2060 });
-  plat({ x: 27, z: 0, w: 22, d: 6, top: 0, th: 1, cor: 0x2e2060 });
+    { x: PISO.x + 14.3, z: PISO.z, w: 5.5, d: 7 }, { x: PISO.x - 14.3, z: PISO.z, w: 5.5, d: 7 }, { x: PISO.x, z: PISO.z + 14.3, w: 7, d: 5.5 }, { x: PISO.x, z: PISO.z - 14.3, w: 7, d: 5.5 },
+  ].map(p => plat({ x: p.x, z: p.z, w: p.w, d: p.d, top: 0, th: 1, cor: 0xe8dcc0 }));
+  plat({ x: -30, z: 0, w: 22, d: 6, top: 0, th: 1, cor: 0xe8dcc0 });
+  plat({ x: -22, z: 0, w: 18, d: 6, top: 0, th: 1, cor: 0xe8dcc0 });
+  plat({ x: -41, z: 0, w: 8, d: 6, top: 0, th: 1, cor: 0xe8dcc0 });
+  plat({ x: 27, z: 0, w: 22, d: 6, top: 0, th: 1, cor: 0xe8dcc0 });
   function tileTick(o, t) {
     const G = games.piso;
     if (!G) { if (o.sujo) { reseta(o); o.sujo = false; } return; }
@@ -192,8 +199,8 @@ export function build(E, L) {
 
   /* ============ pátio (pega-pega e esconde-esconde) ============ */
   const PATIO = { x: 0, z: 54, r: 19.5 };
-  plat({ k: 'c', x: PATIO.x, z: PATIO.z, r: 21, top: 0, th: 1.2, mat: lam({ color: 0x2e5a3a }) });
-  plat({ x: 0, z: 24, w: 7, d: 20, top: 0, th: 1, cor: 0x2e2060 });
+  plat({ k: 'c', x: PATIO.x, z: PATIO.z, r: 21, top: 0, th: 1.2, mat: lam({ color: 0xa8dc9a }) });
+  plat({ x: 0, z: 24, w: 7, d: 20, top: 0, th: 1, cor: 0xe8dcc0 });
   { const r = mulberry(9);
     const paredes = [[-8, -6, 8, 1.2], [8, -8, 1.2, 8], [-3, 0, 1.2, 9], [10, 4, 7, 1.2], [-12, 6, 1.2, 8], [3, 10, 8, 1.2], [-6, 12, 6, 1.2], [14, -2, 1.2, 6], [-14, -6, 5, 1.2], [0, -12, 8, 1.2], [6, 0, 1.2, 5], [-10, 14, 5, 1.2]];
     for (const [dx, dz, w, d] of paredes) { const o = plat({ x: PATIO.x + dx, z: PATIO.z + dz, w, d, top: 3.6, th: 3.6, cor: 0x4a8a5a, solid: true }); o.mesh.material = lam({ color: 0x3a7a4a, flatShading: true }); }
@@ -859,7 +866,7 @@ export function build(E, L) {
   };
   L.enter = () => {
     E.later(.3, () => NET.ativar());
-    E.later(1.2, () => E.toast('CLUBEX<small>C ou Enter: chat · X: emotes · J: votar atividade · Tab: soltar o mouse · mural na praça: código e amigos</small>'));
+    E.later(1.2, () => E.toast('CLUBEX<small>T ou Enter: chat · X: emotes · J: votar atividade · Tab: soltar o mouse · mural na praça: código e amigos</small>'));
     E.later(.5, () => NET.botoes(true, false));
   };
   L.hint = () => ({ text: 'Portões em volta da praça: parkour (norte), goiabas (leste), piso (oeste), pega e esconde (sul).', target: new THREE.Vector3(0, 1.2, -15) });

@@ -509,7 +509,7 @@ export function instalarNet(E, { state, player, OPT }) {
     ui.emotes = mk('div', 'cxEmotes', 'cxUI cxP off'); ui.sala = mk('div', 'cxSala', 'cxUI cxP off');
     ui.log = ui.chat.querySelector('.log'); ui.inp = ui.chat.querySelector('input'); ui.form = ui.chat.querySelector('form');
     const para = e => e.stopPropagation();
-    ui.inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { fechaChat(); } });
+    ui.inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); fechaChat(); } });
     ui.inp.addEventListener('keyup', para); ui.inp.addEventListener('keypress', para);
     ui.form.addEventListener('submit', e => { e.preventDefault(); const v = ui.inp.value; ui.inp.value = ''; if (v.trim()) NET.enviarChat(v); fechaChat(); });
     ui.bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'chat') abreChat(); if (b.dataset.a === 'emote') alternaPainel('emotes'); if (b.dataset.a === 'sala') alternaPainel('sala'); });
@@ -529,12 +529,12 @@ export function instalarNet(E, { state, player, OPT }) {
     ui.sala.addEventListener('click', clicaSala);
     addEventListener('keydown', e => {
       if (!NET.ativo || !state.started || state.paused || teclando() || e.repeat && e.code !== 'Space') return;
-      if (e.code === 'Enter' || e.code === 'KeyC') { e.preventDefault(); abreChat(); }
+      if (e.code === 'Enter' || e.code === 'KeyT') { e.preventDefault(); abreChat(); }
       else if (e.code === 'Tab') { e.preventDefault(); NET.cursor(); }
       else if (e.code === 'KeyX') { e.preventDefault(); alternaPainel('emotes'); }
       else if (e.code === 'KeyM') { e.preventDefault(); alternaPainel('sala'); }
       else if (e.code === 'KeyZ') { NET.cumprimentar(); }
-      else if (e.code === 'Escape' && painelAberto) fechaPaineis();
+      else if (e.code === 'Escape' && painelAberto) { e.preventDefault(); fechaPaineis(); }
       else if (painelAberto === 'emotes' && /^Digit[1-9]$/.test(e.code)) { const it = EMOTES[+e.code.slice(-1) - 1]; if (it) { NET.emote(it.id); fechaPaineis(); } }
     }, true);
     montaEmotes(); pintaChat(false);
