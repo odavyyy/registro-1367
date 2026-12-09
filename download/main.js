@@ -5,6 +5,7 @@ import * as casa from './fases/casa.js';
 import * as colinas from './fases/colinas.js';
 import * as amarelas from './fases/amarelas.js';
 import * as sonho from './fases/sonho.js';
+import { montaSoma } from './soma.js';
 import { abrirMural } from './mural.js';
 import * as brinquedo from './fases/brinquedo.js';
 import * as avenida from './fases/avenida.js';
@@ -710,7 +711,8 @@ E.lockPtr = () => { if (!IS_TOUCH && !state.paused && state.started) lock(); };
 function lock() { try { const p = cv.requestPointerLock && cv.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
 let everLocked = false;
 document.addEventListener('pointerlockchange', () => {
-  if (document.pointerLockElement === cv) { everLocked = true; return; }
+  if (document.pointerLockElement === cv) { everLocked = true; E.livre = false; return; }
+  if (E.livre) return;   // cursor solto de propósito (menus do Clubex): não pausa
   if (everLocked && state.started && !state.ended && !state.painting && !state.foto) {
     if (state.noteOpen) closeNote();
     state.paused = true; $('pause').classList.remove('hidden');
@@ -982,6 +984,12 @@ $('start').addEventListener('click', () => {
   loadVoices(); loadSfx(['fiufiu', 'jumpscare', 'trilha']);   // já vai carregando o resto
 });
 if (params.get('fase') || CAP0) { $('start').addEventListener('click', () => begin(false), { once: true }); }
+// menu principal estilo jogo de verdade (soma.js): o 1º clique em qualquer opção libera o áudio
+montaSoma(E, {
+  entra: aba => { initAudio(); AC.resume(); applyOpt(); show('menu'); loadSfx(['musica']).then(() => { if (!state.started) applyOpt(); }); loadVoices(); loadSfx(['fiufiu', 'jumpscare', 'trilha']); setTimeout(() => E.menuAba && E.menuAba(aba), 40); },
+  continuar: () => begin(true), novo: () => begin(false),
+  temSave: () => !!SAVE0, nomeSave: () => SAVE0 ? NOMES[SAVE0.fase] : '',
+});
 
 let starting = false;
 async function begin(cont) {

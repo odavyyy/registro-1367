@@ -1,0 +1,91 @@
+// Menu principal estilo "jogo de verdade" (inspirado no menu do SOMA): título que treme no canto,
+// lista de opções à esquerda com barra de destaque, arte animada do jogo à direita.
+// O 1º clique em qualquer opção já libera o áudio (some o "clique para entrar").
+export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave }) {
+  const st = document.getElementById('start'); if (!st || st.dataset.soma) return; st.dataset.soma = '1'; st.classList.add('soma'); document.body.appendChild(st);
+  const css = document.createElement('style'); css.textContent = `
+  #start.soma{position:fixed;inset:0;z-index:31;cursor:default;display:grid!important;grid-template-columns:minmax(300px,42%) 1fr;align-items:stretch;justify-items:stretch;padding:0;text-align:left;overflow:hidden;background:#05030c}
+  #start.soma.hidden{display:none!important}
+  #start.soma>h1,#start.soma>p.dim,#start.soma>p.go,#start.soma>p.aviso,#start.soma>p.legal,#start.soma>p.langs{display:none}
+  #start.soma .sm-esq{position:relative;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:2.2vmin;padding:4vmin 4vmin 3vmin max(5vmin,env(safe-area-inset-left));background:linear-gradient(90deg,rgba(5,3,12,.96) 70%,rgba(5,3,12,0))}
+  #start.soma .sm-tit{font-family:'VT323',monospace;font-size:clamp(34px,9vmin,84px);line-height:.9;letter-spacing:.08em;color:#e8dfc8;margin:0 0 1vmin;position:relative;text-shadow:2px 0 #ff2a4a,-2px 0 #28e0e0;animation:smGl 3.2s infinite steps(1)}
+  #start.soma .sm-tit small{display:block;font-size:.28em;letter-spacing:.3em;color:#8a7fb0;text-shadow:none;margin-top:.5em}
+  @keyframes smGl{0%,92%,100%{transform:none;text-shadow:2px 0 #ff2a4a,-2px 0 #28e0e0}93%{transform:translate(-6px,1px) skewX(-8deg);text-shadow:-6px 0 #ff2a4a,6px 0 #28e0e0}95%{transform:translate(5px,-1px);clip-path:inset(30% 0 40% 0)}97%{transform:translate(-2px,0);clip-path:none}}
+  #start.soma .sm-lista{display:flex;flex-direction:column;gap:.4vmin;margin:0;padding:0;list-style:none}
+  #start.soma .sm-lista button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:min(100%,420px);font-family:'VT323',monospace;font-size:clamp(20px,4.6vmin,38px);letter-spacing:.14em;text-transform:uppercase;color:#a79fbd;padding:.45em .9em;position:relative;transition:color .12s,padding .12s;-webkit-tap-highlight-color:transparent}
+  #start.soma .sm-lista button small{display:block;font-size:.5em;letter-spacing:.06em;text-transform:none;opacity:.75}
+  #start.soma .sm-lista button::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(60,200,190,.55),rgba(60,200,190,.12));transform:scaleX(0);transform-origin:left;transition:transform .16s;z-index:-1}
+  #start.soma .sm-lista button.on,#start.soma .sm-lista button:hover{color:#fff;padding-left:1.3em}
+  #start.soma .sm-lista button.on::before,#start.soma .sm-lista button:hover::before{transform:scaleX(1)}
+  #start.soma .sm-lista button.trava{opacity:.45}
+  #start.soma .sm-rod{font-family:'VT323',monospace;font-size:clamp(13px,2.4vmin,18px);color:#6f6890;max-width:420px;line-height:1.05}
+  #start.soma .sm-rod a{color:#8a7fb0}
+  #start.soma .sm-rod .langs{margin:.6em 0 0;display:flex;gap:8px}
+  #start.soma .sm-rod .langs button{font-family:'VT323',monospace;font-size:clamp(15px,3vmin,22px);color:#cfc8e8;background:rgba(255,255,255,.05);border:1px solid #3d3468;border-radius:8px;padding:2px 10px;cursor:pointer}
+  #start.soma .sm-rod .langs button.on{border-color:#3cc8be;color:#fff}
+  #start.soma .sm-arte{position:absolute;inset:0;z-index:1}
+  #start.soma canvas{width:100%;height:100%;display:block;image-rendering:pixelated;object-fit:cover}
+  @media (max-aspect-ratio:1/1){#start.soma .sm-ver{display:none}}
+  #start.soma .sm-ver{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));z-index:3;font-family:'VT323',monospace;color:#6f6890;font-size:clamp(13px,2.4vmin,18px);text-align:right}
+  @media (max-aspect-ratio:1/1){#start.soma{grid-template-columns:1fr}#start.soma .sm-esq{justify-content:flex-end;background:linear-gradient(0deg,rgba(5,3,12,.96) 55%,rgba(5,3,12,0))}#start.soma .sm-lista button{width:100%}}
+  @media (max-height:430px){#start.soma .sm-rod .sm-av{display:none}}
+  `; document.head.appendChild(css);
+  const esq = document.createElement('div'); esq.className = 'sm-esq';
+  const itens = [];
+  if (temSave()) itens.push(['cont', '▶ CONTINUAR', nomeSave()]);
+  itens.push(['novo', 'NOVO JOGO'], ['cap', 'CAPÍTULOS'], ['club', '🎪 CLUBEX ONLINE', E.clubexLiberado && E.clubexLiberado() ? 'jogue com amigos' : 'libera ao zerar o jogo'], ['des', 'DESAFIOS'], ['opc', 'OPÇÕES'], ['ctl', 'COMO JOGAR']);
+  esq.innerHTML = `<h1 class="sm-tit">REGISTRO 1367<small>ARQUIVO PASSAREX</small></h1><ul class="sm-lista">${itens.map(([k, t, s]) => `<li><button type="button" data-k="${k}"${k === 'club' && !(E.clubexLiberado && E.clubexLiberado()) ? ' class="trava"' : ''}>${t}${s ? `<small>${s}</small>` : ''}</button></li>`).join('')}</ul>
+    <div class="sm-rod"><div class="sm-av">⚠ Contém sustos, luzes piscando e sons altos. Recomendado 12+. Use fones.</div><div class="sm-lg"></div></div>`;
+  st.appendChild(esq);
+  // idioma e links legais: reaproveita os que já existem (e os handlers deles)
+  const lg = esq.querySelector('.sm-lg'), langs = st.querySelector('p.langs'), legal = st.querySelector('p.legal');
+  if (legal) { legal.style.display = 'block'; legal.className = 'sm-leg'; lg.appendChild(legal); }
+  if (langs) { langs.style.display = 'flex'; langs.className = 'langs'; lg.appendChild(langs); }
+  const arte = document.createElement('div'); arte.className = 'sm-arte'; const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180; arte.appendChild(cv); st.insertBefore(arte, esq);
+  const ver = document.createElement('div'); ver.className = 'sm-ver'; ver.innerHTML = 'ALFA · atualizado quase todo dia<br>github.com/odavyyy/registro-1367'; st.appendChild(ver);
+
+  const btns = [...esq.querySelectorAll('.sm-lista button')]; let sel = 0;
+  const marca = i => { sel = (i + btns.length) % btns.length; btns.forEach((b, j) => b.classList.toggle('on', j === sel)); };
+  const acao = k => {
+    if (k === 'cont') continuar(); else if (k === 'novo') novo();
+    else if (k === 'club') { if (E.clubexLiberado && E.clubexLiberado()) E.clubexEntrar(); else entra('clubex'); }
+    else entra({ cap: 'capitulos', des: 'desafios', opc: 'opcoes', ctl: 'controles' }[k] || 'inicio');
+  };
+  btns.forEach((b, i) => { b.addEventListener('mouseenter', () => marca(i)); b.addEventListener('click', e => { e.stopPropagation(); marca(i); acao(b.dataset.k); }, true); });
+  marca(0);
+  addEventListener('keydown', e => {
+    if (st.classList.contains('hidden') || !st.isConnected || e.target.tagName === 'INPUT') return;
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); marca(sel + 1); }
+    else if (e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); marca(sel - 1); }
+    else if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); acao(btns[sel].dataset.k); }
+  });
+
+  /* ---------- arte: noite, lua, árvore de natal e o Passarex, com chiado de fita VHS ---------- */
+  const g = cv.getContext('2d'), W = 320, H = 180, estr = Array.from({ length: 70 }, () => [Math.random() * W, Math.random() * H * .6, Math.random() * 6]);
+  let t0 = performance.now(), raf = 0;
+  const luz = ['#ff4a62', '#ffd94a', '#4ad0ff', '#7dff8a'];
+  function quadro(now) {
+    if (st.classList.contains('hidden') || !st.isConnected) { raf = 0; return; }
+    raf = requestAnimationFrame(quadro); const t = (now - t0) / 1000;
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#07030f'); gr.addColorStop(.6, '#2a1250'); gr.addColorStop(1, '#4a1f58'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    for (const s of estr) { g.fillStyle = (Math.sin(t * 2 + s[2]) > .2) ? '#fff' : '#6a5a98'; g.fillRect(s[0] | 0, s[1] | 0, 1, 1); }
+    g.fillStyle = '#f2e9c4'; g.beginPath(); g.arc(238, 48, 21, 0, 6.3); g.fill(); g.fillStyle = '#d6cc9f'; g.fillRect(230, 40, 5, 4); g.fillRect(244, 55, 6, 4); g.fillRect(236, 58, 3, 3);
+    g.fillStyle = '#12082a'; g.beginPath(); g.moveTo(0, 140); for (let x = 0; x <= W; x += 20) g.lineTo(x, 128 + Math.sin(x * .05) * 8); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+    g.fillStyle = '#0a0518'; g.beginPath(); g.moveTo(0, 156); for (let x = 0; x <= W; x += 16) g.lineTo(x, 150 + Math.sin(x * .09 + 1) * 5); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+    // árvore de natal
+    const tx = 262, ty = 150; g.fillStyle = '#06210f'; for (let i = 0; i < 4; i++) { const w = 12 + i * 11, y = ty - 62 + i * 15; g.beginPath(); g.moveTo(tx, y - 18); g.lineTo(tx - w, y + 8); g.lineTo(tx + w, y + 8); g.fill(); }
+    for (let i = 0; i < 16; i++) { const a = i * 2.4, yy = ty - 62 + (i * 4.2) % 52, xx = tx + Math.sin(a) * (4 + yy % 20 * .5); g.fillStyle = luz[i % 4]; g.globalAlpha = .45 + .55 * Math.abs(Math.sin(t * 2.2 + i)); g.fillRect(xx | 0, yy | 0, 2, 2); } g.globalAlpha = 1;
+    // Passarex (silhueta) com olho vermelho e balanço lento
+    const bx = 120 + Math.sin(t * .7) * 3, by = 100 + Math.sin(t * 1.3) * 2; g.fillStyle = '#05020c';
+    g.beginPath(); g.ellipse(bx, by + 8, 34, 28, 0, 0, 6.3); g.fill(); g.beginPath(); g.ellipse(bx + 26, by - 22, 17, 16, 0, 0, 6.3); g.fill();
+    g.beginPath(); g.moveTo(bx + 40, by - 24); g.lineTo(bx + 64, by - 17); g.lineTo(bx + 40, by - 12); g.fill();
+    g.beginPath(); g.moveTo(bx - 28, by + 2); g.lineTo(bx - 72, by - 18 + Math.sin(t * 2) * 5); g.lineTo(bx - 34, by + 26); g.fill();
+    g.fillRect(bx - 10, by + 32, 3, 18); g.fillRect(bx + 8, by + 32, 3, 18);
+    g.fillStyle = Math.sin(t * 5) > .92 ? '#05020c' : '#ff2a3a'; g.fillRect(bx + 29, by - 27, 4, 4);
+    // chiado: faixas deslocadas de vez em quando + linhas de varredura
+    if (Math.sin(t * 1.7) > .93 || (t % 6) < .12) { const y = (Math.random() * H) | 0, h = 6 + (Math.random() * 18 | 0), d = (Math.random() * 14 - 7) | 0; g.drawImage(cv, 0, y, W, h, d, y, W, h); }
+    g.fillStyle = 'rgba(0,0,0,.18)'; for (let y = 0; y < H; y += 2) g.fillRect(0, y, W, 1);
+    const vg = g.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, 200); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.65)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  }
+  raf = requestAnimationFrame(quadro);
+}

@@ -42,7 +42,7 @@ export function build(E, L) {
   function plat(o) {
     o.th = o.th ?? .6; o.x0 = o.x; o.z0 = o.z; o.dx = o.dz = 0; o.ativa = true; o.drop = 0;
     const geo = o.k === 'c' ? new THREE.CylinderGeometry(o.r, o.r, o.th, 28) : new THREE.BoxGeometry(o.w, o.th, o.d);
-    const m = new THREE.Mesh(geo, o.mat || lam({ color: o.cor ?? 0x3a2a68 })); m.position.set(o.x, o.top - o.th / 2, o.z); L.group.add(m); o.mesh = m; L.occluders.push(m);
+    const m = new THREE.Mesh(geo, o.mat || lam({ color: o.cor ?? 0x3a2a68 })); o.zf = (PL.length % 7) * .006; m.position.set(o.x, o.top - o.th / 2 - o.zf, o.z); L.group.add(m); o.mesh = m; if (m.material) { m.material.polygonOffset = true; m.material.polygonOffsetFactor = 1; m.material.polygonOffsetUnits = 1 + PL.length % 5; } L.occluders.push(m);
     PL.push(o); if (o.solid) SOL.push(o); return o;
   }
   const dentro = (o, x, z) => o.k === 'c' ? Math.hypot(x - o.x, z - o.z) <= o.r : Math.abs(x - o.x) <= o.w / 2 && Math.abs(z - o.z) <= o.d / 2;
@@ -78,6 +78,11 @@ export function build(E, L) {
   /* ============ praça ============ */
   const pisoT = E.canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#2a1c4e'; g.fillRect(0, 0, w, h); g.fillStyle = '#34246a'; g.fillRect(0, 0, 32, 32); g.fillRect(32, 32, 32, 32); g.strokeStyle = '#5a3aa8'; g.lineWidth = 2; g.strokeRect(0, 0, w, h); }, [14, 14]);
   plat({ k: 'c', x: 0, z: 0, r: 19, top: 0, th: 1.2, mat: lam({ map: pisoT }) });
+  // parquinho da praça: cama elástica nos cantos (pule em cima!)
+  for (const [px, pz, cor] of [[11, 11, 0xff5a8a], [-11, 11, 0x4ad0ff], [11, -11, 0xffd94a], [-11, -11, 0x7dff8a]]) {
+    const t = plat({ k: 'c', x: px, z: pz, r: 1.9, top: .3, th: .5, mola: 11.5, mat: lam({ color: cor, flatShading: true }) });
+    const aro = E.add(new THREE.Mesh(new THREE.TorusGeometry(1.9, .16, 6, 20), lam({ color: 0x2a2050 }))); aro.rotation.x = Math.PI / 2; aro.position.set(px, .32, pz);
+  }
   const neon = (cor, r, y) => { const m = E.add(new THREE.Mesh(new THREE.RingGeometry(r, r + .35, 48), basic({ color: cor, side: THREE.DoubleSide }))); m.rotation.x = -Math.PI / 2; m.position.y = y; return m; };
   neon(0xff5ad0, 9, .02); neon(0x5ad8ff, 17.4, .02); neon(0xffd94a, 5.5, .02);
   const palco = E.add(new THREE.Mesh(new THREE.CylinderGeometry(3.6, 4, .5, 24), lam({ color: 0x5a2a8a }))); palco.position.y = .25;
@@ -223,8 +228,8 @@ export function build(E, L) {
   NET.on('sino', () => sinoFaz()); NET.on('pato', () => patoFaz());
 
   /* ============ portões das atividades ============ */
-  const joga = (g, cfg) => NET.toHost('g.join', { g, cfg });
-  const rotJog = (nome, g) => () => { const l = lob(); return l && l.g === g && l.ids.includes(me.id) ? `Esperando começar... (${l.ids.length} na fila)` : `[E] ${nome}`; };
+  const joga = (g, cfg) => { const m = MENU.find(x => x.g === g && (!cfg || cfg.modo === undefined || cfg.modo === (x.cfg || {}).modo)); abreVoto(m && m.k); };
+  const rotJog = (nome, g) => () => { const l = lob(); return l ? `[E] Votar · começa em ${Math.max(0, l.fim - T()) | 0}s` : `[E] ${nome}: abrir votação`; };
   const GATE_Z = -15.4;
   for (let c = 0; c < 3; c++) portao(PONTOS[c], GATE_Z, `PARKOUR ${DIFS[c].n.toUpperCase()}\ncorrida valendo`, '#' + DIFS[c].c.toString(16).padStart(6, '0'), 0, () => joga('race', { c }), rotJog('Entrar na corrida · ' + DIFS[c].n, 'race'));
   portao(0, 9, 'MURAL\ncódigo e amigos', '#ffd94a', Math.PI, () => E.abrirMural({ dentro: true }), () => '[E] Mural: seu código, entrar na sala de um amigo, convidar');
@@ -237,45 +242,131 @@ export function build(E, L) {
   /* ============ lobby e partidas ============ */
   const lobEst = { l: null };
   const lob = () => lobEst.l;
-  const MIN = { race: 1, pega: 2, esconde: 2, piso: 1, pvp: 2 };
-  const NOMES = { race: 'Corrida de Parkour', pega: 'Pega-pega', esconde: 'Esconde-esconde', piso: 'Piso Instável', pvp: 'Batalha de Goiabas' };
+  const MENU = [
+    { k: 'race0', g: 'race', cfg: { c: 0 }, ico: '🏁', n: 'Corrida Maluca · Fácil', d: 'Parkour com checkpoints. O primeiro a cruzar a linha vence.', min: 1 },
+    { k: 'race1', g: 'race', cfg: { c: 1 }, ico: '🏁', n: 'Corrida Maluca · Médio', d: 'Plataformas que piscam e vigas finas.', min: 1 },
+    { k: 'race2', g: 'race', cfg: { c: 2 }, ico: '🏁', n: 'Corrida Maluca · Difícil', d: 'Só pra quem não tem medo de cair.', min: 1 },
+    { k: 'pvp_dm', g: 'pvp', cfg: { modo: 'dm' }, ico: '🍈', n: 'Batalha de Goiabas', d: 'Todos contra todos. 3 vidas, 4 tipos de goiaba. 5 abates vencem.', min: 2 },
+    { k: 'pvp_time', g: 'pvp', cfg: { modo: 'time' }, ico: '🍈', n: 'Goiabas em Times', d: 'Vermelhos × azuis. Primeiro time a 8 abates.', min: 2 },
+    { k: 'piso', g: 'piso', cfg: {}, ico: '🧊', n: 'Piso da Morte', d: 'O chão cai, um pedaço por vez. Último de pé vence.', min: 1 },
+    { k: 'chuva', g: 'chuva', cfg: {}, ico: '☄️', n: 'Chuva de Goiabas', d: 'Goiabas caem do céu. Olhe a sombra e saia da frente!', min: 1 },
+    { k: 'rei', g: 'rei', cfg: {}, ico: '👑', n: 'Rei da Plataforma', d: 'Fique no círculo dourado (ele muda de lugar). Mais pontos vence.', min: 1 },
+    { k: 'bomba', g: 'bomba', cfg: {}, ico: '💣', n: 'Goiaba Explosiva', d: 'Quem tem a bomba encosta em alguém pra passar. Quem segurar quando explodir sai.', min: 2 },
+    { k: 'pega', g: 'pega', cfg: {}, ico: '🔥', n: 'Pega-pega', d: 'Quem passa menos tempo pegando vence.', min: 2 },
+    { k: 'esconde', g: 'esconde', cfg: {}, ico: '🔦', n: 'Caça ao Passarex', d: 'Um caçador procura os escondidos pelo pátio.', min: 2 },
+  ];
+  const MIN = Object.fromEntries(MENU.map(m => [m.g, m.min]));
+  const NOMES = { race: 'Corrida Maluca', pega: 'Pega-pega', esconde: 'Caça ao Passarex', piso: 'Piso da Morte', pvp: 'Batalha de Goiabas', chuva: 'Chuva de Goiabas', rei: 'Rei da Plataforma', bomba: 'Goiaba Explosiva' };
   let jogoAtual = null;            // { g, ... } a partida em que EU estou
   const games = {};                // estado de cada jogo (nesta máquina)
   let hostJogo = null;             // só no anfitrião: a partida em andamento
-  let hostLob = null;
-  NET.on('g.join', (d, from) => {   // anfitrião
-    if (!NET.isHost() || !d || !MIN[d.g]) return;
-    if (hostJogo) { NET.say('g.no', { a: from, why: `${NOMES[hostJogo.g]} em andamento. Quer assistir? Use 👥 › 👁` }); if (from === me.id) NET.msg(`${NOMES[hostJogo.g]} em andamento`, 'espere acabar ou assista pelo 👥'); return; }
-    if (!hostLob) { hostLob = { g: d.g, cfg: d.cfg || {}, ids: [], fim: T() + 12 }; }
-    if (hostLob.g !== d.g) { const w = 'Já tem uma fila de ' + NOMES[hostLob.g]; if (from === me.id) NET.msg(w); else NET.say('g.no', { a: from, why: w }); return; }
-    if (!hostLob.ids.includes(from)) hostLob.ids.push(from);
-    NET.say('g.lob', hostLob); lobEst.l = hostLob;
+  let hostLob = null;              // só no anfitrião: { votos: {id: chave}, fim }
+  NET.on('g.join', (d, from) => {   // anfitrião: recebe um voto
+    if (!NET.isHost() || !d) return;
+    const m = MENU.find(x => x.k === d.k); if (!m) return;
+    if (hostJogo) { NET.say('g.no', { a: from, why: `${NOMES[hostJogo.g]} em andamento. Espere acabar.` }); if (from === me.id) NET.msg(`${NOMES[hostJogo.g]} em andamento`, 'espere acabar'); return; }
+    if (!hostLob) hostLob = { votos: {}, fim: T() + 15 };
+    hostLob.votos[from] = m.k;
+    const todos = [...NET.players.values()].filter(p => p.f === 'clubex');
+    if (todos.length > 0 && todos.every(p => hostLob.votos[p.id])) hostLob.fim = Math.min(hostLob.fim, T() + 3);
+    lobPublica();
   });
-  NET.on('g.lob', d => { lobEst.l = d; if (d && d.ids && d.ids.length && !jogoAtual) NET.msg(`Fila: ${NOMES[d.g]}`, `começa em ${Math.max(0, d.fim - T()) | 0}s · vá até o portão e aperte E`); });
+  function lobPublica() { if (!hostLob) return; const d = { votos: hostLob.votos, fim: hostLob.fim }; lobEst.l = d; NET.say('g.lob', d); atualizaVoto(); }
+  NET.on('g.lob', d => { const nova = !lobEst.l; lobEst.l = d; atualizaVoto(); if (nova && d && !jogoAtual && !votoAberto()) NET.msg('🗳 Votação aberta', `começa em ${Math.max(0, d.fim - T()) | 0}s · botão 🎮 ou tecla J`); });
   NET.on('g.no', d => { if (d && d.a === me.id) NET.msg(d.why); });
-  NET.on('g.cancel', d => { lobEst.l = null; NET.msg('Partida cancelada', d && d.why || ''); });
+  NET.on('g.cancel', d => { lobEst.l = null; atualizaVoto(); NET.msg('Partida cancelada', d && d.why || ''); });
   NET.on('g.go', go => {
-    lobEst.l = null; if (jogoAtual) return;
+    lobEst.l = null; fechaVoto(); if (jogoAtual) return;
     const Gm = JOGOS[go.g]; if (!Gm) return;
-    if (!go.ids.includes(me.id)) { NET.msg(`${NOMES[go.g]} começou`, 'assista pelo 👥 › 👁'); return; }
-    jogoAtual = { g: go.g, go, t0: go.t0 }; games[go.g] = Gm.ini(go) || games[go.g];
+    if (!go.ids.includes(me.id)) { NET.msg(`${NOMES[go.g]} começou`, 'espere acabar para jogar a próxima'); return; }
+    jogoAtual = { g: go.g, go, t0: go.t0 }; games[go.g] = Gm.ini(go) || games[go.g]; atualizaVoto();
   });
+
+  /* ---- painel de votação (dentro do lobby) ---- */
+  const votoCss = document.createElement('style'); votoCss.textContent = `
+    #cxVoto{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,2,10,.72);font-family:'VT323',monospace;color:#fff}
+    #cxVoto.on{display:flex}
+    #cxVoto .box{width:min(560px,94vw);max-height:92vh;overflow:auto;background:#120d22;border:3px solid #5a4aa8;border-radius:14px;padding:12px;box-shadow:0 0 40px #000}
+    #cxVoto h2{margin:0 0 2px;font-size:clamp(26px,5vmin,36px);color:#ffd94a;letter-spacing:.05em}
+    #cxVoto .sub{font-size:clamp(16px,3vmin,20px);color:#b9b0e0;margin-bottom:8px}
+    #cxVoto button.op{display:flex;width:100%;gap:10px;align-items:center;text-align:left;margin:5px 0;padding:8px 10px;min-height:48px;background:#1d1636;border:2px solid #3d3468;border-radius:10px;color:#fff;font:inherit;font-size:clamp(18px,3.2vmin,24px);cursor:pointer;transition:transform .08s,background .12s,border-color .12s}
+    #cxVoto button.op:hover,#cxVoto button.op:focus{background:#2a2050;border-color:#7a66d8;outline:0}
+    #cxVoto button.op:active{transform:scale(.98)}
+    #cxVoto button.op.meu{border-color:#ffd94a;background:#2c2540}
+    #cxVoto .op .t{flex:1}#cxVoto .op small{display:block;font-size:.68em;color:#a89fd0;line-height:1.1}
+    #cxVoto .op .n{min-width:34px;text-align:center;font-size:1.3em;color:#ffd94a}
+    #cxVoto .fx{display:flex;gap:8px;margin-top:8px}
+    #cxVoto .fx button{flex:1;min-height:46px;font:inherit;font-size:22px;background:#3a2a6a;color:#fff;border:2px solid #7a66d8;border-radius:10px;cursor:pointer}
+    #cxVotoBtn{position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(112px + env(safe-area-inset-top));z-index:34;display:none;min-width:46px;min-height:46px;border-radius:12px;border:2px solid #7a66d8;background:rgba(20,14,40,.8);color:#fff;font-size:24px;cursor:pointer}
+    #cxVotoBtn.on{display:block}#cxVotoBtn.pulsa{animation:cxp 1s infinite alternate}@keyframes cxp{to{box-shadow:0 0 14px #ffd94a;border-color:#ffd94a}}
+  `; document.head.appendChild(votoCss);
+  const votoEl = document.createElement('div'); votoEl.id = 'cxVoto'; document.body.appendChild(votoEl);
+  const votoBtn = document.createElement('button'); votoBtn.id = 'cxVotoBtn'; votoBtn.textContent = '🎮'; votoBtn.title = 'Escolher atividade (J)'; document.body.appendChild(votoBtn);
+  const votoAberto = () => votoEl.classList.contains('on');
+  function abreVoto(k) {
+    if (jogoAtual) return;
+    if (k) NET.toHost('g.join', { k });
+    if (E.destrava) E.destrava(); NET.cursor && NET.cursor(true, true);
+    votoEl.classList.add('on'); atualizaVoto();
+  }
+  function fechaVoto() { votoEl.classList.remove('on'); }
+  function atualizaVoto() {
+    const l = lob(), votos = (l && l.votos) || {}, tally = {}; for (const k of Object.values(votos)) tally[k] = (tally[k] || 0) + 1;
+    votoBtn.classList.toggle('on', L.id === 'clubex' && !jogoAtual); votoBtn.classList.toggle('pulsa', !!l);
+    if (!votoAberto()) return;
+    const resta = l ? Math.max(0, l.fim - T()) | 0 : 0, qtd = [...NET.players.values()].filter(p => p.f === 'clubex').length || 1;
+    votoEl.innerHTML = `<div class="box"><h2>🎮 ESCOLHA A ATIVIDADE</h2><div class="sub">${l ? `Votação: começa em ${resta}s · ${Object.keys(votos).length}/${qtd} votaram` : 'Toque numa atividade para votar. Começa 15s depois do 1º voto.'}</div>` +
+      MENU.map(m => `<button class="op${votos[me.id] === m.k ? ' meu' : ''}" data-k="${m.k}"><span>${m.ico}</span><span class="t">${m.n}<small>${m.d}${m.min > 1 ? ' · ' + m.min + '+ jogadores' : ''}</small></span><span class="n">${tally[m.k] || ''}</span></button>`).join('') +
+      `<div class="fx"><button data-x="1">VOLTAR AO JOGO</button></div></div>`;
+    votoEl.querySelectorAll('button.op').forEach(b => b.onclick = () => { NET.toHost('g.join', { k: b.dataset.k }); NET.sfx('oi'); });
+    votoEl.querySelector('[data-x]').onclick = () => { fechaVoto(); NET.cursor && NET.cursor(false); };
+  }
+  votoBtn.onclick = () => abreVoto();
+  setInterval(() => { if (votoAberto() || lobEst.l) atualizaVoto(); }, 500);
   NET.on('g.end', fim => {
     const J = jogoAtual; lobEst.l = null; hostJogo = null;
     if (J && JOGOS[J.g]) { JOGOS[J.g].fim && JOGOS[J.g].fim(fim); if (J.g !== 'piso') delete games[J.g]; }
-    NET.marcas.clear(); jogoAtual = null; mostraRank(fim);
+    NET.marcas.clear(); jogoAtual = null; mostraRank(fim); atualizaVoto();
     NET.pExtra.pr = undefined; NET.pExtra.z2 = undefined; NET.botoes(true, false);
     E.later(7, () => { if (!jogoAtual && L.id === 'clubex') { tp(0, 0, 8); NET.hud(null); } });
     reseta_ud();
   });
   function reseta_ud() { L.speed = 3.1; v.y = Math.max(v.y, 0); }
+  const TITULOS = [[1, 'Novato do Clubex'], [3, 'Goiaba Brava'], [6, 'Rei da Praça'], [12, 'Lenda do Clubex']];
+  const resCss = document.createElement('style'); resCss.textContent = `
+    #cxRes{position:fixed;inset:0;z-index:58;display:none;align-items:center;justify-content:center;background:rgba(4,2,10,.78);font-family:'VT323',monospace;color:#fff;animation:cxIn .35s}
+    #cxRes.on{display:flex}@keyframes cxIn{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+    #cxRes .box{width:min(520px,94vw);max-height:94vh;overflow:auto;background:#120d22;border:3px solid #ffd94a;border-radius:14px;padding:12px;text-align:center}
+    #cxRes h2{margin:0;font-size:clamp(28px,6vmin,40px);color:#ffd94a}#cxRes .msg{color:#b9b0e0;font-size:clamp(16px,3vmin,22px)}
+    #cxRes .pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:10px 0;min-height:120px}
+    #cxRes .pod div{flex:1;max-width:140px;border-radius:8px 8px 0 0;padding:4px;font-size:clamp(16px,3vmin,22px);animation:cxUp .6s both}
+    @keyframes cxUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+    #cxRes .p1{background:#c9a21a;height:110px;animation-delay:.35s}#cxRes .p2{background:#8a93a6;height:80px;animation-delay:.15s}#cxRes .p3{background:#a0643a;height:60px;animation-delay:.05s}
+    #cxRes .pod b{display:block;font-size:1.6em;line-height:1}
+    #cxRes .lin{display:flex;justify-content:space-between;padding:2px 8px;font-size:clamp(16px,3vmin,21px);text-align:left}#cxRes .lin.eu{color:#ffd94a;background:#2a2050;border-radius:6px}
+    #cxRes .rec{margin-top:8px;padding:6px;background:#1d1636;border-radius:10px;font-size:clamp(17px,3.2vmin,23px)}
+    #cxRes button{margin-top:8px;width:100%;min-height:48px;font:inherit;font-size:24px;background:#3a2a6a;color:#fff;border:2px solid #7a66d8;border-radius:10px;cursor:pointer}
+  `; document.head.appendChild(resCss);
+  const resEl = document.createElement('div'); resEl.id = 'cxRes'; document.body.appendChild(resEl);
+  let resT = 0;
+  function fechaRes() { resEl.classList.remove('on'); clearTimeout(resT); NET.cursor && NET.cursor(false); }
   function mostraRank(f) {
     if (!f || !f.rank) return;
-    const meu = f.rank.findIndex(r => r.id === me.id);
-    const medalha = ['🥇', '🥈', '🥉'];
-    NET.hud(`${NOMES[f.g]} · ${f.msg || 'fim!'}`, f.rank.slice(0, 8).map((r, i) => `${medalha[i] || (i + 1) + 'º'} ${r.n}  ${r.txt || ''}`).join('\n'));
-    setTimeout(() => { if (!jogoAtual) NET.hud(null); }, 9000);
-    if (meu >= 0) { const g = f.g; NET.stats(g + '.jogos', 1); if (meu === 0 && f.rank.length > 1) NET.stats(g + '.vitorias', 1); NET.stats('fichas', Math.max(1, 4 - meu) + (f.rank.length > 1 && meu === 0 ? 2 : 0)); }
+    const meu = f.rank.findIndex(r => r.id === me.id), medalha = ['🥇', '🥈', '🥉'];
+    let fichas = 0, tit = '';
+    if (meu >= 0) {
+      const g = f.g; NET.stats(g + '.jogos', 1); const venceu = meu === 0 && f.rank.length > 1; if (venceu) NET.stats(g + '.vitorias', 1);
+      fichas = Math.max(1, 4 - meu) + (venceu ? 2 : 0); NET.stats('fichas', fichas);
+      if (venceu) { const tot = Object.keys(NET.dados.stats).filter(k => k.endsWith('.vitorias')).reduce((s, k) => s + NET.dados.stats[k], 0); const t = TITULOS.find(x => x[0] === tot); if (t) { tit = t[1]; NET.stats('titulo.' + t[0], 1); } }
+    }
+    const ord = [1, 0, 2].filter(i => f.rank[i]);
+    resEl.innerHTML = `<div class="box"><h2>${NOMES[f.g] || 'Fim!'}</h2><div class="msg">${f.msg || ''}</div>
+      <div class="pod">${ord.map(i => `<div class="p${i + 1}"><b>${medalha[i]}</b>${(f.rank[i].n || '').slice(0, 10)}<br><small>${f.rank[i].txt || ''}</small></div>`).join('')}</div>
+      ${f.rank.slice(3, 8).map((r, i) => `<div class="lin"><span>${i + 4}º ${r.n}</span><span>${r.txt || ''}</span></div>`).join('')}
+      ${meu >= 0 ? `<div class="rec">${meu === 0 ? '🏆 Você venceu!' : `Você ficou em ${meu + 1}º`} · +${fichas} fichas${tit ? `<br>✨ Novo título: ${tit}` : ''}</div>` : ''}
+      <button>VOLTAR PRA PRAÇA</button></div>`;
+    resEl.classList.add('on'); NET.cursor && NET.cursor(true, true); NET.hud(null);
+    resEl.querySelector('button').onclick = fechaRes; clearTimeout(resT); resT = setTimeout(fechaRes, 14000);
     NET.sfx('festa');
   }
   const tp = (x, y, z, yaw) => { player.pos.set(x, 0, z); v.y = y; v.vy = 0; v.g = true; if (yaw !== undefined) player.yaw = yaw; player.camY = y + L.eye; };
@@ -425,18 +516,50 @@ export function build(E, L) {
   const proj = [];
   const pvp = { hp: 3, tipo: 0, cd: 0, inv: 0, lento: 0, morto: 0, kills: 0 };
   const pvpMeshes = new THREE.Group(); L.group.add(pvpMeshes);
+  const pvpCss = document.createElement('style'); pvpCss.textContent = `
+    #cxPvp{position:fixed;inset:0;pointer-events:none;z-index:33;font-family:'VT323',monospace;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}
+    #cxPvp.off{display:none}
+    #cxPvp .vida{position:absolute;left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));font-size:clamp(34px,7vmin,56px);letter-spacing:.06em;color:#ff4a62;line-height:1}
+    #cxPvp .vida small{display:block;font-size:.34em;color:#ffe9a8;letter-spacing:.02em}
+    #cxPvp .vida i{font-style:normal;color:#4a2a3a}
+    #cxPvp .lista{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(64px + env(safe-area-inset-top));min-width:150px;background:rgba(8,6,16,.55);border:2px solid #3d3468;border-radius:10px;padding:5px 8px;font-size:clamp(15px,2.4vmin,20px)}
+    #cxPvp .lista div{display:flex;gap:8px;justify-content:space-between;line-height:1.15}
+    #cxPvp .lista .eu{color:#ffd94a}#cxPvp .lista .morto{opacity:.45}
+    #cxPvp .arma{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:clamp(18px,3vmin,26px);background:rgba(8,6,16,.55);border:2px solid #3d3468;border-radius:10px;padding:2px 12px}
+    #cxPvp .mira{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid rgba(255,255,255,.75);border-radius:50%}
+    #cxPvp .acerto{position:absolute;left:50%;top:50%;font-size:46px;color:#ff4a62;transform:translate(-50%,-50%) scale(1.6);opacity:0;transition:transform .25s,opacity .25s}
+    #cxPvp .acerto.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+    #cxPvp .quem{position:absolute;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);max-width:40vw;text-align:center;font-size:clamp(18px,3vmin,26px);color:#ffe9a8}
+  `; document.head.appendChild(pvpCss);
+  const hudP = document.createElement('div'); hudP.id = 'cxPvp'; hudP.className = 'off'; hudP.innerHTML = '<div class="mira"></div><div class="acerto">✕</div><div class="quem"></div><div class="lista"></div><div class="vida"></div><div class="arma"></div>'; document.body.appendChild(hudP);
+  const hpDe = {};   // vida dos outros jogadores (cada um avisa a sua)
+  function pvpHudPinta(J, ag) {
+    hudP.classList.remove('off');
+    const hp = Math.max(0, pvp.hp), tp_ = TIPOS[pvp.tipo], placar = pvp.sc || {}, ids = J.go.ids;
+    hudP.querySelector('.vida').innerHTML = '♥'.repeat(hp) + '<i>' + '♥'.repeat(Math.max(0, 3 - hp)) + '</i><small>' + (pvp.morto > 0 ? `reaparece em ${Math.ceil(pvp.morto)}s` : pvp.inv > 0 ? 'protegido' : 'sua vida') + '</small>';
+    hudP.querySelector('.arma').textContent = `${tp_.ico} ${tp_.n}${pvp.cd > 0 ? ' · recarregando' : ''}`;
+    const ord = ids.slice().sort((a, b) => (placar[b] || 0) - (placar[a] || 0));
+    hudP.querySelector('.lista').innerHTML = ord.map(id => { const h = id === me.id ? hp : (hpDe[id] ?? 3), eu = id === me.id; return `<div class="${eu ? 'eu' : ''}${h <= 0 ? ' morto' : ''}"><span>${(nome(id) || '').slice(0, 12)}${J.go.cfg.modo === 'time' ? (J.go.ids.indexOf(id) % 2 ? ' 🔵' : ' 🔴') : ''}</span><span>${'♥'.repeat(Math.max(0, h))} ${placar[id] || 0}⚔</span></div>`; }).join('');
+    hudP.querySelector('.quem').textContent = J.go.cfg.modo === 'time' && pvp.times ? `🔴 ${pvp.times[0] || 0}  ×  ${pvp.times[1] || 0} 🔵 · primeiro a 8` : 'primeiro a 5 abates · ou mais abates no fim';
+  }
+  const pvpHudFora = () => hudP.classList.add('off');
+  function particulas(x, y, z, cor, n = 14, vel = 4) {
+    for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.12, .12, .12), basic({ color: cor, transparent: true })); m.position.set(x, y, z); pvpMeshes.add(m); const a = Math.random() * 6.28, b = (Math.random() - .3) * 3; proj.push({ fx2: m, vida: .55, x, y, z, vx: Math.cos(a) * vel * Math.random(), vy: 2 + b * vel * .3, vz: Math.sin(a) * vel * Math.random(), t: -1 }); }
+  }
+  const somHit = k => { try { if (!E.tone) return; if (k === 'dano') { E.tone(160, .18, .09, 'sawtooth'); E.tone(90, .25, .09, 'square', null, .05); } else if (k === 'acerto') { E.tone(900, .06, .06, 'square'); E.tone(1400, .1, .06, 'square', null, .05); } else if (k === 'morte') { for (let i = 0; i < 4; i++) E.tone(420 - i * 90, .16, .07, 'sawtooth', null, i * .09); } else if (k === 'boom') { E.tone(70, .4, .12, 'sawtooth'); E.tone(45, .5, .1, 'square', null, .05); } } catch (e) {} };
   JOGOS.pvp = {
     ini(go) {
       const i = go.ids.indexOf(me.id), s = SPAWNS_PVP[i % SPAWNS_PVP.length]; tp(s.x, 0, s.z, s.yaw);
-      Object.assign(pvp, { hp: 3, cd: 0, inv: 2, lento: 0, morto: 0, kills: 0 }); proj.length = 0;
+      Object.assign(pvp, { hp: 3, cd: 0, inv: 2, lento: 0, morto: 0, kills: 0 }); proj.length = 0; for (const k in hpDe) delete hpDe[k];
       const time = go.cfg.modo === 'time' ? go.ids.indexOf(me.id) % 2 : -1; pvp.time = time; pvp.sc = {}; pvp.times = go.cfg.modo === 'time' ? { 0: 0, 1: 0 } : null;
       NET.botoes(true, true, '🍈'); return { t0: go.t0, modo: go.cfg.modo };
     },
-    fim() { for (const p of proj) pvpMeshes.remove(p.m); proj.length = 0; NET.botoes(true, false); L.speed = 3.1; },
+    fim() { for (const p of proj) pvpMeshes.remove(p.m || p.fx || p.fx2); proj.length = 0; NET.botoes(true, false); L.speed = 3.1; pvpHudFora(); NET.hud(null); },
   };
   const timeDe = id => jogoAtual ? jogoAtual.go.ids.indexOf(id) % 2 : -1;
   function atira() {
-    const J = jogoAtual; if (!J || J.g !== 'pvp' || pvp.morto > 0 || pvp.cd > 0 || T() < J.t0) return;
+    const J = jogoAtual; if (J && J.g === 'rei') return reiPush();
+    if (!J || J.g !== 'pvp' || pvp.morto > 0 || pvp.cd > 0 || T() < J.t0) return;
     const tp_ = TIPOS[pvp.tipo], dir = new THREE.Vector3(); E.dirOlhar ? E.dirOlhar(dir) : E.camera.getWorldDirection(dir);
     const o = { x: player.pos.x, y: v.y + 1.35, z: player.pos.z, dx: dir.x, dy: dir.y, dz: dir.z, t: pvp.tipo, id: me.id };
     disparo(o); NET.say('pvp.tiro', o); pvp.cd = tp_.cd; NET.sfx('em');
@@ -447,26 +570,31 @@ export function build(E, L) {
     const l = Math.hypot(o.dx, o.dy, o.dz) || 1; proj.push({ x: o.x, y: o.y, z: o.z, vx: o.dx / l * ty.vel, vy: (ty.area ? o.dy / l * ty.vel + 4 : o.dy / l * ty.vel), vz: o.dz / l * ty.vel, t: o.t, id: o.id, m, vida: 3 });
   }
   NET.on('pvp.tiro', o => { if (jogoAtual && jogoAtual.g === 'pvp') disparo(o); });
-  function boom(x, y, z, cor, r) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), basic({ color: cor, transparent: true, opacity: .55 })); m.position.set(x, y, z); pvpMeshes.add(m); proj.push({ fx: m, vida: .35, x, y, z, vx: 0, vy: 0, vz: 0, t: -1 }); }
+  function boom(x, y, z, cor, r) { somHit('boom'); particulas(x, y, z, cor, 22, 6); const m = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), basic({ color: cor, transparent: true, opacity: .55 })); m.position.set(x, y, z); pvpMeshes.add(m); proj.push({ fx: m, vida: .35, x, y, z, vx: 0, vy: 0, vz: 0, t: -1 }); }
   function atingido(p, dano, lento) {
     if (pvp.inv > 0 || pvp.morto > 0) return;
     const ty = TIPOS[p.t];
     if (jogoAtual.go.cfg.modo === 'time' && timeDe(p.id) === timeDe(me.id)) return;
     if (lento) pvp.lento = 2.5;
     if (!dano) { NET.msg('🟢 Gosma azeda!', 'você ficou lento'); return; }
-    pvp.hp -= dano; pvp.inv = .6; NET.sfx('foto'); flashVermelho();
-    if (pvp.hp <= 0) { pvp.morto = 2.6; pvp.hp = 0; NET.toHost('pvp.kill', { by: p.id }); NET.marcas.set(me.id, '💀'); NET.say('pvp.morri', {}); }
+    pvp.hp -= dano; pvp.inv = .6; somHit('dano'); flashVermelho(); particulas(player.pos.x, v.y + 1.1, player.pos.z, ty.cor, 18, 5); NET.say('pvp.hp', { hp: Math.max(0, pvp.hp), x: player.pos.x, y: v.y, z: player.pos.z, c: ty.cor }); try { document.body.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-8px,4px)' }, { transform: 'translate(7px,-5px)' }, { transform: 'translate(0,0)' }], { duration: 220 }); } catch (e) {}
+    if (pvp.hp <= 0) { pvp.morto = 2.6; pvp.hp = 0; somHit('morte'); NET.toHost('pvp.kill', { by: p.id }); NET.marcas.set(me.id, '💀'); NET.say('pvp.morri', {}); }
   }
+  NET.on('pvp.hp', (d, from) => {   // alguém levou dano: todo mundo vê o estouro de partículas nele
+    if (!jogoAtual || jogoAtual.g !== 'pvp' || from === me.id) return; hpDe[from] = d.hp; const pl = NET.players.get(from);
+    particulas(+d.x || (pl && pl.x) || 0, (+d.y || 0) + 1.1, +d.z || (pl && pl.z) || 0, +d.c || 0xff6a3a, 16, 5); somHit('acerto');
+  });
   NET.on('pvp.morri', (d, from) => { NET.marcas.set(from, '💀'); setTimeout(() => NET.marcas.delete(from), 2500); });
   const vermelho = (() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;background:radial-gradient(transparent 40%,rgba(255,0,40,.55));z-index:32;opacity:0;pointer-events:none;transition:opacity .35s'; document.body.appendChild(d); return d; })();
   const flashVermelho = () => { vermelho.style.transition = 'none'; vermelho.style.opacity = 1; void vermelho.offsetWidth; vermelho.style.transition = 'opacity .5s'; vermelho.style.opacity = 0; };
   function pvpTick(dt) {
-    const J = jogoAtual; if (!J || J.g !== 'pvp') { for (const p of proj) pvpMeshes.remove(p.m || p.fx); proj.length = 0; return; }
+    const J = jogoAtual; if (!J || J.g !== 'pvp') { for (const p of proj) pvpMeshes.remove(p.m || p.fx || p.fx2); proj.length = 0; pvpHudFora(); return; }
     const ag = T(); if (ag < J.t0) { NET.hud(`${Math.ceil(J.t0 - ag)}`, 'Batalha de Goiabas'); return; }
     pvp.cd -= dt; pvp.inv -= dt; if (pvp.lento > 0) { pvp.lento -= dt; L.speed = 1.6; } else L.speed = 3.1;
-    if (pvp.morto > 0) { pvp.morto -= dt; if (pvp.morto <= 0) { const s = SPAWNS_PVP[Math.random() * SPAWNS_PVP.length | 0]; tp(s.x, 0, s.z, s.yaw); pvp.hp = 3; pvp.inv = 2; NET.marcas.delete(me.id); } }
+    if (pvp.morto > 0) { pvp.morto -= dt; if (pvp.morto <= 0) { const s = SPAWNS_PVP[Math.random() * SPAWNS_PVP.length | 0]; tp(s.x, 0, s.z, s.yaw); pvp.hp = 3; pvp.inv = 2; NET.marcas.delete(me.id); NET.say('pvp.hp', { hp: 3, x: s.x, y: 0, z: s.z, c: 0xffffff }); } }
     for (let i = proj.length - 1; i >= 0; i--) {
       const p = proj[i]; p.vida -= dt;
+      if (p.fx2) { p.vy -= 9 * dt; p.x += p.vx * dt; p.y = Math.max(.05, p.y + p.vy * dt); p.z += p.vz * dt; p.fx2.position.set(p.x, p.y, p.z); p.fx2.material.opacity = Math.max(0, p.vida * 2); if (p.vida <= 0) { pvpMeshes.remove(p.fx2); proj.splice(i, 1); } continue; }
       if (p.fx) { p.fx.scale.multiplyScalar(1 + dt * 4); p.fx.material.opacity = Math.max(0, p.vida * 1.5); if (p.vida <= 0) { pvpMeshes.remove(p.fx); proj.splice(i, 1); } continue; }
       const ty = TIPOS[p.t]; if (ty.area) p.vy -= 12 * dt;
       p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.m.position.set(p.x, p.y, p.z);
@@ -482,8 +610,7 @@ export function build(E, L) {
       }
       if (fim) { pvpMeshes.remove(p.m); proj.splice(i, 1); }
     }
-    const modo = J.go.cfg.modo, placar = pvp.sc || {};
-    NET.hud(`${Math.max(0, (J.go.cfg.dur || 120) - (ag - J.t0)).toFixed(0)}s`, `${'♥'.repeat(Math.max(0, pvp.hp))}${'♡'.repeat(Math.max(0, 3 - pvp.hp))}  ${TIPOS[pvp.tipo].ico} ${TIPOS[pvp.tipo].n}${pvp.cd > 0 ? ' · recarregando' : ''}\n` + (modo === 'time' && pvp.times ? `Time 🍈 ${pvp.times[0] || 0} × ${pvp.times[1] || 0} Time 🍑 ${' (você: ' + (pvp.time ? '🍑' : '🍈') + ')'}` : jogadoresDe(J.go.ids).map(p => `${p.n} ${placar[p.id] || 0}`).join(' · ')) + (pvp.morto > 0 ? '\n💀 reaparecendo...' : '') + '\nQ troca de goiaba · F/clique atira');
+    NET.hud(`${Math.max(0, (J.go.cfg.dur || 120) - (ag - J.t0)).toFixed(0)}s`, ''); pvpHudPinta(J, ag);
   }
   NET.on('pvp.kill', (d, from) => {   // anfitrião
     const H = hostJogo; if (!NET.isHost() || !H || H.g !== 'pvp') return;
@@ -494,7 +621,7 @@ export function build(E, L) {
     const venc = H.cfg.modo === 'time' ? (H.times[0] >= alvo ? 0 : H.times[1] >= alvo ? 1 : -1) : (H.sc[d.by] >= alvo ? 1 : -1);
     if (venc >= 0) pvpFim(H);
   });
-  NET.on('pvp.sc', d => { pvp.sc = d.sc; if (d.times) pvp.times = d.times; if (d.by === me.id) { NET.msg('🍈 Você acertou ' + nome(d.v) + '!'); NET.stats('pvp.abates', 1); } });
+  NET.on('pvp.sc', d => { pvp.sc = d.sc; if (d.times) pvp.times = d.times; if (d.by === me.id) { NET.msg('🍈 Você eliminou ' + nome(d.v) + '!'); NET.stats('pvp.abates', 1); somHit('acerto'); const a = hudP.querySelector('.acerto'); a.classList.add('on'); setTimeout(() => a.classList.remove('on'), 350); } });
   function pvpFim(H) {
     const rank = H.ids.map(id => ({ id, n: nome(id), t: H.sc[id] || 0, txt: `${H.sc[id] || 0} abates · ${H.morr[id] || 0} quedas` })).sort((a, b) => b.t - a.t);
     if (H.cfg.modo === 'time') { const t0 = H.times[0] || 0, t1 = H.times[1] || 0; hostFim('pvp', rank.sort((a, b) => ((H.ids.indexOf(b.id) % 2 === (t1 > t0 ? 1 : 0)) - (H.ids.indexOf(a.id) % 2 === (t1 > t0 ? 1 : 0))) || b.t - a.t), t0 === t1 ? 'empate' : `time ${t1 > t0 ? '🍑' : '🍈'} venceu (${Math.max(t0, t1)} × ${Math.min(t0, t1)})`); }
@@ -502,16 +629,139 @@ export function build(E, L) {
   }
 
   /* ---- anfitrião: abre lobbies, começa e termina partidas ---- */
+
+  /* ============ novos minigames: Chuva de Goiabas · Rei da Plataforma · Goiaba Explosiva ============ */
+  const jM = new THREE.Group(); L.group.add(jM);
+  const limpaJ = () => { while (jM.children.length) jM.remove(jM.children[0]); };
+  const ARENA_J = { x: 0, z: 0, r: 16 };
+  const ficaNoCentro = (a = 0) => { const k = Math.random() * 6.28, d = 3 + Math.random() * 6; tp(ARENA_J.x + Math.cos(k) * d, 0, ARENA_J.z + Math.sin(k) * d, a); };
+  const goiabaMat = () => basic({ color: 0xff7a9a });
+
+  // ---- Chuva de Goiabas: sobreviva (2 vidas). Tudo calculado igual em todas as máquinas pela semente.
+  JOGOS.chuva = {
+    ini(go) {
+      const r = mulberry(go.seed || 3), drops = []; let t = 3;
+      for (let i = 0; i < 90; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * (ARENA_J.r - 1.5); drops.push({ t, x: ARENA_J.x + Math.cos(a) * d, z: ARENA_J.z + Math.sin(a) * d, r: 1.5 + r() * .8, hit: false, m: null, s: null }); t += Math.max(.32, .95 - i * .012); }
+      const G = { t0: go.t0, drops, vidas: 2, out: false, inv: 0, fim: false }; games.chuva = G; ficaNoCentro(); return G;
+    },
+    fim() { limpaJ(); NET.hud(null); games.chuva = null; },
+  };
+  function cjTick(dt) {
+    const J = jogoAtual; if (!J || J.g !== 'chuva') return; const G = games.chuva, ag = T(); if (!G) return;
+    if (ag < G.t0) { NET.hud(`${Math.ceil(G.t0 - ag)}`, 'goiabas vão cair! olhe as sombras'); return; }
+    const t = ag - G.t0; G.inv -= dt;
+    for (const d of G.drops) {
+      const warn = d.t - 1.1; if (t < warn || t > d.t + .5) { if (d.m && t > d.t + .5) { jM.remove(d.m); jM.remove(d.s); d.m = d.s = null; } continue; }
+      if (!d.s) { d.s = new THREE.Mesh(new THREE.CircleGeometry(d.r, 20), basic({ color: 0x000000, transparent: true, opacity: .1, depthWrite: false })); d.s.rotation.x = -Math.PI / 2; d.s.position.set(d.x, .06, d.z); jM.add(d.s); d.m = new THREE.Mesh(new THREE.SphereGeometry(.7, 10, 8), goiabaMat()); jM.add(d.m); }
+      const q = Math.min(1, (t - warn) / 1.1); d.s.material.opacity = .15 + q * .5; d.s.material.color.setHex(q > .7 ? 0xff2a3a : 0x000000);
+      d.m.position.set(d.x, t < d.t ? 16 - (16 - .7) * Math.pow(Math.max(0, (t - (d.t - .6)) / .6), 2) : .7, d.z); if (t < d.t - .6) d.m.position.y = 16;
+      if (!d.hit && t >= d.t && t < d.t + .12) {
+        d.hit = true; particulas(d.x, .5, d.z, 0xff5a7a, 14, 4); somHit('boom');
+        if (!G.out && G.inv <= 0 && Math.hypot(player.pos.x - d.x, player.pos.z - d.z) < d.r && v.y < 1.2) {
+          G.vidas--; G.inv = 1; somHit('dano'); flashVermelho(); NET.msg(G.vidas > 0 ? `💥 Levou! ${G.vidas} vida` : 'Eliminado! 😵');
+          if (G.vidas <= 0) { G.out = true; NET.marcas.set(me.id, '👻'); NET.toHost('cj.out', { t: Math.round(t * 10) / 10 }); tp(ARENA_J.x + ARENA_J.r + 3, 0, 0); }
+        }
+      }
+    }
+    const vivos = jogadoresDe(J.go.ids).filter(p => !(p.eu ? G.out : p.cjOut)).length;
+    NET.hud(`${t.toFixed(1)}s`, `${G.out ? 'eliminado' : '♥'.repeat(Math.max(0, G.vidas)) + ' vidas'} · de pé: ${vivos}/${J.go.ids.length}`);
+    if (G.out && Math.hypot(player.pos.x, player.pos.z) < ARENA_J.r + 1) tp(ARENA_J.x + ARENA_J.r + 3, 0, 0);
+  }
+  NET.on('cj.out', (d, from) => {
+    const p = NET.players.get(from); if (p) p.cjOut = d.t; if (from !== me.id) NET.marcas.set(from, '👻');
+    const H = hostJogo; if (!NET.isHost() || !H || H.g !== 'chuva') return; H.out[from] = d.t;
+    const vivos = H.ids.filter(id => H.out[id] === undefined);
+    if (H.ids.length > 1 ? vivos.length <= 1 : !vivos.length) chuvaFecha(H);
+  });
+  function chuvaFecha(H) { const agT = T() - H.t0, rank = H.ids.map(id => ({ id, n: nome(id), t: H.out[id] ?? 999, txt: H.out[id] !== undefined ? H.out[id].toFixed(1) + 's' : '🏆 sobreviveu' })).sort((a, b) => b.t - a.t); hostFim('chuva', rank, agT > 80 ? 'sobreviveram à chuva!' : 'último de pé vence'); }
+
+  // ---- Rei da Plataforma: fique no círculo dourado; F / clique empurra quem estiver perto.
+  const REI_LUG = [[0, 0], [8, 6], [-8, 5], [6, -8], [-7, -7], [0, 10], [-10, 0], [10, -1]];
+  JOGOS.rei = {
+    ini(go) {
+      const G = { t0: go.t0, pts: 0, ult: 0, zona: null, push: { x: 0, z: 0 }, cd: 0, fim: false }; games.rei = G;
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, .12, 28), basic({ color: 0xffd94a, transparent: true, opacity: .55 })); m.position.y = .12; jM.add(m); G.zona = m; ficaNoCentro(); NET.botoes(true, true, '💥'); return G;
+    },
+    fim() { limpaJ(); NET.hud(null); games.rei = null; },
+  };
+  const zonaRei = t => { const k = Math.floor(Math.max(0, t) / 9); const p = REI_LUG[(k * 5 + 3) % REI_LUG.length]; return { x: ARENA_J.x + p[0], z: ARENA_J.z + p[1], k }; };
+  function reiTick(dt) {
+    const J = jogoAtual; if (!J || J.g !== 'rei') return; const G = games.rei, ag = T(); if (!G) return;
+    if (ag < G.t0) { NET.hud(`${Math.ceil(G.t0 - ag)}`, 'fique no círculo dourado · F empurra'); const z0 = zonaRei(0); G.zona.position.set(z0.x, .12, z0.z); return; }
+    const t = ag - G.t0, z = zonaRei(t), dur = 60; G.cd -= dt;
+    const prox = 9 - (t % 9); G.zona.position.set(z.x, .12, z.z); G.zona.material.opacity = prox < 1.5 ? .25 + .3 * Math.sin(t * 20) ** 2 : .55;
+    // empurrão recebido (desliza e perde força)
+    if (Math.abs(G.push.x) + Math.abs(G.push.z) > .05) { const s = suporte(player.pos.x + G.push.x * dt, player.pos.z + G.push.z * dt, v.y); if (s.top > v.y - 1) { player.pos.x += G.push.x * dt; player.pos.z += G.push.z * dt; } G.push.x *= 1 - 4 * dt; G.push.z *= 1 - 4 * dt; }
+    const dentro = Math.hypot(player.pos.x - z.x, player.pos.z - z.z) < 3.2 && v.y < 1.8;
+    if (dentro && ag - G.ult >= 1) { G.ult = ag; G.pts++; NET.toHost('rei.p', { n: 1 }); NET.sfx('oi'); }
+    NET.hud(`${Math.max(0, dur - t).toFixed(0)}s`, `${dentro ? '👑 ponto!' : 'vá pro círculo!'} · você: ${G.pts}\n` + jogadoresDe(J.go.ids).map(p => ({ n: p.n, s: p.eu ? G.pts : (p.reiPts || 0) })).sort((a, b) => b.s - a.s).slice(0, 5).map((p, i) => `${i + 1}º ${p.n} ${p.s}`).join('\n'));
+    if (v.y < -10) { tp(ARENA_J.x, 0, ARENA_J.z + 6); G.pts = Math.max(0, G.pts - 1); NET.msg('Caiu! -1 ponto'); }
+  }
+  function reiPush() {
+    const G = games.rei; if (!G || G.cd > 0 || T() < G.t0) return; G.cd = .8; NET.sfx('em');
+    const yaw = player.yaw, fx = -Math.sin(yaw), fz = -Math.cos(yaw); let alvo = null, md = 2.8;
+    for (const p of jogadoresDe(jogoAtual.go.ids)) { if (p.eu) continue; const dx = p.x - player.pos.x, dz = p.z - player.pos.z, d = Math.hypot(dx, dz); if (d < md) { md = d; alvo = { id: p.id, dx: dx / (d || 1), dz: dz / (d || 1) }; } }
+    particulas(player.pos.x + fx, v.y + 1, player.pos.z + fz, 0xffe9a8, 6, 2);
+    if (alvo) { NET.say('rei.push', { a: alvo.id, dx: alvo.dx, dz: alvo.dz }); NET.msg('💥 Empurrou ' + nome(alvo.id)); }
+  }
+  NET.on('rei.push', d => { const G = games.rei; if (!G || d.a !== me.id) return; G.push.x = d.dx * 12; G.push.z = d.dz * 12; somHit('dano'); flashVermelho(); });
+  NET.on('rei.p', (d, from) => { const pl = NET.players.get(from); if (pl) pl.reiPts = (pl.reiPts || 0) + 1; const H = hostJogo; if (!NET.isHost() || !H || H.g !== 'rei') return; H.pts[from] = (H.pts[from] || 0) + 1; });
+
+  // ---- Goiaba Explosiva: o anfitrião decide quem está com a bomba; encostou, passou.
+  JOGOS.bomba = {
+    ini(go) { const G = { t0: go.t0, st: null, out: false, cd: 0 }; games.bomba = G; ficaNoCentro(); return G; },
+    fim() { limpaJ(); NET.hud(null); NET.marcas.clear(); games.bomba = null; },
+  };
+  NET.on('bomba.st', d => {
+    const G = games.bomba; if (!G) return; const velho = G.st; G.st = d;
+    for (const id of d.alive) NET.marcas.delete(id); if (d.holder) NET.marcas.set(d.holder, '💣');
+    if (velho && velho.holder !== d.holder && d.holder === me.id) { NET.msg('💣 Você está com a bomba!', 'encoste em alguém!'); NET.sfx('em'); }
+    if (d.boom) { somHit('boom'); const pl = NET.players.get(d.boom); const px = d.boom === me.id ? player.pos.x : pl ? pl.x : 0, pz = d.boom === me.id ? player.pos.z : pl ? pl.z : 0; particulas(px, 1, pz, 0xff8a2a, 30, 7); NET.marcas.set(d.boom, '👻'); NET.msg(`💥 ${nome(d.boom)} explodiu!`); if (d.boom === me.id) { G.out = true; tp(ARENA_J.x + ARENA_J.r + 3, 0, 0); } }
+  });
+  function bombaTick(dt) {
+    const J = jogoAtual; if (!J || J.g !== 'bomba') return; const G = games.bomba, ag = T(); if (!G) return;
+    if (ag < G.t0) { NET.hud(`${Math.ceil(G.t0 - ag)}`, 'não fique com a bomba!'); return; }
+    G.cd -= dt; const st = G.st; if (!st) { NET.hud('...', 'sorteando'); return; }
+    const resta = Math.max(0, st.fuse - ag);
+    NET.hud(`${resta.toFixed(1)}s`, st.holder === me.id ? '💣 VOCÊ TÁ COM A BOMBA! encoste em alguém' : `💣 ${nome(st.holder)} · vivos: ${st.alive.length}`);
+    if (st.holder === me.id && G.cd <= 0 && !G.out) for (const p of jogadoresDe(st.alive)) { if (p.eu) continue; if (Math.hypot(p.x - player.pos.x, p.z - player.pos.z) < 1.7 && Math.abs((p.y || 0) - v.y) < 1.6) { G.cd = 1.2; NET.toHost('bomba.pass', { to: p.id }); break; } }
+    if (G.out && Math.hypot(player.pos.x, player.pos.z) < ARENA_J.r + 1) tp(ARENA_J.x + ARENA_J.r + 3, 0, 0);
+    if (!G.out && v.y < -10) tp(ARENA_J.x, 0, ARENA_J.z + 5);
+  }
+  NET.on('bomba.pass', (d, from) => {
+    const H = hostJogo; if (!NET.isHost() || !H || H.g !== 'bomba' || !H.bs || H.bs.holder !== from || !H.bs.alive.includes(d.to) || T() - (H.bs.passou || 0) < .9) return;
+    H.bs.holder = d.to; H.bs.passou = T(); bombaPub(H);
+  });
+  function bombaPub(H, boom) { const d = { holder: H.bs.holder, fuse: H.bs.fuse, alive: H.bs.alive.slice(), boom: boom || null }; NET.say('bomba.st', d); NET.dispatchLocal('bomba.st', d); }
+  function bombaHost(H, ag) {
+    if (ag < H.t0) return;
+    H.bs = H.bs || (H.bs = null);
+    H.ids = H.ids.filter(id => NET.players.has(id));
+    if (!H.bs) { H.bs = { alive: H.ids.slice(), holder: null, fuse: 0, rodada: 0 }; H.bs.holder = H.bs.alive[Math.random() * H.bs.alive.length | 0]; H.bs.fuse = ag + 10 + Math.random() * 6; bombaPub(H); return; }
+    const B = H.bs; B.alive = B.alive.filter(id => NET.players.has(id));
+    if (B.alive.length > 1 && !B.alive.includes(B.holder)) { B.holder = B.alive[Math.random() * B.alive.length | 0]; bombaPub(H); }
+    if (ag >= B.fuse) {
+      const boom = B.holder; B.alive = B.alive.filter(id => id !== boom); H.out[boom] = (H.out[boom] ?? 0) || ag - H.t0; B.rodada++;
+      if (B.alive.length > 1) { B.holder = B.alive[Math.random() * B.alive.length | 0]; B.fuse = ag + Math.max(5, 11 - B.rodada) + Math.random() * 4; bombaPub(H, boom); }
+      else { bombaPub(H, boom); const venc = B.alive[0]; const rank = H.ids.map(id => ({ id, n: nome(id), t: id === venc ? 1e6 : H.out[id] || 0, txt: id === venc ? '🏆 sobreviveu' : 'explodiu' })).sort((a, b) => b.t - a.t); hostFim('bomba', rank, 'último com a goiaba longe da bomba!'); }
+    }
+  }
+
   let hostT = 0, eventoT = 0;
   function hostTick(dt) {
     if (!NET.isHost()) return;
     const ag = T();
     if (hostLob && ag >= hostLob.fim) {
-      const l = hostLob; hostLob = null; lobEst.l = null; const ids = l.ids.filter(id => NET.players.has(id));
-      if (ids.length < MIN[l.g]) { NET.say('g.cancel', { why: `precisa de ${MIN[l.g]}+ jogadores` }); NET.msg('Partida cancelada', `precisa de ${MIN[l.g]}+ jogadores`); }
+      const l = hostLob; hostLob = null; lobEst.l = null;
+      const ids = [...NET.players.values()].filter(p => p.f === 'clubex').map(p => p.id);
+      const cont = {}; for (const [id, k] of Object.entries(l.votos)) if (NET.players.has(id)) cont[k] = (cont[k] || 0) + 1;
+      const max = Math.max(0, ...Object.values(cont)), topo = Object.keys(cont).filter(k => cont[k] === max), m = MENU.find(x => x.k === topo[Math.random() * topo.length | 0]);
+      const cancela = w => { NET.say('g.cancel', { why: w }); NET.dispatchLocal('g.cancel', { why: w }); };
+      if (!m) cancela('ninguém votou');
+      else if (ids.length < m.min) cancela(`${NOMES[m.g]} precisa de ${m.min}+ jogadores`);
       else {
-        const go = { g: l.g, cfg: Object.assign({}, l.cfg, l.g === 'pvp' ? { dur: 120 } : {}), ids, t0: ag + 4, seed: Math.random() * 1e6 | 0 };
-        hostJogo = { g: l.g, cfg: go.cfg, ids, t0: go.t0, res: [], out: {}, sc: {}, morr: {}, times: { 0: 0, 1: 0 } };
+        const go = { g: m.g, cfg: Object.assign({}, m.cfg, m.g === 'pvp' ? { dur: 120 } : {}), ids, t0: ag + 4, seed: Math.random() * 1e6 | 0, k: m.k };
+        hostJogo = { g: m.g, cfg: go.cfg, ids, t0: go.t0, res: [], out: {}, sc: {}, morr: {}, times: { 0: 0, 1: 0 }, pts: {} };
         NET.say('g.go', go); NET.dispatchLocal('g.go', go);
       }
     }
@@ -522,6 +772,9 @@ export function build(E, L) {
     if (H.g === 'race') { if (H.limite && ag > H.limite && H.res.length) hostFim('race', H.res, 'tempo esgotado'); else if (ag - H.t0 > 240) hostFim('race', H.res, 'tempo esgotado'); }
     else if (H.g === 'piso') { if (ag - H.t0 > 70) { const rank = H.ids.map(id => ({ id, n: nome(id), t: H.out[id] ?? 999, txt: H.out[id] !== undefined ? H.out[id].toFixed(1) + 's' : '🏆 último de pé' })).sort((a, b) => b.t - a.t); hostFim('piso', rank, 'tempo!'); } }
     else if (H.g === 'pvp') { if (ag - H.t0 > H.cfg.dur) pvpFim(H); }
+    else if (H.g === 'chuva') { if (ag - H.t0 > 90) chuvaFecha(H); }
+    else if (H.g === 'rei') { if (ag - H.t0 > 60) { const rank = H.ids.map(id => ({ id, n: nome(id), t: H.pts[id] || 0, txt: (H.pts[id] || 0) + ' pontos' })).sort((a, b) => b.t - a.t); hostFim('rei', rank, 'rei da plataforma!'); } }
+    else if (H.g === 'bomba') bombaHost(H, ag);
     hostTagTick(dt);
   }
   NET.on('leave', (pl) => { if (!NET.isHost() || !hostJogo) return; });
@@ -567,14 +820,15 @@ export function build(E, L) {
   const key = e => {
     if (NET.teclando() || S.paused || !S.started) return;
     if (e.code === 'Space') { e.preventDefault(); pulo = .14; }
-    if (e.code === 'KeyF' && !NET.spectate) atira();
+    if (e.code === 'KeyF') atira();
+    if (e.code === 'KeyJ' && L.id === 'clubex' && !jogoAtual) { votoAberto() ? (fechaVoto(), NET.cursor && NET.cursor(false)) : abreVoto(); }
   };
   addEventListener('keydown', key);
-  const clique = e => { if (e.button === 0 && jogoAtual && jogoAtual.g === 'pvp') atira(); };
+  const clique = e => { if (e.button === 0 && jogoAtual && (jogoAtual.g === 'pvp' || jogoAtual.g === 'rei') && !votoAberto()) atira(); };
   addEventListener('mousedown', clique);
   L.onCap = () => { if (jogoAtual && jogoAtual.g === 'pvp') { pvp.tipo = (pvp.tipo + 1) % TIPOS.length; NET.msg(`${TIPOS[pvp.tipo].ico} ${TIPOS[pvp.tipo].n}`, TIPOS[pvp.tipo].info); } };
   NET.onJump(() => { pulo = .14; }); NET.onAct(() => atira());
-  L.exit = () => { removeEventListener('keydown', key); removeEventListener('mousedown', clique); blind(false); NET.marcas.clear(); NET.hud(null); NET.botoes(false, false); arq.remove(); blindEl.remove(); vermelho.remove(); NET.off('g.join'); for (const k of ['g.lob', 'g.no', 'g.cancel', 'g.go', 'g.end', 'tag.it', 'esc.go', 'esc.found', 'piso.out', 'pvp.tiro', 'pvp.morri', 'pvp.kill', 'pvp.sc', 'race.fin', 'chuva', 'chuva.pega', 'chuva.ok', 'fase.chama', 'sino', 'pato']) NET.off(k); };
+  L.exit = () => { removeEventListener('keydown', key); removeEventListener('mousedown', clique); blind(false); NET.marcas.clear(); NET.hud(null); NET.botoes(false, false); arq.remove(); blindEl.remove(); vermelho.remove(); votoEl.remove(); votoBtn.remove(); resEl.remove(); resCss.remove(); hudP.remove(); votoCss.remove(); pvpCss.remove(); NET.off('g.join'); NET.off('pvp.hp'); for (const k of ['cj.out', 'rei.p', 'rei.push', 'bomba.st', 'bomba.pass']) NET.off(k); for (const k of ['g.lob', 'g.no', 'g.cancel', 'g.go', 'g.end', 'tag.it', 'esc.go', 'esc.found', 'piso.out', 'pvp.tiro', 'pvp.morri', 'pvp.kill', 'pvp.sc', 'race.fin', 'chuva', 'chuva.pega', 'chuva.ok', 'fase.chama', 'sino', 'pato']) NET.off(k); };
   NET.registraHost = () => {};
 
   const G_ = 20, JUMP = 7.4;
@@ -594,22 +848,22 @@ export function build(E, L) {
         v.y = s.top; v.g = true; v.vy = 0; v.on = s.o;
         if (s.o && s.o.mola) { v.vy = s.o.mola; v.g = false; NET.sfx('foto'); }
       } else if (v.y < -60) v.y = -60;
-    } else { v.y = s.top > -1e8 ? s.top : v.y; v.on = s.o; if (s.top < -1e8) v.g = false; }
+    } else { v.y = s.top > -1e8 ? s.top : v.y; v.on = s.o; if (s.top < -1e8) v.g = false; else if (s.o && s.o.mola && !(jogoAtual && jogoAtual.g === 'race' && false)) { v.vy = s.o.mola; v.g = false; NET.sfx('foto'); } }
     // o que fazer ao cair no vazio fora de partida
     if (v.y < -16 && !jogoAtual && !run) tp(0, 0, 8, 0);
     if (L.secreto && L.secreto.m.visible) { L.secreto.m.rotation.y += dt * 3; if (Math.hypot(player.pos.x - L.secreto.x, player.pos.z - L.secreto.z) < 1.6 && Math.abs(v.y - L.secreto.y) < 1.8) { L.secreto.m.visible = false; NET.stats('fichas', 10); NET.stats('segredos', 1); NET.msg('🟡 GOIABA DOURADA SECRETA!', '+10 fichas do Clubex'); NET.sfx('festa'); } }
-    runTick(dt); tagTick(dt); pisoTick(); pvpTick(dt); chuvaTick(dt);
+    runTick(dt); tagTick(dt); pisoTick(); pvpTick(dt); chuvaTick(dt); cjTick(dt); reiTick(dt); bombaTick(dt);
     hostT -= dt; if (hostT <= 0) { hostT = .1; hostTick(.1); }
     // fila
-    const l = lob(); if (l && !jogoAtual && !run) { const m = Math.max(0, l.fim - t); NET.hud(`${NOMES[l.g]}`, `começa em ${m | 0}s · ${l.ids.length} na fila`); } else if (!l && !jogoAtual && !run && !L.hudFixo) { /* hud limpo */ }
+    const l = lob(); if (l && !jogoAtual && !run) { const m = Math.max(0, l.fim - t); NET.hud('🗳 Votação', `começa em ${m | 0}s · ${Object.keys(l.votos || {}).length} votos · J abre`); } else if (!l && !jogoAtual && !run && !L.hudFixo) { /* hud limpo */ }
   };
   L.enter = () => {
     E.later(.3, () => NET.ativar());
-    E.later(1.2, () => E.toast('CLUBEX<small>Enter: chat · X: emotes · M: sala e amigos · Espaço: pular · mural na praça: código e amigos</small>'));
+    E.later(1.2, () => E.toast('CLUBEX<small>C ou Enter: chat · X: emotes · J: votar atividade · Tab: soltar o mouse · mural na praça: código e amigos</small>'));
     E.later(.5, () => NET.botoes(true, false));
   };
   L.hint = () => ({ text: 'Portões em volta da praça: parkour (norte), goiabas (leste), piso (oeste), pega e esconde (sul).', target: new THREE.Vector3(0, 1.2, -15) });
-  L.debug = { games, JOGOS, CURSOS, PL, hostTick, tp, suporte, get hostJogo() { return hostJogo; }, get hostLob() { return hostLob; } };
+  L.debug = { games, JOGOS, CURSOS, PL, hostTick, tp, suporte, pvp, proj, get jogoAtual() { return jogoAtual; }, get hostJogo() { return hostJogo; }, get hostLob() { return hostLob; } };
   NET.tick = dt => {};
 }
 

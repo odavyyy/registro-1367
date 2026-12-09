@@ -12,9 +12,19 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 > 🚧 **O jogo está em ALFA** e recebe atualização quase todo dia. Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** que a gente corrige o mais rápido possível.
 >
-> 🌙 A mais nova: a **v2.15** juntou as 3 fases de sonho em uma só, bem mais curta. Antes, a **v2.14** trouxe o **Clubex**, o pós-game **multiplayer** com parkour, minigames, batalha de goiabas, sinuca, emotes e chat. Veja a lista em [Atualizações](#atualizações).
+> 🎪 A mais nova: a **v2.16** refez o menu principal e o Clubex (votação de atividades, 3 minigames novos, HUD de batalha). Antes, a **v2.15** juntou as 3 fases de sonho em uma só, bem mais curta. Antes, a **v2.14** trouxe o **Clubex**, o pós-game **multiplayer** com parkour, minigames, batalha de goiabas, sinuca, emotes e chat. Veja a lista em [Atualizações](#atualizações).
 
 ## Atualizações
+
+### v2.16 · Clubex reformulado e menu novo (09/12/2026)
+- **Menu principal novo**: inspirado em menu de jogo de verdade. Título que treme no canto, opções à esquerda (Continuar, Novo jogo, Capítulos, 🎪 Clubex online, Desafios, Opções, Como jogar) com barra de destaque, e à direita uma arte animada (lua, árvore de natal, o Passarex). Setas/W/S + Enter ou toque. O "clique para entrar" acabou: qualquer opção já libera o som.
+- **Votação no lobby**: os portões da praça e a tecla **J** (ou o botão 🎮) abrem um painel onde todo mundo vota na atividade. Contagem de 15 s (3 s se todos votaram), mais votado vence, empate sorteia.
+- **3 minigames novos**: **Chuva de Goiabas** (sombras avisam onde cai, 2 vidas), **Rei da Plataforma** (círculo dourado que muda de lugar, F/clique empurra) e **Goiaba Explosiva** (passe a bomba encostando em alguém). Mais Corrida Maluca, Piso da Morte, Batalha de Goiabas, Pega-pega e Caça ao Passarex.
+- **Batalha de Goiabas**: HUD só durante a partida (corações, abates de cada um, tipo de goiaba, tempo, mira), partículas, tremida de tela, sons e flash vermelho ao levar dano, todo mundo vê o estouro. O HUD some ao voltar pro lobby.
+- **Resultados**: pódio animado, fichas, e títulos novos por vitórias.
+- **Chat**: **C** (ou Enter) abre o chat, com emotes e reações rápidas dentro; mensagens só ficam na tela por ~7 s e o histórico fica no painel. **Tab** solta o mouse pra clicar nos menus sem sair da tela cheia e sem pausar.
+- **Espectador removido**. **Piso sumindo** nas plataformas (z-fighting) corrigido com deslocamento de profundidade. **Parquinho**: 4 camas elásticas na praça.
+- Limites conhecidos: sem TURN no modo direto (use o servidor Cloudflare); se o anfitrião sair, as partidas dele param; não há moderação central.
 
 ### v2.15 · O sonho encurtou (09/12/2026)
 - **Sonho em uma fase só**: depois das salas amarelas, as 3 fases de caminhada (A vila do sol que dorme, A estrada das estrelas, O reino adormecido; 11 trechos) viraram **uma fase curta** com 4 lugares misturando as estéticas: a vila do sol, a cidade do gigante, a praia da lua e o vale da lua vermelha. Menos caminhar, mesma atmosfera.

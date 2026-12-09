@@ -206,6 +206,7 @@ export function instalarMenu(E, api) {
   for (const id of ['menu', 'pause']) new MutationObserver(olha).observe($(id), { attributes: true, attributeFilter: ['class'] });
   for (const id of ['menu', 'pause', 'radioP', 'conqP']) if ($(id)) document.body.appendChild($(id));   // ocupam a tela toda, sem as faixas pretas
   olha();
+  E.menuAba = k => { olha(); aba(k); };
 
   /* ---------- tela cheia que volta sozinha + P pra pausar ---------- */
   const quer = () => { try { return localStorage.getItem(PREF) === '1'; } catch (e) { return false; } };
