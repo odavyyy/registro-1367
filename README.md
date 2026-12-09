@@ -18,6 +18,9 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ### v2.15 · O sonho encurtou (09/12/2026)
 - **Sonho em uma fase só**: depois das salas amarelas, as 3 fases de caminhada (A vila do sol que dorme, A estrada das estrelas, O reino adormecido; 11 trechos) viraram **uma fase curta** com 4 lugares misturando as estéticas: a vila do sol, a cidade do gigante, a praia da lua e o vale da lua vermelha. Menos caminhar, mesma atmosfera.
+- **Clubex mais fácil**: um **mural** só, em passos (seu código → entrar na sala de um amigo → seu nome → amigos), com mensagens de erro claras e status do servidor. Abre no **Portal do Clubex** (Portões do Clubex), no mural da praça, no 👥 e no menu. Agora existe **um código só** (o seu), igual para sala e amizade.
+- **Servidor de salas**: o jogo ganhou suporte a um servidor grátis no **Cloudflare** (pasta `servidor/`), que faz o online funcionar em qualquer rede. Depois de publicar, é só colocar o endereço em `download/hub.js`. Sem o servidor, continua a conexão direta (que falha em algumas redes).
+- **Pulo no celular**: o botão de pular (⤒) não aparecia no toque. Corrigido.
 - **Saves antigos**: quem estava em uma das 3 fases antigas recomeça o sonho novo do início; capítulos já liberados continuam liberados. A campanha depois do sonho (sala de brincar, navio, etc.) não mudou.
 
 ### v2.14 · CLUBEX, o multiplayer (09/12/2026)

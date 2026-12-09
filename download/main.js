@@ -5,6 +5,7 @@ import * as casa from './fases/casa.js';
 import * as colinas from './fases/colinas.js';
 import * as amarelas from './fases/amarelas.js';
 import * as sonho from './fases/sonho.js';
+import { abrirMural } from './mural.js';
 import * as brinquedo from './fases/brinquedo.js';
 import * as avenida from './fases/avenida.js';
 import * as navio from './fases/navio.js';
@@ -828,6 +829,7 @@ function voltarMenu() {
 E.voltarMenu = voltarMenu;
 /* ============ Clubex (v2.14): pós-game multiplayer ============ */
 E.clubexLiberado = () => !!(E.META && (E.META.zerou || (E.META.conq && E.META.conq.portoes)));
+E.abrirMural = o => abrirMural(E, o);
 E.clubexEntrar = (codigo) => {
   if (!E.clubexLiberado()) return false;
   if (codigo) E.net.pendente = String(codigo).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);

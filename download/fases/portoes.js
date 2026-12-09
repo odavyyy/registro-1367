@@ -270,6 +270,10 @@ export function build(E, L) {
   const fimT = E.canvasTex(32, 48, g => { g.fillStyle = '#fff2c0'; g.fillRect(0, 0, 32, 48); g.fillStyle = '#e8b830'; g.fillRect(3, 3, 26, 45); g.fillStyle = '#fff8e0'; g.beginPath(); g.arc(16, 18, 9, 0, 7); g.fill(); g.fillStyle = '#241726'; g.font = 'bold 5px monospace'; g.textAlign = 'center'; g.fillText('FIM DA', 16, 34); g.fillText('FITA', 16, 41); });
   const fim = E.add(new THREE.Mesh(new THREE.PlaneGeometry(1.8, 2.7), basic({ map: fimT }))); fim.position.set(0, 1.35, -27.9);
   E.interact(fim, { label: () => '[E] Fim da fita', act: () => terminar() });
+  // o portal do Clubex: o multiplayer (mural pra configurar tudo, em passos)
+  { const pt = E.canvasTex(64, 96, g => { const f = g.createLinearGradient(0, 0, 0, 96); f.addColorStop(0, '#7a3cff'); f.addColorStop(1, '#ff4fa8'); g.fillStyle = '#1b1530'; g.fillRect(0, 0, 64, 96); g.fillStyle = f; g.fillRect(5, 5, 54, 91); g.fillStyle = '#fff'; g.font = 'bold 9px monospace'; g.textAlign = 'center'; g.fillText('CLUBEX', 32, 36); g.fillText('ONLINE', 32, 48); g.font = '22px monospace'; g.fillText('🎪', 32, 74); });
+    const mp = E.add(new THREE.Mesh(new THREE.PlaneGeometry(1.8, 2.7), basic({ map: pt }))); mp.position.set(-4.2, 1.35, -27.9);
+    E.interact(mp, { label: () => '[E] Portal do Clubex: jogar online com amigos', act: () => E.abrirMural({ dentro: false }) }); }
 
   E.moedas([[0, null, 26], [0, null, 11], [6, null, -9]]);
 

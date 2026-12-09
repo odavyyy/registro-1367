@@ -146,8 +146,8 @@ export function instalarMenu(E, api) {
     pg.clubex.innerHTML = `<h2>🎪 Clubex</h2>
       <p>O pós-game multiplayer: salas com os amigos, parkour, pega-pega, esconde-esconde, piso instável, batalha de goiabas, sinuca, emotes, chat e passeio pelas fases antigas.</p>
       ${livre ? `<div class="grade"><button data-cx="entrar" style="background:#ffd94a;color:#191200;border-color:#ffd94a">▶ ENTRAR NO CLUBEX</button></div>
-      <h3>Entrar na sala de um amigo</h3><div class="linha"><span>Código da sala<small>quem criou a sala passa o código ou o link</small></span><span class="escolha"><input id="cxMenuCod" maxlength="6" value="${convite || ''}" placeholder="ABC123" style="font:inherit;text-transform:uppercase;width:7em;background:#120e22;color:#fff;border:2px solid #3d3468;border-radius:8px;padding:6px"><button data-cx="sala">ENTRAR</button></span></div>
-      <p style="color:#a99fd0">Seu código de amigo: <b style="color:#ffd94a;font-weight:400;letter-spacing:.12em">${D.code}</b>. Dentro do Clubex, aperte <kbd>M</kbd> para convidar e ver amigos online.</p>`
+      <h3>Jogar com amigos</h3><div class="grade"><button data-cx="mural">🎪 ABRIR O MURAL<small>seu código, entrar na sala de um amigo, amigos online</small></button></div>
+      <p style="color:#a99fd0">Seu código: <b style="color:#ffd94a;font-weight:400;letter-spacing:.12em">${D.code}</b>. Dentro do Clubex, o mural da praça e o botão 👥 abrem a mesma tela.</p>`
       : `<p>🔒 Zere o jogo para liberar o Clubex. (O código <b>1367</b> em Capítulos também libera.)</p>`}
       <h3>Suas estatísticas</h3>${q('fichas', '🎟 Fichas do Clubex')}${q('race0.melhor', 'Parkour Fácil · melhor tempo')}${q('race1.melhor', 'Parkour Médio · melhor tempo')}${q('race2.melhor', 'Parkour Difícil · melhor tempo')}${q('race.chegadas', 'Chegadas no parkour')}${q('pvp.abates', 'Abates na batalha de goiabas')}${q('pvp.vitorias', 'Vitórias nas goiabas')}${q('pega.vitorias', 'Vitórias no pega-pega')}${q('esconde.vitorias', 'Vitórias no esconde-esconde')}${q('piso.vitorias', 'Vitórias no piso instável')}${q('sinuca.vitorias', 'Vitórias na sinuca online')}${q('sinuca.vitorias_bot', 'Vitórias na sinuca contra o BOT')}${q('segredos', 'Segredos achados')}${Object.keys(st).length ? '' : '<p>Nada ainda. Vá jogar!</p>'}
       <p style="color:#a99fd0">Controles no Clubex: <kbd>Espaço</kbd> pula · <kbd>Enter</kbd> chat · <kbd>X</kbd> emotes · <kbd>M</kbd> sala/amigos · <kbd>Z</kbd> cumprimentar · <kbd>F</kbd> / clique atira (goiabas) · <kbd>Q</kbd> troca de goiaba.</p>`;
@@ -155,7 +155,7 @@ export function instalarMenu(E, api) {
   pg.clubex.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
     if (b.dataset.cx === 'entrar') E.clubexEntrar();
-    if (b.dataset.cx === 'sala') { const v = pg.clubex.querySelector('#cxMenuCod').value; if (v.trim()) E.clubexEntrar(v); }
+    if (b.dataset.cx === 'mural') E.abrirMural({ dentro: false });
   });
   pg.clubex.addEventListener('keydown', e => e.stopPropagation());
 

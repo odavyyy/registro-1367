@@ -2,6 +2,7 @@
 // Sem servidor próprio: os jogadores se ligam direto por WebRTC (PeerJS). O código de amigo de quem cria a sala é o código da sala.
 // Anfitrião (host) = quem criou a sala. Ele recebe tudo e repassa pra todo mundo (topologia em estrela) e é quem decide as partidas.
 // Para testes sem internet: ?fakepeer=1 troca o PeerJS por um "peer falso" via BroadcastChannel (mesmo navegador, abas diferentes).
+import { HUB_URL } from './hub.js';
 const ALFA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const LS = 'registro1367-clubex';
 const PROIB = /(porra|caralh|buceta|\bputa\b|\bfdp\b|\bvsf\b|cuz[aã]o|arrombad|\bmerda\b|\bviad[oa]\b|nigga|estupr|nazis|\bpqp\b)/gi;
@@ -12,34 +13,64 @@ class FConn {
   constructor(peer, to, cid, meta, ini) { this.peer = peer; this.peerId = to; this.cid = cid; this.metadata = meta; this.open = false; this.h = {}; this.ini = ini; }
   on(ev, fn) { this.h[ev] = fn; return this; }
   _e(ev, a) { this.h[ev] && this.h[ev](a); }
-  send(d) { this.peer.bc.postMessage({ k: 'data', to: this.peerId, from: this.peer.id, cid: this.cid, d: JSON.parse(JSON.stringify(d)) }); }
-  close() { if (this.fechado) return; this.fechado = true; this.peer.bc.postMessage({ k: 'close', to: this.peerId, from: this.peer.id, cid: this.cid }); this._e('close'); }
+  send(d) { this.peer.post({ k: 'data', to: this.peerId, from: this.peer.id, cid: this.cid, d: JSON.parse(JSON.stringify(d)) }); }
+  close() { if (this.fechado) return; this.fechado = true; this.peer.post({ k: 'close', to: this.peerId, from: this.peer.id, cid: this.cid }); this._e('close'); }
 }
 class FPeer {
-  constructor(id) {
-    this.id = id; this.h = {}; this.conns = {}; this.bc = new BroadcastChannel('p1367fake');
+  constructor(id, semBC) {
+    this.id = id; this.h = {}; this.conns = {};
+    if (semBC) return;
+    this.bc = new BroadcastChannel('p1367fake');
     this.bc.onmessage = e => this._rx(e.data); setTimeout(() => this._e('open', id));
   }
+  post(m) { this.bc.postMessage(m); }
   on(ev, fn) { this.h[ev] = fn; return this; }
   _e(ev, a) { this.h[ev] && this.h[ev](a); }
   connect(to, o = {}) {
     const cid = Math.random().toString(36).slice(2), c = new FConn(this, to, cid, o.metadata, true); this.conns[cid] = c;
-    this.bc.postMessage({ k: 'conn', to, from: this.id, cid, meta: o.metadata });
-    setTimeout(() => { if (!c.open && !c.fechado) { c.fechado = true; this._e('error', { type: 'peer-unavailable' }); } }, 1500);
+    this.post({ k: 'conn', to, from: this.id, cid, meta: o.metadata });
+    setTimeout(() => { if (!c.open && !c.fechado) { c.fechado = true; this._e('error', { type: 'peer-unavailable' }); } }, this.tmo || 1500);
     return c;
   }
   _rx(m) {
     if (m.to !== this.id) return;
-    if (m.k === 'conn') { const c = new FConn(this, m.from, m.cid, m.meta, false); c.open = true; this.conns[m.cid] = c; this._e('connection', c); this.bc.postMessage({ k: 'ack', to: m.from, from: this.id, cid: m.cid }); setTimeout(() => c._e('open')); return; }
+    if (m.k === 'conn') { const c = new FConn(this, m.from, m.cid, m.meta, false); c.open = true; this.conns[m.cid] = c; this._e('connection', c); this.post({ k: 'ack', to: m.from, from: this.id, cid: m.cid }); setTimeout(() => c._e('open')); return; }
     const c = this.conns[m.cid]; if (!c) return;
     if (m.k === 'ack') { c.open = true; c._e('open'); } else if (m.k === 'data') c._e('data', m.d); else if (m.k === 'close') { c.fechado = true; c._e('close'); }
   }
-  destroy() { for (const k in this.conns) this.conns[k].close(); this.bc.close(); }
+  destroy() { for (const k in this.conns) this.conns[k].close(); this.bc && this.bc.close(); }
+}
+
+/* ---------- peer pelo servidor (Cloudflare): mesma interface do FPeer, mas as mensagens passam por um WebSocket ---------- */
+class WSPeer extends FPeer {
+  constructor(id, url) { super(id, true); this.tmo = 9000; this.url = url; this.fila = []; this.tent = 0; this.abre(); }
+  abre() {
+    let w; try { w = this.ws = new WebSocket(this.url + (this.url.includes('?') ? '&' : '?') + 'id=' + encodeURIComponent(this.id)); } catch (e) { setTimeout(() => this._e('error', { type: 'network' })); return; }
+    w.onopen = () => { this.tent = 0; };
+    w.onmessage = ev => {
+      let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.k === 'hello') { if (!this.aberto) { this.aberto = true; this._e('open', this.id); } for (const q of this.fila.splice(0)) w.send(q); return; }
+      if (m.k === 'pong') return;
+      if (m.k === 'nopeer') { const c = this.conns[m.cid]; if (c && !c.open && !c.fechado) { c.fechado = true; this._e('error', { type: 'peer-unavailable' }); } return; }
+      if (m.k === 'gone') { for (const k in this.conns) { const c = this.conns[k]; if (c.peerId === m.from && !c.fechado) { c.fechado = true; c._e('close'); } } return; }
+      this._rx(m);
+    };
+    w.onclose = ev => {
+      if (this.morto) return; this.pronto = false;
+      if (!this.aberto) { this._e('error', { type: 'network' }); return; }
+      this._e('disconnected');
+    };
+    this.hb = this.hb || setInterval(() => { if (w.readyState === 1) w.send('{"k":"ping"}'); }, 25000);
+  }
+  reconnect() { if (this.morto || (this.ws && this.ws.readyState <= 1)) return; setTimeout(() => this.abre(), Math.min(8000, 800 * (++this.tent))); }
+  post(m) { const q = JSON.stringify(m), w = this.ws; if (w && w.readyState === 1 && this.aberto) w.send(q); else this.fila.push(q); }
+  destroy() { this.morto = true; clearInterval(this.hb); for (const k in this.conns) this.conns[k].close(); try { this.ws.close(); } catch (e) {} }
 }
 
 export function instalarNet(E, { state, player, OPT }) {
   const THREE = E.THREE, $ = id => document.getElementById(id);
   const FAKE = new URLSearchParams(location.search).has('fakepeer');
+  const HUB = FAKE ? '' : (new URLSearchParams(location.search).get('hub') || HUB_URL || '');   // com servidor: tudo passa por ele (funciona em qualquer rede)
   const NET = E.net = { ativo: false, players: new Map(), room: null, offset: 0, pExtra: {}, spectate: null };
   const aleat = () => Array.from({ length: 6 }, () => ALFA[Math.random() * ALFA.length | 0]).join('');
   let D; try { D = JSON.parse(localStorage.getItem(LS)); } catch (e) {}
@@ -72,15 +103,15 @@ export function instalarNet(E, { state, player, OPT }) {
   /* ---------- peer (lobby + sala) ---------- */
   let peer = null, peerPronto = null;
   function carrega() {
-    if (FAKE || window.Peer || window.peerjs) return Promise.resolve();
+    if (FAKE || HUB || window.Peer || window.peerjs) return Promise.resolve();
     return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/peerjs.min.js'; s.onload = ok; s.onerror = () => no(new Error('peerjs')); document.head.appendChild(s); });
   }
   function abrePeer() {
     if (peerPronto) return peerPronto;
     return (peerPronto = carrega().then(() => new Promise((ok, no) => {
-      const P = FAKE ? FPeer : (window.Peer || window.peerjs.Peer);
+      const P = FAKE ? FPeer : HUB ? WSPeer : (window.Peer || window.peerjs.Peer);
       const mk = () => {
-        const p = FAKE ? new P('p1367u-' + D.code) : new P('p1367u-' + D.code, { debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] } });
+        const p = FAKE ? new P('p1367u-' + D.code) : HUB ? new P('p1367u-' + D.code, HUB) : new P('p1367u-' + D.code, { debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] } });
         let aberto = false;
         p.on('open', () => { aberto = true; ok(p); });
         p.on('connection', recebe);
@@ -98,6 +129,8 @@ export function instalarNet(E, { state, player, OPT }) {
     })).catch(er => { peerPronto = null; throw er; }));
   }
   NET.peerPronto = () => !!peer;
+  NET.testa = () => HUB ? new Promise(ok => { let w; try { w = new WebSocket(HUB + (HUB.includes('?') ? '&' : '?') + 'id=t' + Math.random().toString(36).slice(2, 9)); } catch (e) { return ok(false); } const t = setTimeout(() => { try { w.close(); } catch (e) {} ok(false); }, 7000); w.onmessage = ev => { try { if (JSON.parse(ev.data).k === 'hello') { clearTimeout(t); w.close(); ok(true); } } catch (e) {} }; w.onerror = () => { clearTimeout(t); ok(false); }; }) : Promise.resolve(null);
+  NET.servidor = HUB ? 'hub' : FAKE ? 'teste' : 'p2p';
 
   /* ---------- quem chega ---------- */
   function recebe(c) {
@@ -463,7 +496,8 @@ export function instalarNet(E, { state, player, OPT }) {
     #cxHud .l{font-size:.7em;line-height:1.05;color:#ffe9a8;margin-top:2px;white-space:pre-line}
     #cxFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:70;transition:opacity .5s}
     #cxJump,#cxAct{position:fixed;z-index:35;width:78px;height:78px;border-radius:50%;font-size:30px;background:rgba(18,14,34,.55);border:3px solid rgba(255,217,74,.7);color:#fff;display:none;touch-action:none}
-    body.touch .cxJogo #cxJump,body.touch .cxJogo #cxAct{display:block}
+    body.touch.cxJogo #cxJump,body.touch.cxJogo #cxAct{display:block}
+    @media (pointer:coarse){body.cxJogo #cxJump,body.cxJogo #cxAct{display:block}}
     #cxJump{right:calc(26px + env(safe-area-inset-right));bottom:128px}#cxAct{right:calc(116px + env(safe-area-inset-right));bottom:26px}
     `; document.head.appendChild(css);
     const mk = (tag, id, cls, html, pai = document.body) => { const d = document.createElement(tag); if (id) d.id = id; d.className = cls || ''; if (html) d.innerHTML = html; pai.appendChild(d); return d; };
@@ -527,6 +561,7 @@ export function instalarNet(E, { state, player, OPT }) {
     const jogs = lista().sort((a, b) => (b.eu ? 1 : 0) - (a.eu ? 1 : 0));
     ui.sala.innerHTML = `<h2>Sala do Clubex <button class="x" data-x="1">✕</button></h2>
       <p>${host ? 'Sua sala' : 'Sala de ' + esc((NET.players.get(r && r.hostId) || {}).n || (r ? r.code : '?'))} · código <span class="cod">${esc(r ? r.code : '------')}</span></p>
+      <p><button data-a="mural" style="background:#ffd94a;color:#1b1530">🎪 Mural: código, convite e amigos</button></p>
       <p><button data-a="copiar" data-v="${esc(link)}">📋 Copiar link de convite</button> ${host ? '' : '<button data-a="minha">🏠 Minha sala</button>'}</p>
       <p><small>Entrar na sala de um amigo:</small><br><input id="cxCod" maxlength="6" placeholder="CÓDIGO" style="text-transform:uppercase"> <button data-a="entrar">ENTRAR</button></p>
       <h3>Jogadores (${jogs.length})</h3>
@@ -553,6 +588,7 @@ export function instalarNet(E, { state, player, OPT }) {
     else if (a === 'chk') { amigoStatus[id] = undefined; b.textContent = '…'; NET.pingAmigo(id).then(r => { amigoStatus[id] = r || false; if (r && r.n) { const am = D.amigos.find(x => x.code === id); if (am && am.nome === id) { am.nome = r.n; salva(); } } atualizaPainel(); }); }
     else if (a === 'conv') NET.convidar(id);
     else if (a === 'vai') NET.pingAmigo(id).then(r => { if (r && r.sala) NET.entrar(r.sala); else NET.msg('Amigo offline ou sem sala aberta'); });
+    else if (a === 'mural') { fechaPaineis(); E.abrirMural({ dentro: true }); }
     else if (a === 'nome') NET.mudaNome(ui.sala.querySelector('#cxNome').value);
   }
   NET.hud = (t, l) => { if (!ui) return; ui.hud.classList.toggle('off', !t && !l); ui.hud.querySelector('.t').textContent = t || ''; ui.hud.querySelector('.l').textContent = l || ''; };

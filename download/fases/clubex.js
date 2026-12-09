@@ -227,6 +227,7 @@ export function build(E, L) {
   const rotJog = (nome, g) => () => { const l = lob(); return l && l.g === g && l.ids.includes(me.id) ? `Esperando começar... (${l.ids.length} na fila)` : `[E] ${nome}`; };
   const GATE_Z = -15.4;
   for (let c = 0; c < 3; c++) portao(PONTOS[c], GATE_Z, `PARKOUR ${DIFS[c].n.toUpperCase()}\ncorrida valendo`, '#' + DIFS[c].c.toString(16).padStart(6, '0'), 0, () => joga('race', { c }), rotJog('Entrar na corrida · ' + DIFS[c].n, 'race'));
+  portao(0, 9, 'MURAL\ncódigo e amigos', '#ffd94a', Math.PI, () => E.abrirMural({ dentro: true }), () => '[E] Mural: seu código, entrar na sala de um amigo, convidar');
   portao(-4, 16, 'PEGA-PEGA\n2+ jogadores', '#ff8f6a', Math.PI, () => joga('pega', {}), rotJog('Pega-pega', 'pega'));
   portao(4, 16, 'ESCONDE-ESCONDE\n2+ jogadores', '#9fe3aa', Math.PI, () => joga('esconde', {}), rotJog('Esconde-esconde', 'esconde'));
   portao(-16, -4.5, 'PISO INSTÁVEL\nsobreviva!', '#7fd4ff', Math.PI / 2, () => joga('piso', {}), rotJog('Piso Instável', 'piso'));
@@ -604,7 +605,7 @@ export function build(E, L) {
   };
   L.enter = () => {
     E.later(.3, () => NET.ativar());
-    E.later(1.2, () => E.toast('CLUBEX<small>Enter: chat · X: emotes · M: sala e amigos · Espaço: pular</small>'));
+    E.later(1.2, () => E.toast('CLUBEX<small>Enter: chat · X: emotes · M: sala e amigos · Espaço: pular · mural na praça: código e amigos</small>'));
     E.later(.5, () => NET.botoes(true, false));
   };
   L.hint = () => ({ text: 'Portões em volta da praça: parkour (norte), goiabas (leste), piso (oeste), pega e esconde (sul).', target: new THREE.Vector3(0, 1.2, -15) });
