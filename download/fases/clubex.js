@@ -312,7 +312,7 @@ export function build(E, L) {
   function fechaVoto() { votoEl.classList.remove('on'); }
   function atualizaVoto() {
     const l = lob(), votos = (l && l.votos) || {}, tally = {}; for (const k of Object.values(votos)) tally[k] = (tally[k] || 0) + 1;
-    votoBtn.classList.toggle('on', L.id === 'clubex' && !jogoAtual); votoBtn.classList.toggle('pulsa', !!l);
+    votoBtn.classList.toggle('on', !jogoAtual && !resEl.classList.contains('on')); votoBtn.classList.toggle('pulsa', !!l);
     if (!votoAberto()) return;
     const resta = l ? Math.max(0, l.fim - T()) | 0 : 0, qtd = [...NET.players.values()].filter(p => p.f === 'clubex').length || 1;
     votoEl.innerHTML = `<div class="box"><h2>🎮 ESCOLHA A ATIVIDADE</h2><div class="sub">${l ? `Votação: começa em ${resta}s · ${Object.keys(votos).length}/${qtd} votaram` : 'Toque numa atividade para votar. Começa 15s depois do 1º voto.'}</div>` +
@@ -322,7 +322,7 @@ export function build(E, L) {
     votoEl.querySelector('[data-x]').onclick = () => { fechaVoto(); NET.cursor && NET.cursor(false); };
   }
   votoBtn.onclick = () => abreVoto();
-  setInterval(() => { if (votoAberto() || lobEst.l) atualizaVoto(); }, 500);
+  const votoInt = setInterval(() => atualizaVoto(), 600);
   NET.on('g.end', fim => {
     const J = jogoAtual; lobEst.l = null; hostJogo = null;
     if (J && JOGOS[J.g]) { JOGOS[J.g].fim && JOGOS[J.g].fim(fim); if (J.g !== 'piso') delete games[J.g]; }
@@ -828,7 +828,7 @@ export function build(E, L) {
   addEventListener('mousedown', clique);
   L.onCap = () => { if (jogoAtual && jogoAtual.g === 'pvp') { pvp.tipo = (pvp.tipo + 1) % TIPOS.length; NET.msg(`${TIPOS[pvp.tipo].ico} ${TIPOS[pvp.tipo].n}`, TIPOS[pvp.tipo].info); } };
   NET.onJump(() => { pulo = .14; }); NET.onAct(() => atira());
-  L.exit = () => { removeEventListener('keydown', key); removeEventListener('mousedown', clique); blind(false); NET.marcas.clear(); NET.hud(null); NET.botoes(false, false); arq.remove(); blindEl.remove(); vermelho.remove(); votoEl.remove(); votoBtn.remove(); resEl.remove(); resCss.remove(); hudP.remove(); votoCss.remove(); pvpCss.remove(); NET.off('g.join'); NET.off('pvp.hp'); for (const k of ['cj.out', 'rei.p', 'rei.push', 'bomba.st', 'bomba.pass']) NET.off(k); for (const k of ['g.lob', 'g.no', 'g.cancel', 'g.go', 'g.end', 'tag.it', 'esc.go', 'esc.found', 'piso.out', 'pvp.tiro', 'pvp.morri', 'pvp.kill', 'pvp.sc', 'race.fin', 'chuva', 'chuva.pega', 'chuva.ok', 'fase.chama', 'sino', 'pato']) NET.off(k); };
+  L.exit = () => { removeEventListener('keydown', key); removeEventListener('mousedown', clique); blind(false); NET.marcas.clear(); NET.hud(null); NET.botoes(false, false); arq.remove(); blindEl.remove(); vermelho.remove(); clearInterval(votoInt); votoEl.remove(); votoBtn.remove(); resEl.remove(); resCss.remove(); hudP.remove(); votoCss.remove(); pvpCss.remove(); NET.off('g.join'); NET.off('pvp.hp'); for (const k of ['cj.out', 'rei.p', 'rei.push', 'bomba.st', 'bomba.pass']) NET.off(k); for (const k of ['g.lob', 'g.no', 'g.cancel', 'g.go', 'g.end', 'tag.it', 'esc.go', 'esc.found', 'piso.out', 'pvp.tiro', 'pvp.morri', 'pvp.kill', 'pvp.sc', 'race.fin', 'chuva', 'chuva.pega', 'chuva.ok', 'fase.chama', 'sino', 'pato']) NET.off(k); };
   NET.registraHost = () => {};
 
   const G_ = 20, JUMP = 7.4;
