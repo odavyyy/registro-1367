@@ -25,6 +25,7 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 - **Chat**: **C** (ou Enter) abre o chat, com emotes e reações rápidas dentro; mensagens só ficam na tela por ~7 s e o histórico fica no painel. **Tab** solta o mouse pra clicar nos menus sem sair da tela cheia e sem pausar.
 - **Clubex claro, de céu**: a praça agora é branca/creme com nuvens e sol, igual aos Portões do Clubex; sem enfeites de Natal nem névoa roxa. Música alegre do menu, bem baixinha. Portões viraram arcos de verdade.
 - **Buracos fechados**: só dá pra andar onde tem chão (antes dava pra andar no vazio nos percursos, no piso instável e entre a praça e a passarela). Chat também abre com **T**; Esc fecha o chat sem sair da tela cheia.
+- **Botões no celular**: layout único estilo jogo de tiro: ação grande embaixo à direita (no lugar do ✋) e pulo logo acima; chat/emotes/amigos/votar numa fileira no topo; painéis fecham ao tocar fora e quando a partida começa.
 - **Espectador removido**. **Piso sumindo** nas plataformas (z-fighting) corrigido com deslocamento de profundidade. **Parquinho**: 4 camas elásticas na praça.
 - Limites conhecidos: sem TURN no modo direto (use o servidor Cloudflare); se o anfitrião sair, as partidas dele param; não há moderação central.
 

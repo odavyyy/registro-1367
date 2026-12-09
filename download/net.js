@@ -469,12 +469,16 @@ export function instalarNet(E, { state, player, OPT }) {
     #cxChat.aberto form{display:flex}
     #cxChat input{flex:1;font:inherit;font-size:1.05em;background:#120e22;color:#fff;border:2px solid #ffd94a;border-radius:0 0 8px 8px;padding:6px 8px;min-width:0;outline:none}
     #cxBar{right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;pointer-events:auto}
-    body.touch #cxBar{bottom:auto;top:66px;flex-direction:column}
+    body.touch #cxBar{bottom:auto;top:calc(64px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));flex-direction:row}
+    body.touch #cxBar button{min-width:46px;min-height:46px;padding:0}
+    body.cxJogo.touch #bHint,body.cxJogo.touch #bRun,body.cxJogo.touch #bCap{display:none!important}
+    body.cxAtk.touch #bAct{display:none!important}
     #cxBar button,.cxP button,.cxConv button,#cxHud button{font:inherit;color:#f4efdc;background:rgba(18,14,34,.9);border:2px solid #3d3468;border-radius:10px;padding:4px 10px;min-height:40px;cursor:pointer;line-height:1}
     #cxBar button:hover,.cxP button:hover{border-color:#ffd94a}
     #cxBar button{min-width:44px;position:relative}
     #cxBar .nova:after{content:'';position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#ff5d4e}
     .cxP{left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,560px);max-height:86vh;overflow-y:auto;background:rgba(10,8,22,.96);border:2px solid #5a4a90;border-radius:14px;padding:12px 14px;box-shadow:0 0 40px #000;touch-action:pan-y}
+    body.touch .cxP{left:calc(8px + env(safe-area-inset-left));transform:translateY(-50%);width:min(66vw,540px);max-height:92vh}
     .cxP h2{font-weight:400;margin:0 0 6px;color:#ffd94a;font-size:1.5em;display:flex;justify-content:space-between;align-items:center}
     .cxP h3{font-weight:400;margin:10px 0 4px;color:#ff8f6a;font-size:1.1em}
     .cxP .x{min-width:40px}
@@ -494,11 +498,11 @@ export function instalarNet(E, { state, player, OPT }) {
     #cxHud{left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 0 4px #000,0 0 2px #000;font-size:clamp(20px,3.6vmin,32px);z-index:34}
     #cxHud .l{font-size:.7em;line-height:1.05;color:#ffe9a8;margin-top:2px;white-space:pre-line}
     #cxFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:70;transition:opacity .5s}
-    #cxJump,#cxAct{position:fixed;z-index:35;width:72px;height:72px;border-radius:14px;font-size:30px;display:none;align-items:center;justify-content:center;padding:0;background:rgba(14,11,26,.62);border:2px solid rgba(255,233,168,.55);box-shadow:0 3px 0 rgba(0,0,0,.5);color:#ece6cf;touch-action:none}
+    #cxJump,#cxAct{position:fixed;z-index:35;width:70px;height:70px;border-radius:14px;font-size:30px;display:none;align-items:center;justify-content:center;padding:0;background:rgba(14,11,26,.62);border:2px solid rgba(255,233,168,.55);box-shadow:0 3px 0 rgba(0,0,0,.5);color:#ece6cf;touch-action:none}
     #cxJump:active,#cxAct:active{background:rgba(255,217,74,.45)}
     body.touch.cxJogo #cxJump,body.touch.cxJogo #cxAct{display:flex}
     @media (pointer:coarse){body.cxJogo #cxJump,body.cxJogo #cxAct{display:flex}}
-    #cxJump{right:calc(200px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}#cxAct{right:calc(200px + env(safe-area-inset-right));bottom:calc(104px + env(safe-area-inset-bottom))}
+    #cxJump{width:64px;height:64px;font-size:26px}#cxAct{width:78px;height:78px;font-size:34px;border-color:rgba(255,217,74,.8)}
     `; document.head.appendChild(css);
     const mk = (tag, id, cls, html, pai = document.body) => { const d = document.createElement(tag); if (id) d.id = id; d.className = cls || ''; if (html) d.innerHTML = html; pai.appendChild(d); return d; };
     ui.chat = mk('div', 'cxChat', 'cxUI', '<div class="tools"><button type="button" data-t="emotes">😀 Emotes</button><button type="button" data-t="oi">🤝 Oi</button><button type="button" data-t="sala">👥 Sala</button><button type="button" data-t="mural">🎪 Mural</button><button type="button" data-t="x">✕</button></div><div class="log"></div><div class="fast"></div><form autocomplete="off"><input maxlength="120" placeholder="mensagem... (Enter envia, Esc fecha)"></form>');
@@ -537,6 +541,7 @@ export function instalarNet(E, { state, player, OPT }) {
       else if (e.code === 'Escape' && painelAberto) { e.preventDefault(); fechaPaineis(); }
       else if (painelAberto === 'emotes' && /^Digit[1-9]$/.test(e.code)) { const it = EMOTES[+e.code.slice(-1) - 1]; if (it) { NET.emote(it.id); fechaPaineis(); } }
     }, true);
+    addEventListener('pointerdown', e => { if (painelAberto && !e.target.closest('.cxP,#cxBar')) fechaPaineis(); }, true);
     montaEmotes(); pintaChat(false);
   }
   function mostraUI(on) { if (!ui) return; for (const k of ['chat', 'bar']) ui[k].classList.toggle('off', !on); if (!on) { ui.hud.classList.add('off'); fechaPaineis(); fechaChat(); } }
@@ -601,7 +606,24 @@ export function instalarNet(E, { state, player, OPT }) {
   // cursor livre (PC): solta o mouse sem sair da tela cheia; clicar no jogo prende o mouse de novo
   NET.cursor = (on, quieto) => { if (on === undefined) on = !!document.pointerLockElement; if (on) { E.livre = true; try { document.exitPointerLock(); } catch (e) {} if (!quieto) NET.msg('Cursor livre', 'Tab ou clique no jogo para voltar à câmera'); } else { E.livre = false; E.lockPtr && E.lockPtr(); } };
   NET.hud = (t, l) => { if (!ui) return; ui.hud.classList.toggle('off', !t && !l); ui.hud.querySelector('.t').textContent = t || ''; ui.hud.querySelector('.l').textContent = l || ''; };
-  NET.botoes = (jump, act, icone) => { if (!ui) return; document.body.classList.toggle('cxJogo', !!(jump || act)); ui.jump.style.display = jump ? '' : 'none'; ui.act.style.display = act ? '' : 'none'; if (icone) ui.act.textContent = icone; };
+  NET.botoes = (jump, act, icone) => {
+    if (!ui) return; const b = document.body; fechaPaineis(); fechaChat(true);
+    b.classList.toggle('cxJogo', !!(jump || act)); ui.jump.style.display = jump ? '' : 'none'; ui.act.style.display = act ? '' : 'none'; if (icone) ui.act.textContent = icone;
+    layoutBotoes(!!act);
+  };
+  // um botão só no polegar direito (padrão dos jogos de celular: ação grande embaixo, pulo logo acima).
+  // Ele ocupa o lugar do botão ✋ do jogo (que some enquanto o ataque está ativo) e segue o layout que o jogador montou.
+  let ancora = null;
+  function layoutBotoes(atk) {
+    const b = document.body; b.classList.remove('cxAtk');
+    const ba = document.getElementById('bAct'); let r = ba ? ba.getBoundingClientRect() : null;
+    if (r && r.width > 20) ancora = { l: r.left, t: r.top, w: r.width, h: r.height };
+    const A = ancora || { l: innerWidth - 100, t: innerHeight - 108, w: 78, h: 78 };
+    if (atk) { b.classList.add('cxAtk'); Object.assign(ui.act.style, { left: A.l + 'px', top: A.t + 'px', right: 'auto', bottom: 'auto' }); }
+    const js = 64, jx = A.l + (A.w - js) / 2, jy = Math.max(60, A.t - js - 12);
+    Object.assign(ui.jump.style, { left: jx + 'px', top: jy + 'px', right: 'auto', bottom: 'auto' });
+  }
+  addEventListener('resize', () => { ancora = null; if (ui && document.body.classList.contains('cxJogo')) layoutBotoes(document.body.classList.contains('cxAtk')); });
   const jumpFns = [], actFns = [];
   NET.onJump = fn => { jumpFns.length = 0; jumpFns.push(fn); }; NET.onAct = fn => { actFns.length = 0; actFns.push(fn); };
   const toque = (el, fns) => el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); fns.forEach(f => f()); }, { passive: false });

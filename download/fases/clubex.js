@@ -305,7 +305,7 @@ export function build(E, L) {
     #cxVoto .fx{display:flex;gap:8px;margin-top:8px}
     #cxVoto .fx button{flex:1;min-height:46px;font:inherit;font-size:22px;background:#3a2a6a;color:#fff;border:2px solid #7a66d8;border-radius:10px;cursor:pointer}
     #cxVotoBtn{position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(112px + env(safe-area-inset-top));z-index:34;display:none;min-width:46px;min-height:46px;border-radius:12px;border:2px solid #7a66d8;background:rgba(20,14,40,.8);color:#fff;font-size:24px;cursor:pointer}
-    body.touch #cxVotoBtn{top:calc(66px + env(safe-area-inset-top));right:calc(64px + env(safe-area-inset-right))}#cxVotoBtn.on{display:block}#cxVotoBtn.pulsa{animation:cxp 1s infinite alternate}@keyframes cxp{to{box-shadow:0 0 14px #ffd94a;border-color:#ffd94a}}
+    body.touch #cxVotoBtn{top:calc(64px + env(safe-area-inset-top));right:calc(10px + 3 * 52px + 8px + env(safe-area-inset-right));min-width:46px;min-height:46px}#cxVotoBtn.on{display:block}#cxVotoBtn.pulsa{animation:cxp 1s infinite alternate}@keyframes cxp{to{box-shadow:0 0 14px #ffd94a;border-color:#ffd94a}}
   `; document.head.appendChild(votoCss);
   const votoEl = document.createElement('div'); votoEl.id = 'cxVoto'; document.body.appendChild(votoEl);
   const votoBtn = document.createElement('button'); votoBtn.id = 'cxVotoBtn'; votoBtn.textContent = '🎮'; votoBtn.title = 'Escolher atividade (J)'; document.body.appendChild(votoBtn);
