@@ -17,13 +17,16 @@ import * as portoes from './fases/portoes.js';
 import * as ilha from './fases/ilha.js';
 import * as matagale from './fases/matagale.js';
 import * as arvore from './fases/arvore.js';
+import * as clubex from './fases/clubex.js';
+import { instalarNet } from './net.js';
+import { explorarFase, mostraVolta } from './fases/clubex.js';
 import { instalarDesafio, fmt as fmtT } from './desafio.js';
 import { instalarFoto } from './foto.js';
 import { instalarGrafico, detalhe } from './grafico.js';
 import { instalar as instalarExtras } from './extras.js';
 import { instalarUI, img as pxImg } from './ui.js';
 
-const FASES = { casa, colinas, amarelas, vilasol, estrelas, reino, brinquedo, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha };
+const FASES = { casa, colinas, amarelas, vilasol, estrelas, reino, brinquedo, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha, clubex };
 const $ = id => document.getElementById(id);
 const RW = 426, RH = 240;   // 16:9 (era 4:3, 320x240, até a v2.9.1)
 const params = new URLSearchParams(location.search);
@@ -809,6 +812,7 @@ function irPara(novos) {
 function voltarMenu() {
   try { document.exitPointerLock && document.exitPointerLock(); } catch (e) {}
   E.sr && E.sr.sair();
+  if (state.clubex) { state.clubex = false; E.net && E.net.sair(); mostraVolta(E, false); }
   state.started = false; state.paused = false; state.ended = false; state.noteOpen = false; state.painting = false;
   state.dead = false; state.trans = null; state.exerc = null; state.ultimoCap = null;
   E.dlgFechar && E.dlgFechar();
@@ -826,6 +830,23 @@ function voltarMenu() {
   show('menu'); applyOpt();
 }
 E.voltarMenu = voltarMenu;
+/* ============ Clubex (v2.14): pós-game multiplayer ============ */
+E.clubexLiberado = () => !!(E.META && (E.META.zerou || (E.META.conq && E.META.conq.portoes)));
+E.clubexEntrar = (codigo) => {
+  if (!E.clubexLiberado()) return false;
+  if (codigo) E.net.pendente = String(codigo).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  voltarMenu();
+  REPLAY = true; CAP0 = null; SAVE0 = null; state.clubex = true; if (!state.flags.rota) state.flags.rota = 'noite';
+  load('clubex'); begin(false);
+  return true;
+};
+E.clubexFases = () => CAPS.filter(c => c.id === c.fase && c.id !== 'arvore' && capLiberado(c) && FASES[c.fase]).map(c => ({ id: c.id, nome: c.nome }));
+E.clubexVai = id => {
+  const c = CAPS.find(x => x.id === id && x.id === x.fase); if (!c || !capLiberado(c)) return;
+  state.flags = { rota: 'noite' };
+  if (c.Q) state.flags.centro = JSON.parse(JSON.stringify(c.Q)); if (c.flags) Object.assign(state.flags, c.flags);
+  E.goTo(id);
+};
 // código secreto: 1367 libera todos os capítulos, skins e roupas
 $('codigoBtn').addEventListener('click', () => { $('codigoForm').classList.remove('hidden'); $('codigoBtn').classList.add('hidden'); $('codigoIn').focus(); });
 $('codigoIn').addEventListener('keydown', e => e.stopPropagation());
@@ -1121,6 +1142,7 @@ function capituloAtual() {
   return L.id;
 }
 function capituloEntra() {
+  if (state.clubex) return;
   const id = capituloAtual(); if (!id || state.ultimoCap === id) return;
   state.ultimoCap = id;
   const i = CAPS.findIndex(c => c.id === id); if (i < 0) return;
@@ -1130,7 +1152,7 @@ function capituloEntra() {
 function load(id) {
   state.prevId = L ? L.id : null;
   E.dlgFechar && E.dlgFechar();
-  if (L && state.started && L.id !== id) markDone(L.id);
+  if (L && state.started && L.id !== id && !state.clubex) markDone(L.id);
   if (FASES[id] && ['casa', 'colinas', 'amarelas', 'vilasol', 'estrelas', 'reino', 'brinquedo', 'navio', 'salabranca', 'avenida', 'floresta', 'matagale', 'arvore', 'portoes'].includes(id) && !(id === 'casa' && state.flags.final)) E.marcaCap && E.marcaCap(id);
   if (L) {
     L.exit && L.exit();
@@ -1148,6 +1170,7 @@ function load(id) {
   scene.add(L.group);
   scene.fog = null; scene.background = new THREE.Color(0); camera.far = 90;
   FASES[id].build(E, L);
+  if (state.clubex && id !== 'clubex') explorarFase(E, L);
   try { decorarNatal(E, L); } catch (e) { console.error('natal ' + id, e); }
   // chão em camadas (rua, calçada, caminho, tapete...) piscava: cada camada plana perto do chão ganha um "empurrão" de profundidade
   L.group.updateMatrixWorld(true);
@@ -1162,7 +1185,7 @@ function load(id) {
   });
   camera.updateProjectionMatrix();
   E.grafico && E.grafico.fase(L);
-  if (state.started && E.sr) E.sr.entrou(L.id, !resumePos);
+  if (state.started && E.sr && !state.clubex) E.sr.entrou(L.id, !resumePos);
   player.pos.set(L.spawn.x, 0, L.spawn.z); player.yaw = L.spawn.yaw || 0; player.pitch = L.spawn.pitch || 0;
   if (resumePos) { player.pos.set(resumePos.x, 0, resumePos.z); player.yaw = resumePos.yaw || 0; resumePos = null; }
   player.camY = E.ground(player.pos.x, player.pos.z) + L.eye;
@@ -1170,7 +1193,7 @@ function load(id) {
   if (state.started) { E.save(); levelMusic(); L.enter && L.enter(); capituloEntra(); }
 }
 E.goTo = id => {
-  if (REPLAY && L) {
+  if (REPLAY && L && !state.clubex) {
     const Q = state.flags.centro || {};
     const segue = CAP0 && ((CAP0.id === 'floresta' && id === 'centro' && (Q.st || 0) < 2) || (CAP0.id === 'floresta' && id === 'floresta') || (['matagale', 'arvore'].includes(CAP0.id) && ['matagale', 'arvore'].includes(id)) || (id === L.id && !(CAP0.id === 'luta' && Q.st >= 3)) || (CAP0.id === 'apoc' && ['floresta', 'centro', 'ilha'].includes(id)) || (CAP0.id === 'ilha' && id === 'portoes'));
     if (!segue && (id !== L.id || CAP0)) { fimRepeticao(); return; }
@@ -1195,8 +1218,8 @@ function update(dt) {
   updateScare(dt);
   duckMusic();
   const p = player.pos;
-  const gy = E.ground(p.x, p.z) + L.eye;
-  player.camY += (gy - player.camY) * Math.min(1, dt * 12);
+  const gy = (L.vert ? L.vert.y : E.ground(p.x, p.z)) + L.eye;
+  player.camY += (gy - player.camY) * Math.min(1, dt * (L.vert ? 40 : 12));
   // correndo: a câmera balança bem mais (sobe e desce, vai de um lado pro outro, inclina) e o campo de visão abre um pouco
   const rk = player.runK = (player.runK || 0) + ((player.run ? 1 : 0) - (player.runK || 0)) * Math.min(1, dt * 6);
   const lado = Math.cos(player.bob * .5) * rk * .06;
@@ -1206,6 +1229,7 @@ function update(dt) {
   camera.getWorldDirection(fwd);
   E.cameraTerceira && E.cameraTerceira();
   E.extrasTick && E.extrasTick(dt);
+  E.netTick && E.netTick(dt);
 
   for (const b of L.billboards) b.rotation.y = Math.atan2(camera.position.x - b.position.x, camera.position.z - b.position.z);
   for (const t of L.triggers) if (!t.done && t.test(p)) { t.fn(); if (t.once) t.done = true; }
@@ -1263,6 +1287,7 @@ instalarDesafio(E, { state, OPT, nomes: NOMES, repetindo: () => REPLAY });
 instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque: IS_TOUCH });
 instalarFoto(E, { state, player, nomes: NOMES });
 instalarExtras(E);
+instalarNet(E, { state, player, OPT });
 instalarUI(E, { state, OPT, temSave: () => !!SAVE0, pausar: () => { state.paused = true; document.exitPointerLock && document.exitPointerLock(); $('pause').classList.remove('hidden'); } });
 if (CAP0) { if (CAP0.Q) state.flags.centro = JSON.parse(JSON.stringify(CAP0.Q)); if (CAP0.flags) Object.assign(state.flags, CAP0.flags); if (!state.flags.rota) state.flags.rota = 'noite'; }
 const startAt = CAP0 ? CAP0.fase : FASES[params.get('fase')] ? params.get('fase') : 'casa';

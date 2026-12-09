@@ -68,12 +68,14 @@ export function instalarMenu(E, api) {
 
   const el = (tag, cls, html) => { const d = document.createElement(tag); if (cls) d.className = cls; if (html !== undefined) d.innerHTML = html; return d; };
   const conteudo = el('div', 'conteudo');
-  const pg = {}; for (const k of ['inicio', 'capitulos', 'desafios', 'opcoes', 'controles', 'mais', 'creditos']) { pg[k] = el('div', 'pg'); pg[k].hidden = true; conteudo.appendChild(pg[k]); }
+  const pg = {}; for (const k of ['inicio', 'capitulos', 'desafios', 'clubex', 'opcoes', 'controles', 'mais', 'creditos']) { pg[k] = el('div', 'pg'); pg[k].hidden = true; conteudo.appendChild(pg[k]); }
 
   /* ---------- início ---------- */
   pg.inicio.innerHTML = `<h2>Bem-vindo à fita</h2><p>Escolha <b style="color:#ffd94a;font-weight:400">CONTINUAR</b> ou <b style="color:#ffd94a;font-weight:400">NOVO JOGO</b> ao lado. O jogo salva sozinho.</p>
     <p style="color:#a99fd0">Use fones de ouvido. Versão alfa, atualizada quase todo dia.</p>
+    ${E.net && E.net.pendente ? `<div class="grade"><button data-cx="conv" style="background:#ffd94a;color:#191200;border-color:#ffd94a">🎪 CONVITE PRO CLUBEX · sala ${E.net.pendente}</button></div>` : ''}
     <div class="grade"><a class="mlink" href="https://www.instagram.com/odavyyy1/" target="_blank" rel="noopener">▶ SEGUE O @odavyyy1</a><a class="mlink" href="https://youtu.be/6tqPn_Aw5b8" target="_blank" rel="noopener">▶ TRAILER NO YOUTUBE</a></div>`;
+  pg.inicio.addEventListener('click', e => { const b = e.target.closest('[data-cx=conv]'); if (!b) return; e.stopPropagation(); if (E.clubexLiberado()) E.clubexEntrar(E.net.pendente); else { b.textContent = '🔒 Zere o jogo (ou código 1367 em Capítulos) pra entrar'; } });
   /* ---------- capítulos: a mesma lista de antes, agora aqui dentro ---------- */
   pg.capitulos.append(el('h2', '', 'Capítulos'), el('p', '', 'Jogue de novo qualquer capítulo que você já alcançou. Não mexe no seu save.'), $('faseList'), $('codigoBox'));
 
@@ -137,6 +139,26 @@ export function instalarMenu(E, api) {
     E.salvarOpt(); const sc = conteudo.scrollTop; desafios(); conteudo.scrollTop = sc;
   });
 
+  /* ---------- clubex: o hub multiplayer (v2.14) ---------- */
+  function clubex() {
+    const N = E.net, D = N.dados, st = D.stats, livre = E.clubexLiberado(), convite = N.pendente;
+    const q = (k, rot) => st[k] ? `<p>${rot}: <b style="color:#ffd94a;font-weight:400">${typeof st[k] === 'number' && k.includes('melhor') ? st[k].toFixed(2) + 's' : st[k]}</b></p>` : '';
+    pg.clubex.innerHTML = `<h2>🎪 Clubex</h2>
+      <p>O pós-game multiplayer: salas com os amigos, parkour, pega-pega, esconde-esconde, piso instável, batalha de goiabas, sinuca, emotes, chat e passeio pelas fases antigas.</p>
+      ${livre ? `<div class="grade"><button data-cx="entrar" style="background:#ffd94a;color:#191200;border-color:#ffd94a">▶ ENTRAR NO CLUBEX</button></div>
+      <h3>Entrar na sala de um amigo</h3><div class="linha"><span>Código da sala<small>quem criou a sala passa o código ou o link</small></span><span class="escolha"><input id="cxMenuCod" maxlength="6" value="${convite || ''}" placeholder="ABC123" style="font:inherit;text-transform:uppercase;width:7em;background:#120e22;color:#fff;border:2px solid #3d3468;border-radius:8px;padding:6px"><button data-cx="sala">ENTRAR</button></span></div>
+      <p style="color:#a99fd0">Seu código de amigo: <b style="color:#ffd94a;font-weight:400;letter-spacing:.12em">${D.code}</b>. Dentro do Clubex, aperte <kbd>M</kbd> para convidar e ver amigos online.</p>`
+      : `<p>🔒 Zere o jogo para liberar o Clubex. (O código <b>1367</b> em Capítulos também libera.)</p>`}
+      <h3>Suas estatísticas</h3>${q('fichas', '🎟 Fichas do Clubex')}${q('race0.melhor', 'Parkour Fácil · melhor tempo')}${q('race1.melhor', 'Parkour Médio · melhor tempo')}${q('race2.melhor', 'Parkour Difícil · melhor tempo')}${q('race.chegadas', 'Chegadas no parkour')}${q('pvp.abates', 'Abates na batalha de goiabas')}${q('pvp.vitorias', 'Vitórias nas goiabas')}${q('pega.vitorias', 'Vitórias no pega-pega')}${q('esconde.vitorias', 'Vitórias no esconde-esconde')}${q('piso.vitorias', 'Vitórias no piso instável')}${q('sinuca.vitorias', 'Vitórias na sinuca online')}${q('sinuca.vitorias_bot', 'Vitórias na sinuca contra o BOT')}${q('segredos', 'Segredos achados')}${Object.keys(st).length ? '' : '<p>Nada ainda. Vá jogar!</p>'}
+      <p style="color:#a99fd0">Controles no Clubex: <kbd>Espaço</kbd> pula · <kbd>Enter</kbd> chat · <kbd>X</kbd> emotes · <kbd>M</kbd> sala/amigos · <kbd>Z</kbd> cumprimentar · <kbd>F</kbd> / clique atira (goiabas) · <kbd>Q</kbd> troca de goiaba.</p>`;
+  }
+  pg.clubex.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
+    if (b.dataset.cx === 'entrar') E.clubexEntrar();
+    if (b.dataset.cx === 'sala') { const v = pg.clubex.querySelector('#cxMenuCod').value; if (v.trim()) E.clubexEntrar(v); }
+  });
+  pg.clubex.addEventListener('keydown', e => e.stopPropagation());
+
   /* ---------- controles ---------- */
   const teclas = l => `<div class="teclas">${l.map(([t, d]) => `<kbd>${t}</kbd><span>${d}</span>`).join('')}</div>`;
   const pc = [['W A S D', 'andar'], ['Mouse', 'olhar'], ['E', 'interagir e passar diálogo'], ['Shift', 'correr'], ['H', 'dica'], ['P', 'pausar sem sair da tela cheia'], ['O', 'modo foto'], ['G', 'tela cheia'], ['Tab', 'mochila'], ['V', 'trocar a câmera']];
@@ -155,6 +177,7 @@ export function instalarMenu(E, api) {
     if (k === 'personagem') return E.abrirSkins();
     if (k === 'foto') return E.modoFoto();
     if (k === 'desafios') desafios();
+    if (k === 'clubex') clubex();
     atual = k; for (const n in pg) pg[n].hidden = n !== k;
     navs.forEach(n => n.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.p === k)));
     if (k === 'opcoes') opcoes();
@@ -169,7 +192,7 @@ export function instalarMenu(E, api) {
   }
   $('pCont').textContent = '▶ CONTINUAR'; $('pMenu').textContent = 'SALVAR E SAIR PRO MENU';
   const hubs = {
-    menu: monta('menu', 'REGISTRO 1367<small>Arquivo Passarex</small>', ['mCont', 'mNew'], [['inicio', 'Início'], ['capitulos', 'Capítulos'], ['desafios', 'Desafios'], ['personagem', 'Personagem'], ['opcoes', 'Opções'], ['controles', 'Como jogar'], ['mais', 'Mais'], ['creditos', 'Créditos']]),
+    menu: monta('menu', 'REGISTRO 1367<small>Arquivo Passarex</small>', ['mCont', 'mNew'], [['inicio', 'Início'], ['capitulos', 'Capítulos'], ['desafios', 'Desafios'], ['clubex', '🎪 Clubex'], ['personagem', 'Personagem'], ['opcoes', 'Opções'], ['controles', 'Como jogar'], ['mais', 'Mais'], ['creditos', 'Créditos']]),
     pause: monta('pause', `PAUSADO<small>${E.isTouch ? 'o jogo está parado' : 'P volta pro jogo'}</small>`, ['pCont'], [['opcoes', 'Opções'], ['foto', '📷 Modo foto'], ['desafios', 'Desafios'], ['controles', 'Como jogar'], ['personagem', 'Personagem'], ['mais', 'Mais']], ['pMenu']),
   };
   let pausouEm = 0;

@@ -192,6 +192,7 @@ export function instalar(E) {
   // direção pra onde VOCÊ está olhando (não a câmera): usada pra mirar e interagir em 3ª pessoa
   E.dirOlhar = v => v.set(-Math.sin(E.player.yaw) * Math.cos(E.player.pitch), Math.sin(E.player.pitch), -Math.cos(E.player.yaw) * Math.cos(E.player.pitch));
   let dSuave = 3;
+  E.avatarMesh = () => av;
   E.cameraTerceira = () => {
     garanteAvatar();
     if (S.exerc) { E.exercTick(1 / 60); return; }
@@ -199,7 +200,7 @@ export function instalar(E) {
     av.visible = m > 0;
     if (!m) return;
     const p = E.player.pos, cam = E.camera, yaw = E.player.yaw, pitch = E.player.pitch;
-    const by = E.ground(p.x, p.z);
+    const by = E.L.vert ? E.L.vert.y : E.ground(p.x, p.z);
     head.set(p.x, by + 1.05, p.z);                              // o foco é o peito do boneco: ele fica sempre no meio da tela
     let d = m === 1 ? 3 : 2.7, dir;
     if (m === 1) {   // por trás: a câmera orbita atrás de você, na direção contrária de onde você olha

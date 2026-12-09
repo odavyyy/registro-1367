@@ -12,9 +12,19 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 > 🚧 **O jogo está em ALFA** e recebe atualização quase todo dia. Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** que a gente corrige o mais rápido possível.
 >
-> 📼 A mais nova: a **v2.13** trouxe **modo speedrun**, dificuldades, **modo foto** e gráficos mais realistas. Veja a lista em [Atualizações](#atualizações).
+> 🎪 A mais nova: a **v2.14** trouxe o **Clubex**, o pós-game **multiplayer** com parkour, minigames, batalha de goiabas, sinuca, emotes e chat. Veja a lista em [Atualizações](#atualizações).
 
 ## Atualizações
+
+### v2.14 · CLUBEX, o multiplayer (09/12/2026)
+- **Clubex**: Depois de zerar (ou com o código 1367), abre o hub multiplayer. Salas pelo **código** ou **link de convite** (`?clubex=CÓDIGO`), amigos com status online/offline e convite direto (tecla **M**). Sem servidor próprio: os jogadores se ligam direto por WebRTC (PeerJS); o anfitrião da sala decide as partidas.
+- **Parkour**: Três percursos (Fácil, Médio, Difícil) com plataformas móveis, que piscam, molas e checkpoints. Treino livre ou corrida valendo, cronômetro, recorde e placar ao vivo. **Espaço** pula.
+- **Minigames**: Pega-pega, Esconde-esconde (o caçador começa de olhos fechados), **Piso Instável** (o chão cai em ordem sorteada, igual pra todos) e **Batalha de Goiabas** (goiaba doce, azeda, dourada e explosiva; todos contra todos ou em times; **Q** troca, **F**/clique atira).
+- **Sinuca 8-ball**: Online entre 2 jogadores (o resto assiste) ou contra o BOT. Regras de 8-ball (mesa aberta, lisas/listradas, falta com bola na mão, a 8 por último). Física igual em todos os aparelhos.
+- **Emotes e chat**: 20 emotes animados que todos veem (tecla **X**), reações rápidas, cumprimentar (**Z**), pose em grupo, comemoração, balões de fala e chat (**Enter**) com filtro básico e silenciar/bloquear/denunciar. Dá pra registrar emotes novos pelo código (`E.net.registrarEmote`).
+- **Arquivo**: Revisite as fases que já jogou, sozinho ou com os amigos. Passeio livre: **não é cooperativo**, sem objetivos, sem sustos e sem mexer no save.
+- **Eventos**: Chuva de goiabas na praça, sino, patinho, banco e uma goiaba dourada secreta. **Fichas do Clubex** e estatísticas no menu.
+- **Limites desta versão**: precisa de internet e de um navegador com WebRTC; algumas redes de celular/empresa bloqueiam a conexão direta (ainda não há servidor TURN). Se o anfitrião sair do Clubex, as partidas dele param. A denúncia fica guardada e avisa o anfitrião; ainda não existe moderação central. Ainda faltam: jogo da memória, desafios de equilíbrio e mais mapas de minigame (próxima etapa).
 
 ### v2.13 · Speedrun, modo foto e gráficos (04/12/2026)
 - **Modo speedrun**: Cronômetro na tela, melhor tempo por capítulo e recordes do jogo inteiro.
