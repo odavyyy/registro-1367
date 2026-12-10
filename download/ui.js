@@ -89,6 +89,7 @@ export function instalarUI(E, api) {
       return;
     }
     if (!m || !/^(Arrow|Enter)/.test(e.code)) return;
+    if (m.id === 'menu' || m.id === 'pause') return;   // esses dois têm navegação própria no menu.js (senão cada seta andava 2 itens)
     const bs = [...m.querySelectorAll('button,a.mlink')].filter(b => b.offsetParent && !b.disabled);
     let i = bs.findIndex(b => b.classList.contains('foco'));
     if (e.code === 'Enter') { if (i >= 0) { e.preventDefault(); bs[i].click(); } return; }

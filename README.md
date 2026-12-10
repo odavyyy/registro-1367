@@ -16,6 +16,11 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ## Atualizações
 
+### v2.17.2 · Ajustes de usabilidade no PC e no celular (10/12/2026)
+- **Setas no menu**: cada seta andava dois itens de uma vez (dois sistemas de teclado respondiam juntos). Agora anda um.
+- **Começo do jogo**: o título "CAPÍTULO 1 · A fita" aparecia por cima do cartão de tutorial; agora espera o cartão fechar.
+- **Celular deitado**: o cartão de tutorial não cabia na tela (cortava o topo e o "toque pra continuar"); agora fica em duas colunas e cabe inteiro. A legenda não passa mais por baixo dos botões de dica/mão, e o "● SALVO" saiu de baixo do botão da câmera.
+
 ### v2.17.1 · O menu não congela mais a partida (10/12/2026)
 - **Pausa no Clubex com amigos**: abrir o menu (P, Esc ou ❚❚) não para mais o jogo de todo mundo. Antes, se o anfitrião da sala pausava, as ondas do Atire no Passarex, o tempo e os minigames congelavam pra todos. Agora, com outras pessoas na sala, o menu vira "MENU · online: o jogo continua rolando": a partida segue, só o seu boneco fica parado e sem atirar. Jogando sozinho, a pausa continua parando tudo.
 

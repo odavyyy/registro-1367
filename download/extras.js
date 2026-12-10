@@ -270,7 +270,12 @@ export function instalar(E) {
     #capCard .n{font-size:4vmin;color:#ff8f6a;letter-spacing:.3em}
     #capCard .t{font-size:9vmin;color:#ffe9a8;text-shadow:3px 0 rgba(40,220,255,.4),-3px 0 rgba(255,60,60,.4)}
     .tut{display:grid;grid-template-columns:auto 1fr;gap:.35em 1em;text-align:left;margin:.6em auto 0;max-width:34em}
-    .tut kbd{font-family:'VT323',monospace;background:#ffe9a8;color:#111;border-radius:4px;padding:0 .4em;font-size:1em;white-space:nowrap;justify-self:end}`;
+    .tut kbd{font-family:'VT323',monospace;background:#ffe9a8;color:#111;border-radius:4px;padding:0 .4em;font-size:1em;white-space:nowrap;justify-self:end;align-self:start}
+    .tut{font-size:clamp(14px,3vmin,22px);line-height:1.2}
+    /* tela baixa (celular deitado): o cartão cabe inteiro, em duas colunas, e rola se precisar */
+    #note .paper{max-height:92vh;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}
+    @media (max-height:500px){#note .paper{max-width:86%;padding:2.4vmin 3.6vmin}#note .paper h2{font-size:clamp(18px,5vmin,26px)}#note .paper small{font-size:clamp(11px,3vmin,14px)}#note .paper p{font-size:clamp(13px,3.6vmin,17px);margin:.35em 0}
+      .tut{grid-template-columns:auto 1fr auto 1fr;max-width:none;font-size:clamp(13px,3.6vmin,17px);gap:.3em .7em}.tut kbd{white-space:normal;max-width:9em;text-align:center}}`;
   document.head.appendChild(css2);
   const objEl = document.createElement('div'); objEl.id = 'obj'; $('wrap').appendChild(objEl);
   const capEl = document.createElement('div'); capEl.id = 'capCard'; capEl.innerHTML = '<div class="n"></div><div class="t"></div>'; $('wrap').appendChild(capEl);
@@ -282,16 +287,23 @@ export function instalar(E) {
     let h = null; try { h = L.objetivo ? { text: L.objetivo() } : L.hint(); } catch (e) {}   // fase de investigação: o quadro fica vago, a solução só no [H]
     objEl.innerHTML = h && h.text ? `<b>OBJETIVO</b><br>${h.text}` : '';
   }
+  // o título do capítulo não aparece por cima de um cartão (tutorial, bilhete): espera ele fechar
+  let capUlt = null, capAte = 0, capEspera = 0;
   E.capCard = (n, nome) => {
-    capEl.querySelector('.n').textContent = 'CAPÍTULO ' + n; capEl.querySelector('.t').textContent = nome;
-    capEl.style.opacity = 1; setTimeout(() => { capEl.style.opacity = 0; }, 3200);
-    E.noiseHit && E.noiseHit(.4, .08, 2500, null, 'highpass');
+    capUlt = [n, nome]; clearInterval(capEspera);
+    const mostra = () => {
+      capEl.querySelector('.n').textContent = 'CAPÍTULO ' + n; capEl.querySelector('.t').textContent = nome;
+      capEl.style.opacity = 1; capAte = performance.now() + 3200; setTimeout(() => { if (performance.now() >= capAte - 50) capEl.style.opacity = 0; }, 3200);
+      E.noiseHit && E.noiseHit(.4, .08, 2500, null, 'highpass');
+    };
+    if (S.noteOpen) capEspera = setInterval(() => { if (!S.noteOpen) { clearInterval(capEspera); setTimeout(mostra, 250); } }, 200); else mostra();
   };
   // E.tutorial('id', 'TÍTULO', [[tecla PC, tecla celular, o que faz], ...], 'texto extra') — aparece uma vez por tipo
   E.tutorial = (id, titulo, linhas, extra = '', sempre = false) => {
     META.tut = META.tut || {};
     if (META.tut[id] && !sempre) return;
     META.tut[id] = 1; salvar();
+    if (performance.now() < capAte && capUlt) { capEl.style.opacity = 0; capAte = 0; setTimeout(() => E.capCard(...capUlt), 0); }   // título no meio: volta depois do cartão
     const t = E.isTouch;
     E.note(`<small>COMO JOGAR</small><h2>${titulo}</h2>${extra ? `<p>${extra}</p>` : ''}
       <div class="tut">${linhas.map(([pc, cel, o]) => `<kbd>${t ? cel : pc}</kbd><span>${o}</span>`).join('')}</div>
