@@ -144,6 +144,27 @@ function rosengo(){
   b+=G(L(34,-250,52,-160,14,PK)+C(54,-152,10,PK,5),rot([0,0,10,-166,-152,-160,-160,-160,0],34,-250,4.2,'0;.3;.36;.5;.55;.6;.66;.8;1'));
   return body(b,{sh:62});
 }
+// El Larenjo (v2.18): o primo do Rosengo. O mesmo desenho do Rosengo, só que laranja, com o chapéu de festa
+// que o primo deu (e que ele nunca mais tirou) e asas de anjo.
+function larenjo(){
+  const LJ='#FF9A2E',GR='#6BD93A',ASA='#FFF8EE';let b='';
+  const asa=s=>P(`M${s*30},-262 C${s*80},-330 ${s*150},-318 ${s*150},-262 C${s*148},-238 ${s*126},-232 ${s*112},-226 C${s*124},-206 ${s*110},-188 ${s*92},-190 C${s*96},-170 ${s*76},-160 ${s*58},-168 C${s*44},-176 ${s*34},-200 ${s*30},-226 Z`,ASA,5)+S(`M${s*60},-252 C${s*90},-268 ${s*116},-270 ${s*136},-262 M${s*56},-226 C${s*80},-236 ${s*96},-232 ${s*110},-226 M${s*52},-200 C${s*66},-206 ${s*80},-202 ${s*90},-196`,3,'#d8c8b0');
+  b+=G(asa(-1),rot([0,-6,0,-3,0],-30,-262,1.6))+G(asa(1),rot([0,6,0,3,0],30,-262,1.6));
+  b+=P('M-40,-124 L-6,-124 L-4,-8 L-46,-8 Z',GR)+P('M2,-124 L38,-124 L42,-8 L4,-8 Z',GR);
+  b+=S('M-24,-110 L-24,-20 M20,-110 L22,-20',3,'#3E9A1E');
+  b+=G(L(-38,-250,-58,-150,14,LJ)+C(-60,-142,10,LJ,5),rot([0,4,0,-3,0],-38,-250,3.2));
+  b+=P('M-50,-120 L-50,-268 C-50,-326 -30,-352 -4,-360 L30,-340 C40,-310 46,-290 46,-262 L46,-120 Z',LJ);
+  let h=E(22,-332,42,38,LJ);
+  h+=E(70,-322,26,22,LJ)+S('M64,-330 L64,-316 M78,-330 L78,-316',4);
+  h+=`<rect x="6" y="-352" width="9" height="13" fill="${O}"/>`;
+  h+=S('M30,-298 L56,-294',4);
+  // o chapéu de festa: cone listrado, pompom e o elástico
+  h+=P('M-8,-362 L30,-452 L56,-358 Z','#5AC8FA')+P('M2,-385 L44,-391 L49,-374 L-3,-368 Z','#FF5FA2',0)+P('M14,-414 L40,-418 L44,-402 L9,-398 Z','#FFE04A',0)+S('M-8,-362 L30,-452 L56,-358',6);
+  h+=C(30,-458,11,'#FFE04A',5)+S('M-6,-360 C-14,-330 -6,-304 8,-298',2,'#8a6a9a');
+  b+=G(h,rot([0,0,-4,-4,0],10,-300,4.2,'0;.45;.55;.7;1'));
+  b+=G(L(34,-250,52,-160,14,LJ)+C(54,-152,10,LJ,5),rot([0,0,10,-166,-152,-160,-160,-160,0],34,-250,4.2,'0;.3;.36;.5;.55;.6;.66;.8;1'));
+  return body(b,{sh:62});
+}
 function ratabrumga(){
   const Gr='#4E4A4C',GL='#6E6866',PK='#C98A8E';let b='';
   b+=G(S('M-58,-24 C-110,-14 -126,-62 -96,-74',11)+S('M-58,-24 C-110,-14 -126,-62 -96,-74',5,'#B07A80'),rot([0,16,-8,12,-4,0],-58,-24,1.4));
@@ -292,5 +313,5 @@ function serjao(){
 }
 
 
-window.CLUBEX = { DEFS, homemDistinto, acerolito, douradex, passarex, passaroEsferas, rosengo, ratabrumga, orelha, uperFleguis, bicho, macaco, mago, serjao };
+window.CLUBEX = { DEFS, homemDistinto, acerolito, douradex, passarex, passaroEsferas, rosengo, larenjo, ratabrumga, orelha, uperFleguis, bicho, macaco, mago, serjao };
 })();

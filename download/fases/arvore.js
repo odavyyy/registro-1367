@@ -3,6 +3,7 @@
 import { criaMapa, desenhaMapa, criaBone, T } from './bone.js';
 import { EXPLORA, FUGA } from './arvore-mapas.js';
 import { lutar } from './boss.js';
+import { montaArvoreExtra } from './arvore-extra.js';
 
 const FORCA_LANTERNA = 34;   // subir se ainda estiver escuro demais
 const ORDEM = ['c', 'a', 'b'];   // BRASA, FOLHA, OSSO
@@ -23,7 +24,9 @@ export function build(E, L) {
   }
   E.camera.far = 60;
   L.semAssombro = true;   // aqui dentro só existe o Passarex de verdade
-  L.objetivo = () => Q.mata === 4 ? 'Tire o Serjão da árvore. Não pare.' : Q.mata >= 3 ? 'Encontre o Serjão.' : A.p3 ? 'Siga em frente. Tem alguma coisa se mexendo lá dentro.' : A.p2 ? 'Abra o caminho da galeria que muda.' : A.p1 ? 'Passe pelo segundo portão sem ser visto.' : 'Ache um jeito de subir pela árvore sem ser visto.';
+  L.missaoNome = 'O RESGATE DO SERJÃO';
+  L.objetivoProg = () => Q.mata >= 3 ? null : [(A.p1 ? 1 : 0) + (A.p2 ? 1 : 0) + (A.p3 ? 1 : 0), 3];
+  L.objetivo = () => Q.mata === 4 ? 'Tire o Serjão da árvore. Não pare.' : Q.mata >= 3 ? 'Encontre o Serjão.' : A.p3 ? 'Siga em frente. Tem alguma coisa se mexendo lá dentro.' : A.p2 ? 'Abra o caminho da galeria que muda.' : A.p1 ? (!A.alvo && L.extra && L.extra.precisaAlvo && L.extra.precisaAlvo() ? 'A ponte da fenda sumiu. Do outro lado do boné, tem um alvo.' : 'Passe pelo segundo portão sem ser visto.') : 'Ache um jeito de subir pela árvore sem ser visto.';
   L.floor = 'wood'; L.speed = 2.1; L.eye = 1.55; L.reach = 2.4;
   E.osd('<span class="rec">● REC</span>', FUGINDO ? 'A ÁRVORE · SAIA DAÍ' : 'A ÁRVORE DO PASSAREX');
   L.clock = t => (Math.floor(t * 2) % 7 === 0 ? '??' : '03') + ':67';
@@ -99,7 +102,7 @@ export function build(E, L) {
 
   let px = null, caca = null, serj = null, esconderijo = null;
   let falha = null;   // limpa a tela de falha da fuga
-  L.exit = () => { bone.sai(); hud.remove(); falha && falha(); };
+  L.exit = () => { bone.sai(); hud.remove(); falha && falha(); L.extra && L.extra.sai && L.extra.sai(); };
 
   if (FUGINDO) montaFuga(); else montaExploracao();
 
@@ -230,6 +233,9 @@ export function build(E, L) {
     });
 
     px = criaCacador();
+    // v2.18: visual novo, ocos de onde ele sai, o arco, o alvo da fenda e as marcas do outro lado (arvore-extra.js)
+    const extra = montaArvoreExtra(E, L, { M, D, bone, A, Q, FUGINDO, casca, raizM, ponto, px: () => px, livre: livreIA, esconderijo: () => esconderijo });
+    L.extra = extra;
     let entrou = false;
     L.enter = () => {
       if (entrou) return; entrou = true;
@@ -245,7 +251,7 @@ export function build(E, L) {
       if (pr <= 28) cp(1); if (pr <= 18) cp(2);
       if (rata) { rata.position.y = Math.abs(Math.sin(L.t * 3)) * .1; if (!lutando && livreIA() && pr <= 7 && pr >= 5) lutaRata(); }
       preso.position.y = Q.mata === 3 ? Math.abs(Math.sin(L.t * 2)) * .03 : 0;
-      px.tick(dt);
+      px.tick(dt); extra.tick(dt);
       if (L.glitchT > 0) L.glitchT -= dt; L.glitch = Math.max(L.glitchT > 0 ? .35 : 0, px.perto * .12);
     };
 
@@ -256,6 +262,7 @@ export function build(E, L) {
     };
     L.hint = () => {
       const em = ch => M.marcas[ch][0];
+      const nx = extra.hint(rumo); if (nx) return nx;
       if (!A.p1) return rumo('O portão não abre daqui. Num beco do canto leste, do outro lado, tem uma alavanca.', em('A'));
       if (!A.p2) return A.manivela ? rumo('O guincho fica ao norte da fenda, deste lado. Atravesse pela ponte que só existe do outro lado.', em('G'))
         : rumo('Há um guincho sem manivela. Do outro lado, no sudoeste da fenda, tem uma salinha que não existe aqui.', em('M'));
@@ -392,6 +399,7 @@ export function build(E, L) {
 
   /* ==================================================================================== FUGA */
   function montaFuga() {
+    L.extra = montaArvoreExtra(E, L, { M, D, bone, A, Q, FUGINDO, casca, raizM, ponto: () => {}, px: () => null, livre: livreIA, esconderijo: () => null });
     const pi = M.marca('P'), si = M.marca('s');
     const sj = E.add(E.club('serjao', 1.8)); sj.position.set(si.x, 0, si.z);
     serj = { obj: sj, trilha: [{ x: si.x, z: si.z }, { x: L.spawn.x, z: L.spawn.z }] };
@@ -538,7 +546,7 @@ export function build(E, L) {
     };
     L.update = dt => {
       const p = E.player.pos;
-      bone.tick(dt);
+      bone.tick(dt); L.extra.tick(dt);
       lampiao.position.set(E.camera.position.x, E.camera.position.y + .25, E.camera.position.z); lampiao.intensity = 15 + Math.sin(L.t * 13);
       if (atordoado > 0) atordoado -= dt;
       L.speed = atordoado > 0 ? .9 : M.at(...M.cel(p.x, p.z)) === 'm' ? 1.45 : 2.15;

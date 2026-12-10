@@ -190,23 +190,34 @@ export function build(E, L) {
     return E.add(grp); })();
   coco.position.set(5.6, 0, -3);
   for (const n of [mago, macaco, esferas, coco]) E.circle(n.position.x, n.position.z, .35);
-  const talkBox = (n, label, fn) => E.interact(E.hitbox(.9, 1.8, .9, n.position.x, 1, n.position.z), { label: () => C.talking || S.dlg ? '' : '[E] ' + label, act: () => { if (!C.talking && !S.dlg) { C.talking = true; Promise.resolve(fn()).finally(() => { C.talking = false; }); } } });
+  const talkBox = (n, label, fn, npc) => E.interact(E.hitbox(.9, 1.8, .9, n.position.x, 1, n.position.z), { npc, label: () => C.talking || S.dlg ? '' : '[E] ' + label, act: () => { if (!C.talking && !S.dlg) { C.talking = true; Promise.resolve(fn()).finally(() => { C.talking = false; }); } } });
   const M = '#c8a0ff', K = '#e8b070', PE = '#9fd8ff', PC = '#d8a070';
   // depois das goiabas: o sequestro. A luta final só abre depois de resgatar o Serjão e devolver o boné
-  const precisaMata = () => Q.armas && (Q.st || 0) < 2;
+  // v2.18: o sequestro acontece na praça (cutscene em praca-serjao.js); o Mago só conta depois que você viu (ou de um save antigo já em Matagalé)
+  const precisaMata = () => Q.armas && (Q.sjLevado || Q.mata) && (Q.st || 0) < 2;
+  // o Mago depois do sequestro: tremendo, com um "!" em cima, o Macaco pulando e as esferas do Pássaro pretas
+  const aflito = () => precisaMata() && !Q.mata;
+  const alerta = (() => { const c = document.createElement('canvas'); c.width = 16; c.height = 24; const g = c.getContext('2d');
+    g.fillStyle = '#241726'; g.fillRect(4, 0, 8, 16); g.fillRect(4, 18, 8, 6); g.fillStyle = '#ffd23a'; g.fillRect(6, 2, 4, 12); g.fillRect(6, 20, 4, 3);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(.32, .48), basic({ map: E.texFrom(c), transparent: true, alphaTest: .5, fog: false, depthTest: false })); m.renderOrder = 5;
+    const grp = E.add(new THREE.Group()); grp.add(m); grp.visible = false; L.billboards.push(grp); return grp; })();
+  const esferasPretas = (() => { const grp = E.add(new THREE.Group()); grp.visible = false;
+    const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 2, 16, 16, 16); r.addColorStop(0, '#000'); r.addColorStop(.55, '#140a24'); r.addColorStop(1, 'rgba(90,40,160,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32);
+    for (const dx of [-.42, .42]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.5, .5), basic({ map: E.texFrom(c), transparent: true, depthWrite: false, fog: false })); m.position.set(dx, .75, .25); grp.add(m); }
+    L.billboards.push(grp); return grp; })();
   async function sequestro() {
     if (!Q.mata) {
       await E.conversa([
-        ['MAGO', 'Espera. Não vai ainda. As esferas do Pássaro acabaram de ficar pretas.', M],
-        ['MACACO', 'Chefe... deu ruim. Deu muito ruim.', K],
-        ['MAGO', 'O Passarex sequestrou o Serjão dos Espetos.', M],
-        ['VOCÊ', 'O Serjão? O do espeto?'],
-        ['MACACO', 'Pegou o homem no meio da brasa. E ninguém tinha nem pedido nada!', K],
+        ['MAGO', 'Viajante! Finalmente! As esferas do Pássaro ficaram pretas. Eu vi tudo nelas.', M, { anim: 'treme', ico: '!' }],
+        ['MACACO', 'Chefe... deu ruim. Deu muito ruim.', K, { anim: 'pulo' }],
+        ['MAGO', 'O Passarex sequestrou o Serjão dos Espetos.', M, { anim: 'treme' }],
+        ['VOCÊ', 'Eu vi. Ele desceu da torre da catedral e levou o Serjão da frente da Pobresa.'],
+        ['MACACO', 'Pegou o homem no meio da brasa. E ninguém tinha nem pedido nada!', K, { anim: 'pulo' }],
         ['MAGO', 'Se você for pra praça agora, ele some com o Serjão pra sempre. Primeiro o resgate. A luta fica pra depois.', M],
         ['MAGO', 'Procure Matagalé, em Acerolândia, onde moram os Acerolitos. Alguém lá viu pra onde ele foi.', M],
         ['MACACO', 'Abrimos o mato no fim da floresta. É só atravessar o corredor. E leva as máquinas!', K],
       ]);
-      Q.mata = 1; E.save(); abreCorredor(); E.noiseHit(.8, .35, 700); L.glitchT = .4;
+      Q.mata = 1; E.save(); abreCorredor(); E.noiseHit(.8, .35, 700); L.glitchT = .4; alerta.visible = false; esferasPretas.visible = false;
       E.toast('Matagalé<small>o corredor no fim da floresta · [H] dica</small>');
       return;
     }
@@ -233,7 +244,7 @@ export function build(E, L) {
       return;
     }
     return E.conversa([['MAGO', `Ainda falta${Q.doces ? '' : ' a doce'}${!Q.doces && !Q.azedas ? ' e' : ''}${Q.azedas ? '' : ' a azeda'}. As doces estão com o Pássaro das Esferas; as azedas, com o Pássaro Cocô.`, M]]);
-  });
+  }, 'mago');
   talkBox(macaco, 'Falar com o Macaco', async () => {
     if (precisaMata()) return sequestro();
     if (!Q.plano) return E.conversa([['MACACO', 'Fala com o Mago primeiro, chefe. Ele gosta de explicar as coisas.', K]]);
@@ -246,7 +257,7 @@ export function build(E, L) {
     await E.conversa([['MACACO', 'Pronto, chefe! Duas máquinas: uma doce, uma azeda.', K], ['MAGO', 'A doce atira rápido. A azeda bate forte. Pena rosa você rebate pulando de novo em cima. E se encher as cartas, solta o especial.', M], ['MAGO', 'Guarde bem. Essas máquinas vão com você até o fim.', M]]);
     Q.armas = true; E.save();
     E.toast('Arma especial: máquinas de goiaba<small>ela é sua daqui pra frente · fale com o Mago</small>');
-  });
+  }, 'macaco');
   // o pedido sendo concedido: as esferas acendem, um anel de luz abre, faíscas sobem em espiral e voam até você, e a goiaba aparece
   function concede() {
     E.somGravado && E.somGravado('passaro', 1.1);   // "PÁSSARO!" toda vez que ele concede um pedido
@@ -292,7 +303,7 @@ export function build(E, L) {
     const i = await E.choice('O que você faz?', ['Pedir as goiabas doces', 'Ficar quieto'], 1, 12);
     if (i === 0) { await E.conversa([['VOCÊ', 'Eu peço... as goiabas doces.']]); await concede(); await E.conversa([['PÁSSARO DAS ESFERAS', 'Pedido concedido. Goiabas doces.', PE], ['PÁSSARO DAS ESFERAS', 'Da última vez pediram uma poção e todo mundo ficou careca. Você pediu certo.', PE]]); Q.doces = true; E.save(); E.toast('Goiabas doces<small>' + (Q.azedas ? 'leve pro Macaco' : 'falta a azeda') + '</small>'); }
     else await E.conversa([['VOCÊ', '(Você não pediu. Ele não concedeu. Funciona assim.)']]);
-  });
+  }, 'esferas');
   talkBox(coco, 'Falar com o Pássaro Cocô', async () => {
     if (Q.azedas) return E.conversa([['PÁSSARO COCÔ', 'Bom descanso. E não segura o cocô.', PC]]);
     if (Q.refri) { await E.conversa([['PÁSSARO COCÔ', 'Geladinho! Toma as azedas. E não segura o cocô.', PC]]); Q.azedas = true; Q.refri = false; E.save(); E.sfx.chime(); E.toast('Goiabas azedas<small>' + (Q.doces ? 'leve pro Macaco' : 'falta a doce') + '</small>'); return; }
@@ -302,7 +313,7 @@ export function build(E, L) {
     if (!Q.plano) return;
     await E.conversa([['PÁSSARO COCÔ', 'Eu fico acordado até tarde mandando mensagem no grupo. Dá uma sede...', PC], ['PÁSSARO COCÔ', 'Troco minhas goiabas azedas por um refri gelado da Pobresa.', PC]]);
     Q.pediuRefri = true; E.save(); E.toast('Um refri gelado<small>nas geladeiras da Pobresa, no centro</small>');
-  });
+  }, 'coco');
 
   /* o ser da bolha: um bichinho verde de olhos enormes que mora dentro de uma bolha de sabão e só fala "zuprum" */
   const bolhaCv = (() => { const c = document.createElement('canvas'); c.width = 96; c.height = 104; const g = c.getContext('2d');
@@ -342,7 +353,7 @@ export function build(E, L) {
     const f = FALAS_Z[zN % FALAS_Z.length]; zN++;
     await E.conversa(f.map(t => ['???', t, ZB]).concat([['VOCÊ', zN === 1 ? '(Ele mora dentro de uma bolha. Ninguém sabe de onde ele veio. Nem ele.)' : '(Você não entendeu nada. Mas ele parece muito satisfeito.)']]));
     E.conquista && E.conquista('zuprum');
-  });
+  }, 'bolha');
   bolha.userData.tick = t => { bolha.position.y = 1.4 + Math.sin(t * 1.3) * .14; bolha.position.x = BX + Math.sin(t * .4) * .1; };
 
   /* ---------- O SEGREDO DO TEMPO (só depois da luta) ----------
@@ -417,7 +428,7 @@ export function build(E, L) {
   L.exit = () => Z.soltar();
   L.enter = () => {
     E.later(1, () => E.toast('Floresta de cogumelos<small>o Mago e o Macaco moram aqui · [H] dica</small>'));
-    if (precisaMata() && !Q.mata) E.later(3, () => E.say('(O Mago está me chamando. Ele parece preocupado.)', 4));
+    if (aflito()) { E.later(1.2, () => E.say('MAGO: VIAJANTE! Aqui, rápido!', 3, 'npc')); E.later(4.6, () => E.say('(O Mago está tremendo. As esferas do Pássaro estão pretas.)', 4)); }
     if (Q.st >= 1 && !Q.plano) E.later(3, () => E.say('(Uma luzinha verde perto do caldeirão. Alguém está mexendo uma poção.)', 4));
     if (Q.st >= 3 && !Q.tempo) E.later(3, () => E.say('(A floresta está quieta. Só as esferas do Pássaro ainda brilham.)', 4));
   };
@@ -427,6 +438,13 @@ export function build(E, L) {
     bolha.userData.tick(t);
     if (Q.tempo === 1) { const p = E.player.pos; for (const m of luzes) { if (!m.visible) continue; m.position.y = .7 + Math.sin(t * 2 + m.position.x) * .15; if (Math.hypot(p.x - m.position.x, p.z - m.position.z) < 1.1) { Q.luzes[m.userData.id] = true; m.visible = false; E.save(); E.sfx.chime(); E.toast(`Luz das esferas<small>${luzAch()}/3</small>`); if (luzAch() === 3) E.later(1.5, () => E.say('(As três. Agora é voltar pro Pássaro das Esferas.)', 4)); } } }
     if (maquina.visible) { aneis[0].rotation.y += dt * 1.6; aneis[1].rotation.z += dt * 1.1; }
+    // o Mago aflito: treme, o "!" pula em cima da cabeça, o Macaco anda de um lado pro outro, as esferas ficam pretas
+    if (aflito()) {
+      alerta.visible = true; alerta.position.set(mago.position.x, 2.35 + Math.abs(Math.sin(t * 6)) * .14, mago.position.z);
+      mago.children[0].position.x = Math.sin(t * 38) * .035; mago.children[0].rotation.z = Math.sin(t * 21) * .03;
+      macaco.position.y = Math.abs(Math.sin(t * 7)) * .18; macaco.position.x = -.6 + Math.sin(t * 1.6) * .5;
+      esferasPretas.visible = true; esferasPretas.position.copy(esferas.position); esferasPretas.scale.setScalar(1 + Math.sin(t * 3) * .06);
+    } else if (alerta.visible) { alerta.visible = false; esferasPretas.visible = false; mago.children[0].position.x = 0; mago.children[0].rotation.z = 0; macaco.position.set(-.6, 0, -4.4); }
     brew.material.color.setHSL(.33 + Math.sin(t * 2) * .03, 1, .6); fire.intensity = 6 + Math.sin(t * 7) * 1.2;
     if (L.glitchT > 0) L.glitchT -= dt; L.glitch = L.glitchT > 0 ? .3 : 0;
   };
@@ -436,13 +454,22 @@ export function build(E, L) {
     if (Q.st >= 3) return { text: 'Volte pela trilha pro centro: o café de Naviraí está na Pobresa.', target: new THREE.Vector3(0, 1.2, R + 3) };
     if (Q.st === 0) return { text: 'Ainda não é hora. Volte pro centro e ache o Passarex nos três lugares.', target: new THREE.Vector3(0, 1.2, R + 3) };
     if (!Q.plano) return { text: 'O Mago está perto do caldeirão verde.', target: mago.position.clone().setY(1.2) };
-    if (precisaMata()) return !Q.mata ? { text: 'O Mago quer te contar uma coisa. Fale com ele.', target: mago.position.clone().setY(1.2) }
+    if (Q.armas && !precisaMata() && !Q.mata) return { text: 'Volte pela trilha até a praça com as máquinas de goiaba.', target: new THREE.Vector3(0, 1.2, R + 3) };
+    if (precisaMata()) return !Q.mata ? { text: 'O Passarex levou o Serjão. Conte ao Mago: ele está perto do caldeirão.', target: mago.position.clone().setY(1.2) }
       : { text: Q.mata >= 5 ? 'Devolva o boné ao Rosengo, em Matagalé, pelo corredor no fim da floresta.' : 'Atravesse o corredor no fim da floresta até Matagalé.', target: new THREE.Vector3(0, 1.2, -R - 3) };
     if (Q.armas) return { text: 'Volte pela trilha e vá até o centro da praça.', target: new THREE.Vector3(0, 1.2, R + 3) };
     if (Q.pediuRefri && !Q.refri && !Q.azedas) return { text: 'O Pássaro Cocô quer um refri gelado da Pobresa, lá no centro.', target: new THREE.Vector3(0, 1.2, R + 3) };
     if (!Q.azedas) return { text: 'As goiabas azedas estão com o Pássaro Cocô.', target: coco.position.clone().setY(1) };
     if (!Q.doces) return { text: 'As goiabas doces: fale com o Pássaro das Esferas. Ele só concede se você pedir.', target: esferas.position.clone().setY(1) };
     return { text: 'Leve as goiabas pro Macaco montar as máquinas.', target: macaco.position.clone().setY(1) };
+  };
+  // a missão do resgate (o quadro de objetivo mostra o nome e avisa quando muda)
+  L.missaoNome = () => Q.armas && (Q.st || 0) < 2 ? 'O RESGATE DO SERJÃO' : '';
+  L.objetivo = () => {
+    if (!Q.armas || (Q.st || 0) >= 2) return null;
+    if (!Q.sjLevado && !Q.mata) return 'Vá até a praça com as máquinas de goiaba.';
+    if (!Q.mata) return 'Volte à floresta e conte ao Mago que o Passarex levou o Serjão.';
+    return Q.mata >= 5 ? 'Devolva o boné ao Rosengo, em Matagalé (pelo corredor no fim da floresta).' : 'Siga até Matagalé pela floresta e descubra pra onde ele levou o Serjão.';
   };
   L.debug = { Q, concede };
 }

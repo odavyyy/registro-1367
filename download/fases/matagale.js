@@ -1,6 +1,7 @@
 // MATAGALÉ (Acerolândia) · a investigação. Testemunhos, rastros e relatos dos Acerolitos levam até a árvore do Passarex.
 // O Rosengo mora num recanto escondido, empresta o boné e, na volta, dá a recompensa.
 import { criaMapa, desenhaMapa, criaBone, T } from './bone.js';
+import { montaVila } from './vila.js';
 
 export const MAPA = [
   '###################',
@@ -12,7 +13,7 @@ export const MAPA = [
   '#....#.....#..mm..#',
   '###.###.###.#.....#',
   '###...#.#w#.#.#####',
-  '#.#.....#...#.....#',
+  '#.#.....#...#......',   // v2.18: o portão leste (última casa) leva à vila dos Acerolitos (vila.js)
   '#.p.###...###.###.#',
   '#R#.####.####.xxx.#',
   '#.#.......###.xxx.#',
@@ -81,22 +82,35 @@ export function build(E, L) {
     for (let i = 0; i < 11; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.035, .06, 3.2, 5), lam({ color: i % 2 ? 0x7ab04a : 0x9ac86a, emissive: 0x14280a })); m.position.set(p.x - .9 + i * .18, 1.65, p.z + 1.04 + (i % 3) * .03); m.rotation.z = Math.sin(i * 2.7) * .05; g.add(m); }
     D.soN.add(g);
   };
-  L.walkable = (x, z) => M.anda(x, z, bone.dim);
+  L.walkable = (x, z) => M.anda(x, z, bone.dim) || (vila && vila.anda(x, z));
+  L.occExtra = [];   // paredes e casas da vila: o boné não pode apagar da lista de quem tapa a mira
+  let vila = null;
   { const s = M.marca('S'); L.spawn = { x: s.x, z: s.z + 1.4, yaw: 0 }; }
   if (S.prevId === 'arvore') { const s = M.pos(9, 4); L.spawn = { x: s.x, z: s.z + .3, yaw: Math.PI }; }   // saindo da árvore: do lado de cá dos cipós
   const bone = criaBone(E, L, {
     M, D, tem: () => Q.mata >= 2 && Q.mata < 6,
     ceuN: 0x2e5440, ceuD: 0x2a1040, nevoaN: .048, nevoaD: .07,
+    pode: () => vila && vila.onde(E.player.pos.x, E.player.pos.z) === 'casa' ? '(Aqui dentro, não. O boné precisa de céu aberto.)' : null,
     aoTrocar: dim => { if (dim && Q.mata < 4 && Math.random() < .4) E.later(1.2, () => { E.whistle(.035, { pan: Math.random() * 2 - 1 }); E.say('(Um fiu fiu bem longe. Ele sente quando eu viro o boné.)', 3.5); }); },
   });
   L.exit = () => bone.sai();
+  /* ---------------- a vila dos Acerolitos, o brejo e a casa do Rosengo (vila.js) ---------------- */
+  vila = montaVila(E, L, {
+    Q, occ: L.occExtra, folhaT,
+    ponto: (obj, label, act, extra = {}) => bone.interact(obj, '*', Object.assign({ mp: true, label: () => { const t = label(); return t ? '[E] ' + t : ''; }, act }, extra)),   // a vila vale no passeio com amigos (mp); NPCs ganham as falas de lá (npc)
+    restauraCeu: () => bone.aplica(),
+    missao: () => Q.mata < 6 ? L.objetivo() : null,
+  });
+  L.vila = vila;
   if (Q.pistas.anciao) cortina();
+  L.missaoNome = () => Q.mata < 6 ? 'O RESGATE DO SERJÃO' : '';
+  L.objetivoProg = () => !Q.pistas.anciao && Q.mata < 2 ? [Math.min(nPistas(), NECESSARIAS), NECESSARIAS] : null;
   L.objetivo = () => Q.mata >= 6 ? 'Volte pela floresta e vá até o centro da praça.' : Q.mata === 5 ? 'Devolva o boné ao Rosengo.' : !Q.pistas.anciao ? (nPistas() < NECESSARIAS ? `Descubra pra onde o Passarex levou o Serjão: converse e procure rastros (${nPistas()}/${NECESSARIAS}).` : 'Alguém que conhece o mato pode juntar essas pistas.') : Q.mata < 2 ? 'Explore Matagalé. Tem mais alguém aqui.' : 'Encontre a árvore do Passarex.';
 
   /* ---------------- falar sem repetir clique ---------------- */
   let falando = false;
   const livre = () => !falando && !S.dlg && !S.choosing;
-  const ponto = (obj, label, fn, quando = 'N') => bone.interact(obj, quando, { label: () => livre() ? '[E] ' + (typeof label === 'function' ? label() : label) : '', act: () => { if (!livre()) return; falando = true; Promise.resolve(fn()).finally(() => { falando = false; }); } });
+  const ponto = (obj, label, fn, quando = 'N', npc) => bone.interact(obj, quando, { npc, label: () => livre() ? '[E] ' + (typeof label === 'function' ? label() : label) : '', act: () => { if (!livre()) return; falando = true; Promise.resolve(fn()).finally(() => { falando = false; }); } });
   const nPistas = () => FONTES.filter(k => Q.pistas[k]).length;
   function anota(id, texto) {
     if (Q.pistas[id]) return;
@@ -122,7 +136,7 @@ export function build(E, L) {
       ['ACEROLITO VIGIA', 'Quem pesca no riacho viu mais do que eu. Fica pro leste, depois do mato fechado.', AC],
     ]);
     anota('vigia', 'um fiu fiu e cheiro de carvão perto da água');
-  });
+  }, 'N', 'acerolito');
   const pescador = aceroli('f', 1, undefined, 0, -.65);
   ponto(pescador.hit, 'Acerolito pescador', async () => {
     if (Q.mata >= 5) return E.conversa([['ACEROLITO PESCADOR', 'Voltou todo mundo. Até o peixe voltou.', AC]]);
@@ -132,10 +146,10 @@ export function build(E, L) {
       ['ACEROLITO PESCADOR', 'Voou baixo, pro norte. Foi derrubando coisa pelo caminho.', AC],
     ]);
     anota('pescador', 'a sombra levou o Serjão pro norte');
-  });
+  }, 'N', 'acerolito');
   const crianca = aceroli('c', .72, undefined, 0, .68);
   let nc = 0;
-  ponto(crianca.hit, 'Acerolitinho', () => E.conversa([['ACEROLITINHO', ['Que isso?', 'O moço do espeto foi comprar farofa. Mentira. Eu inventei.', 'Meu pai falou pra não ir no mato depois do três e sessenta e sete.'][nc++ % 3], AC]]));
+  ponto(crianca.hit, 'Acerolitinho', () => E.conversa([['ACEROLITINHO', ['Que isso?', 'O moço do espeto foi comprar farofa. Mentira. Eu inventei.', 'Meu pai falou pra não ir no mato depois do três e sessenta e sete.'][nc++ % 3], AC]]), 'N', 'acerolito');
   const anciao = aceroli('e', 1.2, { dark: 'rgba(40,40,70,.28)' }, .68, .5);
   ponto(anciao.hit, () => !Q.pistas.anciao && nPistas() >= NECESSARIAS ? 'Contar as pistas ao ancião' : 'Acerolito ancião', async () => {
     if (Q.mata >= 5) return E.conversa([['ACEROLITO ANCIÃO', 'Você entrou na árvore e saiu. Em sessenta e sete anos, nunca vi isso.', AC]]);
@@ -154,7 +168,7 @@ export function build(E, L) {
     ]);
     Q.pistas.anciao = 1; D.troca(9, 3, 'D'); cortina(); bone.aplica(); E.save(); E.sfx.chime();
     E.toast('A árvore do Passarex<small>no norte, atrás da cortina de cipós</small>');
-  });
+  }, 'N', 'anciao');
 
   /* ---------------- os rastros ---------------- */
   { const p = M.marca('n'), grp = E.add(new THREE.Group()); grp.position.set(p.x, 0, p.z);
@@ -220,7 +234,7 @@ export function build(E, L) {
     Q.mata = 2; E.save(); E.sfx.chime(); E.tone(392, .5, .05, 'triangle'); E.tone(587, .7, .05, 'triangle', null, .18);
     E.toast(`🧢 Boné do Rosengo<small>${E.isTouch ? 'botão do boné' : 'aperte Q'} pra trocar de lado</small>`);
     E.later(4.4, () => E.tutorial && E.tutorial('bone', 'O boné do Rosengo', [['Q', 'botão do boné', 'vira o boné e troca de dimensão']], 'Do outro lado, paredes somem, outras aparecem e pontes surgem. O Passarex sente cada troca.'));
-  });
+  }, 'N', 'rosengo');
   async function recompensa() {
     await E.conversa([
       ['EL ROSENGO', '¡SERJÃO! ¡EL ROSENGO!', RO],
@@ -265,8 +279,8 @@ export function build(E, L) {
     L.avisaArvore = p => { if (!avisou && Math.hypot(p.x - a.x, p.z - a.z) < 1.4 && Q.mata >= 5) { avisou = true; E.say('(Não. Lá dentro eu não volto.)', 3); } }; }
   const sul = M.pos(9, 23).z;
   E.portal(M.marca('S').x, sul + .9, Math.PI, '← FLORESTA', '#7affd8');
-  E.trigger(p => p.z > sul + .35, () => { E.goTo('floresta'); });
-  E.moedas([[1, 4], [17, 6], [17, 19], [1, 18], [7, 8]].map(([c, r]) => { const p = M.pos(c, r); return [p.x, null, p.z]; }));
+  E.trigger(p => p.z > sul + .35 && Math.abs(p.x) < 19, () => { E.goTo('floresta'); });   // só no fim do labirinto (o brejo da vila também fica nesse z)
+  E.moedas([[1, 4], [17, 6], [17, 19], [1, 18], [7, 8]].map(([c, r]) => { const p = M.pos(c, r); return [p.x, null, p.z]; }).concat(vila.moedas));   // as da vila entram no fim (não mexe nas já pegas)
 
   L.ambience = bus => { E.loopNoise('bandpass', 4600, 10, .016, bus); E.loopNoise('lowpass', 220, 0, .035, bus); E.loopNoise('bandpass', 900, 2, .008, bus); };
   L.enter = () => {
@@ -276,7 +290,7 @@ export function build(E, L) {
   let fiuT = 25;
   L.update = dt => {
     const t = L.t, p = E.player.pos;
-    bone.tick(dt);
+    bone.tick(dt); vila.tick(dt, t);
     for (const v of pulam) v.a.position.y = Math.max(0, Math.sin(t * 3 + v.ph)) * (Math.sin(t * .5 + v.ph) > .4 ? .22 : 0);
     for (const m of vagas) { const [x, z, y, f] = m.userData.p; m.position.set(x + Math.sin(t * .6 + f) * .8, y + Math.sin(t * 1.7 + f) * .25, z + Math.cos(t * .5 + f) * .8); }
     brasaLuz.intensity = 5 + Math.sin(t * 9) * .8;
@@ -292,6 +306,7 @@ export function build(E, L) {
   };
   const em = ch => M.marcas[ch][0];
   L.hint = () => {
+    const nv = vila.dica(E.player.pos); if (nv) return nv;   // na vila, no brejo ou numa casa: dica de lá
     if (Q.mata >= 6) return rumo('Volte pela floresta e vá até o centro da praça.', ...em('S'));
     if (Q.mata === 5) return rumo('Devolva o boné ao Rosengo, no recanto escondido do oeste.', 1, 10);
     if (!Q.pistas.anciao) {
@@ -303,5 +318,5 @@ export function build(E, L) {
     if (!bone.dim) return rumo('A cortina de cipós fica no fim do caminho do norte. Chegue perto e vire o boné.', 9, 4);
     return rumo('Atravesse o vão dos cipós até a árvore.', ...em('A'));
   };
-  L.debug = { Q, M, D, bone, nPistas };
+  L.debug = { Q, M, D, bone, nPistas, vila };
 }

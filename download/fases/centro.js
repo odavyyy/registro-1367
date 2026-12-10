@@ -3,6 +3,7 @@ import { img as pxImg } from '../ui.js';
 // 1) ache o Passarex escondido nos três lugares; 2) missão do Mago e do Macaco (com o Pássaro Cocô e o Pássaro das Esferas)
 // para ganhar as máquinas de goiaba; 3) a luta na praça; 4) a cidade destruída: leve o café de Naviraí para a polícia antes que ele acorde.
 import { lutar } from './boss.js';
+import { montaSerjaoPraca } from './praca-serjao.js';
 
 export function build(E, L) {
   const { THREE } = E, S = E.state, rnd = E.rnd;
@@ -506,7 +507,14 @@ export function build(E, L) {
     C.pxBig = E.add(E.sticker(9, { eyes: true, s: .2, fog: false })); C.pxBig.position.copy(C.cathTop).setY(C.cathTop.y - 1.5);
     const luz = E.add(new THREE.PointLight(0xffe2b0, 60, 22, 1.4)); luz.position.copy(C.cathTop).add(new THREE.Vector3(0, 3, 6)); C.pxLuz = luz;   // um holofote nele: dá pra ver lá de baixo
   }
-  if (Q.st >= 1 && Q.st < 3) pousaGigante();
+  // ele fica pousado na torre; depois de levar o Serjão (v2.18) ele está na árvore, e só volta pra luta
+  const naArvore = () => Q.st === 1 && (Q.sjLevado || (Q.mata >= 1 && Q.mata < 6));
+  if (Q.st >= 1 && Q.st < 3 && !naArvore()) pousaGigante();
+
+  /* ---------------- o Serjão na frente da Pobresa e o sequestro (praca-serjao.js) ---------------- */
+  const SJP = montaSerjaoPraca(E, L, { Q, C, catedralTopo: () => C.cathTop.clone() });
+  L.missaoNome = () => Q.st === 1 && Q.armas ? 'O RESGATE DO SERJÃO' : '';
+  L.objetivo = () => SJP.objetivo();
 
   /* ---------------- a trilha da floresta de cogumelos (onde moram o Mago e o Macaco) ---------------- */
   const TRILHA = new THREE.Vector3(16.4, 0, -6.9);
@@ -538,10 +546,11 @@ export function build(E, L) {
     g.fillStyle = '#8a8a8a'; g.beginPath(); g.arc(24, 10, 8, Math.PI, 0); g.fill();
     g.fillStyle = '#1a1a1a'; g.fillRect(20, 15, 2, 2); g.fillRect(27, 15, 2, 2); g.fillRect(22, 20, 5, 1);
     g.fillStyle = '#d8a888'; g.fillRect(10, 50, 5, 6); g.fillRect(33, 50, 5, 6);
+    E.retrato && E.retrato.registra('PADRE', c, { cor: '#e8e0c8' });   // o retrato da caixa de diálogo sai deste mesmo desenho
     const padre = E.add(new THREE.Group()); const m = new THREE.Mesh(new THREE.PlaneGeometry(.85, 1.72), basic({ map: E.texFrom(c), transparent: true, alphaTest: .5 })); m.position.y = .86; padre.add(m); L.billboards.push(padre);
     padre.position.set(-2.3, 0, CH.z0 + 4.4); E.circle(-2.3, CH.z0 + 4.4, .3);
     const P = '#e8e0c0';
-    E.interact(E.hitbox(.9, 1.8, .9, -2.3, .9, CH.z0 + 4.4), { label: () => S.dlg ? '' : '[E] Falar com o padre', act: async () => {
+    E.interact(E.hitbox(.9, 1.8, .9, -2.3, .9, CH.z0 + 4.4), { npc: 'padre', label: () => S.dlg ? '' : '[E] Falar com o padre', act: async () => {
       if (S.dlg || C.padre) return; C.padre = true;
       try {
         await E.conversa([['PADRE', 'Boa noite. Seja bem-vindo à casa de Deus.', P]].concat(APOC ? [['PADRE', 'Depois do que aconteceu na praça, muita gente veio pra cá rezar. Fique à vontade.', P]] : [['PADRE', 'Desde que saiu no jornal, o povo anda com medo de sair de casa. Falam de um pássaro com rosto de gente, que assobia no escuro.', P], ['PADRE', 'Esses bancos lotaram. Todo mundo veio pedir proteção.', P]]).concat([['PADRE', 'Mas aqui dentro tem paz. Posso ajudar?', P]]));
@@ -712,7 +721,7 @@ export function build(E, L) {
     const bar = new THREE.Mesh(new THREE.BoxGeometry(.5, .04, .04), blk); bar.position.set(0, 1.1, -.36); g.add(bar);
     for (const dz of [-.36, .36]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .05, 10), blk); w.rotation.z = Math.PI / 2; w.position.set(0, .09, dz); g.add(w); }
     const hit = E.hitbox(.7, 1.2, 1, 0, .6, 0, g);
-    E.interact(hit, { label: () => C.mount || !g.visible ? '' : '[E] Subir no patinete', act: () => { if (g.visible) montar('patinete', g); } });
+    E.interact(hit, { mp: true, label: () => C.mount || !g.visible ? '' : '[E] Subir no patinete', act: () => { if (g.visible) montar('patinete', g); } });
     return g;
   }
   C.marcha = 1;
@@ -766,6 +775,8 @@ export function build(E, L) {
     E.toast('Cachorro escolhido: ' + CAES[novo].nome + '<small>' + (E.isTouch ? 'CHAMAR traz ele até você' : '[C] chama ele até você') + '</small>');
   };
   L.onEmpty = () => descer();
+  L.caesNativos = true;   // passeio com amigos (explorar.js): aqui o Orelha e o TED de verdade continuam valendo
+  L.montado = () => C.mount ? C.mount.kind : null;
   L.onGear = n => { if (!C.mount || !ehCao(C.mount.kind)) return; C.marcha = Math.max(0, Math.min(2, n)); L.speed = MARCHAS[C.marcha]; E.tone(300 + C.marcha * 200, .1, .05, 'square'); latido(C.mount.kind); };
   const latido = (k = C.cao) => { const [a, b] = CAES[k].tom; E.tone(a, .12, .06, 'square'); E.tone(b, .14, .06, 'square', null, .14); };
   const heartT = E.canvasTex(16, 16, g => { g.fillStyle = '#ff5d8a'; g.beginPath(); g.moveTo(8, 14); g.bezierCurveTo(-2, 7, 3, 0, 8, 5); g.bezierCurveTo(13, 0, 18, 7, 8, 14); g.fill(); });
@@ -827,7 +838,7 @@ export function build(E, L) {
     // o TED começa sentado na frente da igreja (do lado de fora, ao lado da porta)
     for (const [k, x, z] of [['orelha', ox, oz], ['ted', 2.3, -19.15]]) {
       const d = dogs[k]; d.obj = E.add(E.club(k, CAES[k].altura)); d.obj.position.set(x, 0, z);
-      E.interact(E.hitbox(1, 1.1, 1, 0, .55, 0, d.obj), { label: () => C.mount || !d.obj.visible || S.dlg ? '' : '[E] ' + (k === 'ted' ? 'TED' : 'Orelha'), act: () => falarCao(k) });
+      E.interact(E.hitbox(1, 1.1, 1, 0, .55, 0, d.obj), { mp: true, label: () => C.mount || !d.obj.visible || S.dlg ? '' : '[E] ' + (k === 'ted' ? 'TED' : 'Orelha'), act: () => falarCao(k) });
     }
     if (E.isTouch) {
       const mk = (txt, css, fn) => { const b = document.createElement('button'); b.innerHTML = txt; b.className = 'btxt'; b.style.cssText = 'position:absolute;z-index:21;font-family:VT323,monospace;font-size:20px;padding:6px 10px;border-radius:10px;border:2px solid rgba(255,233,168,.6);background:rgba(20,16,30,.55);color:#ffe9a8;' + css; b.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); fn(); }, { passive: false }); (document.getElementById('touch') || document.body).appendChild(b); return b; };
@@ -839,7 +850,7 @@ export function build(E, L) {
   }
   // PC: as teclas dos cachorros sempre escritas na tela
   const dogHint = E.isTouch ? null : document.createElement('div');
-  if (dogHint) { dogHint.style.cssText = "position:absolute;right:2.4%;top:17%;font-family:'VT323',monospace;font-size:2.8vmin;color:#ffe9a8;text-shadow:1px 1px 0 #000,0 0 4px #000;z-index:4;pointer-events:none;text-align:right;line-height:1.15"; document.getElementById('wrap').appendChild(dogHint); }
+  if (dogHint) { dogHint.id = 'dogHint'; dogHint.style.cssText = "position:absolute;right:2.4%;top:17%;font-family:'VT323',monospace;font-size:2.8vmin;color:#ffe9a8;text-shadow:1px 1px 0 #000,0 0 4px #000;z-index:4;pointer-events:none;text-align:right;line-height:1.15"; document.getElementById('wrap').appendChild(dogHint); }
   function tickDogHint() {
     if (botaoTroca) botaoTroca.style.display = temTed() ? 'block' : 'none';
     if (!dogHint) return;
@@ -890,7 +901,7 @@ export function build(E, L) {
     } else if (Q.st === 0) {
       E.later(1, () => E.voice('n_centro', 'Centro de Naviraí. Três lugares marcados no mapa.', 'nar'));
       E.later(5.5, () => E.toast('Centro de Naviraí<small>ache o Passarex na praça, na Pobresa e no IF · [H] dica</small>'));
-    } else if (Q.st === 1 && Q.armas) E.later(1, () => E.toast(Q.mata ? 'Matagalé<small>volte à floresta e atravesse o corredor · [H] dica</small>' : 'A floresta do Mago e do Macaco<small>eles precisam falar com você · trilha no leste da praça</small>'));
+    } else if (Q.st === 1 && Q.armas) { if (SJP.precisaCena()) E.later(4.2, () => SJP.sequestro()); else E.later(1, () => E.toast(Q.mata ? 'Matagalé<small>volte à floresta e atravesse o corredor · [H] dica</small>' : 'O Passarex levou o Serjão<small>conte ao Mago · trilha no leste da praça</small>')); }
     else if (Q.st === 1) E.later(1, () => E.toast('A floresta de cogumelos<small>trilha no leste da praça · [H] dica</small>'));
     else if (Q.st === 2) E.later(1, () => E.toast('Vá até o centro da praça<small>com as máquinas de goiaba</small>'));
   };
@@ -898,6 +909,7 @@ export function build(E, L) {
   L.update = dt => {
     const p = E.player.pos;
     L.ceuTick && L.ceuTick(L.t);
+    SJP.tick(L.t);
     // na catedral: silêncio. Sem patinete, sem cachorro, sem susto, e o relógio do pós-luta para
     const inChurch = p.x > CH.x0 && p.x < CH.x1 && p.z > CH.z0 && p.z < CH.z1 - .2;
     if (inChurch && C.mount) { const k = C.mount.kind; descer(k === 'patinete' ? '(Desci do patinete. Aqui dentro, não.)' : k === 'ted' ? '(O TED ficou esperando lá fora.)' : '(O Orelha ficou esperando lá fora.)');
@@ -976,12 +988,12 @@ export function build(E, L) {
       const pista = { praca: 'Na praça, olhe nos galhos baixos das árvores.', pobresa: 'Na Pobresa, olhe dentro das geladeiras.', if: 'No IF, olhe nos canteiros do pátio.' }[falta.find(k => HIDE[k] === alvo)];
       return { text: pista + ` (${3 - falta.length}/3)`, target: alvo.pos.clone().setY(1.2) };
     }
-    if (Q.st === 1 && Q.armas) return { text: Q.mata ? 'Matagalé fica depois da floresta de cogumelos. A trilha é no leste da praça.' : 'Volte à floresta do Mago e do Macaco. A trilha fica no leste da praça.', target: TRILHA.clone().setY(1.2) };
+    if (Q.st === 1 && Q.armas) return { text: Q.mata ? 'Matagalé fica depois da floresta de cogumelos. A trilha é no leste da praça.' : Q.sjLevado ? 'O Passarex levou o Serjão. Conte ao Mago: a trilha da floresta fica no leste da praça.' : 'O Serjão assa espetos na frente da Pobresa, no oeste da praça.', target: (Q.mata || Q.sjLevado ? TRILHA.clone() : new THREE.Vector3(-15.4, 0, 3.1)).setY(1.2) };
     if (Q.st === 1) {
       if (Q.pediuRefri && !Q.refri && !Q.azedas) return { text: 'Pegue um refri gelado nas geladeiras da Pobresa.', target: new THREE.Vector3(-25.5, 1.2, 0) };
       return { text: 'O Mago e o Macaco moram na floresta de cogumelos. A trilha fica no leste da praça, perto da delegacia.', target: TRILHA.clone().setY(1.2) };
     }
     return { text: 'Vá até o centro da praça. Ele está esperando.', target: new THREE.Vector3(0, 1.2, 4) };
   };
-  L.debug = { Q, C, dogs, achou, lutar: () => lutar(E), entregar, falarCao, montar: k => montar(k, dogs[k] ? dogs[k].obj : null) };
+  L.debug = { Q, C, SJP, dogs, achou, lutar: () => lutar(E), entregar, falarCao, montar: k => montar(k, dogs[k] ? dogs[k].obj : null) };
 }

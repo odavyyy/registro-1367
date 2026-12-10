@@ -131,6 +131,7 @@ export function decorar(E, L) {
   /* ---------- gorro de Papai Noel nos personagens (figurinhas) ---------- */
   const semGorro = new Set(L.billboards);
   function gorro(grp) {
+    if (grp.userData.semGorro) return true;   // já tem chapéu próprio (o de festa do El Larenjo)
     if (sagrado(grp.position.x, grp.position.z)) return true;
     const m = grp.children.find(c => c.isMesh && c.material.map && c.geometry.parameters && c.geometry.parameters.height);
     if (!m) return true;

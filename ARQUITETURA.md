@@ -1,0 +1,146 @@
+# Registro 1367 · Arquitetura do jogo
+
+Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
+
+> Última revisão: **v2.18** (10/12/2026).
+
+## 1. Visão geral
+
+- **Motor**: three.js puro (`download/vendor/three.module.js`), JavaScript em módulos ES, sem build, sem framework. Abre direto no navegador (site, itch.io e versão de download/PWA).
+- **Visual**: render em 426×240 (16:9) com pós-processamento de fita VHS / PS1 (`main.js`, shader `postMat`). Personagens são figurinhas 2D (billboards) dentro do mundo 3D.
+- **Arte**: tudo desenhado por código (canvas e SVG). Não existe pasta de sprites: os personagens do elenco vêm de `clubex.js` (SVG) e `personagens.js` (canvas, Passarex/Tonho/Colombo). Texturas são `E.canvasTex(...)`.
+- **Som**: sintetizado na hora (`E.tone`, `E.noiseHit`) + poucos MP3 em `download/audio` (vozes, música, efeitos).
+- **Save**: `localStorage` (veja a seção 6).
+- **Multiplayer**: WebRTC (PeerJS) ou servidor Cloudflare (`servidor/`), topologia em estrela: o anfitrião repassa tudo e decide o que é disputado.
+
+## 2. Arquivos
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `index.html` | HUD base, telas, overlay, controles de toque, ordem de carregamento dos scripts |
+| `main.js` | O motor: render, materiais PSX, jogador e colisão, entrada, áudio, vozes, HUD básico (`E.say`, `E.toast`, `E.choice`, `E.note`), save, capítulos (`CAPS`), carregamento de fases (`load`), laço (`update`/`frame`) |
+| `extras.js` | Coisas do jogo inteiro: META (conquistas, moedas, skins, inventário), câmera 3ª pessoa, quadro de OBJETIVO/missão, tutoriais, cartaz do capítulo, item na mão |
+| `dialogo.js` (v2.18) | Caixa de diálogo: `E.conversa`, retrato, nome, digitação com bip, animações |
+| `retratos.js` (v2.18) | Retratos em pixel art gerados a partir do desenho de cada personagem (`E.retrato`) |
+| `cena.js` (v2.18) | Cutscenes: `E.cena(async c => ...)`, câmera, faixas de cinema |
+| `explorar.js` (v2.18) | Passeio com amigos (fases antigas pelo Clubex): falas MP, Orelha, goiabas douradas, conteúdo só do multiplayer |
+| `orelha.js` (v2.18) | O Cachorro Orelha "de bolso" pra qualquer fase do passeio |
+| `net.js` | Camada multiplayer: salas, amigos, chat, emotes, posição dos outros (`E.net` / `NET`) |
+| `fases/*.js` | Uma fase por arquivo, cada uma exporta `build(E, L)` |
+| `fases/mundo.js` | Kit "dark fantasy" (céus, montanhas, castelos, casinhas...) usado na floresta e no sonho |
+| `fases/bone.js` | Mapa em grade (`criaMapa`, `desenhaMapa`) e o boné do Rosengo (`criaBone`), usados em Matagalé e na árvore |
+| `fases/serjao.js` (v2.18) | O Serjão e a churrasqueira (`montaChurrasqueira`) e o menu "só asso se pedirem" (`pedido`) |
+| `fases/praca-serjao.js` (v2.18) | O Serjão na praça e a cutscene do sequestro |
+| `fases/vila.js` (v2.18) | A vila dos Acerolitos, o Brejo das Acerolas e a casa do Rosengo (com o El Larenjo) |
+| `fases/interiores.js` (v2.18) | Salas internas + portas com teleporte (casas que dá pra entrar) e móveis prontos |
+| `fases/arvore-extra.js` (v2.18) | Visual novo da árvore, ocos do Passarex, arco/alvo e marcas do boné |
+| `fases/clubex.js` | O hub multiplayer (praça do Clubex, minigames, Arquivo); exporta `mostraVolta` |
+| `natal.js` | Decoração de Natal automática em todas as fases (gorros, árvores, neve) |
+| `i18n.js`, `i18n-en.js` | Tradução PT→EN por dicionário (texto em português é a chave) |
+| `sw.js` | Cache offline (lista de arquivos; troque o nome do `CACHE` a cada versão) |
+
+## 3. O objeto `E` e a fase `L`
+
+`E` é o motor (criado em `main.js`) e carrega tudo que as fases usam:
+
+- construção: `E.add`, `E.box(w,h,d,mat,x,y,z,{solid,occ})`, `E.solid`, `E.circle`, `E.hitbox`, `E.lam`, `E.basic`, `E.canvasTex`, `E.sticker` (Passarex), `E.club(nome, altura, {dark})` (elenco), `E.figura`, `E.quadro`, `E.portal`;
+- interação: `E.interact(obj, { label: () => '[E] ...', act, npc?, mp? })` (veja a seção 7), `E.trigger(teste, fn)`, `E.later(seg, fn)`;
+- HUD: `E.say` (legenda), `E.toast`, `E.choice` (escolha com tempo), `E.note` (cartão), `E.conversa` (diálogo), `E.cena` (cutscene), `E.objetivoFeito` / `E.novoObjetivo` (aviso de missão);
+- som: `E.tone`, `E.noiseHit`, `E.whistle` (fiu fiu), `E.somGravado`, `E.sfx.*`;
+- progresso: `E.save()`, `E.META` + `E.salvarMeta()`, `E.conquista(id)`, `E.ganhaItem(id)`, `E.moedas([...])`.
+
+`L` é a fase carregada (recriada a cada `load`). Campos que a fase define:
+
+| Campo | Para quê |
+|---|---|
+| `L.walkable(x,z)` ou `L.rect` | onde dá pra andar |
+| `L.spawn` | onde o jogador nasce |
+| `L.update(dt)` | lógica por quadro |
+| `L.enter()` / `L.exit()` | ao entrar (depois do fade) / ao sair (limpar DOM e eventos!) |
+| `L.hint()` | dica do passarinho guia ([H]): `{ text, target }` ou `{ text, path }` |
+| `L.objetivo()` | texto da missão (quadro de OBJETIVO); devolver `null` = sem missão agora (usa a dica) |
+| `L.missaoNome`, `L.objetivoProg()` | nome da missão e progresso `[feito, total]` no quadro |
+| `L.onCall/onGear/onSwap/onCap/onEmpty` | teclas C, 1-3, T, Q e "E sem mirar em nada" |
+| `L.semAssombro` | desliga os sustos aleatórios do extras.js |
+| `L.billboards` | figurinhas que giram pra câmera |
+| `L.occluders` | o que tapa a mira e a câmera de 3ª pessoa |
+
+## 4. Fases e história
+
+Ordem da campanha (`CAPS` em `main.js`): casa → colinas → amarelas → sonho → brinquedo → navio → sala branca → avenida → **centro** (3 esconderijos) → **floresta** (goiabas, máquinas) → *sequestro do Serjão na praça* → **floresta** (o Mago conta) → **Matagalé** (pistas, boné do Rosengo) → **árvore** (furtividade, RataBrumga, resgate, fuga) → Matagalé (devolver o boné) → **centro** (luta) → centro destruído (café) → casa (finais) / Portões do Clubex.
+
+O estado da segunda metade fica em `state.flags.centro` (apelido `Q` nas fases):
+
+| Campo | Significado |
+|---|---|
+| `st` | 0 achando o Passarex · 1 missão do Mago · 2 luta · 3 depois da luta |
+| `plano, doces, azedas, refri, pediuRefri, armas` | missão das goiabas |
+| `sjLevado` (v2.18) | a cutscene do sequestro já tocou |
+| `mata` | 1 rumo a Matagalé · 2 tem o boné · 3 RataBrumga vencida · 4 fuga · 5 saiu da árvore · 6 devolveu o boné |
+| `pistas` | pistas de Matagalé |
+| `arv` | progresso dentro da árvore: `p1 p2 p3` portões, `manivela`, `selos`, `cp` (checkpoint), `arco`, `alvo`, `marcas`, `diario` (v2.18) |
+| `sjPraca, sjN, sjVoltaPraca` (v2.18) | conversas do Serjão na praça |
+
+Sistemas que valem em várias fases: diálogo, retratos, cutscene, objetivo/missão, inventário, moedas, conquistas, câmera 3ª pessoa, Natal, boné (Matagalé + árvore), Orelha (centro; e qualquer fase no passeio).
+
+## 5. Como fazer (padrões do projeto)
+
+**NPC novo**
+1. Figura: `E.club('nomeDoElenco', altura, { dark: 'rgba(...)' })` (o `dark` tinge, útil pra variar Acerolitos) ou um canvas próprio.
+2. Colisão: `E.circle(x, z, .32)`.
+3. Conversa: `E.interact(E.hitbox(...), { npc: 'id', label: () => S.dlg ? '' : '[E] Nome', act: () => E.conversa([...]) })`.
+4. Retrato: se é do elenco, coloque o nome da fala em `FALANTES` (`retratos.js`) ou use `E.retrato.apelido('NOME NA FALA', 'acerolito', '#cor')`. Se é desenho próprio: `E.retrato.registra('NOME', canvas)`.
+5. Multiplayer: escreva as falas dele em `FALAS_MP` (`explorar.js`) com o mesmo `npc: 'id'`.
+
+**Diálogo**: `await E.conversa([['MAGO', 'texto', '#cor', { anim: 'treme' | 'pulo' | 'susto', ico: '!' }], ['VOCÊ', '...']])`. Linhas com voz gravada (`audio/voz/f_*.mp3`, pelo hash de "QUEM|texto") tocam sozinhas: **não mude o texto de uma fala gravada** sem gravar de novo.
+
+**Cutscene**: `await E.cena(async c => { c.corta(pos, alvo); await c.camera(pos, alvo, seg); c.segue(() => obj.position, {dist, alt}); await E.conversa(...); })`. O jogador fica parado; no fim a câmera volta sozinha.
+
+**Missão com objetivo claro**: defina `L.objetivo()` (texto a partir do estado). Quando o texto muda, o jogo mostra "✔ OBJETIVO CONCLUÍDO" e "★ NOVO OBJETIVO" sozinho. Ainda dá pra chamar `E.objetivoFeito(txt)` / `E.novoObjetivo(txt)` à mão.
+
+**Casa que dá pra entrar**: `const I = criaInteriores(E, L, { ponto, occ, aoEntrar, aoSair })`, `const sala = I.sala('id', { w, d, parede, piso })`, `I.porta(sala, { x, z, yaw }, 'Entrar ...')`, e some `I.anda(x, z)` ao `L.walkable`. A sala fica longe (x ≥ 320) e há **uma luz só** pra todas as salas (cada luz a mais pesa no mapa todo).
+
+**Mapa em grade com boné**: `criaMapa(linhas)` + `desenhaMapa` + `criaBone`. Legenda no topo de `bone.js`. Atenção: em fases com boné, `L.interactables` e `L.occluders` são refeitos a cada troca de dimensão: use `bone.interact(obj, 'N'|'D'|'*', it)` e coloque o que estiver fora da grade em `L.occExtra`.
+
+**Item novo**: entrada em `ITENS` e em `invLista()` (`extras.js`).
+**Conquista nova**: linha em `CONQ` (`extras.js`) e `E.conquista('id')`.
+**Moedas**: uma chamada `E.moedas([...])` por fase; novas moedas vão **no fim** da lista (o id é `fase:índice`).
+
+## 6. Save e progresso
+
+| Chave do localStorage | O quê |
+|---|---|
+| `registro1367-save` | a campanha: fase, `state.flags`, pistas, penas, posição (`E.save`) |
+| `registro1367-meta` | o que vale pra sempre: conquistas, moedas, skins, inventário, capítulos, tutoriais, `vila` (Acerolândia, v2.18) |
+| `registro1367-fases`, `registro1367-finais` | fases concluídas e finais vistos |
+| `registro1367-clubex` | multiplayer: código, nome, amigos, estatísticas |
+
+Repetição de capítulo e passeio do Clubex rodam com `REPLAY = true`: `E.save()` não grava.
+
+## 7. Multiplayer (Clubex) e o passeio com amigos
+
+- `NET.say(k, d)` manda pra todos; `NET.toHost(k, d)` só pro anfitrião; `NET.on(k, fn)` recebe. O anfitrião decide o que é disputado e repassa com `NET.say` + `NET.dispatchLocal`.
+- A posição de cada um vai a cada 0,1 s (`pulso`), com extras em `NET.pExtra` (`pr` corrida, `mo` montaria).
+- **Passeio** (`explorar.js`): ao carregar uma fase com `state.clubex`, o `explorarFase` desliga gatilhos e eventos da campanha e:
+  - `it.npc` → o NPC conversa com as falas de `FALAS_MP` (elas usam o nome de quem está junto);
+  - `it.mp` → continua igual (portas, cachorros, a vila);
+  - o resto fica desligado (missões, itens, sustos);
+  - Orelha de bolso (`orelha.js`) fora do centro; no centro valem os cachorros de verdade (`L.caesNativos`);
+  - goiabas douradas do Clubex (3 por fase, `GOIABAS`), sala dos fundos da Pobresa, coreto, caldeirão da amizade, fogueira das histórias.
+  - Os eventos disputados (`xp.*`) são decididos pelo anfitrião em `instalarExplorar` (vale a sessão inteira, mesmo se o anfitrião estiver em outra fase).
+
+## 8. Riscos e cuidados
+
+- **Performance**: cada `PointLight` entra no shader de todos os materiais. Prefira brilho (`E.basic`) a luz, e use `InstancedMesh` pra repetição (raízes da árvore, cercas da vila).
+- **Erros dentro de `L._anims`** (rodam no `extras.js`) param o laço de desenho: sempre crie a lista com `(L._anims || (L._anims = [])).push(...)`.
+- **Gatilhos por posição** (`E.trigger`) valem pro mapa inteiro: limite pela região (ex.: a saída sul de Matagalé só vale dentro do labirinto, porque o brejo da vila fica no mesmo z).
+- **Natal**: `natal.js` põe gorro em toda figurinha; pra um personagem com chapéu próprio, `grupo.userData.semGorro = true`.
+- **Tradução**: textos novos só aparecem em inglês se estiverem no dicionário. O `i18n-en.js` é gerado por uma ferramenta local; textos da v2.18 ficam em `i18n-en-v218.js` (carregado logo depois).
+- **Cache offline**: ao publicar, gere a lista de `sw.js` de novo (todos os arquivos de `download/` menos o próprio `sw.js`) e troque o nome do `CACHE`.
+
+## 9. Testes
+
+Não há suíte automática no repositório. O que foi usado na v2.18 (Playwright + Chrome headless, fora do repositório):
+- abrir cada capítulo com `?cap=<id>&debug` e conferir erros no console;
+- `window.G` (exposto pelo `main.js`) dá acesso a `G.E`, `G.L`, `G.state`, `G.player` pra posicionar o jogador e chamar interações;
+- multiplayer sem internet: duas abas com `?fakepeer=1&amigo=CODIGO1` e `?fakepeer=1&amigo=CODIGO2`, a segunda entrando na sala da primeira.

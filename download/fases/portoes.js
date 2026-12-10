@@ -54,7 +54,7 @@ export function build(E, L) {
   /* o Homem-Distinto, guardião dos portões */
   const hd = E.add(E.club('homemDistinto', 1.95)); hd.position.set(1.4, 0, GZ + 2.2); E.circle(1.4, GZ + 2.2, .35);
   const HD = '#ff8f8f';
-  E.interact(E.hitbox(1, 2, 1, 1.4, 1, GZ + 2.2), { label: () => S.dlg ? '' : '[E] Falar com o Homem-Distinto', act: () => falaHD() });
+  E.interact(E.hitbox(1, 2, 1, 1.4, 1, GZ + 2.2), { npc: 'homemDistinto', label: () => S.dlg ? '' : '[E] Falar com o Homem-Distinto', act: () => falaHD() });
   async function falaHD() {
     if (S.dlg) return;
     if (C.aberto) return E.conversa([['HOMEM-DISTINTO', 'Pode entrar. Os segredos estão lá dentro. Eu já sei quais você vai achar.', HD]]);
@@ -106,7 +106,7 @@ export function build(E, L) {
   const m67T = E.canvasTex(48, 48, g => { g.fillStyle = '#e8b830'; g.fillRect(0, 0, 48, 48); g.fillStyle = '#fff2c0'; g.font = 'bold 26px monospace'; g.textAlign = 'center'; g.fillText('67', 24, 34); });
   const mon = E.add(new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 1.6), lam({ map: m67T, emissive: 0x3a2808 }))); mon.position.set(0, 1.6, -15); E.circle(0, -15, 1.3);
   box(2.2, .8, 2.2, lam({ color: 0xfff2e0 }), 0, .4, -15);
-  E.interact(E.hitbox(2.2, 3, 2.2, 0, 1.5, -15), { label: () => S.dlg ? '' : '[E] O 67', act: () => E.conversa([['MONUMENTO', 'O número 67. O símbolo máximo do Clubex.'], ['MONUMENTO', 'Ninguém explica. Ninguém precisa explicar. Quem tem aura entende.'], ['MONUMENTO', 'E quem chegou até aqui guarda o segredo: perdeu o save? Em CAPÍTULOS, “Tenho um código”, digite 1367.']]) });
+  E.interact(E.hitbox(2.2, 3, 2.2, 0, 1.5, -15), { mp: true, label: () => S.dlg ? '' : '[E] O 67', act: () => E.conversa([['MONUMENTO', 'O número 67. O símbolo máximo do Clubex.'], ['MONUMENTO', 'Ninguém explica. Ninguém precisa explicar. Quem tem aura entende.'], ['MONUMENTO', 'E quem chegou até aqui guarda o segredo: perdeu o save? Em CAPÍTULOS, “Tenho um código”, digite 1367.']]) });
   /* ---------------- a festa nos Portões: todo mundo junto, e cada um avalia como você foi ---------------- */
   // números da sua partida
   const stats = () => {

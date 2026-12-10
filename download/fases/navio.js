@@ -131,8 +131,8 @@ export function build(E, L) {
   const px = E.add(E.sticker(1.1, { outline: true, s: .1 })); px.position.set(0, 11.9, -1.5);
   const cast = [douradex, colombo, tonho];
   E.circle(.7, -8, .35); E.circle(1.3, -1.8, .35); E.circle(1.1, 6.9, .35);
-  const talk = (who, txt) => E.interact(E.hitbox(.8, 1.8, .8, who.position.x, who.position.y + .9, who.position.z), { label: () => '[E] ' + txt, act: () => talkTo(who) });
-  talk(douradex, 'Falar com o Douradex'); talk(colombo, 'Falar com o Colombo'); talk(tonho, 'Falar com o Tonho');
+  const talk = (who, txt, npc) => E.interact(E.hitbox(.8, 1.8, .8, who.position.x, who.position.y + .9, who.position.z), { npc, label: () => '[E] ' + txt, act: () => talkTo(who) });
+  talk(douradex, 'Falar com o Douradex', 'douradex'); talk(colombo, 'Falar com o Colombo', 'colombo'); talk(tonho, 'Falar com o Tonho', 'tonho');
   const v = (id, text, who) => E.voice(id, text, 'npc', { pan: who ? E.pan(who.position) : 0 });
   function talkTo(w) {
     if (w === douradex) {

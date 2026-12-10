@@ -158,7 +158,7 @@ export function instalarNet(E, { state, player, OPT }) {
       }
       if (!id) return;
       const pl = NET.players.get(id); if (!pl) return; pl.last = performance.now();
-      if (m.t === 'p') { Object.assign(pl, { x: +m.x || 0, y: +m.y || 0, z: +m.z || 0, r: +m.r || 0, f: String(m.f || ''), mv: m.mv ? 1 : 0, pr: m.pr, z2: m.z2 }); bcast({ t: 'p', id, x: pl.x, y: pl.y, z: pl.z, r: pl.r, f: pl.f, mv: pl.mv, pr: pl.pr, z2: pl.z2 }, id); }
+      if (m.t === 'p') { Object.assign(pl, { x: +m.x || 0, y: +m.y || 0, z: +m.z || 0, r: +m.r || 0, f: String(m.f || ''), mv: m.mv ? 1 : 0, pr: m.pr, z2: m.z2, mo: typeof m.mo === 'string' ? m.mo.slice(0, 8) : undefined }); bcast({ t: 'p', id, x: pl.x, y: pl.y, z: pl.z, r: pl.r, f: pl.f, mv: pl.mv, pr: pl.pr, z2: pl.z2, mo: pl.mo }, id); }
       else if (m.t === 'e') { const k2 = String(m.k); dispatch(k2, m.d, id); if (!m.h) bcast({ t: 'e', k: k2, d: m.d, id }, id); }
       else if (m.t === 'c') chatHost(id, m.m);
       else if (m.t === 'pi') c.send({ t: 'po', c: m.c, h: Date.now() / 1000 });
@@ -240,7 +240,7 @@ export function instalarNet(E, { state, player, OPT }) {
     if (m.t === 'join') { const p = Object.assign({ mv: 0 }, m.p); NET.players.set(p.id, p); entrou(p); dispatch('join', p, p.id); return; }
     if (m.t === 'leave') { saiu(m.id); return; }
     if (m.t === 'close') { NET.msg('O anfitrião fechou a sala'); NET.criar(); return; }
-    if (m.t === 'p') { const p = NET.players.get(m.id); if (p && !p.eu) Object.assign(p, { x: m.x, y: m.y, z: m.z, r: m.r, f: m.f, mv: m.mv, pr: m.pr, z2: m.z2 }); return; }
+    if (m.t === 'p') { const p = NET.players.get(m.id); if (p && !p.eu) Object.assign(p, { x: m.x, y: m.y, z: m.z, r: m.r, f: m.f, mv: m.mv, pr: m.pr, z2: m.z2, mo: typeof m.mo === 'string' ? m.mo.slice(0, 8) : undefined }); return; }
     if (m.t === 'e') { dispatch(m.k, m.d, m.id); return; }
     if (m.t === 'c') { chatRecebe(m); return; }
     if (m.t === 'a') { const p = NET.players.get(m.id); if (p) { p.a = m.a; refaz(p); } return; }
@@ -404,7 +404,7 @@ export function instalarNet(E, { state, player, OPT }) {
     if (!NET.ativo) return;
     const r = NET.room, now = performance.now();
     lePosicao();
-    const m = { t: 'p', x: +me.x.toFixed(2), y: +me.y.toFixed(2), z: +me.z.toFixed(2), r: +me.r.toFixed(2), f: me.f, mv: state.paused ? 0 : me.mv, pr: NET.pExtra.pr, z2: NET.pExtra.z2 };
+    const m = { t: 'p', x: +me.x.toFixed(2), y: +me.y.toFixed(2), z: +me.z.toFixed(2), r: +me.r.toFixed(2), f: me.f, mv: state.paused ? 0 : me.mv, pr: NET.pExtra.pr, z2: NET.pExtra.z2, mo: NET.pExtra.mo };   // mo: montado em quê ('orelha', 'ted'), pros outros te verem em cima do cachorro
     if (r && !r.offline) { if (r.host) bcast(Object.assign({ id: me.id }, m)); else if (r.conn && r.conn.open && !r.conectando) { try { r.conn.send(m); } catch (e) {} } }
     if ((tPing -= 1) <= 0) {
       tPing = 50; pingSync();
@@ -450,6 +450,13 @@ export function instalarNet(E, { state, player, OPT }) {
       const anda = p.mv; let ico = null;
       if (p.em) { const e = emo(p.em.id), tt = ts - p.em.t0; if (!e || tt > e.d) p.em = null; else { const r = e.f(tt); y += r.y || 0; rz = r.rz || 0; sx = r.sx ?? 1; sy = r.sy ?? 1; dx = r.x || 0; ico = e.i; if (anda && tt > .4 && !e.parado) p.em = null; } }
       else if (anda) { rz = S(vv.t * 9) * .09; y += ab(S(vv.t * 9)) * .07; }
+      // montado no Orelha/TED (passeio com amigos): o cachorro embaixo e a pessoa sentada em cima
+      if (p.mo && (p.mo === 'orelha' || p.mo === 'ted')) {
+        if (!vv.cao || vv.cao.userData.k !== p.mo) { if (vv.cao) vv.g.remove(vv.cao); const ci = E.clubImg(p.mo), c = document.createElement('canvas'); c.width = ci.W; c.height = ci.H; const t = E.texFrom(c); ci.ready.then(() => { c.getContext('2d').drawImage(ci.img, 0, 0); t.needsUpdate = true; });
+          vv.cao = new THREE.Mesh(new THREE.PlaneGeometry(1.6 * ci.aspect, 1.6), E.basic({ map: t, transparent: true, alphaTest: .5 })); vv.cao.userData.k = p.mo; vv.g.add(vv.cao); }
+        vv.cao.visible = true; vv.cao.position.set(0, vv.y + .78 + (anda ? Math.abs(S(vv.t * 10)) * .06 : 0), 0); vv.cao.rotation.set(0, Math.atan2(cam.position.x - vv.x, cam.position.z - vv.z), 0);
+        y += .45;
+      } else if (vv.cao) vv.cao.visible = false;
       vv.g.position.set(vv.x, 0, vv.z);
       vv.mesh.position.set(0, y - vv.y * 0, 0); vv.mesh.position.y = y;
       const ang = Math.atan2(cam.position.x - vv.x, cam.position.z - vv.z);

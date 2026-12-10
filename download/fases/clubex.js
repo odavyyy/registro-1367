@@ -1248,14 +1248,7 @@ export function build(E, L) {
   NET.tick = dt => {};
 }
 
-/* ============ explorar fases antigas (sem campanha, sem save, sem sustos) ============ */
-export function explorarFase(E, L) {
-  L.triggers.length = 0; L.events.length = 0; L.interactables.length = 0;
-  L.onCap = L.onCall = L.onSwap = L.onGear = null; L.hint = null; L.semAssombro = true; L.pull = 0; L.red = 0; L.glitch = 0;
-  L.clock = () => 'EXPLORAR'; E.osd('▶ EXPLORAR', 'sem campanha · só passeio');
-  L.enter = () => { E.later(.4, () => E.toast('Exploração livre<small>Aperte V p/ trocar a câmera · 🏠 volta pro Clubex</small>')); mostraVolta(E, true); };
-  const ex = L.exit; L.exit = () => { ex && ex(); mostraVolta(E, false); };
-}
+/* ============ explorar fases antigas: agora em explorar.js (v2.18: NPCs com falas do passeio, Orelha, goiabas douradas) ============ */
 let voltaEl = null;
 export function mostraVolta(E, on) {
   if (!voltaEl) { voltaEl = document.createElement('button'); voltaEl.id = 'cxVolta'; voltaEl.textContent = '🏠 Voltar ao Clubex'; voltaEl.style.cssText = "position:fixed;z-index:36;left:50%;top:10px;transform:translateX(-50%);font:22px VT323,monospace;color:#f4efdc;background:rgba(18,14,34,.9);border:2px solid #ffd94a;border-radius:10px;padding:6px 14px;cursor:pointer"; document.body.appendChild(voltaEl); voltaEl.addEventListener('click', e => { e.stopPropagation(); E.goTo('clubex'); }); voltaEl.addEventListener('mousedown', e => e.stopPropagation()); voltaEl.addEventListener('touchstart', e => e.stopPropagation(), { passive: true }); }

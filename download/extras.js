@@ -1,4 +1,5 @@
 import { criarAvatar } from './avatar.js';
+import { instalarDialogo } from './dialogo.js';
 // Coisas que valem o jogo inteiro: conversas com caixa de diálogo, moedas, conquistas, skins e a câmera em 3ª pessoa.
 // Tudo que precisa durar entre partidas fica em localStorage 'registro1367-meta'.
 export function instalar(E) {
@@ -9,15 +10,10 @@ export function instalar(E) {
   const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(META)); } catch (e) {} };
   E.META = META; E.salvarMeta = salvar;
 
-  /* ---------------- caixa de diálogo ---------------- */
+  /* ---------------- caixa de diálogo: dialogo.js (retrato, nome, digitação, animação) ---------------- */
+  instalarDialogo(E);
   const css = document.createElement('style');
   css.textContent = `
-    #dlg{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);width:min(86%,760px);background:rgba(8,6,14,.88);border:2px solid rgba(255,233,168,.55);padding:.7em 1em .9em;z-index:8;font-family:'VT323',monospace;color:#ece6cf;display:none}
-    #dlg.on{display:block}
-    #dlg .q{font-size:3.6vmin;color:#ffd27a;letter-spacing:.05em}
-    #dlg .t{font-size:3.6vmin;line-height:1.2;min-height:2.4em}
-    #dlg .n{position:absolute;right:.7em;bottom:.3em;font-size:2.6vmin;opacity:.7;animation:dlgb 1s infinite}
-    @keyframes dlgb{50%{opacity:.2}}
     #avHud{position:absolute;right:1.2%;top:12%;font-family:'VT323',monospace;color:#ffd23a;font-size:3vmin;z-index:4;text-shadow:1px 1px 0 #000;pointer-events:none}
     .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(26vmin,100%),1fr));gap:1.2vmin;width:min(96%,980px);max-height:62vh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;flex-shrink:0;margin:.4em 0 .8em;padding:.2em}
     .grid3 .c{border:2px solid rgba(236,230,207,.3);padding:.5em;font-family:'VT323',monospace;color:#ece6cf;background:rgba(255,255,255,.04);text-align:left;cursor:pointer;font-size:3vmin;line-height:1.1}
@@ -28,32 +24,6 @@ export function instalar(E) {
     .grid3 .c.lock{opacity:.45;cursor:default}
     .grid3 canvas{width:100%;height:16vmin;image-rendering:pixelated;background:rgba(255,255,255,.05);display:block;margin-bottom:.3em;object-fit:contain}`;
   document.head.appendChild(css);
-  const dlg = document.createElement('div'); dlg.id = 'dlg'; dlg.innerHTML = '<div class="q"></div><div class="t" data-no-tr></div><div class="n">▶ E / clique</div>';
-  $('wrap').appendChild(dlg);
-  let fila = null, tipT = 0, cheio = '', mostrando = 0;
-  // E.conversa([['MAGO', 'texto'], ['VOCÊ', '...'], ...]) → promessa que resolve no fim
-  E.conversa = (linhas) => new Promise(res => {
-    fila = { linhas: linhas.slice(), res }; S.dlg = true; prox();
-  });
-  function prox() {
-    if (!fila) return;
-    if (mostrando < cheio.length) { mostrando = cheio.length; dlg.querySelector('.t').textContent = cheio; return; }   // pula a digitação
-    const l = fila.linhas.shift();
-    if (!l) { E.falaPara(); dlg.classList.remove('on'); const r = fila.res; fila = null; S.dlg = false; r(); return; }
-    const [quem, txt, cor] = Array.isArray(l) ? l : [l.quem, l.txt, l.cor];
-    E.falaDe(quem, txt);   // quem tem voz gravada fala; os outros ficam só na legenda
-    const tr = s => (window.I18N ? I18N.T(s) : s);   // o texto vai traduzido inteiro (a digitação letra a letra não passa pelo tradutor)
-    dlg.querySelector('.q').textContent = tr(quem || ''); dlg.querySelector('.q').style.color = cor || (quem === 'VOCÊ' ? '#9fd8ff' : '#ffd27a');
-    cheio = tr(txt || ''); mostrando = 0; dlg.querySelector('.t').textContent = ''; dlg.classList.add('on');
-    if (quem && E.ac()) E.tone(quem === 'VOCÊ' ? 500 : 340, .05, .02, 'square');
-  }
-  E.dlgNext = prox;
-  E.dlgFechar = () => { if (!fila) return; E.falaPara(); dlg.classList.remove('on'); const r = fila.res; fila = null; S.dlg = false; cheio = ''; mostrando = 0; r(); };
-  E.dlgTick = dt => {
-    if (!fila || mostrando >= cheio.length) return;
-    tipT += dt; while (tipT > .022 && mostrando < cheio.length) { tipT -= .022; mostrando++; }
-    dlg.querySelector('.t').textContent = cheio.slice(0, mostrando);
-  };
 
   /* ---------------- conquistas ---------------- */
   const CONQ = [
@@ -80,6 +50,17 @@ export function instalar(E) {
     ['colombo', 'Não tá no mapa', 'Um segredo que fica muito longe daqui.'],
     ['final_d', 'Ele nunca foi mau', 'Um final que não acontece em 1997.'],
     ['portoes', 'Portões abertos', 'Entre nos Portões do Clubex (zerar o jogo).'],
+    // v2.18: Acerolândia, a árvore e o passeio com amigos
+    ['larenjo', 'Primo favorito', 'Ouça tudo o que o El Larenjo tem pra contar.'],
+    ['bolo', 'Bolo dourado', 'Leve 5 acerolas douradas pra Dona Acerolinda.'],
+    ['batida', 'Batida dos Acerolitos', 'Aprenda a batida com os gêmeos do estúdio.'],
+    ['requisitos', 'Acerolito honorário', 'Passe na prova do Mestre Acerolius.'],
+    ['zeze', 'Pega o Zezé', 'Pegue o Zezé três vezes no pega-pega.'],
+    ['acerolandia', 'Que isso? Tudo isso?', 'Ache os 6 segredos de Acerolândia.'],
+    ['gruta', 'As pedras cantam', 'Abra a gruta do Brejo das Acerolas.'],
+    ['flecha', 'Na mosca', 'Acerte o alvo que só existe do outro lado do boné.'],
+    ['runas', 'Olhos do outro lado', 'Ache as 4 marcas escondidas na árvore do Passarex.'],
+    ['passeio', 'Turistas do Clubex', 'Descubra um segredo que só aparece passeando com amigos.'],
   ];
   E.CONQ = CONQ;
   E.conquista = id => {
@@ -266,6 +247,23 @@ export function instalar(E) {
   css2.textContent = `
     #obj{position:absolute;left:2.4%;top:11%;max-width:44%;font-family:'VT323',monospace;font-size:2.9vmin;color:#ffe9a8;text-shadow:1px 1px 0 #000,0 0 4px #000;z-index:4;pointer-events:none;line-height:1.1;opacity:.92}
     #obj b{color:#ff8f6a;font-weight:normal;letter-spacing:.08em}
+    /* v2.18: missão (fases com L.objetivo): painel com nome da missão, progresso e aviso de objetivo concluído / novo */
+    #obj.missao{background:linear-gradient(90deg,rgba(13,10,22,.78),rgba(13,10,22,.35) 85%,rgba(13,10,22,0));border-left:4px solid #ffd23a;padding:.35em 1.2em .45em .6em;max-width:40%;opacity:1;transition:transform .25s steps(3)}
+    #obj.missao .mn{display:block;font-size:.78em;color:#ffd23a;letter-spacing:.14em;margin-bottom:.1em}
+    #obj.missao .pg{display:inline-flex;gap:.25em;margin-left:.4em;vertical-align:middle}
+    #obj.missao .pg i{width:.5em;height:.5em;border:1px solid #ffd23a;display:inline-block}
+    #obj.missao .pg i.ok{background:#ffd23a}
+    #obj.missao.pisca{animation:objPisca .9s steps(2) 3}
+    @keyframes objPisca{50%{border-left-color:#fff;background-color:rgba(255,210,58,.22)}}
+    #wrap:has(#obj.missao) #toast{top:25%}
+    body.touch #wrap:has(#obj.missao) #toast{top:36%}
+    #objFx{position:absolute;left:50%;top:33%;transform:translate(-50%,-10px);z-index:7;pointer-events:none;font-family:'VT323',monospace;text-align:center;opacity:0;transition:opacity .25s,transform .25s steps(3);max-width:min(80%,720px)}
+    #objFx.on{opacity:1;transform:translate(-50%,0)}
+    #objFx .k{display:inline-block;font-size:clamp(14px,3vmin,24px);letter-spacing:.25em;padding:.1em .8em;border:3px solid currentColor;background:#0d0a16;box-shadow:4px 4px 0 rgba(0,0,0,.5)}
+    #objFx .d{font-size:clamp(15px,3.3vmin,28px);color:#f4efdc;text-shadow:2px 2px 0 #000,0 0 6px #000;margin-top:.35em}
+    #objFx.feito{color:#9fe3aa}#objFx.feito .d{text-decoration:line-through;text-decoration-color:#9fe3aa;opacity:.85}
+    #objFx.novo{color:#ffd23a}
+    body.touch #obj.missao{max-width:52%}
     #capCard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:7;pointer-events:none;font-family:'VT323',monospace;opacity:0;transition:opacity .8s;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),rgba(0,0,0,0) 70%)}
     #capCard .n{font-size:4vmin;color:#ff8f6a;letter-spacing:.3em}
     #capCard .t{font-size:9vmin;color:#ffe9a8;text-shadow:3px 0 rgba(40,220,255,.4),-3px 0 rgba(255,60,60,.4)}
@@ -280,12 +278,44 @@ export function instalar(E) {
   const objEl = document.createElement('div'); objEl.id = 'obj'; $('wrap').appendChild(objEl);
   const capEl = document.createElement('div'); capEl.id = 'capCard'; capEl.innerHTML = '<div class="n"></div><div class="t"></div>'; $('wrap').appendChild(capEl);
   let objT = 0;
+  // aviso grande no meio da tela: "OBJETIVO CONCLUÍDO" (o antigo riscado) e depois "NOVO OBJETIVO"
+  const fxEl = document.createElement('div'); fxEl.id = 'objFx'; $('wrap').appendChild(fxEl);
+  const fila = []; let fxT = 0, objFase = null, objUlt = '', objNasce = 0;
+  const avisa = (tipo, txt) => { fila.push([tipo, txt]); };
+  E.objetivoFeito = txt => avisa('feito', txt);
+  E.novoObjetivo = txt => avisa('novo', txt);
+  function tickFx(dt) {
+    if (fxT > 0) { fxT -= dt; if (fxT <= 0) fxEl.classList.remove('on'); return; }
+    if (!fila.length || S.dlg || S.noteOpen || S.cine) return;
+    const [tipo, txt] = fila.shift();
+    fxEl.className = tipo; fxEl.innerHTML = `<div class="k">${tipo === 'feito' ? '✔ OBJETIVO CONCLUÍDO' : '★ NOVO OBJETIVO'}</div><div class="d"></div>`; fxEl.querySelector('.d').textContent = txt;
+    void fxEl.offsetWidth; fxEl.classList.add('on'); fxT = tipo === 'feito' ? 2.2 : 3.2;
+    if (E.ac()) { if (tipo === 'feito') [523, 659, 784, 1047].forEach((f, i) => E.tone(f, .16, .05, 'square', null, i * .07)); else [392, 587].forEach((f, i) => E.tone(f, .3, .05, 'triangle', null, i * .14)); }
+    if (tipo === 'novo') { objEl.classList.remove('pisca'); void objEl.offsetWidth; objEl.classList.add('pisca'); }
+  }
   function tickObj(dt) {
-    objT -= dt; if (objT > 0) return; objT = 1.2;
+    tickFx(dt);
+    objT -= dt; if (objT > 0) return; objT = .5;
     const L = E.L;
-    if (!S.started || S.ended || !L || !L.hint || S.dlg) { objEl.textContent = ''; return; }
-    let h = null; try { h = L.objetivo ? { text: L.objetivo() } : L.hint(); } catch (e) {}   // fase de investigação: o quadro fica vago, a solução só no [H]
-    objEl.innerHTML = h && h.text ? `<b>OBJETIVO</b><br>${h.text}` : '';
+    if (!S.started || S.ended || !L || !L.hint || S.dlg) { objEl.textContent = ''; objEl.classList.remove('missao'); return; }
+    // fase de investigação: o quadro fica vago, a solução só no [H]. L.objetivo() devolvendo null = sem missão agora (usa a dica)
+    let ob = null; try { ob = L.objetivo ? L.objetivo() : null; } catch (e) {}
+    const missao = ob !== null && ob !== undefined;
+    let h = null; if (missao) h = { text: ob }; else try { h = L.hint(); } catch (e) {}
+    const txt = h && h.text ? h.text : '';
+    if (!missao) { objEl.classList.remove('missao'); objEl.innerHTML = txt ? `<b>OBJETIVO</b><br>${txt}` : ''; return; }
+    // missão: o objetivo vem do estado da história, então quando ele muda é porque você concluiu um passo
+    if (objFase !== L) { objFase = L; objUlt = txt; objNasce = L.t; }
+    else if (txt !== objUlt) {
+      const base = s => s.replace(/\s*\(\d+\/\d+\)\s*\.?$/, '');   // "(2/4)" mudando não é objetivo novo
+      if (base(txt) !== base(objUlt) && L.t - objNasce > 1.5) { if (objUlt) avisa('feito', base(objUlt)); if (txt) avisa('novo', base(txt)); }
+      objUlt = txt;
+    }
+    const nome = L.missaoNome ? (typeof L.missaoNome === 'function' ? L.missaoNome() : L.missaoNome) : '';
+    let pg = ''; try { const p = L.objetivoProg && L.objetivoProg(); if (p && p[1]) pg = `<span class="pg">${Array.from({ length: p[1] }, (_, i) => `<i class="${i < p[0] ? 'ok' : ''}"></i>`).join('')}</span>`; } catch (e) {}
+    const html = txt ? `${nome ? `<span class="mn">◆ ${nome}</span>` : ''}<b>OBJETIVO</b>${pg}<br>${txt}` : '';
+    objEl.classList.toggle('missao', !!txt);
+    if (objEl.dataset.h !== html) { objEl.dataset.h = html; objEl.innerHTML = html; }
   }
   // o título do capítulo não aparece por cima de um cartão (tutorial, bilhete): espera ele fechar
   let capUlt = null, capAte = 0, capEspera = 0;
@@ -375,12 +405,16 @@ export function instalar(E) {
     armas: { nome: 'Máquinas de goiaba', info: 'Doce atira rápido, azeda bate forte. Montadas pelo Macaco.', cor: '#3a6a2a' },
     cafe: { nome: 'Café de Naviraí', info: 'O único jeito de fazer o soro.', cor: '#2a3a8a' },
     espetoInf: { nome: 'Espetinhos infinitos do Serjão', info: 'Presente do Rosengo. Nunca acabam.', segura: true, cor: '#c8782a' },
+    boloAcerola: { nome: 'Bolo de Acerola Dourada', info: 'Da Dona Acerolinda. Pra quem é maneiro, tem aura, é distinto e espirituoso.', cor: '#e8a82a' },
+    carteirinha: { nome: 'Carteirinha de Acerolito honorário', info: 'Válida em Acerolândia e arredores. Não vale como RG.', cor: '#d8c8a0' },
+    arco: { nome: 'Arco antigo', info: 'Achado na árvore do Passarex. Com o boné virado, aparece o que mirar.', cor: '#8a5a2a' },
     boneRosengo: { nome: 'Boné do Rosengo', info: 'Emprestado. Aperte Q (no celular, o botão do boné). El Rosengo.', cor: '#d8b040' },
   };
   META.inv = META.inv || {};
   const invLista = () => {
     const Q = S.flags.centro || {}, out = [];
-    for (const id of ['espeto', 'espetao']) if (META.inv[id]) out.push([id, META.inv[id]]);
+    for (const id of ['espeto', 'espetao', 'boloAcerola', 'carteirinha']) if (META.inv[id]) out.push([id, META.inv[id]]);
+    if (Q.arco) out.push(['arco', 1]);
     if (META.espetoInf) out.unshift(['espetoInf', 1]);
     for (const id of ['refri', 'doces', 'azedas', 'armas']) if (Q[id]) out.push([id, 1]);
     if (Q.mata >= 2 && Q.mata < 6) out.push(['boneRosengo', 1]);

@@ -19,13 +19,15 @@ import * as matagale from './fases/matagale.js';
 import * as arvore from './fases/arvore.js';
 import * as clubex from './fases/clubex.js';
 import { instalarNet } from './net.js';
-import { explorarFase, mostraVolta } from './fases/clubex.js';
+import { mostraVolta } from './fases/clubex.js';
+import { explorarFase, instalarExplorar } from './explorar.js';
 import { instalarDesafio, fmt as fmtT } from './desafio.js';
 import { instalarFoto } from './foto.js';
 import { instalarGrafico, detalhe } from './grafico.js';
 import { instalar as instalarExtras } from './extras.js';
 import { instalarUI, img as pxImg } from './ui.js';
 import { instalarCursor } from './cursor.js';
+import { instalarCena } from './cena.js';
 
 const FASES = { casa, colinas, amarelas, sonho, brinquedo, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
 const $ = id => document.getElementById(id);
@@ -213,7 +215,7 @@ E.figura = (fn, height, o = {}) => {
 const CLUB_BOX = {
   acerolito: [-59, -215, 115, 225], bicho: [-133, -408, 224, 422], douradex: [-175, -438, 350, 452], homemDistinto: [-105, -470, 209, 484],
   macaco: [-62, -258, 159, 269], mago: [-80, -478, 270, 493], orelha: [-131, -186, 262, 203], passarex: [-183, -300, 365, 313],
-  passaroEsferas: [-161, -210, 323, 223], ratabrumga: [-111, -100, 215, 113], rosengo: [-70, -401, 166, 414], serjao: [-100, -406, 300, 420], ted: [-89, -344, 178, 344],
+  passaroEsferas: [-161, -210, 323, 223], ratabrumga: [-111, -100, 215, 113], rosengo: [-70, -401, 166, 414], larenjo: [-156, -475, 312, 488], serjao: [-100, -406, 300, 420], ted: [-89, -344, 178, 344],
   uperFleguis: [-132, -400, 264, 413],
 };
 const CLUB_IMG = {};
@@ -498,6 +500,7 @@ E.falaDe = async (quem, txt) => {
   return true;
 };
 E.idFala = idFala;
+E.temVoz = (quem, txt) => !!VOZ.dur[idFala(`${quem}|${txt}`)];   // a caixa de diálogo só faz o "bip" de letra em quem não tem voz gravada
 // toca uma fala com legenda; o:{dest, pan, vol}
 E.voice = (id, text, cls = 'tv', o = {}) => {
   const b = VOZ.buf[id], dur = b ? b.duration : (VOZ.dur[id] || Math.max(2, text.length / 14));
@@ -1105,7 +1108,7 @@ function findTarget() {
   return null;
 }
 function doInteract(key) {
-  if (!state.started || state.paused || state.ended || state.trans) return;
+  if (!state.started || state.paused || state.ended || state.trans || state.cine) return;
   if (target) target.userData.it.act();
   else if (key && L.onEmpty) L.onEmpty();   // apertar sem mirar em nada (ex.: descer do patinete)
 }
@@ -1221,7 +1224,7 @@ function update(dt, pausado = false) {
     if (!tr.swapped && tr.t >= .75) { tr.swapped = true; load(tr.id); }
     if (tr.t > 1.8) { state.trans = null; postU.fade.value = 0; }
   }
-  if (!pausado && !state.noteOpen && !state.dlg && !state.exerc && !(tr && tr.t < .9) && !state.ended && !state.dead) move(dt);
+  if (!pausado && !state.noteOpen && !state.dlg && !state.exerc && !state.cine && !(tr && tr.t < .9) && !state.ended && !state.dead) move(dt);
   updateScare(dt);
   duckMusic();
   const p = player.pos;
@@ -1244,6 +1247,7 @@ function update(dt, pausado = false) {
   // um erro numa fase não pode congelar o jogo: registra uma vez e segue desenhando
   try { L.update && L.update(dt); } catch (e) { if (!L.erroLogado) { L.erroLogado = true; console.error('fase ' + L.id, e); } }
   try { L.natal && L.natal(dt); } catch (e) { L.natal = null; console.error('natal', e); }
+  if (state.cine) { E.cenaTick(dt); camera.getWorldDirection(fwd); for (const b of L.billboards) b.rotation.y = Math.atan2(camera.position.x - b.position.x, camera.position.z - b.position.z); }   // cutscene: a câmera é da cena (cena.js)
   updateGuide(dt);
 
   if (state.choosing) {
@@ -1296,7 +1300,9 @@ instalarDesafio(E, { state, OPT, nomes: NOMES, repetindo: () => REPLAY });
 instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque: IS_TOUCH });
 instalarFoto(E, { state, player, nomes: NOMES });
 instalarExtras(E);
+instalarCena(E);
 instalarNet(E, { state, player, OPT });
+instalarExplorar(E);
 instalarCursor(E, { state, cv, lock, toque: IS_TOUCH });
 if (E.somaAtualiza && !$('start').classList.contains('hidden')) E.somaAtualiza();   // a lista nasceu antes do progresso (META/convite) carregar
 instalarUI(E, { state, OPT, temSave: () => !!SAVE0, pausar: () => { state.paused = true; document.exitPointerLock && document.exitPointerLock(); $('pause').classList.remove('hidden'); } });

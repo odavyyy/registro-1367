@@ -141,7 +141,7 @@ export function criaBone(E, L, cfg) {
     const d = B.dim;
     cfg.D.soN.visible = !d; cfg.D.soD.visible = d;
     L.interactables = B.lista.filter(e => e.quando === '*' || (e.quando === 'D') === d).map(e => e.obj);
-    L.occluders = [cfg.D.inst, ...[...cfg.D.sempre.children, ...(d ? cfg.D.soD : cfg.D.soN).children].filter(o => o.isMesh && o.geometry.type === 'BoxGeometry')];
+    L.occluders = [cfg.D.inst, ...(L.occExtra || []), ...[...cfg.D.sempre.children, ...(d ? cfg.D.soD : cfg.D.soN).children].filter(o => o.isMesh && o.geometry.type === 'BoxGeometry')];   // occExtra: o que a fase monta fora da grade (a vila de Matagalé)
     E.scene.background = new THREE.Color(d ? cfg.ceuD : cfg.ceuN);
     E.scene.fog = new THREE.FogExp2(d ? cfg.ceuD : cfg.ceuN, d ? cfg.nevoaD : cfg.nevoaN);
     veu.style.opacity = d ? 1 : 0;
