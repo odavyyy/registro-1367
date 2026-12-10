@@ -8,19 +8,24 @@ export function abrirMural(E, { dentro = false } = {}) {
   const link = () => `${location.origin}${location.pathname.replace(/[^/]*$/, '')}index.html?clubex=${D.code}`;
   const el = document.createElement('div'); el.id = 'cxMural';
   el.innerHTML = `<style>
-    #cxMural{position:fixed;inset:0;z-index:90;background:rgba(6,4,16,.82);display:flex;align-items:center;justify-content:center;font-family:'Courier New',monospace;color:#f4efe0}
-    #cxMural .cx{width:min(560px,96vw);max-height:94vh;overflow:auto;background:#1b1530;border:3px solid #ffd94a;border-radius:14px;padding:16px 18px 14px;box-shadow:0 0 40px #000}
-    #cxMural h2{margin:0 0 4px;color:#ffd94a;font-size:20px}#cxMural h3{margin:14px 0 4px;font-size:15px;color:#9fe3aa}
-    #cxMural p{margin:3px 0;font-size:13px;line-height:1.35;color:#d8d0ee}#cxMural .st{font-size:13px;margin:2px 0 6px}
-    #cxMural .cod{font-size:38px;letter-spacing:8px;text-align:center;background:#0e0a1e;border:2px dashed #ffd94a;border-radius:10px;padding:6px 0;margin:6px 0;color:#fff;user-select:all}
-    #cxMural button{font:inherit;font-size:14px;padding:9px 12px;border-radius:9px;border:2px solid #ffd94a;background:#2b2150;color:#fff;cursor:pointer;margin:3px 4px 3px 0}
-    #cxMural button.g{background:#ffd94a;color:#1b1530;font-weight:bold}#cxMural button:active{transform:scale(.96)}
-    #cxMural input{font:inherit;font-size:16px;padding:9px;border-radius:9px;border:2px solid #6a5aa8;background:#0e0a1e;color:#fff;width:100%;box-sizing:border-box}
-    #cxMural .row{display:flex;gap:6px;align-items:center}#cxMural .row input{flex:1}
-    #cxMural .am{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid #3a2f66;font-size:13px}#cxMural .am span{flex:1}
-    #cxMural .msg{min-height:18px;font-size:13px;color:#ff9f9f;margin-top:4px}#cxMural .ok{color:#9fe3aa}
+    /* v2.17: mesmo visual da tela inicial e dos menus (fundo escuro com chiado, VT323, turquesa) */
+    #cxMural{position:fixed;inset:0;z-index:90;background:rgba(5,3,12,.86);display:flex;align-items:center;justify-content:center;font-family:VT323,monospace;color:#e8e2f6;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));box-sizing:border-box}
+    #cxMural .cx{position:relative;width:min(600px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;background:#07040f repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);border:1px solid #241c40;border-top:3px solid #3cc8be;padding:14px 18px 14px;box-shadow:0 0 50px #000;scrollbar-width:thin;scrollbar-color:#3cc8be44 transparent}
+    #cxMural h2{margin:0 44px 4px 0;color:#f4efdc;font-size:28px;letter-spacing:.12em;font-weight:400;text-shadow:2px 0 #ff3b6b88,-2px 0 #3cc8be88}#cxMural h3{margin:14px 0 4px;font-size:19px;letter-spacing:.12em;text-transform:uppercase;color:#3cc8be;font-weight:400}
+    #cxMural p{margin:3px 0;font-size:18px;line-height:1.2;color:#b9b0d8}#cxMural .st{font-size:18px;margin:2px 0 6px}
+    #cxMural .cod{font-size:46px;letter-spacing:10px;text-align:center;background:#0e0a1e;border:1px solid #241c40;border-left:3px solid #3cc8be;padding:4px 0;margin:6px 0;color:#fff;user-select:all}
+    #cxMural button{font:inherit;font-size:19px;letter-spacing:.06em;min-height:44px;padding:6px 14px;border:1px solid #3d3468;background:#120d24;color:#e8e2f6;cursor:pointer;margin:3px 4px 3px 0}
+    #cxMural button:hover,#cxMural button:focus-visible{border-color:#3cc8be;color:#fff;outline:0}
+    #cxMural button.g{background:#3cc8be;border-color:#3cc8be;color:#05030c}#cxMural button:active{transform:scale(.97)}
+    #cxMural .x{position:sticky;top:0;float:right;margin:-6px -8px 0 0;width:44px;padding:0;font-size:24px;z-index:1}
+    #cxMural input{font:inherit;font-size:20px;min-height:44px;padding:6px 10px;border:1px solid #3d3468;background:#0e0a1e;color:#fff;width:100%;box-sizing:border-box}
+    #cxMural input:focus{border-color:#3cc8be;outline:0}
+    #cxMural .row{display:flex;gap:6px;align-items:center}#cxMural .row input{flex:1;min-width:0}#cxMural .row button{margin:0;flex:none}
+    #cxMural .am{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid #241c40;font-size:18px}#cxMural .am span{flex:1;min-width:0}
+    #cxMural .msg{min-height:20px;font-size:18px;color:#ff8a9f;margin-top:4px}#cxMural .ok{color:#3cc8be}
+    @media (max-height:500px){#cxMural h2{font-size:24px}#cxMural .cod{font-size:36px}#cxMural h3{margin-top:10px}}
   </style><div class="cx">
-    <h2>🎪 MURAL DO CLUBEX</h2><p>Jogue com seus amigos em 3 passos. É só um código.</p>
+    <button class="x" data-m="fecha" aria-label="fechar">✕</button><h2>🎪 MURAL DO CLUBEX</h2><p>Jogue com seus amigos em 3 passos. É só um código.</p>
     <div class="st" id="mrSt">⏳ Verificando o servidor...</div>
     <h3>1 · Seu código</h3>
     <div class="cod" id="mrCod">${esc(D.code)}</div>

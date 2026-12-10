@@ -144,7 +144,9 @@ export function instalarNet(E, { state, player, OPT }) {
       if (m.t === 'hi') {
         if (!NET.room || !NET.room.host) { c.send({ t: 'no', why: 'Esse jogador não é o anfitrião de uma sala agora.' }); setTimeout(() => c.close(), 300); return; }
         id = String(m.id || '').toUpperCase().slice(0, 6);
-        if (!id || id === me.id || NET.players.has(id) || D.bloq.includes(id)) { c.send({ t: 'no', why: 'Entrada recusada.' }); setTimeout(() => c.close(), 300); return; }
+        if (!id || id === me.id || D.bloq.includes(id)) { c.send({ t: 'no', why: 'Entrada recusada.' }); setTimeout(() => c.close(), 300); return; }
+        // o mesmo jogador voltando (a conexão dele caiu e ele reconectou): troca a conexão velha pela nova, sem recusar
+        if (NET.players.has(id)) { const velha = NET.room.clients.get(id); NET.room.clients.delete(id); if (velha && velha !== c) { velha._trocada = true; try { velha.close(); } catch (e) {} } NET.players.delete(id); removeVis({ id }); }
         if (NET.players.size >= 24) { c.send({ t: 'no', why: 'Sala cheia (24).' }); setTimeout(() => c.close(), 300); return; }
         NET.room.clients.set(id, c);
         const pl = { id, n: limpa(m.n).slice(0, 24) || 'Jogador', a: m.a, f: m.f || '', x: 0, y: 0, z: 0, r: 0, mv: 0, last: performance.now() };
@@ -164,8 +166,10 @@ export function instalarNet(E, { state, player, OPT }) {
       else if (m.t === 'n') { pl.n = limpa(m.n).slice(0, 24) || pl.n; bcast({ t: 'n', id, n: pl.n }, id); }
       else if (m.t === 'rep') { NET.msg('⚠ Denúncia recebida', limpa(m.alvo).slice(0, 12)); }
     });
-    c.on('close', () => { if (id) saiu(id); });
-    c.on('error', () => { if (id) saiu(id); });
+    // só tira da sala se esta ainda é a conexão dele (não a velha que foi trocada numa reconexão)
+    const fecha = () => { if (id && !c._trocada && NET.room && NET.room.clients && NET.room.clients.get(id) === c) saiu(id); };
+    c.on('close', fecha);
+    c.on('error', fecha);
   }
   const resumo = p => ({ id: p.id, n: p.n, a: p.eu ? NET.avatar() : p.a, f: p.f, x: p.x, y: p.y, z: p.z, r: p.r });
 
@@ -197,20 +201,26 @@ export function instalarNet(E, { state, player, OPT }) {
     limpaSala(); NET.room = { code: D.code, host: true, clients: new Map() }; NET.players.set(me.id, me); me.n = nomeCerto();
     NET.offset = 0; atualizaPainel(); NET.msg('Sua sala está aberta', 'código ' + D.code + ' · 👥 para convidar');
   };
-  NET.entrar = async code => {
+  // religar: a conexão caiu sozinha (rede, aba em segundo plano...): tenta voltar pra MESMA sala antes de desistir
+  NET.entrar = async (code, religar = 0) => {
     code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
     if (!code) return;
     if (code === D.code) { if (!NET.isHost()) NET.criar(); return; }
-    try { await abrePeer(); } catch (er) { NET.msg('Sem conexão com o servidor de salas'); return; }
+    try { await abrePeer(); } catch (er) { if (religar && religar < 4) { setTimeout(() => NET.ativo && NET.entrar(code, religar + 1), 1500 * religar); return; } NET.msg('Sem conexão com o servidor de salas'); return; }
     limpaSala(); NET.players.set(me.id, me);
     const conn = peer.connect('p1367u-' + code, { reliable: true, serialization: 'json', metadata: { k: 'room' } });
-    const r = NET.room = { code, host: false, conn, conectando: true };
-    NET.msg('Entrando na sala ' + code + '...');
-    const falha = txt => { if (NET.room !== r) return; NET.msg(txt || 'Não achei essa sala', 'o anfitrião precisa estar com o Clubex aberto'); NET.criar(); };
+    const r = NET.room = { code, host: false, conn, conectando: true, religar };
+    NET.msg(religar ? 'Reconectando à sala ' + code + '...' : 'Entrando na sala ' + code + '...');
+    const tenta = txt => {   // caiu no meio do jogo: até 3 tentativas de voltar pra mesma sala
+      if (NET.room !== r || !NET.ativo) return;
+      if (r.entrou || religar) { const n = (religar || 0) + 1; if (n <= 3) { r.desistiu = true; setTimeout(() => { if (NET.room === r && NET.ativo) NET.entrar(code, n); }, 900 * n); return; } }
+      NET.msg(txt || 'Não achei essa sala', 'o anfitrião precisa estar com o Clubex aberto'); NET.criar();
+    };
+    const falha = txt => { if (NET.room !== r || r.desistiu) return; clearTimeout(to); tenta(txt); };
     const to = setTimeout(() => { if (r.conectando) falha('Sala não respondeu'); }, 9000);
     conn.on('open', () => conn.send({ t: 'hi', id: me.id, n: me.n, a: NET.avatar(), f: me.f }));
-    conn.on('data', m => { r.ult = performance.now(); recebeCliente(m, r, to); });
-    conn.on('close', () => { if (NET.room === r) { NET.msg('A sala fechou'); NET.criar(); } });
+    conn.on('data', m => { r.ult = performance.now(); if (m && m.t === 'wel') r.entrou = true; recebeCliente(m, r, to); });
+    conn.on('close', () => { if (NET.room === r && !r.desistiu) { if (r.entrou) NET.msg('Conexão com a sala caiu', 'reconectando...'); tenta('A sala fechou'); } });
     conn.on('error', () => falha());
     const antes = peer._cxErro; peer.on('error', er => { if (er && er.type === 'peer-unavailable' && r.conectando) { clearTimeout(to); falha(); } });
   };
@@ -377,26 +387,45 @@ export function instalarNet(E, { state, player, OPT }) {
   function flutua(p, ico) { if (p.eu) { me.flut = me.flut || []; const s = emojiSprite(ico); s.userData.t = 0; s.userData.dx = (Math.random() - .5) * .7; E.scene.add(s); me.flut.push(s); return; } const v = visual(p), s = emojiSprite(ico); s.userData.t = 0; s.userData.dx = (Math.random() - .5) * .7; v.g.add(s); v.flut.push(s); }
   function avFlut(arr, base, dt, y0) { for (let i = arr.length - 1; i >= 0; i--) { const s = arr[i]; s.userData.t += dt; const k = s.userData.t / 1.8; s.position.set((base ? base.x : 0) + s.userData.dx, (base ? base.y : 0) + y0 + k * 1.1, base ? base.z : 0); s.material.opacity = Math.max(0, 1 - k * k); if (k >= 1) { s.parent && s.parent.remove(s); s.material.dispose(); arr.splice(i, 1); } } }
   NET.pos = id => { const p = NET.players.get(id); if (!p) return null; if (p.eu) return { x: me.x, y: me.y, z: me.z }; return { x: p.x, y: p.y, z: p.z, f: p.f }; };
+  // onde ESTA tela está desenhando o jogador (posição suavizada): é nela que o atirador mira
+  NET.visPos = id => { const p = NET.players.get(id); if (!p) return null; if (p.eu) return { x: player.pos.x, y: me.y, z: player.pos.z }; const v = remotos.get(id); return v && v.g.visible ? { x: v.x, y: v.y, z: v.z } : { x: p.x, y: p.y || 0, z: p.z }; };
 
-  /* ---------- laço (chamado todo quadro pelo main.js) ---------- */
-  let tPos = 0, tPing = 0, tVida = 0;
+  /* ---------- pulsação da rede ----------
+     Roda num relógio próprio (setInterval), FORA do laço de desenho: antes ela parava quando o jogo pausava,
+     quando a fase terminava ou quando a aba ia pro fundo, e em 12–15 s um jogador derrubava o outro da sala
+     (era o bug do "voltar pro Clubex desconecta o amigo"). Agora a posição e o "estou vivo" seguem sempre. */
+  const TEMPO_MORTO = 25000;   // sem notícia nenhuma por 25 s = caiu de verdade
+  let tPing = 0;
+  function lePosicao() {
+    const L = E.L; if (!L || !state.started) return;
+    me.f = L.id; me.x = player.pos.x; me.z = player.pos.z; me.r = player.yaw; me.y = L.vert ? L.vert.y : E.ground(me.x, me.z);
+  }
+  function pulso() {
+    if (!NET.ativo) return;
+    const r = NET.room, now = performance.now();
+    lePosicao();
+    const m = { t: 'p', x: +me.x.toFixed(2), y: +me.y.toFixed(2), z: +me.z.toFixed(2), r: +me.r.toFixed(2), f: me.f, mv: state.paused ? 0 : me.mv, pr: NET.pExtra.pr, z2: NET.pExtra.z2 };
+    if (r && !r.offline) { if (r.host) bcast(Object.assign({ id: me.id }, m)); else if (r.conn && r.conn.open && !r.conectando) { try { r.conn.send(m); } catch (e) {} } }
+    if ((tPing -= 1) <= 0) {
+      tPing = 50; pingSync();
+      if (NET.isHost()) for (const p of lista()) if (!p.eu && now - (p.last || now) > TEMPO_MORTO) { const c = NET.room.clients.get(p.id); try { c && c.close(); } catch (e) {} saiu(p.id); }
+    }
+    if (r && !r.host && r.ult && now - r.ult > TEMPO_MORTO && !r.conectando && !r.desistiu) { r.desistiu = true; NET.msg('Conexão com a sala perdida', 'reconectando...'); const code = r.code; setTimeout(() => NET.ativo && NET.room === r && NET.entrar(code, 1), 200); }
+  }
+  setInterval(pulso, 100);
+  NET.pulso = pulso;   // testes
+
+  /* ---------- laço (chamado todo quadro pelo main.js): só a parte visual ---------- */
   const q = new THREE.Vector3();
   E.netTick = dt => {
     if (!NET.ativo || !state.started) { for (const v of remotos.values()) v.g.visible = false; return; }
     const L = E.L, now = performance.now(), cam = E.camera, ts = now / 1000;
-    me.f = L.id; me.x = player.pos.x; me.z = player.pos.z; me.r = player.yaw; me.y = L.vert ? L.vert.y : E.ground(me.x, me.z);
+    lePosicao();
     me.mv = player.run !== undefined && (Math.hypot(me.x - (me.lx ?? me.x), me.z - (me.lz ?? me.z)) > .003) ? 1 : 0; me.lx = me.x; me.lz = me.z;
     if (NET.emoteAtual) {
       const a = NET.emoteAtual, e = emo(a.id);
       if (!e || ts - a.t0 > e.d || me.mv && ts - a.t0 > .25) NET.emoteFim();
     }
-    // manda a posição a ~10 vezes por segundo
-    tPos -= dt; if (tPos <= 0) {
-      tPos = .1; const m = { t: 'p', x: +me.x.toFixed(2), y: +me.y.toFixed(2), z: +me.z.toFixed(2), r: +me.r.toFixed(2), f: me.f, mv: me.mv, pr: NET.pExtra.pr, z2: NET.pExtra.z2 };
-      if (NET.room && !NET.room.offline) { if (NET.room.host) bcast(Object.assign({ id: me.id }, m)); else if (NET.room.conn && NET.room.conn.open && !NET.room.conectando) { try { NET.room.conn.send(m); } catch (e) {} } }
-    }
-    tPing -= dt; if (tPing <= 0) { tPing = 6; pingSync(); if (NET.isHost()) { const agora = performance.now(); for (const p of lista()) if (!p.eu && agora - p.last > 12000) { const c = NET.room.clients.get(p.id); try { c && c.close(); } catch (e) {} saiu(p.id); } } }
-    if (NET.room && !NET.room.host && NET.room.ult && now - NET.room.ult > 15000 && !NET.room.conectando) { NET.msg('Conexão com a sala perdida'); NET.criar(); }
     // meu emote no boneco do extras.js (ele só aparece em 3ª pessoa)
     const av = E.avatarMesh && E.avatarMesh();
     if (av && av.visible && NET.emoteAtual) {
@@ -626,7 +655,7 @@ export function instalarNet(E, { state, player, OPT }) {
   addEventListener('resize', () => { ancora = null; if (ui && document.body.classList.contains('cxJogo')) layoutBotoes(document.body.classList.contains('cxAtk')); });
   const jumpFns = [], actFns = [];
   NET.onJump = fn => { jumpFns.length = 0; jumpFns.push(fn); }; NET.onAct = fn => { actFns.length = 0; actFns.push(fn); };
-  const toque = (el, fns) => el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); fns.forEach(f => f()); }, { passive: false });
+  const toque = (el, fns) => { el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); if (el === ui.act) NET.acaoSegurada = true; fns.forEach(f => f()); }, { passive: false }); for (const ev of ['touchend', 'touchcancel']) el.addEventListener(ev, () => { if (el === ui.act) NET.acaoSegurada = false; }); };
   const flash = () => { if (!ui) return; ui.flash.style.transition = 'none'; ui.flash.style.opacity = .85; void ui.flash.offsetWidth; ui.flash.style.transition = 'opacity .6s'; ui.flash.style.opacity = 0; NET.sfx && NET.sfx('foto'); };
   NET.flash = flash;
   // sons simples (usa os sintetizadores do jogo)

@@ -29,11 +29,15 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave }) {
   #start.soma .sm-ver{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));z-index:3;font-family:'VT323',monospace;color:#6f6890;font-size:clamp(13px,2.4vmin,18px);text-align:right}
   @media (max-aspect-ratio:1/1){#start.soma{grid-template-columns:1fr}#start.soma .sm-esq{justify-content:flex-end;background:linear-gradient(0deg,rgba(5,3,12,.96) 55%,rgba(5,3,12,0))}#start.soma .sm-lista button{width:100%}}
   @media (max-height:430px){#start.soma .sm-rod .sm-av{display:none}}
+  @media (max-height:500px){#start.soma .sm-esq{justify-content:flex-start;overflow-y:auto;scrollbar-width:none;padding-top:max(10px,env(safe-area-inset-top));gap:1.4vmin}#start.soma .sm-tit{font-size:clamp(28px,11vmin,52px)}#start.soma .sm-lista button{font-size:clamp(18px,6vmin,26px);padding:.3em .8em}#start.soma .sm-rod .langs{margin-top:.3em}}
+  @media (max-aspect-ratio:1/1) and (max-height:760px){#start.soma .sm-esq{overflow-y:auto;scrollbar-width:none;justify-content:flex-start;padding-top:30vh}}
   `; document.head.appendChild(css);
   const esq = document.createElement('div'); esq.className = 'sm-esq';
-  const itens = [];
+  const montaItens = () => { const itens = [];
   if (temSave()) itens.push(['cont', '▶ CONTINUAR', nomeSave()]);
-  itens.push(['novo', 'NOVO JOGO'], ['cap', 'CAPÍTULOS'], ['club', '🎪 CLUBEX ONLINE', E.clubexLiberado && E.clubexLiberado() ? 'jogue com amigos' : 'libera ao zerar o jogo'], ['des', 'DESAFIOS'], ['opc', 'OPÇÕES'], ['ctl', 'COMO JOGAR']);
+  itens.push(['novo', 'NOVO JOGO'], ['cap', 'CAPÍTULOS'], ['club', E.net && E.net.pendente ? `🎪 ENTRAR NA SALA ${E.net.pendente}` : '🎪 CLUBEX ONLINE', E.clubexLiberado && E.clubexLiberado() ? (E.net && E.net.pendente ? 'convite de um amigo' : 'jogue com amigos') : 'libera ao zerar o jogo'], ['des', 'DESAFIOS'], ['opc', 'OPÇÕES'], ['ctl', 'COMO JOGAR']);
+  return itens; };
+  const itens = montaItens();
   esq.innerHTML = `<h1 class="sm-tit">REGISTRO 1367<small>ARQUIVO PASSAREX</small></h1><ul class="sm-lista">${itens.map(([k, t, s]) => `<li><button type="button" data-k="${k}"${k === 'club' && !(E.clubexLiberado && E.clubexLiberado()) ? ' class="trava"' : ''}>${t}${s ? `<small>${s}</small>` : ''}</button></li>`).join('')}</ul>
     <div class="sm-rod"><div class="sm-av">⚠ Contém sustos, luzes piscando e sons altos. Recomendado 12+. Use fones.</div><div class="sm-lg"></div></div>`;
   st.appendChild(esq);
@@ -44,15 +48,22 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave }) {
   const arte = document.createElement('div'); arte.className = 'sm-arte'; const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180; arte.appendChild(cv); st.insertBefore(arte, esq);
   const ver = document.createElement('div'); ver.className = 'sm-ver'; ver.innerHTML = 'ALFA · atualizado quase todo dia<br>github.com/odavyyy/registro-1367'; st.appendChild(ver);
 
-  const btns = [...esq.querySelectorAll('.sm-lista button')]; let sel = 0;
+  let btns = [...esq.querySelectorAll('.sm-lista button')], sel = 0;
   const marca = i => { sel = (i + btns.length) % btns.length; btns.forEach((b, j) => b.classList.toggle('on', j === sel)); };
   const acao = k => {
     if (k === 'cont') continuar(); else if (k === 'novo') novo();
     else if (k === 'club') { if (E.clubexLiberado && E.clubexLiberado()) E.clubexEntrar(); else entra('clubex'); }
-    else entra({ cap: 'capitulos', des: 'desafios', opc: 'opcoes', ctl: 'controles' }[k] || 'inicio');
+    else entra({ cap: 'capitulos', des: 'desafios', opc: 'opcoes', ctl: 'controles' }[k] || 'capitulos');
   };
-  btns.forEach((b, i) => { b.addEventListener('mouseenter', () => marca(i)); b.addEventListener('click', e => { e.stopPropagation(); marca(i); acao(b.dataset.k); }, true); });
-  marca(0);
+  const liga = () => { btns.forEach((b, i) => { b.addEventListener('mouseenter', () => marca(i)); b.addEventListener('click', e => { e.stopPropagation(); marca(i); acao(b.dataset.k); }, true); }); };
+  liga(); marca(0);
+  // ao voltar pra cá (sair do jogo, VOLTAR do menu) a lista é refeita: o CONTINUAR aparece se agora existe um save
+  E.somaAtualiza = () => {
+    const ul = esq.querySelector('.sm-lista'), lib = E.clubexLiberado && E.clubexLiberado();
+    ul.innerHTML = montaItens().map(([k, t, sub]) => `<li><button type="button" data-k="${k}"${k === 'club' && !lib ? ' class="trava"' : ''}>${t}${sub ? `<small>${sub}</small>` : ''}</button></li>`).join('');
+    btns = [...ul.querySelectorAll('button')]; liga(); marca(0);
+    if (!raf) raf = requestAnimationFrame(quadro);
+  };
   addEventListener('keydown', e => {
     if (st.classList.contains('hidden') || !st.isConnected || e.target.tagName === 'INPUT') return;
     if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); marca(sel + 1); }
@@ -64,6 +75,7 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave }) {
   const g = cv.getContext('2d'), W = 320, H = 180, estr = Array.from({ length: 70 }, () => [Math.random() * W, Math.random() * H * .6, Math.random() * 6]);
   let t0 = performance.now(), raf = 0;
   const luz = ['#ff4a62', '#ffd94a', '#4ad0ff', '#7dff8a'];
+  new MutationObserver(() => { if (!st.classList.contains('hidden') && !raf) raf = requestAnimationFrame(quadro); }).observe(st, { attributes: true, attributeFilter: ['class'] });
   function quadro(now) {
     if (st.classList.contains('hidden') || !st.isConnected) { raf = 0; return; }
     raf = requestAnimationFrame(quadro); const t = (now - t0) / 1000;

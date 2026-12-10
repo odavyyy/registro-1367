@@ -25,6 +25,7 @@ import { instalarFoto } from './foto.js';
 import { instalarGrafico, detalhe } from './grafico.js';
 import { instalar as instalarExtras } from './extras.js';
 import { instalarUI, img as pxImg } from './ui.js';
+import { instalarCursor } from './cursor.js';
 
 const FASES = { casa, colinas, amarelas, sonho, brinquedo, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
 const $ = id => document.getElementById(id);
@@ -712,7 +713,7 @@ function lock() { try { const p = cv.requestPointerLock && cv.requestPointerLock
 let everLocked = false;
 document.addEventListener('pointerlockchange', () => {
   if (document.pointerLockElement === cv) { everLocked = true; E.livre = false; return; }
-  if (E.livre) return;   // cursor solto de propósito (menus do Clubex): não pausa
+  if (E.livre || (E.cursorPorTela && E.cursorPorTela())) return;   // cursor solto de propósito (uma tela pede clique): não pausa
   if (everLocked && state.started && !state.ended && !state.painting && !state.foto) {
     if (state.noteOpen) closeNote();
     state.paused = true; $('pause').classList.remove('hidden');
@@ -826,8 +827,9 @@ function voltarMenu() {
   $('mCont').classList.toggle('hidden', !SAVE0);
   if (SAVE0) $('mCont').querySelector('small').textContent = NOMES[SAVE0.fase];
   $('obj') && ($('obj').innerHTML = '');
-  show('menu'); applyOpt();
+  show('start'); E.somaAtualiza && E.somaAtualiza(); applyOpt();
 }
+E.irInicio = () => { show('start'); E.somaAtualiza && E.somaAtualiza(); };
 E.voltarMenu = voltarMenu;
 /* ============ Clubex (v2.14): pós-game multiplayer ============ */
 E.clubexLiberado = () => !!(E.META && (E.META.zerou || (E.META.conq && E.META.conq.portoes)));
@@ -872,7 +874,7 @@ function fimRepeticao() {
   state.ended = true; document.exitPointerLock && document.exitPointerLock();
   if (AC && L.bus) L.bus.gain.setTargetAtTime(0, AC.currentTime + .3, .3);
   const e = $('end');
-  e.innerHTML = `<h1>■ FASE CONCLUÍDA</h1><p>${NOMES[L.id]}</p><p>Tempo: ${fmtT(state.flags.t || 0)}</p><p class="go">[ clique para voltar ao menu ]</p>`;
+  e.innerHTML = `<h1>■ FASE CONCLUÍDA</h1><p>${NOMES[L.id]}</p><p>Tempo: ${fmtT(state.flags.t || 0)}</p><p class="go">[ clique para voltar ao menu ]</p>`; document.body.appendChild(e);
   e.classList.remove('hidden'); e.onclick = () => { irPara({}); };
 }
 
@@ -956,7 +958,7 @@ $('optList').addEventListener('click', e => {
   OPT[t.dataset.t] = !OPT[t.dataset.t]; saveOpt(); buildOpts();
 });
 function openOpts(from) { optBack = from; buildOpts(); if (from === 'pause') { $('pause').classList.add('hidden'); $('opts').classList.remove('hidden'); } else show('opts'); }
-$('optBack').addEventListener('click', () => { if (optBack === 'pause') { $('opts').classList.add('hidden'); $('pause').classList.remove('hidden'); } else show('menu'); });
+$('optBack').addEventListener('click', () => { if (optBack === 'pause') { $('opts').classList.add('hidden'); $('pause').classList.remove('hidden'); } else E.irInicio(); });
 for (const [b, p] of [['mHow', 'how'], ['mCred', 'cred']]) $(b).addEventListener('click', () => show(p));
 $('mFases').addEventListener('click', () => { buildFases(); show('fasesP'); });
 $('mExtras').addEventListener('click', () => show('extrasP'));
@@ -965,7 +967,7 @@ $('mSkin').addEventListener('click', () => E.abrirSkins());
 $('pSkin').addEventListener('click', () => E.abrirSkins());
 $('mRadio').addEventListener('click', () => E.radio());
 $('pRadio').addEventListener('click', () => E.radio());
-for (const b of document.querySelectorAll('.backMenu')) b.addEventListener('click', () => show('menu'));
+for (const b of document.querySelectorAll('.backMenu')) b.addEventListener('click', () => E.irInicio());
 $('mOpt').addEventListener('click', () => openOpts('menu'));
 if (SAVE0) { $('mCont').classList.remove('hidden'); $('mCont').querySelector('small').textContent = NOMES[SAVE0.fase]; }
 $('mCont').addEventListener('click', () => begin(true));
@@ -979,7 +981,6 @@ document.querySelectorAll('#start .langs button').forEach(b => {
 document.querySelectorAll('#start .legal a').forEach(a => a.addEventListener('click', e => e.stopPropagation(), true));
 $('start').addEventListener('click', () => {
   initAudio(); AC.resume(); applyOpt();
-  show('menu');
   loadSfx(['musica']).then(() => { if (!state.started) applyOpt(); });
   loadVoices(); loadSfx(['fiufiu', 'jumpscare', 'trilha']);   // já vai carregando o resto
 });
@@ -1292,11 +1293,14 @@ instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque: IS_TOUCH });
 instalarFoto(E, { state, player, nomes: NOMES });
 instalarExtras(E);
 instalarNet(E, { state, player, OPT });
+instalarCursor(E, { state, cv, lock, toque: IS_TOUCH });
+if (E.somaAtualiza && !$('start').classList.contains('hidden')) E.somaAtualiza();   // a lista nasceu antes do progresso (META/convite) carregar
 instalarUI(E, { state, OPT, temSave: () => !!SAVE0, pausar: () => { state.paused = true; document.exitPointerLock && document.exitPointerLock(); $('pause').classList.remove('hidden'); } });
 if (CAP0) { if (CAP0.Q) state.flags.centro = JSON.parse(JSON.stringify(CAP0.Q)); if (CAP0.flags) Object.assign(state.flags, CAP0.flags); if (!state.flags.rota) state.flags.rota = 'noite'; }
 const startAt = CAP0 ? CAP0.fase : FASES[params.get('fase')] ? params.get('fase') : 'casa';
 // a primeira fase só monta depois que a imagem do Passarex está pronta (senão as figurinhas dele ficariam vazias)
-if (window.PX_OK) load(startAt); else (window.PX_PRONTO || Promise.resolve()).then(() => load(startAt));
+// (se a pessoa já entrou em algum lugar antes da imagem ficar pronta — Clubex, capítulo — não carrega a casa por cima)
+if (window.PX_OK) load(startAt); else (window.PX_PRONTO || Promise.resolve()).then(() => { if (!L) load(startAt); });
 requestAnimationFrame(frame);
 if (DEBUG) $('debug').classList.remove('hidden');
 // atalhos para testes
