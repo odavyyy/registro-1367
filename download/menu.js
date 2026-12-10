@@ -258,6 +258,7 @@ export function instalarMenu(E, api) {
       pausouEm = performance.now();
       const passeio = !!(state.clubex && E.L && E.L.id !== 'clubex');
       pClub.classList.toggle('hidden', !passeio);
+      hubs.pause.querySelector('.titulo').innerHTML = E.L && E.L.semPausa && E.L.semPausa() ? 'MENU<small>online: o jogo continua rolando</small>' : `PAUSADO<small>${E.isTouch ? 'o jogo está parado' : 'P volta pro jogo'}</small>`;
       $('pMenu').innerHTML = state.clubex ? 'SAIR DO CLUBEX<small>volta pra tela inicial</small>' : 'SALVAR E SAIR<small>volta pra tela inicial</small>';
     }
     hubs[novo].appendChild(conteudo); aba(novo === 'pause' ? 'opcoes' : 'capitulos');

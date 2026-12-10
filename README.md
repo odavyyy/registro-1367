@@ -16,6 +16,9 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ## Atualizações
 
+### v2.17.1 · O menu não congela mais a partida (10/12/2026)
+- **Pausa no Clubex com amigos**: abrir o menu (P, Esc ou ❚❚) não para mais o jogo de todo mundo. Antes, se o anfitrião da sala pausava, as ondas do Atire no Passarex, o tempo e os minigames congelavam pra todos. Agora, com outras pessoas na sala, o menu vira "MENU · online: o jogo continua rolando": a partida segue, só o seu boneco fica parado e sem atirar. Jogando sozinho, a pausa continua parando tudo.
+
 ### v2.17 · Atire no Passarex, menus unificados e multiplayer estável (09/12/2026)
 - **Modo novo: 🎯 Atire no Passarex** (no lugar do Parkour Médio): arena cooperativa com ondas de Passarex cada vez maiores. 6 tipos (comum, filhote rápido, voador, cuspidor, grandão e o Rei a cada 5 ondas), pente de 12 com recarga (**R** ou automática), combo por abates seguidos, corações que caem, caixas pra se proteger. Quem cai pode ser **levantado** por um amigo; a partida acaba quando todos caem. No fim, pódio com pontos, abates e onda de cada um. Recorde, onda mais alta e Passarex derrubados ficam nas estatísticas.
 - **Multiplayer não cai mais ao "Voltar para o Clubex"**: a conexão tinha um "estou vivo" que parava quando o jogo pausava, carregava fase ou ia pra segundo plano, e o anfitrião derrubava quem ficava ~12 s em silêncio. Agora ela roda sozinha, a cada 0,1 s, mesmo com o jogo parado; se a rede piscar, o jogo **tenta reconectar na mesma sala** (3 tentativas) antes de desistir, e quem volta com o mesmo código toma o lugar da conexão antiga.

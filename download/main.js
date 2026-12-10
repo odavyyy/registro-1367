@@ -1210,7 +1210,9 @@ E.goTo = id => {
 
 /* ============ laço ============ */
 let last = performance.now(), gameT = 0;
-function update(dt) {
+// pausado = true: menu aberto numa fase online (Clubex com amigos). O mundo segue (partida, rede, física),
+// só o SEU boneco fica parado e sem atirar, como em jogo online de verdade.
+function update(dt, pausado = false) {
   gameT += dt; L.t += dt;
   const tr = state.trans;
   if (tr) {
@@ -1219,7 +1221,7 @@ function update(dt) {
     if (!tr.swapped && tr.t >= .75) { tr.swapped = true; load(tr.id); }
     if (tr.t > 1.8) { state.trans = null; postU.fade.value = 0; }
   }
-  if (!state.noteOpen && !state.dlg && !state.exerc && !(tr && tr.t < .9) && !state.ended && !state.dead) move(dt);
+  if (!pausado && !state.noteOpen && !state.dlg && !state.exerc && !(tr && tr.t < .9) && !state.ended && !state.dead) move(dt);
   updateScare(dt);
   duckMusic();
   const p = player.pos;
@@ -1267,6 +1269,8 @@ function update(dt) {
   if (!$('debug').classList.contains('hidden'))
     $('debug').textContent = `${L.id} · notou ${state.noticed}/5 · pistas ${Object.keys(state.clues).length} · penas ${state.penas}/3 · x ${p.x.toFixed(1)} z ${p.z.toFixed(1)}`;
 }
+// o mundo anda se o jogo está rolando, ou se está pausado numa fase online que não pode parar (Clubex com amigos)
+const rodaMundo = () => state.started && !state.ended && (!state.paused || !!(L.semPausa && L.semPausa()));
 function frame(now) {
   if (!L) { last = now; requestAnimationFrame(frame); return; }   // primeira fase ainda esperando a imagem do Passarex
   const real = Math.min(1, Math.max(0, (now - last) / 1000));
@@ -1275,7 +1279,7 @@ function frame(now) {
   E.grafico && E.grafico.tick(player.pos);
   postU.time.value = now / 1000;
   updateTouchUI();
-  if (state.started && !state.paused && !state.ended) update(dt);
+  if (rodaMundo()) update(dt, state.paused);
   else if (!state.started) {
     camera.position.set(player.pos.x, player.camY, player.pos.z); camera.rotation.set(player.pitch, player.yaw, 0);
     camera.getWorldDirection(fwd);
@@ -1308,7 +1312,7 @@ window.G = {
   E, state, player, load, get L() { return L; },
   // avança o jogo sem depender do requestAnimationFrame (painel escondido)
   step(n = 1, dt = 1 / 30) {
-    for (let i = 0; i < n; i++) update(dt);
+    for (let i = 0; i < n; i++) if (rodaMundo()) update(dt, state.paused);
     renderer.setRenderTarget(rt); renderer.render(scene, camera);
     renderer.setRenderTarget(null); renderer.render(postScene, postCam);
   }

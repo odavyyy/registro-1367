@@ -961,7 +961,7 @@ export function build(E, L) {
     const J = jogoAtual; if (!J || J.g !== 'tiro') { if (!apHud.classList.contains('off')) { apHud.classList.add('off'); apLimpa(); } return; }
     const ag = T(), st = ap.st;
     ap.cd -= dt; if (ap.rec > 0) { ap.rec -= dt; if (ap.rec <= 0) ap.pente = AP_PENTE; }
-    if (ap.segura || NET.acaoSegurada) apAtira();   // segurar o clique / o botão 🎯 = rajada
+    if ((ap.segura || NET.acaoSegurada) && !S.paused) apAtira();   // segurar o clique / o botão 🎯 = rajada
     for (let i = ap.tracos.length - 1; i >= 0; i--) { const t = ap.tracos[i]; t.t -= dt; t.m.material.opacity = Math.max(0, t.t / .09); if (t.t <= 0) { apM.remove(t.m); t.m.geometry.dispose(); ap.tracos.splice(i, 1); } }
     if (ag < J.t0) { NET.hud(`${Math.ceil(J.t0 - ag)}`, 'os Passarex estão chegando...'); }
     // Passarex: anda suave até a posição que veio do anfitrião
@@ -1209,6 +1209,8 @@ export function build(E, L) {
   NET.registraHost = () => {};
 
   const G_ = 20, JUMP = 7.4;
+  // com amigos na sala, abrir o menu NÃO congela o Clubex: se o anfitrião pausasse, a partida parava pra todo mundo
+  L.semPausa = () => !!(NET.ativo && NET.room && !NET.room.offline && NET.players.size > 1);
   L.update = dt => {
     const t = T();
     movePlat(t);
