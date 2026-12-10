@@ -25,7 +25,7 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 - **Árvore do Passarex refeita**: raízes nas paredes, raízes penduradas, galhos, ocos com seiva, anéis do tronco no chão e cinco ambientes com luz própria. Ele agora sai de **ocos nas paredes** (com aviso: olhos acesos e um fiu fiu). O **boné** ganhou usos novos: o **arco** muda de lugar entre as dimensões, um **alvo** que só existe do outro lado baixa a ponte da fenda, e **quatro marcas** escondidas abrem a porta de casca com o caderno dele.
 - **Passeio com amigos** (Clubex › Arquivo): os NPCs conversam de novo, com falas próprias do multiplayer (eles falam o nome de quem veio junto); dá pra montar no **Orelha** em qualquer fase e todo mundo vê quem está montado; 3 **goiabas douradas do Clubex** por fase (o anfitrião decide quem pegou primeiro); e coisas que só existem com amigos: a sala dos fundos da Pobresa (mural com os nomes e jukebox), o show no coreto, o caldeirão da amizade e a fogueira das histórias.
 - **11 conquistas novas**. Documentação técnica nova em [ARQUITETURA.md](ARQUITETURA.md).
-- Limites: as falas novas das casas da vila ainda estão só em português (a interface, a cutscene e o El Larenjo já têm inglês).
+- Em inglês: a vila, o brejo, a casa do Rosengo, a árvore e o passeio com amigos estão traduzidos (só as falas do passeio que citam o nome dos amigos ficam em português).
 
 ### v2.17.2 · Ajustes de usabilidade no PC e no celular (10/12/2026)
 - **Setas no menu**: cada seta andava dois itens de uma vez (dois sistemas de teclado respondiam juntos). Agora anda um.

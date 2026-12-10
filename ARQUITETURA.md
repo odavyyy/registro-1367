@@ -135,7 +135,7 @@ Repetição de capítulo e passeio do Clubex rodam com `REPLAY = true`: `E.save(
 - **Erros dentro de `L._anims`** (rodam no `extras.js`) param o laço de desenho: sempre crie a lista com `(L._anims || (L._anims = [])).push(...)`.
 - **Gatilhos por posição** (`E.trigger`) valem pro mapa inteiro: limite pela região (ex.: a saída sul de Matagalé só vale dentro do labirinto, porque o brejo da vila fica no mesmo z).
 - **Natal**: `natal.js` põe gorro em toda figurinha; pra um personagem com chapéu próprio, `grupo.userData.semGorro = true`.
-- **Tradução**: textos novos só aparecem em inglês se estiverem no dicionário. O `i18n-en.js` é gerado por uma ferramenta local; textos da v2.18 ficam em `i18n-en-v218.js` (carregado logo depois).
+- **Tradução**: textos novos só aparecem em inglês se estiverem no dicionário. O `i18n-en.js` é gerado por uma ferramenta local; textos da v2.18 ficam em `i18n-en-v218.js` (carregado logo depois). Falas montadas com nome de jogador (template) não traduzem por dicionário.
 - **Cache offline**: ao publicar, gere a lista de `sw.js` de novo (todos os arquivos de `download/` menos o próprio `sw.js`) e troque o nome do `CACHE`.
 
 ## 9. Testes
