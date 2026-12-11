@@ -29,6 +29,7 @@ import { instalarUI, img as pxImg } from './ui.js';
 import { instalarCursor } from './cursor.js';
 import { instalarCena } from './cena.js';
 import { instalarDiario } from './diario.js';
+import { instalarIdleCam } from './idlecam.js';
 
 const FASES = { casa, colinas, amarelas, sonho, brinquedo, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
 const $ = id => document.getElementById(id);
@@ -87,7 +88,7 @@ const postMat = new THREE.ShaderMaterial({
         for(int i=0;i<8;i++){ float an = float(i)*.785398; vec3 s = texture2D(tDiffuse, uv + vec2(cos(an), sin(an)*1.7778)*(i<4?.006:.0075)).rgb; halo += max(s - .5, 0.); }
         col += halo*.12*pow(1. - clamp(dot(col, vec3(.299,.587,.114)), 0., 1.), 1.6);
         vec3 curva = clamp(col,0.,1.); col = mix(col, curva*curva*(3.-2.*curva), .22);
-        col = mix(vec3(dot(col, vec3(.299,.587,.114))), col, 1.08);
+        col = mix(vec3(dot(col, vec3(.299,.587,.114))), col, 1.14);
       }
       col *= (1. - .16*VHS) + .16*VHS*sin(gl_FragCoord.y*3.14159*.5);
       float n = rnd(uv*res + time*61.);
@@ -114,7 +115,17 @@ addEventListener('resize', resize); resize();
 
 /* ============ materiais e texturas ============ */
 const snapU = { value: new THREE.Vector2(RW / 2, RH / 2) };
+// v2.20: texturas de superfície opaca ganham mipmap (de longe suaviza em vez de "chiar") e anisotropia (chão em ângulo raso fica nítido).
+// De perto continua com o pixel quadrado de sempre (magFilter Nearest). Sprites/figurinhas (transparentes) ficam como estavam, pra não criar franja nas bordas.
+function suaviza(t) {
+  if (!t || !t.isTexture || t.userData.mip || t.isCompressedTexture) return;
+  t.userData.mip = 1;
+  t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.NearestFilter;
+  t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  t.needsUpdate = true;
+}
 function psx(mat) {
+  if (E.mip && mat.map && !mat.transparent && !mat.alphaTest) suaviza(mat.map);
   const real = mat.isMeshLambertMaterial;
   mat.customProgramCacheKey = () => real ? 'psx-real' : 'psx';
   mat.onBeforeCompile = sh => {
@@ -942,6 +953,7 @@ function buildOpts() {
     <button class="tog" data-t="subs">Legendas das vozes: <b>${OPT.subs ? 'LIGADAS' : 'DESLIGADAS'}</b></button>
     <label>Sensibilidade da câmera <span>${OPT.sens.toFixed(1)}x</span><input type="range" min=".4" max="2" step=".1" value="${OPT.sens}" data-k="sens"></label>
     <button class="tog" data-t="cam">Câmera: <b>${['1ª PESSOA', '3ª PESSOA (POR TRÁS)', '3ª PESSOA (DE FRENTE)'][(OPT.cam | 0) % 3]}</b> <small>(V)</small></button>
+    <button class="tog" data-t="idleCam">Câmera de cinema ao ficar parado: <b>${OPT.idleCam === false ? 'DESLIGADA' : 'LIGADA'}</b></button>
     <button class="tog" data-t="tutor">Ver o tutorial de novo</button>
     <button class="tog" data-t="full">Tela cheia <small>(G)</small></button>
     ${IS_TOUCH ? '<button class="tog" data-t="controles">Ajustar os botões na tela</button>' : ''}
@@ -952,6 +964,7 @@ $('optList').addEventListener('input', e => { const k = e.target.dataset.k; if (
 $('optList').addEventListener('click', e => {
   const t = e.target.closest('[data-t]'); if (!t) return;
   if (t.dataset.t === 'cam') { OPT.cam = ((OPT.cam | 0) + 1) % 3; OPT.third = OPT.cam > 0; saveOpt(); buildOpts(); return; }
+  if (t.dataset.t === 'idleCam') { OPT.idleCam = OPT.idleCam === false; saveOpt(); buildOpts(); return; }
   if (t.dataset.t === 'tutor') { if (state.started) { $('opts').classList.add('hidden'); resume(); E.tutorialBasico(true); } else { $('opts').classList.add('hidden'); show('how'); } return; }
   if (t.dataset.t === 'lang') { if (window.I18N) I18N.set(I18N.lang === 'en' ? 'pt' : 'en'); return; }
   if (t.dataset.t === 'apagar') {   // tudo que o jogo guarda fica no navegador: aqui a pessoa apaga tudo de uma vez (2 cliques)
@@ -1160,6 +1173,32 @@ function capituloEntra() {
   setTimeout(() => E.capCard && E.capCard(i + 1, CAPS[i].nome), 300);
   const h = HIST[id]; if (h) E.later(h[0], () => { if (!state.dlg) E.voice('n_cap_' + id, h[1], 'nar'); });
 }
+// libera da GPU tudo que a fase deixou. Texturas/materiais que outra fase reaproveita voltam sozinhos na próxima renderização.
+function liberaFase(grupo) {
+  const mats = new Set(), texs = new Set();
+  grupo.traverse(o => {
+    if (o.geometry) o.geometry.dispose();
+    if (o.shadow && o.shadow.map) o.shadow.map.dispose();
+    const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach(x => mats.add(x));
+  });
+  mats.forEach(m => { for (const k in m) { const v = m[k]; if (v && v.isTexture) texs.add(v); } m.dispose(); });
+  texs.forEach(t => t.dispose());
+}
+// esquenta a fase nova enquanto a tela ainda está preta: compila os shaders sem travar (compileAsync) e sobe as texturas aos poucos.
+// A transição segura o preto até ficar pronto (ou 3 s), em vez de congelar em cima da imagem.
+function aquecerFase() {
+  const r = { ok: false, ate: performance.now() + 3000 }, lista = new Set();
+  L.group.traverse(o => { const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach(x => { if (x.map) lista.add(x.map); }); });
+  const fila = [...lista]; let i = 0, comp = false;
+  const passo = () => {
+    const t0 = performance.now();
+    while (i < fila.length && performance.now() - t0 < 5) { try { renderer.initTexture(fila[i]); } catch (e) {} i++; }
+    if (i < fila.length) setTimeout(passo, 0); else if (comp) r.ok = true;
+  };
+  try { renderer.compileAsync(scene, camera).then(() => { comp = true; if (i >= fila.length) r.ok = true; }, () => { comp = true; if (i >= fila.length) r.ok = true; }); } catch (e) { comp = true; }
+  passo();
+  return r;
+}
 function load(id) {
   state.prevId = L ? L.id : null;
   E.dlgFechar && E.dlgFechar();
@@ -1169,7 +1208,7 @@ function load(id) {
   if (L) {
     L.exit && L.exit();
     scene.remove(L.group);
-    L.group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    liberaFase(L.group);   // v2.20: libera também materiais, texturas e sombras (antes só a geometria: a memória da placa de vídeo só crescia a cada fase)
     if (L.bus) { const b = L.bus; b.gain.setTargetAtTime(0, AC.currentTime, .25); setTimeout(() => b.disconnect(), 2500); }
   }
   if (guide) { scene.remove(guide.sp); guide = null; }
@@ -1225,7 +1264,8 @@ function update(dt, pausado = false) {
   if (tr) {
     tr.t += dt;
     postU.fade.value = tr.t < .7 ? tr.t / .7 : Math.max(0, 1 - (tr.t - .9) / .9);
-    if (!tr.swapped && tr.t >= .75) { tr.swapped = true; load(tr.id); }
+    if (!tr.swapped && tr.t >= .75) { tr.swapped = true; load(tr.id); tr.prep = aquecerFase(); }
+    if (tr.prep && !tr.prep.ok && performance.now() < tr.prep.ate) tr.t = Math.min(tr.t, .85);   // segura no preto até a fase nova estar pronta pra desenhar
     if (tr.t > 1.8) { state.trans = null; postU.fade.value = 0; }
   }
   if (!pausado && !state.noteOpen && !state.dlg && !state.exerc && !state.cine && !(tr && tr.t < .9) && !state.ended && !state.dead) move(dt);
@@ -1252,6 +1292,7 @@ function update(dt, pausado = false) {
   try { L.update && L.update(dt); } catch (e) { if (!L.erroLogado) { L.erroLogado = true; console.error('fase ' + L.id, e); } }
   try { L.natal && L.natal(dt); } catch (e) { L.natal = null; console.error('natal', e); }
   if (state.cine) { E.cenaTick(dt); camera.getWorldDirection(fwd); for (const b of L.billboards) b.rotation.y = Math.atan2(camera.position.x - b.position.x, camera.position.z - b.position.z); }   // cutscene: a câmera é da cena (cena.js)
+  else E.idleCam && E.idleCam.tick(dt);   // v2.20: câmera de cinema quando você fica parado (idlecam.js)
   updateGuide(dt);
 
   if (state.choosing) {
@@ -1293,7 +1334,7 @@ function frame(now) {
     camera.getWorldDirection(fwd);
     L.idle && L.idle(now / 1000);
     L.natal && L.natal(dt);
-  }
+  } else E.idleFimJa && E.idleFimJa();   // pausado: a câmera de cinema não fica ligada por trás do menu
   renderer.setRenderTarget(rt); renderer.render(scene, camera);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam);
   requestAnimationFrame(frame);
@@ -1306,6 +1347,7 @@ instalarFoto(E, { state, player, nomes: NOMES });
 instalarExtras(E);
 instalarCena(E);
 instalarDiario(E);
+instalarIdleCam(E, { state, player, camera, OPT, post: postU });
 instalarNet(E, { state, player, OPT });
 instalarExplorar(E);
 instalarCursor(E, { state, cv, lock, toque: IS_TOUCH });

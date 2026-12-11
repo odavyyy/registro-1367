@@ -16,6 +16,11 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ## Atualizações
 
+### v2.20 · Câmera de cinema, texturas mais limpas e trocas de fase sem travar (11/12/2026)
+- **Câmera de cinema**: se você fica parado uns 14 segundos, a câmera começa a fazer takes em volta (órbita, aproximação, guindaste, panorâmica do cenário e por cima do ombro), com faixas de cinema e sem HUD. Qualquer tecla, clique, toque ou movimento do mouse devolve a câmera. Não liga em diálogo, cutscene, menu, perigo nem no Clubex online. Dá pra desligar em Opções.
+- **Texturas**: superfícies opacas agora usam mipmap e filtragem anisotrópica (chão e paredes de longe param de "chiar" e de ficar serrilhados; de perto continua o pixel quadrado). Um pouco mais de cor na imagem. Sem custo perceptível.
+- **Trocas de fase**: o jogo agora libera da placa de vídeo as texturas, materiais e sombras da fase anterior (antes só a geometria era liberada, e a memória só crescia). A fase nova é "esquentada" (shaders compilados sem travar e texturas enviadas aos poucos) enquanto a tela está branca, em vez de travar no primeiro quadro.
+
 ### v2.19 · Diário, final alternativo, Backrooms em 3 versões e a vila do Homem-Cerolitos (11/12/2026)
 - **Diário no inventário**: abre na primeira vez que você entra na TV. A mochila ganhou abas (MOCHILA / DIÁRIO, tecla **J**) e um visual novo de papel. Ele registra sozinho personagens, lugares e acontecimentos conforme você conhece; cada página tem um **desenho propositalmente mal feito**, o texto vai crescendo com a história e a conquista **Diário completo** vem ao preencher tudo.
 - **Final alternativo (final D)**: depois de vencer o Colombo você volta pra Naviraí, mas a realidade mudou. A maioria age como se o Passarex nunca tivesse existido, o Rosengo lembra dele como uma criatura boa, alguns Acerolitos têm lampejos e o **Homem-Distinto lembra de tudo**. Pra terminar, volte ao **centro da praça**, onde há uma passagem pro Clubex. O objetivo e a dica [H] guiam até lá.

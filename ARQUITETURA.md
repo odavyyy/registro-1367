@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **v2.19** (11/12/2026).
+> Última revisão: **v2.20** (11/12/2026).
 
 ## 1. Visão geral
 
@@ -32,6 +32,7 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 | `fases/serjao.js` (v2.18) | O Serjão e a churrasqueira (`montaChurrasqueira`) e o menu "só asso se pedirem" (`pedido`) |
 | `fases/praca-serjao.js` (v2.18) | O Serjão na praça e a cutscene do sequestro |
 | `fases/vila.js` (v2.18) | A vila dos Acerolitos, o Brejo das Acerolas e a casa do Rosengo (com o El Larenjo) |
+| `idlecam.js` (v2.20) | Câmera de cinema ao ficar parado (`E.idleCam`; opção `OPT.idleCam`; reaproveita `body.cine`/faixas de `cena.js`) |
 | `diario.js` (v2.19) | O Diário (aba do inventário): `META.diario`, `E.diario.ver/desbloqueia`, registros por personagem/lugar/acontecimento, rabiscos procedurais |
 | `fases/cenas-novas.js` (v2.19) | Cutscenes de chegada: `cenaCentro`, `cenaMatagale`, `cenaIlha` (uma vez por save em `S.flags.cenas`, nunca no passeio; todas puláveis) |
 | `fases/realidade.js` (v2.19) | O final alternativo: `aplicaRealidade` reescreve o centro quando `Q.alt` (NPCs, Homem-Distinto, passagem pro Clubex, objetivo/dica) |
@@ -155,3 +156,8 @@ Não há suíte automática no repositório. O que foi usado na v2.18 (Playwrigh
 - **Terço**: `META.terco = {st, visitas}` (0 nada, 1 pedido, 2 achou, 3 entregue); recompensa `META.inv.tenisTerco` (+7% de velocidade, em `main.js`).
 - **Cutscenes**: `cena.js` ganhou `PULAR` (X/Backspace); `ctrl.pulou`.
 - Novos textos em inglês: `i18n-en-v219.js`. `sw.js`: `CACHE` = `registro1367-clubex-219`.
+
+## v2.20 · Notas rápidas
+- `main.js load()` chama `liberaFase` (dispose de geometria, materiais, texturas e sombras da fase anterior) e a transição chama `aquecerFase` (compileAsync + initTexture) segurando o branco até ficar pronto (máx. 3 s).
+- `E.mip` (ligado nos gráficos "realistas"): `psx()` aplica mipmap/anisotropia em materiais opacos com `map`. Sprites transparentes ficam sem mipmap.
+- `E.idleAvatar` força o boneco em quadro (1 = costas, 2 = frente) nos takes da câmera de cinema.

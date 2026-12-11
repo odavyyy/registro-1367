@@ -179,10 +179,11 @@ export function instalar(E) {
   E.dirOlhar = v => v.set(-Math.sin(E.player.yaw) * Math.cos(E.player.pitch), Math.sin(E.player.pitch), -Math.cos(E.player.yaw) * Math.cos(E.player.pitch));
   let dSuave = 3;
   E.avatarMesh = () => av;
+  E.avatarObj = () => av;
   E.cameraTerceira = () => {
     garanteAvatar();
     if (S.exerc) { E.exercTick(1 / 60); return; }
-    const m = E.third() ? modo() : 0;
+    const m = E.idleAvatar || (E.third() ? modo() : 0);   // v2.20: a câmera de cinema (idlecam.js) pode forçar o boneco em quadro
     av.visible = m > 0;
     if (!m) return;
     const p = E.player.pos, cam = E.camera, yaw = E.player.yaw, pitch = E.player.pitch;

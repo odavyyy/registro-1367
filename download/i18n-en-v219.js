@@ -11,6 +11,7 @@ Object.assign(window.I18N_EN = window.I18N_EN || {}, {
   "Complete todas as páginas do diário.": "Complete every page of the diary.",
   "Tênis do Terço": "Rosary Sneakers",
   "🎒 Tênis do Terço": "🎒 Rosary Sneakers",
+  "Câmera de cinema ao ficar parado:": "Cinematic camera when idle:",
   // cutscenes
   "PULAR ▶": "SKIP ▶",
   "NAVIRAÍ · MATO GROSSO DO SUL": "NAVIRAÍ · MATO GROSSO DO SUL",

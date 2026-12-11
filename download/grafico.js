@@ -24,7 +24,7 @@ export function instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque }) {
   let luzes = [], nivel = null;
   const ligado = () => OPT.grafico !== 'fita';
   function aplica() {
-    const r = ligado(); realU.value = r ? 1 : 0; postU.real.value = r ? 1 : 0;
+    const r = ligado(); E.mip = r; realU.value = r ? 1 : 0; postU.real.value = r ? 1 : 0;
     const [w, h] = r ? (toque ? [640, 360] : [960, 540]) : [426, 240];
     if (!E.state.foto && (rt.width !== w || rt.height !== h)) rt.setSize(w, h);
     rt.texture.magFilter = rt.texture.minFilter = r ? E.THREE.LinearFilter : E.THREE.NearestFilter; rt.texture.needsUpdate = true;
