@@ -41,28 +41,36 @@ export function cenaMatagale(E, M) {
   });
 }
 
-/* ---------- Ilha dos Passarex: chegada de barco, o bando pulando e o Douradex ---------- */
-// ctx: { barco (Group do bote que chega), douradex (figura), bando (Passarex), pula(bool), anims: L._anims }
-export function cenaIlha(E, L, ctx) {
+/* ---------- Ilha dos Passarex: a chegada do navio de 1491, com o bando pulando e o Douradex (v2.21) ---------- */
+// Toca SÓ na fase do navio (navio.js), quando você leva o navio até a terra na missão do Colombo.
+// Não toca na ilha da viagem no tempo (ilha.js), onde o Douradex nem aparece.
+// ctx: { land (Group da terra), bando (Passarex da praia), festa ({ on }), douradex (figura no convés), voz(id, texto) }
+export function cenaNavio(E, L, ctx) {
   const S = E.state, THREE = E.THREE;
-  if (S.clubex || vista(S, 'ilha')) return Promise.resolve();
-  const { barco, douradex, bando } = ctx;
-  barco.visible = true; barco.position.set(-2, 0, 50);
+  if (S.clubex || vista(S, 'navioIlha')) return Promise.resolve();
+  const { land, bando, festa, douradex } = ctx;
+  const meio = new THREE.Vector3(), tmp = new THREE.Vector3();
+  const centroBando = () => { meio.set(0, 0, 0); for (const b of bando) meio.add(b.getWorldPosition(tmp)); return meio.multiplyScalar(1 / Math.max(1, bando.length)); };
   return E.cena(async c => {
-    c.titulo('1491 · UMA ILHA FORA DO MAPA');
-    c.corta({ x: 9, y: 3.2, z: 56 }, { x: 0, y: .8, z: 36 });
-    let t0 = 0;
-    const anim = dt => { t0 += dt; if (!barco.visible) return false; const k = Math.min(1, t0 / 8.5); barco.position.z = 50 - 34 * (k * (2 - k)); barco.position.y = Math.sin(L.t * 2.2) * .08; barco.rotation.z = Math.sin(L.t * 1.6) * .05; return k < 1 || undefined; };
-    (L._anims || (L._anims = [])).push(anim);
-    c.segue(() => barco.position, { dist: 7.5, alt: 2.6, olhaY: 1.2, suave: 2 });
-    await c.espera(4.2);
-    ctx.festa.on = true;                                                           // o bando começa a pular
-    E.whistle && [0, 1, 2].forEach(i => E.later(i * .3, () => E.whistle(.04, { pitch: 1.05 + i * .1 })));
-    await c.camera({ x: -7, y: 2.2, z: 18 }, { x: 0, y: 1.3, z: 4 }, 2.6);        // a praia, com todo mundo pulando
-    await c.espera(1.3);
-    c.segue(() => barco.position, { dist: 5.5, alt: 1.8, olhaY: 1.3, suave: 3 });
+    c.titulo('12 OUT 1491 · ILHA DOS PASSAREX');
+    land.updateMatrixWorld(true);
+    const praia = centroBando().clone(), dx = -praia.x, dz = -praia.z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l;
+    // da proa: a terra lá na frente
+    c.corta({ x: douradex.position.x - .6, y: 2.4, z: douradex.position.z + 3.2 }, { x: praia.x, y: 2, z: praia.z });
+    await c.espera(1.2);
+    festa.on = true;   // o bando começa a pular alto quando vê o navio
+    E.whistle && [0, 1, 2, 3].forEach(i => E.later(i * .28, () => E.whistle(.05, { pitch: 1 + i * .08 })));
+    // voa por cima do mar até a praia
+    await c.camera({ x: praia.x + ux * 22 + uz * 6, y: 6, z: praia.z + uz * 22 - ux * 6 }, { x: praia.x, y: 1.5, z: praia.z }, 3.2);
+    c.titulo('O BANDO ESPERAVA NA AREIA');
+    await c.camera({ x: praia.x + ux * 10 - uz * 5, y: 2.4, z: praia.z + uz * 10 + ux * 5 }, { x: praia.x, y: 2.2, z: praia.z }, 2.6);
     await c.espera(1.6);
-    await E.conversa([['DOURADEX', 'É por ali, eu falei!', '#ffd23a', { anim: 'pulo' }]]);
-    await c.espera(.4);
-  }).then(() => { ctx.festa.on = false; barco.visible = false; if (douradex) douradex.visible = false; });
+    // de volta ao convés: o Douradex fala
+    c.titulo('');
+    c.corta({ x: douradex.position.x + 1.6, y: 2.1, z: douradex.position.z - 2.4 }, { x: douradex.position.x, y: 1.5, z: douradex.position.z });
+    await c.camera({ x: douradex.position.x + 1.2, y: 1.9, z: douradex.position.z - 1.8 }, { x: douradex.position.x, y: 1.6, z: douradex.position.z }, 1.2);
+    ctx.voz && ctx.voz('d_eu_falei', 'DOURADEX: Eu falei. Era por ali.');
+    await E.conversa([['DOURADEX', 'Eu falei. Era por ali!', '#ffd23a', { anim: 'pulo', ico: '!' }]]);
+    await c.espera(.3);
+  }).then(() => { festa.on = false; });
 }

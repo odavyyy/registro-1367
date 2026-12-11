@@ -8,22 +8,29 @@
 // Reusa o centro de Naviraí (centro.js) com Q.alt: a campanha fica desligada, os NPCs ganham falas novas, e o objetivo e as dicas
 // apontam pro centro da praça. Tudo é montado por aqui (aplicaRealidade) no fim do build do centro.
 export function aplicaRealidade(E, L, ctx) {
-  const { THREE } = E, S = E.state, { Q, C } = ctx;
+  const { THREE } = E, S = E.state, { Q, C, TRILHA } = ctx;
   const flags = S.flags.cenas = S.flags.cenas || {};
   const R = C.alt = { portal: false, cena: false, rosN: 0 };
 
   // a campanha daqui já acabou: nada de gatilhos, eventos nem sustos antigos
   L.triggers.length = 0; L.events.length = 0; L.semAssombro = true;
+  // v2.21: mas o mundo continua aberto: a trilha do leste da praça leva à floresta (Mago, Macaco, Matagalé, Acerolândia...)
+  if (TRILHA) E.trigger(p => Math.hypot(p.x - TRILHA.x - .8, p.z - TRILHA.z) < 1.1, () => { E.save(); E.goTo('floresta'); });
   E.osd('▶ PLAY', 'NAVIRAÍ · OUTRA LINHA DO TEMPO');
   L.clock = () => '23:59';
 
   /* ---------- objetivo, nome da missão e dicas (o que o jogador precisa fazer, sempre à vista) ---------- */
   L.missaoNome = () => 'DE VOLTA PRA CASA';
   L.objetivoProg = null;
-  L.objetivo = () => R.portal ? 'Entre na passagem do Clubex, no centro da praça.' : 'Volte ao centro da praça, onde você enfrentou o Passarex. Há uma passagem pro Clubex lá.';
-  L.hint = () => R.portal
-    ? { text: 'A passagem do Clubex está aberta no centro da praça. Entre nela pra terminar a fita.', target: new THREE.Vector3(0, 1.2, 0) }
-    : { text: 'Volte ao centro da praça, onde você enfrentou o Passarex. Lá tem uma passagem pro Clubex.', target: new THREE.Vector3(0, 1.2, 0) };
+  // v2.21: não é uma sequência só: dá pra explorar tudo (floresta, Mago e Macaco, Matagalé, Acerolândia) e entrar na passagem quando quiser
+  L.objetivo = () => R.portal ? 'Explore a nova Naviraí à vontade. Quando quiser, entre na passagem do Clubex no centro da praça.' : 'Explore a nova Naviraí (a trilha da floresta fica no leste da praça). O centro da praça guarda uma surpresa.';
+  let dicaN = 0;
+  L.hint = () => {
+    // alterna entre o centro da praça e a trilha da floresta (o mundo continua aberto)
+    if (TRILHA && (dicaN++ % 2)) return { text: 'A trilha da floresta fica no leste da praça: o Mago e o Macaco continuam lá, e pelo corredor de mato se chega a Matagalé e Acerolândia.', target: TRILHA.clone().setY(1.2) };
+    return R.portal ? { text: 'A passagem do Clubex está aberta no centro da praça. Entre quando quiser terminar a fita.', target: new THREE.Vector3(0, 1.2, 0) }
+      : { text: 'O centro da praça, onde você enfrentou o Passarex, guarda uma surpresa. Ou explore: a trilha da floresta fica no leste.', target: new THREE.Vector3(0, 1.2, 0) };
+  };
 
   /* ---------- os NPCs de sempre agem como se o Passarex nunca tivesse existido ---------- */
   const SJ = '#ffb070', P = '#e8e0c0';
@@ -36,7 +43,7 @@ export function aplicaRealidade(E, L, ctx) {
       const it = o.userData.it; if (!it || it._alt || !FALAS[it.npc]) continue; it._alt = true;
       const id = it.npc, lab = it.label;
       it.label = () => { if (S.dlg) return ''; let t = ''; try { t = lab(); } catch (e) {} return t && t.startsWith('[E]') ? t : '[E] Conversar'; };
-      it.act = async () => { if (S.dlg) return; if (id === 'padre' && L.tercoPerdido && await L.tercoPerdido()) return; await E.conversa(FALAS[id]()); };
+      it.act = async () => { if (S.dlg) return; await E.conversa(FALAS[id]()); };
     }
   };
   ajusta();
@@ -120,8 +127,8 @@ export function aplicaRealidade(E, L, ctx) {
         await c.camera({ x: 18, y: 22, z: 22 }, { x: 0, y: 3, z: 0 }, 4);
         await c.camera({ x: 0, y: 3.6, z: 24 }, { x: 0, y: 1.6, z: 10 }, 3);
       }).then(() => E.say('(Voltei. Tudo igual. Mas tem alguma coisa diferente no ar.)', 4.5));
-    } else E.later(1, () => E.say('(Naviraí de outra linha do tempo. O centro da praça espera.)', 4));
-    E.later(7, () => E.toast('De volta pra casa<small>vá até o centro da praça · [H] dica</small>'));
+    } else if (S.prevId !== 'floresta') E.later(1, () => E.say('(Naviraí de outra linha do tempo. Dá pra andar por tudo.)', 4));
+    if (S.prevId !== 'floresta') E.later(7, () => E.toast('A outra Naviraí<small>explore à vontade · trilha da floresta no leste · [H] dica</small>'));
     E.diario && E.diario.ver('outra', true);
   };
   const upd = L.update; L.update = dt => { upd && upd(dt); if (L.interactables.some(o => o.userData.it && !o.userData.it._alt && FALAS[o.userData.it.npc])) ajusta(); };

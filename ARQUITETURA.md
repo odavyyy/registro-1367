@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **v2.20** (11/12/2026).
+> Última revisão: **v2.21** (11/12/2026).
 
 ## 1. Visão geral
 
@@ -34,7 +34,9 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 | `fases/vila.js` (v2.18) | A vila dos Acerolitos, o Brejo das Acerolas e a casa do Rosengo (com o El Larenjo) |
 | `idlecam.js` (v2.20) | Câmera de cinema ao ficar parado (`E.idleCam`; opção `OPT.idleCam`; reaproveita `body.cine`/faixas de `cena.js`) |
 | `diario.js` (v2.19) | O Diário (aba do inventário): `META.diario`, `E.diario.ver/desbloqueia`, registros por personagem/lugar/acontecimento, rabiscos procedurais |
-| `fases/cenas-novas.js` (v2.19) | Cutscenes de chegada: `cenaCentro`, `cenaMatagale`, `cenaIlha` (uma vez por save em `S.flags.cenas`, nunca no passeio; todas puláveis) |
+| `trilhas.js` (v2.21) | Trilhas por região (árvore, árvore em perseguição, Matagalé, centro): composição procedural em `OfflineAudioContext`; os MP3 em `audio/sfx/` são renderizados dela, com laço exato (`LOOP`) |
+| `tema.js` (v2.21) | "Estilo jogo": CSS que deixa todos os painéis (criar personagem, inventário, fases, rádio, opções, conquistas) com a cara da tela inicial (`soma.js`) |
+| `fases/cenas-novas.js` (v2.19) | Cutscenes de chegada: `cenaCentro`, `cenaMatagale`, `cenaNavio` (era `cenaIlha`) (uma vez por save em `S.flags.cenas`, nunca no passeio; todas puláveis) |
 | `fases/realidade.js` (v2.19) | O final alternativo: `aplicaRealidade` reescreve o centro quando `Q.alt` (NPCs, Homem-Distinto, passagem pro Clubex, objetivo/dica) |
 | `fases/interiores.js` (v2.18) | Salas internas + portas com teleporte (casas que dá pra entrar) e móveis prontos |
 | `fases/arvore-extra.js` (v2.18) | Visual novo da árvore, ocos do Passarex, arco/alvo e marcas do boné |
@@ -161,3 +163,13 @@ Não há suíte automática no repositório. O que foi usado na v2.18 (Playwrigh
 - `main.js load()` chama `liberaFase` (dispose de geometria, materiais, texturas e sombras da fase anterior) e a transição chama `aquecerFase` (compileAsync + initTexture) segurando o branco até ficar pronto (máx. 3 s).
 - `E.mip` (ligado nos gráficos "realistas"): `psx()` aplica mipmap/anisotropia em materiais opacos com `map`. Sprites transparentes ficam sem mipmap.
 - `E.idleAvatar` força o boneco em quadro (1 = costas, 2 = frente) nos takes da câmera de cinema.
+
+## v2.21 · Notas rápidas
+
+- **Diário/inventário**: o diário não pode trocar `className` da `.grid3` (usa `classList`), senão a mochila perde a grade. Páginas de personagem mostram o desenho real (`ARTE` em `diario.js`) + rabisco, com navegação ◀ ▶ (teclado: setas/WASD, Enter, Q/R, Esc).
+- **Pular cutscene**: botão `.cenaPula` fica no `body` (acima do `#touch`), X/Backspace/Enter no PC; `E.cenaPulando()` acelera as animações `L._anims` enquanto pula.
+- **Magnific Cerolitos-Man**: um personagem só (`E.club('cerolitosMan')`, o dos Portões). Casa em Acerolândia (`vila.js`): telhado de cartola com a Dona Aranha, listras roxas, terrário secreto.
+- **Outra Naviraí** (`Q.alt`): centro, floresta, Matagalé e Portões abertos (`segue` em `E.goTo`); Mago/Macaco têm falas próprias.
+- **Ilha dos Passarex**: a cutscene do bando pulando + Douradex é só no `navio.js` (chegada), nunca em `ilha.js`.
+- **Terço**: pedido por um morador sorteado (`META.terco.quem`: Dona Cida, Seu Bené ou Lurdinha) no centro original (`!Q.alt`); recompensa `tenisTerco`.
+- **Música por região**: `MUSICA_FASE` + `L.musica()` (a árvore troca pra `arvore_caca` quando o Passarex caça, com histerese). `levelMusic` não reinicia a mesma faixa e não passa por cima do `chefao`. Pra mexer numa trilha: editar `trilhas.js`, renderizar de novo e reexportar o MP3 (o laço tem que bater com `LOOP`).

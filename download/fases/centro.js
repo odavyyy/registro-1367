@@ -556,8 +556,6 @@ export function build(E, L) {
     E.interact(E.hitbox(.9, 1.8, .9, -2.3, .9, CH.z0 + 4.4), { npc: 'padre', label: () => S.dlg ? '' : '[E] Falar com o padre', act: async () => {
       if (S.dlg || C.padre) return; C.padre = true;
       try {
-        if (await tercoPerdido()) return;   // v2.19: a missão secreta do terço (só da segunda conversa em diante)
-        T.visitas = (T.visitas || 0) + 1; E.salvarMeta();
         await E.conversa([['PADRE', 'Boa noite. Seja bem-vindo à casa de Deus.', P]].concat(APOC ? [['PADRE', 'Depois do que aconteceu na praça, muita gente veio pra cá rezar. Fique à vontade.', P]] : [['PADRE', 'Desde que saiu no jornal, o povo anda com medo de sair de casa. Falam de um pássaro com rosto de gente, que assobia no escuro.', P], ['PADRE', 'Esses bancos lotaram. Todo mundo veio pedir proteção.', P]]).concat([['PADRE', 'Mas aqui dentro tem paz. Posso ajudar?', P]]));
         const i = await E.choice('O que você quer?', ['Quero comungar', 'Quero me confessar', 'Só vim rezar um pouco'], 2, 14);
         if (i === 0) {
@@ -581,25 +579,67 @@ export function build(E, L) {
         }
       } finally { C.padre = false; }
     } });
-    /* ---- O TERÇO PERDIDO (missão secreta e opcional) ----
-       T.st: 0 nada · 1 o padre pediu ajuda · 2 você achou o terço · 3 devolvido (ganhou o tênis). O terço fica na academia. */
+    async function bencao() { E.sfx.chime(); L.calmT = 3; await E.conversa([['PADRE', 'Que Deus te abençoe e te guarde. Em nome do Pai, do Filho e do Espírito Santo.', P], ['VOCÊ', 'Amém.']]); }
+  }
+
+  /* ---------------- O TERÇO PERDIDO (missão secreta e opcional · v2.21) ----------------
+     Quem pede é um morador da cidade, sorteado uma vez por jogo (T.quem), NÃO o padre. Só na Naviraí original (antes da viagem no tempo):
+     na outra Naviraí (ALT) nem os moradores nem o terço aparecem. Pede a partir da segunda conversa, e nunca com a cidade em chamas.
+     T.st: 0 nada · 1 pediu ajuda · 2 você achou o terço · 3 devolvido (ganhou o tênis). O terço fica na academia, embaixo do supino. */
+  if (!ALT) {
     const T = E.META.terco = E.META.terco || { st: 0, visitas: 0 };
+    const MORADORES = [
+      { id: 'cida', nome: 'DONA CIDA', label: 'Dona Cida', x: -9.6, z: -3.4, cor: '#f0b8d0', pele: '#c89070', roupa: '#8a5aa8', cabelo: '#e8e8e8', coque: true,
+        oi: ['Boa noite, meu filho. Tô aqui tomando um ar. Dentro de casa o rádio só fala desse tal de pássaro.', 'Eu moro em Naviraí faz cinquenta anos. Nunca vi a praça tão vazia.'] },
+      { id: 'bene', nome: 'SEU BENÉ', label: 'Seu Bené', x: 9.8, z: -4.4, cor: '#ffd27a', pele: '#8a5a3a', roupa: '#e8e0c8', cabelo: '#2a2020', bone: '#c8302c',
+        oi: ['Pipoca? Hoje tá de graça. Ninguém sai de casa, vai estragar.', 'Trinta anos de pipoca nessa praça. Nunca tive medo de nada. Até ouvir aquele fiu fiu.'] },
+      { id: 'lurdinha', nome: 'LURDINHA', label: 'Lurdinha', x: 4.6, z: 10.6, cor: '#9fe3aa', pele: '#d8a888', roupa: '#3a8ad8', cabelo: '#4a2a1a',
+        oi: ['Tô esperando o ônibus das onze. Já passou da meia-noite. Acho que o motorista também ficou com medo.', 'Minha vó diz que reza afasta qualquer assombração. Eu rezo baixinho toda vez que ouço um assobio.'] },
+    ];
+    if (T.quem === undefined || !MORADORES[T.quem]) { T.quem = Math.floor(Math.random() * MORADORES.length); E.salvarMeta(); }
+    const DONO = MORADORES[T.quem];
+    const desenha = m => { const c = document.createElement('canvas'); c.width = 48; c.height = 96; const g = c.getContext('2d');
+      g.fillStyle = m.roupa; g.beginPath(); g.moveTo(15, 28); g.lineTo(33, 28); g.lineTo(36, 74); g.lineTo(12, 74); g.fill();
+      g.fillStyle = '#2a2a3a'; g.fillRect(16, 72, 6, 20); g.fillRect(26, 72, 6, 20); g.fillStyle = '#1a1a1a'; g.fillRect(14, 90, 9, 5); g.fillRect(25, 90, 9, 5);
+      g.fillStyle = m.pele; g.fillRect(10, 32, 5, 22); g.fillRect(33, 32, 5, 22); g.fillRect(21, 23, 6, 6); g.beginPath(); g.arc(24, 15, 9, 0, 7); g.fill();
+      g.fillStyle = m.cabelo; g.beginPath(); g.arc(24, 11, 9, Math.PI, 0); g.fill(); if (m.coque) { g.beginPath(); g.arc(24, 3, 4, 0, 7); g.fill(); }
+      if (m.bone) { g.fillStyle = m.bone; g.fillRect(15, 5, 18, 5); g.fillRect(28, 8, 10, 2); }
+      g.fillStyle = '#1a1a1a'; g.fillRect(20, 15, 2, 2); g.fillRect(27, 15, 2, 2); g.fillRect(22, 20, 5, 1);
+      if (m.id === 'bene') { g.fillStyle = '#c8302c'; g.fillRect(36, 40, 10, 14); g.fillStyle = '#fff4c8'; g.fillRect(37, 36, 8, 5); }
+      return c; };
+    let falandoM = false;
+    for (const m of MORADORES) {
+      const cv = desenha(m); E.retrato && E.retrato.registra(m.nome, cv, { cor: m.cor });
+      const f = E.add(new THREE.Group()), mesh = new THREE.Mesh(new THREE.PlaneGeometry(.85, 1.7), basic({ map: E.texFrom(cv), transparent: true, alphaTest: .5 })); mesh.position.y = .85; f.add(mesh); L.billboards.push(f);
+      f.position.set(m.x, 0, m.z); E.circle(m.x, m.z, .3);
+      let n = 0;
+      E.interact(E.hitbox(.9, 1.8, .9, m.x, .9, m.z), { npc: 'morador_' + m.id, label: () => S.dlg || falandoM ? '' : '[E] ' + m.label, act: async () => {
+        if (S.dlg || falandoM) return; falandoM = true;
+        try {
+          if (m === DONO && await tercoPerdido()) return;
+          if (m === DONO) { T.visitas = (T.visitas || 0) + 1; E.salvarMeta(); }
+          await E.conversa([[m.nome, m.oi[n++ % m.oi.length], m.cor]]);
+        } finally { falandoM = false; }
+      } });
+    }
+    const D0 = DONO.nome, DC = DONO.cor;
     L.tercoPerdido = () => tercoPerdido();
     async function tercoPerdido() {
-      if (T.st === 3) return false;
+      if (T.st === 3) { await E.conversa([[D0, 'Tô com o terço da minha vó no bolso. E você com o tênis, né? Tá correndo bonito.', DC]]); return true; }
       if (T.st === 2) {
-        await E.conversa([['PADRE', 'Filho... isso é o meu terço! Onde estava?', P], ['VOCÊ', 'Na academia, padre. Embaixo do banco do supino.'], ['PADRE', 'Ah, claro. Fui pedir um copo d\'água pro rapaz do supino e o terço escorregou do bolso. Deus escreve certo por linhas tortas.', P],
-          ['PADRE', 'Não tenho muito. Mas ganhei estes tênis num sorteio da paróquia e nunca calço. Os meus joelhos já se despediram da corrida. Os seus, não.', P], ['PADRE', 'Que Deus te abençoe e te dê pés ligeiros. (Só um pouquinho, hein. Sem exagero.)', P]]);
+        await E.conversa([[D0, 'Meu terço! Onde é que ele tava?', DC, { anim: 'pulo', ico: '!' }], ['VOCÊ', 'Na academia. Embaixo do banco do supino.'],
+          [D0, 'Na academia? Ah... é. Fui lá uma vez só, levar marmita pro meu sobrinho. Deve ter escorregado do bolso. Coisa de vó: aparece onde menos se espera.', DC],
+          [D0, 'Não tenho muito. Mas ganhei estes tênis num sorteio da quermesse e nunca calcei. Fica com você: tênis bom é tênis que corre.', DC], [D0, 'Vai com Deus. E com pé ligeiro. (Só um pouquinho, hein. Sem exagero.)', DC]]);
         T.st = 3; E.META.inv = E.META.inv || {}; E.META.inv.tenisTerco = 1; E.salvarMeta(); E.sfx.chime();
         E.conquista('terco'); E.toast('🎒 Tênis do Terço<small>+7% de velocidade pra sempre · no inventário</small>');
         return true;
       }
-      if (T.st === 1) { await E.conversa([['PADRE', 'Ainda procurando o meu terço? Que Deus te acompanhe. Passei pela praça e por aí, mas lembro de ter ido na academia... ou foi sonho?', P]]); return true; }
-      if (APOC || T.visitas < 1) return false;   // só da segunda conversa em diante, e não com a cidade em chamas
-      await E.conversa([['PADRE', 'Filho, posso te pedir um favor? Em segredo?', P], ['PADRE', 'Perdi o meu terço. Era da minha avó. Ando pela cidade inteira desde ontem e nada.', P], ['PADRE', 'Se você o encontrar, traz pra mim. Eu fico muito agradecido.', P]]);
-      const r = await E.choice('Ajudar o padre?', ['Pode deixar', 'Agora não'], 1, 12);
-      if (r === 0) { T.st = 1; E.salvarMeta(); await E.conversa([['PADRE', 'Obrigado. Que Deus te pague. Procure onde um padre não costuma ir... ou onde ele foi uma vez só.', P]]); E.toast('Missão secreta: O terço perdido<small>procure o terço do padre pela cidade</small>'); }
-      else await E.conversa([['PADRE', 'Tudo bem. A porta fica aberta.', P]]);
+      if (T.st === 1) { await E.conversa([[D0, 'Achou meu terço? Eu já olhei na praça inteira. Só não olhei onde eu fui uma vez só... mas onde foi mesmo?', DC]]); return true; }
+      if (APOC || (T.visitas || 0) < 1) return false;   // só da segunda conversa em diante, e não com a cidade em chamas
+      await E.conversa([[D0, 'Ei... posso te pedir um favor? Mas fica entre nós, tá?', DC], [D0, 'Perdi o meu terço. Era da minha vó. Contas vinho e uma cruzinha dourada. Ando pela cidade inteira desde ontem e nada.', DC], [D0, 'Se você achar, traz pra mim. Eu fico te devendo essa.', DC]]);
+      const r = await E.choice('Ajudar?', ['Pode deixar', 'Agora não'], 1, 12);
+      if (r === 0) { T.st = 1; E.salvarMeta(); await E.conversa([[D0, 'Obrigado! Procura onde eu não costumo ir... ou onde eu fui uma vez só.', DC]]); E.toast('Missão secreta: O terço perdido<small>procure o terço pela cidade</small>'); }
+      else await E.conversa([[D0, 'Tudo bem. Eu fico por aqui.', DC]]);
       return true;
     }
     // o terço, caído no chão da academia (só existe com a missão aberta)
@@ -611,9 +651,8 @@ export function build(E, L) {
       const brilho = new THREE.Mesh(new THREE.CircleGeometry(.3, 12), basic({ color: 0xffe9a8, transparent: true, opacity: .25, depthWrite: false, blending: THREE.AdditiveBlending })); brilho.rotation.x = -Math.PI / 2; brilho.position.set(tx + .2, .1, tz); brilho.visible = T.st === 1; E.add(brilho);
       E.interact(E.hitbox(.9, .5, .9, tx + .15, .25, tz), { label: () => T.st === 1 && !S.dlg ? '[E] Pegar o terço' : '', act: async () => {
         if (T.st !== 1 || S.dlg) return; T.st = 2; rosario.visible = false; brilho.visible = false; E.salvarMeta(); E.sfx.chime();
-        await E.conversa([['VOCÊ', '(Um terço de contas vinho, com uma cruzinha dourada. Estava escondido embaixo do banco do supino.)'], ['VOCÊ', '(Tenho que devolver pro padre, na catedral.)']]); } });
-      (L._anims || (L._anims = [])).push(() => { brilho.opacity = .2 + Math.sin(L.t * 3) * .1; brilho.visible = T.st === 1; rosario.visible = T.st === 1; }); }
-    async function bencao() { E.sfx.chime(); L.calmT = 3; await E.conversa([['PADRE', 'Que Deus te abençoe e te guarde. Em nome do Pai, do Filho e do Espírito Santo.', P], ['VOCÊ', 'Amém.']]); }
+        await E.conversa([['VOCÊ', '(Um terço de contas vinho, com uma cruzinha dourada. Estava escondido embaixo do banco do supino.)'], ['VOCÊ', `(Tenho que devolver pra ${DONO.id === 'bene' ? 'o Seu Bené, o pipoqueiro' : DONO.id === 'cida' ? 'a Dona Cida, no banco da praça' : 'a Lurdinha, no ponto de ônibus'}.)`]]); } });
+      (L._anims || (L._anims = [])).push(() => { brilho.material.opacity = .2 + Math.sin(L.t * 3) * .1; brilho.visible = T.st === 1; rosario.visible = T.st === 1; }); }
   }
 
   // as geladeiras: refri pro Pássaro Cocô
@@ -631,7 +670,7 @@ export function build(E, L) {
   fetch('audio/radio/lista.json').then(r => r.ok ? r.json() : []).then(l => { radioList = Array.isArray(l) ? l : []; }).catch(() => { radioList = []; });
   async function radio() {
     const ac = E.ac(); if (!ac) return;
-    if (C.radioOn) { C.radioOn = false; try { radioSrc && radioSrc.stop(); } catch (e) {} radioSrc = null; E.sfx.click(); if (E.MUS.g) E.setMusic('trilha', .22); return; }
+    if (C.radioOn) { C.radioOn = false; try { radioSrc && radioSrc.stop(); } catch (e) {} radioSrc = null; E.sfx.click(); if (E.MUS.g) { if (E.levelMusic) E.levelMusic(); else E.setMusic('trilha', .22); } return; }
     C.radioOn = true; E.sfx.click(); E.noiseHit(.6, .15, 2000, null, 'bandpass');
     if (!radioList || !radioList.length) {
       E.say('RÁDIO CLUBEX FM: “...as músicas do Suno chegam na próxima atualização. Fique ligado.”', 5, 'npc');
@@ -1033,5 +1072,5 @@ export function build(E, L) {
     return { text: 'Vá até o centro da praça. Ele está esperando.', target: new THREE.Vector3(0, 1.2, 4) };
   };
   L.debug = { Q, C, SJP, dogs, achou, lutar: () => lutar(E), entregar, falarCao, montar: k => montar(k, dogs[k] ? dogs[k].obj : null) };
-  if (ALT) aplicaRealidade(E, L, { Q, C });   // v2.19: por último, pra sobrescrever objetivo, dicas, gatilhos e as falas dos NPCs
+  if (ALT) aplicaRealidade(E, L, { Q, C, TRILHA });   // v2.19: por último, pra sobrescrever objetivo, dicas, gatilhos e as falas dos NPCs
 }

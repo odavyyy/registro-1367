@@ -20,21 +20,31 @@ export function instalarCena(E) {
   body.cine #touch button,body.cine #touch #stick{opacity:0!important;pointer-events:none}
   .cenaTit{position:absolute;left:0;right:0;top:3.4%;text-align:center;z-index:8;font-family:'VT323',monospace;font-size:clamp(14px,3vmin,24px);letter-spacing:.3em;color:#ffe9a8;opacity:0;transition:opacity .6s;pointer-events:none}
   body.cine .cenaTit.on{opacity:.85}
-  .cenaPula{position:absolute;right:2.2%;bottom:2.6%;z-index:9;display:none;font-family:'VT323',monospace;font-size:clamp(14px,3vmin,24px);letter-spacing:.14em;color:#ffe9a8;background:rgba(13,10,22,.78);border:2px solid #ffe9a8;padding:.15em .7em;cursor:pointer;opacity:.82}
-  body.cine .cenaPula{display:block}.cenaPula:hover{opacity:1;background:#ffe9a8;color:#0d0a16}`;
+  .cenaPula{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;display:none;font-family:'VT323',monospace;font-size:clamp(16px,3.2vmin,26px);letter-spacing:.14em;color:#ffe9a8;background:rgba(13,10,22,.82);border:2px solid #ffe9a8;padding:.25em .9em;cursor:pointer;opacity:.86;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .cenaPula small{font-size:.7em;opacity:.75;margin-left:.5em}
+  body.touch .cenaPula{padding:.45em 1.2em;font-size:clamp(18px,4.2vmin,28px)}
+  body.cine:not(.idleCam) .cenaPula{display:block}.cenaPula:hover,.cenaPula:active{opacity:1;background:#ffe9a8;color:#0d0a16}`;
   document.head.appendChild(css);
   const wrap = document.getElementById('wrap');
   const cima = document.createElement('div'); cima.className = 'cenaFx cima';
   const baixo = document.createElement('div'); baixo.className = 'cenaFx baixo';
   const tit = document.createElement('div'); tit.className = 'cenaTit';
-  const pula = document.createElement('button'); pula.type = 'button'; pula.className = 'cenaPula'; pula.textContent = 'PULAR ▶';
-  wrap.append(cima, baixo, tit, pula);
+  // v2.21: o PULAR mora no <body> e fica acima da camada de toque do celular (#touch, z-index 20), que antes cobria o botão.
+  // No PC o mouse fica preso no jogo (pointer lock) e não clica em nada: lá vale a tecla X (ou Backspace/Enter); o clique continua passando as falas.
+  const pula = document.createElement('button'); pula.type = 'button'; pula.className = 'cenaPula'; pula.setAttribute('data-no-tr', '');
+  const rotulo = () => { const en = window.I18N && I18N.lang === 'en'; pula.innerHTML = (en ? 'SKIP ▶' : 'PULAR ▶') + (E.isTouch ? '' : '<small>[X]</small>'); };
+  rotulo();
+  wrap.append(cima, baixo, tit); document.body.appendChild(pula);
   let pulou = false;   // o jogador pediu pra pular: esperas e câmeras terminam na hora e as falas fecham sozinhas
   const skipFns = new Set();   // esperas pendentes que o "pular" libera
   const pular = () => { if (!S.cine || pulou) return; pulou = true; skipFns.forEach(f => f()); skipFns.clear(); E.dlgFechar && E.dlgFechar(); if (cam.res) { const r = cam.res; cam.res = null; r(); } };
-  pula.addEventListener('click', e => { e.stopPropagation(); pular(); });
+  pula.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); pular(); });
+  pula.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); pular(); }, { passive: false });
   pula.addEventListener('touchstart', e => { e.stopPropagation(); }, { passive: true });
-  addEventListener('keydown', e => { if (S.cine && (e.code === 'KeyX' || e.code === 'Backspace')) { e.preventDefault(); pular(); } });
+  pula.addEventListener('pointerdown', e => { e.stopPropagation(); });
+  // capture: ninguém (diálogo, inventário, câmera parada) engole a tecla antes
+  addEventListener('keydown', e => { if (S.cine && !document.body.classList.contains('idleCam') && (e.code === 'KeyX' || e.code === 'Backspace' || e.code === 'Enter')) { e.preventDefault(); e.stopImmediatePropagation(); pular(); } }, true);
+
 
   const cam = { pos: new THREE.Vector3(), alvo: new THREE.Vector3(), de: null, para: null, t: 0, dur: 0, res: null, segue: null, treme: 0 };
   const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
@@ -64,7 +74,7 @@ export function instalarCena(E) {
     if (ativa) await ativa;   // uma cena por vez
     let fim;
     ativa = new Promise(r => { fim = r; });
-    pulou = false; skipFns.clear();
+    pulou = false; skipFns.clear(); rotulo();
     S.cine = true; document.body.classList.add('cine');
     E.soltarTeclas && E.soltarTeclas();
     cam.pos.copy(E.camera.position); E.camera.getWorldDirection(cam.alvo); cam.alvo.multiplyScalar(4).add(cam.pos);
@@ -78,6 +88,8 @@ export function instalarCena(E) {
     pulou = false; skipFns.clear(); ativa = null; fim();
   };
   E.emCena = () => !!S.cine;
+  // pulando: as animações das fases (L._anims) correm 40x mais rápido até a cena acabar (voos, quedas, barcos...)
+  E.cenaPulando = () => !!(S.cine && pulou);
 
   const tmp = new THREE.Vector3();
   // chamado pelo main.js a cada quadro, depois da fase: é ele quem manda na câmera durante a cena

@@ -24,8 +24,8 @@ export function instalarRetratos(E) {
   const FALANTES = [
     [/^MAGO$/, 'mago', '#c8a0ff'], [/^MACACO/, 'macaco', '#e8b070'], [/^PÁSSARO DAS ESFERAS|^PÁSSARO$/, 'passaroEsferas', '#9fd8ff'],
     [/^SERJÃO/, 'serjao', '#ffb070'], [/^EL ROSENGO|^ROSENGO/, 'rosengo', '#ff8fb1'], [/^EL LARENJO|^LARENJO/, 'larenjo', '#ffa94a'],
-    [/^HOMEM-CEROLITOS|^CEROLINO/, 'cerolitosMan', '#ff6a5e'],
-    [/^ACEROLIT|^MAGNIFIC CEROLITOS|^DONA |^SEU |^VÓ |^TIO /, 'acerolito', '#ffd23a'], [/^HOMEM-DISTINTO/, 'homemDistinto', '#ffe9a8'],
+    [/^HOMEM-CEROLITOS|^MAGNIFIC CEROLITOS|^CEROLITOS-MAN/, 'cerolitosMan', '#ffd23a'],
+    [/^ACEROLIT|^DONA |^SEU |^VÓ |^TIO /, 'acerolito', '#ffd23a'], [/^HOMEM-DISTINTO/, 'homemDistinto', '#ffe9a8'],
     [/^RATABRUMGA/, 'ratabrumga', '#c8c8c8'], [/^DOURADEX/, 'douradex', '#ffd23a'], [/^PASSAREX/, 'passarex', '#ff6f5e'],
     [/^ORELHA/, 'orelha', '#e8b070'], [/^TED$/, 'ted', '#e8b070'], [/^BICHO QUE SABE/, 'bicho', '#9fe3aa'],
     [/^UPER/, 'uperFleguis', '#9fd8ff'], [/^TONHO/, 'fig:drawTonho', '#9fd8ff'], [/^COLOMBO/, 'fig:drawColombo', '#9fe3aa'],

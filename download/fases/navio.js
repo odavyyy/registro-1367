@@ -1,5 +1,7 @@
 // FASE 5 · Registro 1491. A fita pula para um convés no meio do oceano: Douradex aponta, Colombo duvida,
 // Tonho entrega o leme e o Passarex, lá no alto do mastro, assobia na direção da terra. Um ano antes de Colombo.
+import { cenaNavio } from './cenas-novas.js';
+
 export function build(E, L) {
   const { THREE } = E, S = E.state, rnd = E.rnd;
   E.seed(1491);
@@ -11,7 +13,7 @@ export function build(E, L) {
   E.osd('▶ PLAY', 'REGISTRO 1491 · OCEANO ATLÂNTICO');
   L.clock = () => '17:20';
   const { lam, basic, box } = E;
-  const C = { H: 0, T: 1.05, D: 430, helm: false, talked: {}, choiceDone: false, land: false, arrived: false, whistleT: 4, nagT: 0, night: 0, back: 0 };
+  const C = L._C = { festa: { on: false }, H: 0, T: 1.05, D: 430, helm: false, talked: {}, choiceDone: false, land: false, arrived: false, whistleT: 4, nagT: 0, night: 0, back: 0 };
 
   /* convés: o navio fica parado no mundo; quem gira é o mar, o sol e a terra */
   const deckW = 2.5;
@@ -251,7 +253,7 @@ export function build(E, L) {
     if (!C.arrived && C.back <= 0 && (onCourse || C.D < 140)) C.D = Math.max(40, C.D - dt * 9.5);
     // a terra lá longe, girando com o rumo
     land.visible = C.D < 300;
-    for (const b of C.bando) b.position.y = -1 + Math.abs(Math.sin(t * b.userData.v + b.userData.ph)) * 1.8;   // pulando, esperando o navio
+    for (const b of C.bando) b.position.y = -1 + Math.abs(Math.sin(t * b.userData.v * (C.festa.on ? 1.6 : 1) + b.userData.ph)) * (C.festa.on ? 4.2 : 1.8);   // pulando, esperando o navio (e muito mais alto na cutscene da chegada)
     land.position.set(Math.sin(rel) * (C.D + 70), 0, -Math.cos(rel) * (C.D + 70)); land.rotation.y = -rel;
     // sol e céu
     sky.position.set(E.camera.position.x, 0, E.camera.position.z);
@@ -287,7 +289,7 @@ export function build(E, L) {
     if (!C.land && C.D < 140) { C.land = true; v('t_terra', 'TONHO: Terra à vista! Terra à vista!', tonho); }
     if (!C.arrived && C.D <= 40.5) arrive();
     // anoitece depois de chegar
-    if (C.arrived) { C.night = Math.min(1, C.night + dt * .12); paintSky(C.night); hemi.intensity = 2 - C.night * 1.4; sunL.intensity = 1.4 * (1 - C.night); }
+    if (C.arrived && !S.cine) { C.night = Math.min(1, C.night + dt * .12); paintSky(C.night); hemi.intensity = 2 - C.night * 1.4; sunL.intensity = 1.4 * (1 - C.night); }
     // rangidos
     creakT -= dt; if (creakT <= 0) { creakT = 4 + rnd() * 5; E.tone(140 + rnd() * 60, .6, .02, 'sawtooth', null, 0, 0, 100); }
     if (L.glitchT > 0) L.glitchT -= dt;
@@ -299,14 +301,18 @@ export function build(E, L) {
     C.arrived = true; C.helm = false; L.speed = 1.9;
     C.flag.visible = C.pole.visible = true;
     E.glitchText('12 OUT 1491', .7);
-    E.later(1.2, () => v('d_eu_falei', 'DOURADEX: Eu falei. Era por ali.', douradex));
-    E.later(4.5, () => v('c_ninguem', 'COLOMBO: Ninguém vai acreditar nisso.', colombo));
-    E.later(7.5, () => E.note(`<small>ARQUIVO PASSAREX · REGISTRO 1491</small><h2>Um ano antes de Colombo</h2>
+    // v2.21: a chegada vira cutscene (uma vez por save, dá pra pular): o bando pulando na praia e o Douradex falando
+    const jaViu = !!(S.clubex || (S.flags.cenas && S.flags.cenas.navioIlha));
+    if (jaViu) E.later(1.2, () => v('d_eu_falei', 'DOURADEX: Eu falei. Era por ali.', douradex));
+    E.later(jaViu ? 3.3 : .9, () => cenaNavio(E, L, { land, bando: C.bando, festa: C.festa, douradex, voz: (id, tx) => v(id, tx, douradex) }).then(() => {
+    E.later(.6, () => v('c_ninguem', 'COLOMBO: Ninguém vai acreditar nisso.', colombo));
+    E.later(3.6, () => { C.nota = true; E.note(`<small>ARQUIVO PASSAREX · REGISTRO 1491</small><h2>Um ano antes de Colombo</h2>
       <p>Terra firme do outro lado do oceano. O Douradex fincou uma bandeira dourada na areia. O pássaro do mastro assobiou uma vez e não disse mais nada.</p>
       <p>Um ano depois, em 1492, Colombo voltou. E a fama ficou toda com ele.</p>
-      <p class="hand">nenhum livro de história confirma o fiu fiu</p>`));
+      <p class="hand">nenhum livro de história confirma o fiu fiu</p>`); });
+    }));
     E.later(9, () => { px.removeFromParent(); const sil = E.add(E.sticker(1.1, { sil: true, eyes: true, s: .1 })); sil.position.set(0, 11.9, -1.5); E.whistle(.09, { pan: E.pan(sil.position) }); });
-    E.trigger(() => !S.noteOpen && C.night > .55, () => { L.glitchT = 1; E.glitchText('SINAL PERDIDO', .8); E.later(.6, () => E.goTo('salabranca')); });
+    E.trigger(() => C.nota && !S.noteOpen && !S.cine && C.night > .55, () => { L.glitchT = 1; E.glitchText('SINAL PERDIDO', .8); E.later(.6, () => E.goTo('salabranca')); });
   }
   L.exit = () => { L.speed = 1.9; L.roll = 0; };
   L.hint = () => {

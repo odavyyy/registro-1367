@@ -29,7 +29,9 @@ import { instalarUI, img as pxImg } from './ui.js';
 import { instalarCursor } from './cursor.js';
 import { instalarCena } from './cena.js';
 import { instalarDiario } from './diario.js';
+import { TRILHAS, LOOP as TRILHA_LOOP, renderTrilha } from './trilhas.js';
 import { instalarIdleCam } from './idlecam.js';
+import { instalarTema } from './tema.js';
 
 const FASES = { casa, colinas, amarelas, sonho, brinquedo, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
 const $ = id => document.getElementById(id);
@@ -225,7 +227,7 @@ E.figura = (fn, height, o = {}) => {
 
 /* elenco do Clubex (SVG do Davy) virando imagem: figurinhas no 3D, quadros na parede e o minijogo */
 const CLUB_BOX = {
-  acerolito: [-59, -215, 115, 225], cerolitosMan: [-64, -172, 128, 182], bicho: [-133, -408, 224, 422], douradex: [-175, -438, 350, 452], homemDistinto: [-105, -470, 209, 484],
+  acerolito: [-59, -215, 115, 225], cerolitosMan: [-74, -180, 148, 190], bicho: [-133, -408, 224, 422], douradex: [-175, -438, 350, 452], homemDistinto: [-105, -470, 209, 484],
   macaco: [-62, -258, 159, 269], mago: [-80, -478, 270, 493], orelha: [-131, -186, 262, 203], passarex: [-183, -300, 365, 313],
   passaroEsferas: [-161, -210, 323, 223], ratabrumga: [-111, -100, 215, 113], rosengo: [-70, -401, 166, 414], larenjo: [-156, -475, 312, 488], serjao: [-100, -406, 300, 420], ted: [-89, -344, 178, 344],
   uperFleguis: [-132, -400, 264, 413],
@@ -354,11 +356,16 @@ E.tone = (freq, dur, vol, type = 'sine', d, delay = 0, detune = 0, freqEnd) => {
 };
 // "fiu fiu" (com posição esquerda/direita opcional)
 /* sons gravados pelo Davy (audio/sfx): fiu fiu, susto, música e trilha */
-const SFX = {};
+const SFX = {}, TRILHA_PEND = {}, SFX_LOOP = {};
 async function loadSfx(names) {
   await Promise.all(names.map(async n => {
     if (SFX[n]) return;
-    try { const ab = await (await fetch(`audio/sfx/${n}.mp3`)).arrayBuffer(); SFX[n] = await AC.decodeAudioData(ab); } catch (e) {}
+    try { const r = await fetch(`audio/sfx/${n}.mp3`); if (!r.ok) throw 0; SFX[n] = await AC.decodeAudioData(await r.arrayBuffer()); } catch (e) {}
+    // v2.21: as trilhas compostas em código (trilhas.js): loop exato (pula o silêncio que o codificador do MP3 põe no começo)
+    if (TRILHAS.includes(n)) {
+      if (!SFX[n]) { try { const b = await (TRILHA_PEND[n] || (TRILHA_PEND[n] = renderTrilha(n))); if (b) SFX[n] = b; } catch (e) {} }   // reserva: renderiza na hora
+      const b = SFX[n]; if (b) { const d = b.getChannelData(0), lim = Math.min(d.length, b.sampleRate * .25); let i = 0; while (i < lim && Math.abs(d[i]) < 1e-3) i++; const ini = i / b.sampleRate, fim = Math.min(b.duration, ini + TRILHA_LOOP[n]); SFX_LOOP[n] = [ini, fim]; }
+    }
   }));
 }
 function playBuf(buf, vol, o = {}) {
@@ -379,7 +386,8 @@ function setMusic(name, vol = .2) {
   MUS.name = name; MUS.src = null; MUS.base = vol;
   if (!name || !SFX[name]) return;
   const g = AC.createGain(); g.gain.value = 0; g.connect(master);
-  const s = AC.createBufferSource(); s.buffer = SFX[name]; s.loop = true; s.connect(g); s.start();
+  const s = AC.createBufferSource(); s.buffer = SFX[name]; s.loop = true; s.connect(g);
+  const lp = SFX_LOOP[name]; if (lp) { s.loopStart = lp[0]; s.loopEnd = lp[1]; s.start(AC.currentTime, lp[0]); } else s.start();
   g.gain.setTargetAtTime(vol * OPT.music, AC.currentTime, .6);
   MUS.src = s; MUS.g = g;
 }
@@ -390,13 +398,19 @@ function duckMusic() {   // abaixa a música enquanto uma voz fala
 }
 E.setMusic = setMusic; E.MUS = MUS; E.loadSfx = loadSfx;
 // a trilha toca em loop o jogo inteiro; a floresta e os lugares do sonho têm a música dark fantasy deles
-const MUSICA_FASE = { clubex: ['musica', .1], floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
+// v2.21: Matagalé (e Acerolândia), a árvore e o centro de Naviraí ganharam trilha própria (trilhas.js). A cidade destruída continua com a trilha clássica.
+// L.musica() (opcional) troca a faixa na hora, dentro da fase (a árvore usa pra música de perseguição); a troca é sempre um crossfade.
+const MUSICA_FASE = { clubex: ['musica', .1], floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3],
+  matagale: ['matagale', .3], arvore: ['arvore', .34], centro: () => { const Q = state.flags.centro || {}; return Q.st === 3 && !Q.alt ? ['trilha', .22] : ['navirai', .24]; } };
+const musicaDaFase = () => { if (L && L.musica) { const m = L.musica(); if (m) return m; } const m = L && MUSICA_FASE[L.id]; return (typeof m === 'function' ? m() : m) || ['trilha', .22]; };
 function levelMusic() {
   if (RADIO_ON) return;
-  const [nome, vol] = (L && MUSICA_FASE[L.id]) || ['trilha', .22];
+  const [nome, vol] = musicaDaFase();
   if (!AC) return;
-  loadSfx([nome]).then(() => { const [agora] = (L && MUSICA_FASE[L.id]) || ['trilha']; if (agora === nome && !state.ended && !RADIO_ON) setMusic(nome, vol); });
+  if (MUS.name === nome && MUS.src) { MUS.base = vol; return; }
+  loadSfx([nome]).then(() => { const [agora] = musicaDaFase(); if (agora === nome && !state.ended && !RADIO_ON && !(E.MUS.name === 'chefao')) setMusic(nome, vol); });
 }
+E.levelMusic = levelMusic;
 
 // legenda de som (só no inglês): quem não entende português acompanha o que está acontecendo. No máximo uma a cada 6 s,
 // e nunca por cima de uma fala.
@@ -1098,7 +1112,8 @@ if (IS_TOUCH) {
 }
 function updateTouchUI() {
   if (!IS_TOUCH) return;
-  const playing = state.started && !state.paused && !state.ended && !state.noteOpen && !state.dead;
+  // v2.21: com a mochila/diário aberto a camada de toque sai da frente (antes ela engolia os toques no painel)
+  const playing = state.started && !state.paused && !state.ended && !state.noteOpen && !state.dead && !(E.invAberto && E.invAberto());
   $('touch').classList.toggle('hidden', false);
   $('touch').classList.toggle('off', !playing);
   $('touch').classList.toggle('choosing', !!state.choosing);
@@ -1246,7 +1261,7 @@ function load(id) {
 E.goTo = id => {
   if (REPLAY && L && !state.clubex) {
     const Q = state.flags.centro || {};
-    const segue = CAP0 && ((CAP0.id === 'floresta' && id === 'centro' && (Q.st || 0) < 2) || (CAP0.id === 'floresta' && id === 'floresta') || (['matagale', 'arvore'].includes(CAP0.id) && ['matagale', 'arvore'].includes(id)) || (id === L.id && !(CAP0.id === 'luta' && Q.st >= 3)) || (CAP0.id === 'apoc' && ['floresta', 'centro', 'ilha'].includes(id)) || (CAP0.id === 'ilha' && id === 'portoes'));
+    const segue = CAP0 && ((CAP0.id === 'floresta' && id === 'centro' && (Q.st || 0) < 2) || (CAP0.id === 'floresta' && id === 'floresta') || (['matagale', 'arvore'].includes(CAP0.id) && ['matagale', 'arvore'].includes(id)) || (id === L.id && !(CAP0.id === 'luta' && Q.st >= 3)) || (CAP0.id === 'apoc' && ['floresta', 'centro', 'ilha'].includes(id)) || (CAP0.id === 'ilha' && id === 'portoes') || (CAP0.id === 'volta' && ['centro', 'floresta', 'matagale', 'portoes'].includes(id)));
     if (!segue && (id !== L.id || CAP0)) { fimRepeticao(); return; }
   }
   if (state.trans) return;
@@ -1348,6 +1363,7 @@ instalarExtras(E);
 instalarCena(E);
 instalarDiario(E);
 instalarIdleCam(E, { state, player, camera, OPT, post: postU });
+instalarTema();
 instalarNet(E, { state, player, OPT });
 instalarExplorar(E);
 instalarCursor(E, { state, cv, lock, toque: IS_TOUCH });

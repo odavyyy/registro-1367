@@ -15,6 +15,7 @@ export function instalarDiario(E) {
   const Q = () => S.flags.centro || {};
   const conq = id => !!(META.conq && META.conq[id]);
   const alt = () => !!Q().alt;
+  const donoTerco = () => ['A Dona Cida', 'O Seu Bené, o pipoqueiro,', 'A Lurdinha, do ponto de ônibus,'][(META.terco || {}).quem] || 'Alguém da praça';
 
   /* ------------------------------------------------------------------ as páginas ------------------------------------------------------------------ */
   // forma de personagem: 'gente' | 'ave' | 'bicho' | 'cao' | 'rata' | 'bolha';  traços: palavras soltas que o rabisco entende
@@ -30,7 +31,7 @@ export function instalarDiario(E) {
     { id: 'douradex', tipo: 'pessoa', nome: 'Douradex', rabisco: ['gente', '#ffd23a', 'bone coroa'], textos: [
       [() => true, 'O Rei do Ouro. Boné dourado, nome maior que o dos outros.'],
       [() => conq('navegador'), 'Foi o primeiro a confiar no pássaro, em 1491, sem resposta nenhuma. "É por ali, confia!"'],
-      [() => S.flags.cenas && S.flags.cenas.ilha, 'Me levou de barco até a ilha dos Passarex. Disse "é por ali, eu falei!" e tinha razão.'] ] },
+      [() => S.flags.cenas && S.flags.cenas.navioIlha, 'Quando o navio chegou, o bando inteiro pulava na areia. Ele só disse: "Eu falei. Era por ali!" E tinha razão.'] ] },
     { id: 'colombo', tipo: 'pessoa', nome: 'Cristóvão Colombo', rabisco: ['gente', '#9fe3aa', 'chapeu barba luneta'], textos: [
       [() => true, 'Navegador de chapéu, em 1491. Anda com o Tonho e uma rede enorme.'],
       [() => conq('colombo'), 'Queria apagar os Passarex da história antes que alguém lembrasse deles. Eu impedi. A ilha continua fora do mapa.'],
@@ -78,17 +79,16 @@ export function instalarDiario(E) {
     { id: 'ted', tipo: 'pessoa', nome: 'TED', rabisco: ['cao', '#e8b070', 'aura'], textos: [
       [() => true, 'O cachorro do Kaiky. Ser lendário. Os medidores de aura quebram perto dele.'] ] },
     { id: 'padre', tipo: 'pessoa', nome: 'O Padre', rabisco: ['gente', '#e8e0c8', 'batina cruz'], textos: [
-      [() => true, 'Cuida da catedral de Naviraí.'],
-      [() => (META.terco || {}).st >= 1, 'Perdeu o terço dele. Pediu baixinho que eu procure, sem contar pra ninguém.'],
-      [() => (META.terco || {}).st >= 3, 'Ganhou o terço de volta e me deu um tênis especial. Disse que não foi milagre. Foi pé.'] ] },
+      [() => true, 'Cuida da catedral de Naviraí. Pergunta com carinho e abençoa quem pede.'],
+      [() => Q().st >= 1, 'Os bancos lotaram desde que o Passarex saiu no jornal. Todo mundo veio pedir proteção.'] ] },
     { id: 'bicho', tipo: 'pessoa', nome: 'O Bicho que Sabe', rabisco: ['bicho', '#9fe3aa', 'olhao'], textos: [
       [() => true, 'O oráculo do Clubex. "Ele sabe demasiado."'] ] },
     { id: 'marcao', tipo: 'pessoa', nome: 'Marcão da Calçaria', rabisco: ['gente', '#9fd8ff', 'tenis'], textos: [
       [() => true, 'Ancestral dos descendentes, guardião da calçada e das uper fléguis.'] ] },
-    { id: 'cerolitosman', tipo: 'pessoa', nome: 'Homem-Cerolitos', rabisco: ['gente', '#d8402a', 'mascara teia nerd'], textos: [
-      [() => true, 'Herói mascarado de Acerolândia. Ninguém sabe quem ele é.'],
-      [() => (META.vila || {}).cerolitosMan, 'Tem um quarto cheio de quadrinhos, bonecos e um computador piscando. Jura que não tem identidade secreta. Tem.'],
-      [() => (META.vila || {}).cerolitosMan >= 2, 'Protege a cidade e o Clubex de noite. De dia, "um cara normal que gosta de teia". Tá na cara quem é. Não vou contar.'] ] },
+    { id: 'cerolitosman', tipo: 'pessoa', nome: 'Magnific Cerolitos-Man', rabisco: ['gente', '#f2c81e', 'cartola aranha malha'], textos: [
+      [() => true, 'O Homem-Cerolitos. Malha amarela e roxa, cartola preta com uma aranha vermelha e um Acerolito no peito. Grita "O CLUBEX É PRA TODOS!".'],
+      [() => (META.vila || {}).cerolitosMan, 'Mora em Acerolândia, numa casa amarela e roxa com telhado de cartola. Tem um cabide só de cartolas e um espelho pra treinar pose de herói.'],
+      [() => (META.vila || {}).cerolitosMan >= 2, 'O segredo: quem solta a teia é a Dona Aranha, a aranha vermelha da cartola. Ele é "o motorista". Prometi não contar. Tô contando só pro caderno.'] ] },
     // ---------- lugares ----------
     { id: 'casa', tipo: 'lugar', nome: 'A casa (1997)', rabisco: ['casa', '#e8c88a', 'tv'], textos: [
       [() => true, 'A sala onde achei a fita. A TV me puxou pra dentro.'] ] },
@@ -111,8 +111,7 @@ export function instalarDiario(E) {
       [() => Q().st >= 3, 'Foi aqui que eu enfrentei o Passarex. A cidade ficou destruída depois.'],
       [() => alt(), 'A praça voltou ao normal. E tem uma passagem pro Clubex bem no meio.'] ] },
     { id: 'igreja', tipo: 'lugar', nome: 'A catedral', rabisco: ['igreja', '#e8e0c8', 'cruz sino'], textos: [
-      [() => true, 'Silêncio, bancos cheios. Todo mundo vira a cabeça quando eu entro.'],
-      [() => (META.terco || {}).st >= 1, 'O padre perdeu o terço. Deve ter caído em algum lugar da cidade.'] ] },
+      [() => true, 'Silêncio, bancos cheios. Todo mundo vira a cabeça quando eu entro.'] ] },
     { id: 'floresta', tipo: 'lugar', nome: 'A floresta de cogumelos', rabisco: ['floresta', '#7a5ab8', 'cogumelo'], textos: [
       [() => true, 'Cogumelos enormes. O Mago, o Macaco e o Pássaro das Esferas moram aqui.'] ] },
     { id: 'matagale', tipo: 'lugar', nome: 'Matagalé', rabisco: ['floresta', '#3a7a3a', 'labirinto'], textos: [
@@ -156,22 +155,22 @@ export function instalarDiario(E) {
     { id: 'outra', tipo: 'fato', nome: 'A outra Naviraí', rabisco: ['estrela', '#ffe9a8', 'relogio'], textos: [
       [() => true, 'Viajar no tempo mudou a realidade. A maioria nunca ouviu falar do Passarex. Eu preciso voltar ao centro da praça: tem uma passagem pro Clubex.'] ] },
     { id: 'terco', tipo: 'fato', nome: 'O terço perdido', rabisco: ['estrela', '#c8a0ff', 'terco'], textos: [
-      [() => true, 'O padre perdeu o terço. Quem sabe onde? Algum canto da cidade que eu não olhei direito.'],
+      [() => true, () => `${donoTerco()} perdeu o terço da avó. Pediu segredo. Deve estar num canto da cidade aonde foi uma vez só.`],
       [() => (META.terco || {}).st >= 3, 'Achei e devolvi. De recompensa: um tênis que me deixa um pouquinho mais rápido.'] ] },
   ];
   const BYID = Object.fromEntries(REGISTROS.map(r => [r.id, r]));
 
   /* ------------------------------------------------------------------ como cada página é registrada ------------------------------------------------------------------ */
   const FALANTES = [[/^PASSAREX/, 'passarex'], [/^DOURADEX/, 'douradex'], [/^COLOMBO/, 'colombo'], [/^TONHO/, 'tonho'], [/^HOMEM-DISTINTO/, 'homem'],
-    [/^ACEROLIT|^MAGNIFIC|^PORTEIRO|^ZEZÉ|^DONA |^SEU |^DJ |^MC |^MESTRE /, 'acerolito'], [/^EL ROSENGO|^ROSENGO/, 'rosengo'], [/^EL LARENJO|^LARENJO/, 'larenjo'],
+    [/^ACEROLIT|^PORTEIRO|^ZEZÉ|^DONA |^SEU |^DJ |^MC |^MESTRE /, 'acerolito'], [/^EL ROSENGO|^ROSENGO/, 'rosengo'], [/^EL LARENJO|^LARENJO/, 'larenjo'],
     [/^SERJÃO/, 'serjao'], [/^MAGO$/, 'mago'], [/^MACACO/, 'macaco'], [/^PÁSSARO DAS ESFERAS|^PÁSSARO$/, 'esferas'], [/^PÁSSARO COCÔ/, 'coco'],
-    [/^RATABRUMGA/, 'rata'], [/^ORELHA/, 'orelha'], [/^TED$/, 'ted'], [/^PADRE/, 'padre'], [/^BICHO QUE SABE/, 'bicho'], [/^UPER|^MARCÃO/, 'marcao'], [/^HOMEM-CEROLITOS|^CEROLITOS MAN|^CEROLINO/, 'cerolitosman']];
+    [/^RATABRUMGA/, 'rata'], [/^ORELHA/, 'orelha'], [/^TED$/, 'ted'], [/^PADRE/, 'padre'], [/^BICHO QUE SABE/, 'bicho'], [/^UPER|^MARCÃO/, 'marcao'], [/^HOMEM-CEROLITOS|^MAGNIFIC CEROLITOS|^CEROLITOS-MAN/, 'cerolitosman']];
   const FASES = { casa: 'casa', colinas: 'colinas', amarelas: 'amarelas', sonho: 'sonho', vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', brinquedo: 'brinquedo', navio: 'navio', salabranca: 'salabranca',
     avenida: 'avenida', centro: 'centro', floresta: 'floresta', matagale: 'matagale', arvore: 'arvore', ilha: 'ilha', portoes: 'portoes', clubex: 'clubex' };
   const FATOS = [
     ['esconderijos', () => Q().st >= 1], ['sequestro', () => Q().sjLevado], ['bone', () => Q().mata >= 2], ['resgate', () => Q().mata >= 5], ['luta', () => Q().st >= 3 && !alt() || conq('nocaute')],
     ['cafe', () => conq('soro')], ['caravela', () => conq('navegador')], ['volta', () => conq('colombo')], ['outra', () => alt()],
-    ['terco', () => (META.terco || {}).st >= 1], ['padre', () => (META.terco || {}).st >= 1],
+    ['terco', () => (META.terco || {}).st >= 1],
     ['orelha', () => conq('orelha')], ['bicho', () => conq('segredos')],
   ];
 
@@ -194,7 +193,7 @@ export function instalarDiario(E) {
       return true;
     },
     total: () => REGISTROS.length, vistos: nVistos,
-    texto(r) { return r.textos.filter(([c]) => { try { return c(); } catch (e) { return false; } }).map(([, t]) => t); },
+    texto(r) { return r.textos.filter(([c]) => { try { return c(); } catch (e) { return false; } }).map(([, t]) => typeof t === 'function' ? t() : t); },
   };
   // quem já tinha jogo antes do diário e já passou da casa: ele aparece sozinho (e as páginas dos lugares por onde já passou)
   E.diario.entrouFase = id => {
@@ -249,6 +248,8 @@ export function instalarDiario(E) {
         if (T.has('asas')) { linha([[44, 70], [20, 62], [30, 78]]); linha([[78, 70], [102, 62], [92, 78]]); }
         if (T.has('festa')) forma2([[50, 22], [70, 22], [60, -4]]);
         if (T.has('mascara')) { forma2(oval(60, 40, 21, 23)); olho(52, 38, 4.6, true); olho(68, 40, 4.6, true); linha([[50, 30], [60, 24], [70, 30]]); g.fillStyle = '#2a2230'; for (const [x, y] of [[40, 80], [60, 90], [78, 82]]) { g.fillRect(x * k, y * k, 4 * k, 4 * k); } }
+        if (T.has('aranha')) { g.fillStyle = '#d0202c'; g.beginPath(); g.arc(j(60 * k, 1), j(12 * k, 1), 3.4 * k, 0, 7); g.fill(); linha([[52, 8], [68, 16]]); linha([[52, 16], [68, 8]]); }
+        if (T.has('malha')) { linha([[44, 70], [56, 92]]); linha([[78, 70], [66, 92]]); g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(60 * k, 82 * k, 5 * k, 0, 7); g.fill(); }
         if (T.has('teia')) { linha([[60, 66], [60, 100]]); linha([[44, 78], [76, 78]]); linha([[48, 70], [72, 94]]); }
         if (T.has('nerd')) { linha([[44, 40], [76, 40]]); }
         if (T.has('tenis')) { forma2([[40, 114], [56, 114], [58, 122], [38, 122]]); forma2([[64, 114], [82, 114], [84, 122], [62, 122]]); }
@@ -314,37 +315,89 @@ export function instalarDiario(E) {
   #invP .dPag small{display:block;opacity:.7;font-size:.8em}
   #invP .dFolha{max-width:760px;margin:0 auto;background:#e8dcc0;color:#3a2a1a;padding:14px 18px 18px;text-align:left;box-shadow:5px 6px 0 rgba(0,0,0,.6);transform:rotate(-.4deg);
     background-image:repeating-linear-gradient(transparent 0 25px,rgba(80,110,160,.25) 25px 26px);display:grid;grid-template-columns:min(36%,190px) 1fr;gap:6px 16px;font-size:1.35em;line-height:26px}
-  #invP .dFolha canvas{width:100%;aspect-ratio:1;display:block;grid-row:span 2}
+  #invP .dFolha .dDes{grid-row:span 2;position:relative}
+  #invP .dFolha canvas.rab{width:100%;aspect-ratio:1;display:block}
+  #invP .dFolha .dFig{display:none;width:70%;margin:-8% 0 0 22%;background:#fffaf0;padding:6px 6px 14px;box-shadow:2px 3px 0 rgba(0,0,0,.35);transform:rotate(3deg);position:relative}
+  #invP .dFolha .dFig.on{display:block}
+  #invP .dFolha .dFig::before{content:'';position:absolute;left:35%;top:-8px;width:30%;height:14px;background:rgba(255,230,140,.75);transform:rotate(-4deg)}
+  #invP .dFolha .dFig canvas{width:100%;height:auto;display:block}
+  #invP .dNav{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  #invP .dNav span{opacity:.7}
   #invP .dFolha h3{margin:0;font-size:1.3em;line-height:1.1;letter-spacing:.06em;color:#6a2a1a}
   #invP .dFolha p{margin:0 0 .35em;text-shadow:none}
   #invP .dFolha .t{color:#3a2a1a}#invP .dFolha .nv{color:#2a4a7a}
-  #invP .dFolha button{grid-column:1/-1;justify-self:start;font:inherit;background:#3a2a1a;color:#e8dcc0;border:0;padding:0 .8em;cursor:pointer;line-height:1.5}
-  @media (max-width:560px){#invP .dFolha{grid-template-columns:1fr;font-size:1.15em}#invP .dFolha canvas{max-width:150px;grid-row:auto}}`;
+  #invP .dFolha button{font:inherit;background:#3a2a1a;color:#e8dcc0;border:0;padding:.1em .8em;cursor:pointer;line-height:1.5;min-height:34px}
+  #invP .dFolha button:hover{background:#6a2a1a}
+  @media (max-width:560px),(max-height:520px){#invP .dFolha{grid-template-columns:min(34%,150px) 1fr;font-size:1.1em;line-height:22px}#invP .dFolha .dDes{grid-row:auto}}`;
   document.head.appendChild(css);
 
+  // o desenho de verdade do personagem (o mesmo do jogo), colado na página como uma figurinha
+  const ARTE = { passarex: 'passarex', douradex: 'douradex', homem: 'homemDistinto', acerolito: 'acerolito', rosengo: 'rosengo', larenjo: 'larenjo', serjao: 'serjao', mago: 'mago', macaco: 'macaco',
+    esferas: 'passaroEsferas', rata: 'ratabrumga', orelha: 'orelha', ted: 'ted', bicho: 'bicho', marcao: 'uperFleguis', cerolitosman: 'cerolitosMan', colombo: 'fig:drawColombo', tonho: 'fig:drawTonho', coco: 'r:PÁSSARO COCÔ', padre: 'r:PADRE' };
+  function arte(r, W, H, refaz) {
+    const k = ARTE[r.id]; if (!k) return null;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    const cola = (src, sw, sh, pix) => { const e = Math.min((W - 8) / sw, (H - 8) / sh); const w = sw * e, h = sh * e; g.imageSmoothingEnabled = !pix; g.drawImage(src, (W - w) / 2, H - 4 - h, w, h); };
+    try {
+      if (k.startsWith('fig:')) { const fn = window[k.slice(4)]; if (!fn) return null; const t = document.createElement('canvas'); t.width = 235; t.height = 400; const tg = t.getContext('2d'); tg.translate(82, 394); tg.scale(.5, .5); fn(tg, 0, {}); cola(t, 235, 400); return c; }
+      if (k.startsWith('r:')) { const rt = E.retrato && E.retrato.pega(k.slice(2)); if (!rt || !rt.canvas || rt.icone) return null; cola(rt.canvas, rt.canvas.width, rt.canvas.height, true); return c; }
+      if (!E.clubImg) return null;
+      const ci = E.clubImg(k), img = ci && ci.img;
+      if (!img || !(img.naturalWidth || img.width) || img.complete === false) { ci && ci.ready && refaz && ci.ready.then(() => { if (aberta === r.id) refaz(); }); return null; }
+      cola(img, ci.W || img.width, ci.H || img.height); return c;
+    } catch (e) { return null; }
+  }
+
   // desenha o diário dentro de "box" (a grade do inventário). abre = mostra a folha de um registro
-  let tipoAtual = 'pessoa', aberta = null;
+  // (v2.21: a grade do inventário NÃO troca mais de classe; antes ela virava "dBox" e a mochila parava de abrir)
+  let tipoAtual = 'pessoa', aberta = null, foco = 0, refazUlt = null;
   const TIPOS = [['pessoa', 'PERSONAGENS'], ['lugar', 'LUGARES'], ['fato', 'ACONTECIMENTOS']];
+  const vistosDo = tipo => REGISTROS.filter(r => r.tipo === tipo && D.vistos[r.id]);
+  // vai pra página vizinha (só as já encontradas, do mesmo tipo)
+  const vizinha = d => { const l = vistosDo(BYID[aberta].tipo); if (l.length < 2) return false; const i = l.findIndex(r => r.id === aberta); aberta = l[(i + d + l.length) % l.length].id; return true; };
   E.diario.render = (box, tituloEl, refaz) => {
+    refazUlt = refaz;
     const n = nVistos(), tot = REGISTROS.length;
     if (tituloEl) tituloEl.textContent = aberta ? 'uma página do seu caderno' : `${n}/${tot} páginas · os desenhos são seus (e ficaram assim mesmo)`;
-    box.className = 'dBox'; box.style.display = 'block';
+    box.classList.add('dBox'); box.style.display = 'block';
+    if (aberta && !D.vistos[aberta]) aberta = null;
     if (aberta) {
-      const r = BYID[aberta], tx = E.diario.texto(r);
-      box.innerHTML = `<div class="dFolha"><canvas width="240" height="240"></canvas><div><h3>${r.nome}</h3>${tx.map((t, i) => `<p class="${i ? 'nv' : 't'}">${i ? '+ ' : ''}${t}</p>`).join('')}</div><button type="button">◀ VOLTAR</button></div>`;
-      const cv = box.querySelector('canvas'); cv.getContext('2d').drawImage(rabisca(r, 240), 0, 0);
+      const r = BYID[aberta], tx = E.diario.texto(r), l = vistosDo(r.tipo), i = l.findIndex(x => x.id === r.id);
+      box.innerHTML = `<div class="dFolha"><div class="dDes"><canvas class="rab" width="240" height="240"></canvas><div class="dFig"></div></div><div class="dTx"><h3>${r.nome}</h3>${tx.map((t, i) => `<p class="${i ? 'nv' : 't'}">${i ? '+ ' : ''}${t}</p>`).join('')}</div>
+        <div class="dNav"><button type="button" data-n="-1">◀ ANTERIOR</button><span>${i + 1}/${l.length}</span><button type="button" data-n="1">PRÓXIMA ▶</button><button type="button" data-n="0">✕ VOLTAR</button></div></div>`;
+      box.querySelector('canvas.rab').getContext('2d').drawImage(rabisca(r, 240), 0, 0);
+      const fig = arte(r, 160, 200, refaz); if (fig) { box.querySelector('.dFig').appendChild(fig); box.querySelector('.dFig').classList.add('on'); }
       D.lidos[r.id] = tx.length; salva();
-      box.querySelector('button').onclick = () => { aberta = null; refaz(); };
+      box.querySelectorAll('.dNav button').forEach(b => b.onclick = e => { e.stopPropagation(); const d = +b.dataset.n; if (d) { if (vizinha(d)) E.sfx && E.sfx.click && E.sfx.click(); } else aberta = null; refaz(); });
       return;
     }
     const lista = REGISTROS.filter(r => r.tipo === tipoAtual);
-    box.innerHTML = `<div class="dTipos">${TIPOS.map(([k, t]) => `<button type="button" data-k="${k}" class="${k === tipoAtual ? 'on' : ''}">${t} ${REGISTROS.filter(r => r.tipo === k && D.vistos[r.id]).length}/${REGISTROS.filter(r => r.tipo === k).length}</button>`).join('')}</div>
-      <div class="dGrade">${lista.map(r => { const v = !!D.vistos[r.id], novo = v && (D.lidos[r.id] || 0) < E.diario.texto(r).length;
-        return `<div class="dPag ${v ? '' : 'lock'} ${novo ? 'novo' : ''}" data-id="${r.id}"><canvas width="120" height="120"></canvas>${v ? r.nome : '???'}<small>${v ? E.diario.texto(r).length + ' anotaç' + (E.diario.texto(r).length > 1 ? 'ões' : 'ão') : 'ainda não encontrado'}</small></div>`; }).join('')}</div>`;
+    foco = Math.max(0, Math.min(foco, lista.length - 1));
+    box.innerHTML = `<div class="dTipos">${TIPOS.map(([k, t]) => `<button type="button" data-k="${k}" class="${k === tipoAtual ? 'on' : ''}">${t} ${vistosDo(k).length}/${REGISTROS.filter(r => r.tipo === k).length}</button>`).join('')}</div>
+      <div class="dGrade">${lista.map((r, i) => { const v = !!D.vistos[r.id], novo = v && (D.lidos[r.id] || 0) < E.diario.texto(r).length;
+        return `<div class="dPag ${v ? '' : 'lock'} ${novo ? 'novo' : ''} ${i === foco ? 'foco' : ''}" data-id="${r.id}" ${v ? 'role="button" tabindex="0"' : ''}><canvas width="120" height="120"></canvas>${v ? r.nome : '???'}<small>${v ? E.diario.texto(r).length + ' anotaç' + (E.diario.texto(r).length > 1 ? 'ões' : 'ão') + ' · abrir' : 'ainda não encontrado'}</small></div>`; }).join('')}</div>`;
     box.querySelectorAll('.dPag').forEach(d => { const r = BYID[d.dataset.id]; d.querySelector('canvas').getContext('2d').drawImage(rabisca(r, 120), 0, 0);
-      d.onclick = () => { if (!D.vistos[r.id]) return; aberta = r.id; refaz(); }; });
-    box.querySelectorAll('.dTipos button').forEach(b => b.onclick = () => { tipoAtual = b.dataset.k; refaz(); });
+      d.onclick = e => { e.stopPropagation(); if (!D.vistos[r.id]) return; aberta = r.id; refaz(); }; });
+    box.querySelectorAll('.dTipos button').forEach(b => b.onclick = e => { e.stopPropagation(); tipoAtual = b.dataset.k; foco = 0; refaz(); });
+    const f = box.querySelector('.dPag.foco'); if (f) f.scrollIntoView({ block: 'nearest' });
   };
-  E.diario.fecha = () => { aberta = null; };
+  // teclado dentro do diário: setas/WASD andam na grade ou trocam de página; Enter/E abre; Q/R trocam de aba de tipo
+  E.diario.tecla = k => {
+    if (!refazUlt) return false;
+    if (aberta) {
+      if (/^(ArrowLeft|KeyA)$/.test(k)) { vizinha(-1); refazUlt(); return true; }
+      if (/^(ArrowRight|KeyD)$/.test(k)) { vizinha(1); refazUlt(); return true; }
+      if (/^(Enter|Space|KeyE|Backspace)$/.test(k)) { aberta = null; refazUlt(); return true; }
+      return false;
+    }
+    const lista = REGISTROS.filter(r => r.tipo === tipoAtual);
+    const cols = (() => { const g = document.querySelector('#invP .dGrade'); return g ? Math.max(1, getComputedStyle(g).gridTemplateColumns.split(' ').length) : 4; })();
+    const d = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1, ArrowUp: -cols, KeyW: -cols, ArrowDown: cols, KeyS: cols }[k];
+    if (d) { foco = Math.max(0, Math.min(lista.length - 1, foco + d)); refazUlt(); return true; }
+    if (k === 'KeyQ' || k === 'KeyR') { const i = TIPOS.findIndex(t => t[0] === tipoAtual); tipoAtual = TIPOS[(i + (k === 'KeyQ' ? -1 : 1) + TIPOS.length) % TIPOS.length][0]; foco = 0; refazUlt(); return true; }
+    if (/^(Enter|Space|KeyE)$/.test(k)) { const r = lista[foco]; if (r && D.vistos[r.id]) { aberta = r.id; refazUlt(); } return true; }
+    return false;
+  };
+  E.diario.fecha = () => { aberta = null; refazUlt = null; };
   E.diario.voltar = () => { if (aberta) { aberta = null; return true; } return false; };
 }

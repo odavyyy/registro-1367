@@ -62,19 +62,26 @@ function acerolito(){
   b+=G(`<rect x="-24" y="-215" width="48" height="48" fill="#17151C" stroke="${O}" stroke-width="5"/><rect x="-24" y="-182" width="48" height="9" fill="#C8202C"/>${E(0,-167,38,8,'#17151C',5)}`,rot([-16,-16,-8,-26,-12,-16],0,-165,1.8,'0;.55;.72;.84;.92;1'));
   return body(b,{sh:42,mode:'hop'});
 }
-// v2.19 · o Homem-Cerolitos: um Acerolito de máscara vermelha, teia e lentes grandes (a identidade secreta fica por conta da vila)
+// v2.21 · o MAGNIFIC CEROLITOS-MAN (o Homem-Cerolitos) original dos Portões: malha amarela e roxa, cartola preta com a aranha vermelha,
+// o Acerolito no peito e um braço pra cima soltando teia. É o MESMO personagem nos Portões, na vila e no retrato.
 function cerolitosMan(){
-  const Rd='#D6232F',Bl='#2B4FA8';let b='';
-  b+=L(-14,-62,-18,-8,6,Bl)+L(14,-62,18,-8,6,Bl);
-  b+=E(-22,-6,12,6,'#1A1A28',4)+E(22,-6,12,6,'#1A1A28',4);
-  b+=C(0,-112,56,Rd);
-  b+=S('M0,-166 L0,-58 M-54,-112 L54,-112 M-40,-150 L40,-74 M40,-150 L-40,-74 M-30,-140 Q0,-128 30,-140 M-48,-100 Q0,-86 48,-100',2.5,'#7A1018');
-  b+=P('M-40,-124 Q-20,-140 -4,-120 Q-20,-100 -40,-108 Z','#fff',4)+P('M40,-130 Q20,-146 4,-124 Q20,-104 40,-114 Z','#fff',4);
-  b+=G(C(-18,-120,5,O,0)+C(18,-124,5,O,0),tr('0 0;0 0;-3 -1;-3 -1;3 -1;3 -1;0 0',5));
-  b+=C(14,-86,3,O,0);
-  b+=G(P('M-14,-84 C-40,-90 -66,-82 -58,-66 C-50,-58 -30,-62 -8,-68 C0,-72 -2,-82 -14,-84 Z','#F28C1E',5),rot([0,0,-8,4,0,0],-10,-76,1.8,'0;.55;.72;.84;.92;1'));
-  b+=S('M-9,-74 L9,-74 M0,-82 L0,-66 M-6,-80 L6,-68 M6,-80 L-6,-68',3,'#1A1A28');
-  return body(b,{sh:42,mode:'hop'});
+  const Y='#F2C81E',Pu='#6A2FB0',Hk='#121014',Rd='#D0202C';let b='';
+  b+=L(-12,-66,-12,-12,17,Pu)+L(12,-66,12,-12,17,Pu);                          // calça roxa
+  b+=E(-14,-7,13,8,Y,5)+E(14,-7,13,8,Y,5);                                      // botas amarelas
+  b+=L(-31,-110,-33,-80,12,Y)+C(-33,-76,7,Y,4);                                 // braço esquerdo
+  b+=P('M-26,-118 L26,-118 L26,-62 L-26,-62 Z',Y);                              // tronco
+  b+=P('M-26,-112 L-12,-112 L-26,-78 Z',Pu,4)+P('M26,-112 L12,-112 L26,-78 Z',Pu,4);   // as faixas roxas do lado
+  b+=S('M-20,-110 L-20,-64 M-10,-116 L-10,-64 M0,-116 L0,-108 M10,-116 L10,-64 M20,-110 L20,-64 M-24,-100 L24,-100 M-24,-90 L24,-90 M-24,-80 L24,-80 M-24,-70 L24,-70',1.2,'rgba(160,90,20,.55)');   // a trama da malha
+  b+=C(0,-96,9,'#FFD23A',4)+`<rect x="-5" y="-108" width="10" height="7" fill="${Hk}"/><rect x="-8" y="-102" width="16" height="2" fill="${Hk}"/>`;   // o Acerolito no peito
+  b+=G(L(26,-112,48,-142,12,Y)+C(50,-146,7,Y,4)+S('M54,-152 L66,-178',2.5,'rgba(255,255,255,.95)')+S('M56,-150 L72,-166',1.6,'rgba(255,255,255,.7)'),rot([0,-6,0,4,0],26,-112,2.6));   // o braço pra cima e a teia
+  let h='';
+  h+=E(0,-134,18,19,Y,5);                                                       // cabeça
+  h+=P('M-10,-141 L-18,-136 L-10,-128 Z','#fff',2.5)+P('M10,-141 L18,-136 L10,-128 Z','#fff',2.5);   // os olhos de lente
+  h+=G(C(-12,-135,1.8,O,0)+C(12,-135,1.8,O,0),tr('0 0;0 0;1.5 0;1.5 0;0 0',4.2,'0;.4;.5;.8;1'));
+  h+=`<rect x="-18" y="-173" width="36" height="23" fill="${Hk}" stroke="${O}" stroke-width="4"/>`+E(0,-150,27,4,Hk,4);   // a cartola
+  h+=C(0,-161,3.6,Rd,0)+S('M0,-161 L-8,-164 M0,-161 L-8,-161 M0,-161 L-8,-158 M0,-161 L8,-164 M0,-161 L8,-161 M0,-161 L8,-158',1.3,Rd);   // a aranha vermelha
+  b+=G(h,rot([0,0,5,0,0],0,-118,4,'0;.5;.58;.7;1'));
+  return body(b,{sh:40,br:2.4});
 }
 function douradex(){
   const Gd='#E7B52C',H='#D9A21E',HD='#B8841A';let b='';

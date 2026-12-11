@@ -114,7 +114,7 @@ export function build(E, L) {
   if (Q.pistas.anciao) cortina();
   L.missaoNome = () => Q.mata < 6 ? 'O RESGATE DO SERJÃO' : '';
   L.objetivoProg = () => !Q.pistas.anciao && Q.mata < 2 ? [Math.min(nPistas(), NECESSARIAS), NECESSARIAS] : null;
-  L.objetivo = () => Q.mata >= 6 ? 'Volte pela floresta e vá até o centro da praça.' : Q.mata === 5 ? 'Leve o boné ao El Rosengo, na porta da casa dele em Acerolândia (portão leste do labirinto).' : !Q.pistas.anciao ? (nPistas() < NECESSARIAS ? `Descubra pra onde o Passarex levou o Serjão: converse e procure rastros (${nPistas()}/${NECESSARIAS}).` : 'Alguém que conhece o mato pode juntar essas pistas.') : Q.mata < 2 ? 'Explore Matagalé. Tem mais alguém aqui.' : 'Encontre a árvore do Passarex.';
+  L.objetivo = () => Q.alt ? 'Explore à vontade. Quando quiser, a passagem do Clubex fica no centro da praça de Naviraí (pela floresta).' : Q.mata >= 6 ? 'Volte pela floresta e vá até o centro da praça.' : Q.mata === 5 ? 'Leve o boné ao El Rosengo, na porta da casa dele em Acerolândia (portão leste do labirinto).' : !Q.pistas.anciao ? (nPistas() < NECESSARIAS ? `Descubra pra onde o Passarex levou o Serjão: converse e procure rastros (${nPistas()}/${NECESSARIAS}).` : 'Alguém que conhece o mato pode juntar essas pistas.') : Q.mata < 2 ? 'Explore Matagalé. Tem mais alguém aqui.' : 'Encontre a árvore do Passarex.';
 
   /* ---------------- falar sem repetir clique ---------------- */
   let falando = false;
@@ -225,6 +225,7 @@ export function build(E, L) {
   poeSerjao();
   ponto(E.hitbox(1.2, 1.9, 1.4, RX, .95, RZ), () => Q.mata === 5 ? 'Devolver o boné' : 'El Rosengo', async () => {
     if (Q.mata === 5) return recompensa();
+    if (Q.alt) return E.conversa([['EL ROSENGO', '¡EL ROSENGO!', RO], ['EL ROSENGO', 'Forasteiro! El Rosengo sonhou com um passarinho que assobiava. Fiu fiu. Era bom. Você também sonhou?', RO]]);
     if (Q.mata >= 6) return E.conversa([['EL ROSENGO', '¡EL ROSENGO!', RO], ['VOCÊ', '(Ele está comendo um espeto de olhos fechados.)']]);
     if (Q.mata >= 2) return E.conversa([['EL ROSENGO', 'El Rosengo espera. Traz o Serjão.', RO], ...(Q.pistas.anciao ? [] : [['EL ROSENGO', 'Não sabe onde é? O ancião dos Acerolitos sabe. Se você levar pistas pra ele.', RO]])]);
     await E.conversa([
@@ -321,6 +322,7 @@ export function build(E, L) {
   const em = ch => M.marcas[ch][0];
   L.hint = () => {
     const nv = vila.dica(E.player.pos); if (nv) return nv;   // na vila, no brejo ou numa casa: dica de lá
+    if (Q.alt) return rumo('Explore Matagalé e Acerolândia (portão leste). A saída sul volta pra floresta, e a trilha da floresta leva ao centro.', ...em('S'));
     if (Q.mata >= 6) return rumo('Volte pela floresta e vá até o centro da praça.', ...em('S'));
     if (Q.mata === 5) return rumo('Leve o boné ao El Rosengo: ele espera na porta da casa dele, em Acerolândia. A vila fica pelo portão leste do labirinto.', 17, 9);
     if (!Q.pistas.anciao) {

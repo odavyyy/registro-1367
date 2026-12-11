@@ -624,7 +624,7 @@ export function lutar(E, opts = {}) {
     let acabou = false;
     function fim() {
       if (acabou) return; acabou = true;
-      E.setMusic && E.setMusic(musAntes === 'chefao' ? 'trilha' : (musAntes || 'trilha'), .22);
+      if (E.levelMusic) { E.MUS.name = null; E.levelMusic(); } else E.setMusic && E.setMusic(musAntes === 'chefao' ? 'trilha' : (musAntes || 'trilha'), .22);
       cancelAnimationFrame(raf); raf = -1;
       E.soltarTeclas && E.soltarTeclas();
       removeEventListener('keydown', down, true); removeEventListener('keyup', up, true); removeEventListener('pointerup', pu);

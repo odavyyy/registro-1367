@@ -582,7 +582,17 @@ export function build(E, L) {
     facho.intensity = FORCA_LANTERNA * (esconderijo ? .3 : 1);   // escondido ele quase apaga
   }
   miraLanterna();
+  // v2.21: a música da árvore. Explorando: a trilha tensa. Quando ele te vê (e na fuga com o Serjão): a perseguição, bem mais rápida.
+  // Volta pra tensa só uns segundos depois que ele perde o rastro (sem ficar trocando a cada passo). As trocas são crossfade (main.js setMusic).
+  let cacaMus = false, calmaT = 0;
+  const querCaca = () => (FUGINDO && Q.mata === 4) || !!(px && px.ativo && px.est === 'caca');
+  L.musica = () => cacaMus ? ['arvore_caca', .38] : ['arvore', .34];
+  E.loadSfx && E.loadSfx(['arvore_caca']);   // já deixa pronta
   L.update = dt => {
+    const q = querCaca();
+    if (q) calmaT = 4.5; else if (calmaT > 0) calmaT -= dt;
+    const agora = q || calmaT > 0;
+    if (agora !== cacaMus) { cacaMus = agora; E.levelMusic && E.levelMusic(); }
     rangeT -= dt;
     if (rangeT <= 0 && livreIA()) { rangeT = 3 + Math.random() * 8; const r = Math.random(); if (r < .45) E.sfx.creak(); else if (r < .75) E.tone(900 + Math.random() * 600, .08, .02, 'sine', null, 0, 0, 400); else E.noiseHit(1.3, .05, 240); }
     upd(dt);

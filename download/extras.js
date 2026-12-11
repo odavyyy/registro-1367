@@ -469,7 +469,7 @@ export function instalar(E) {
       pInv.classList.remove('hidden'); try { document.exitPointerLock && document.exitPointerLock(); } catch (er) {}
       return;
     }
-    pInv.querySelector('.grid3').style.display = '';
+    pInv.querySelector('.grid3').style.display = ''; pInv.querySelector('.grid3').classList.remove('dBox');
     const lista = invLista();
     pInv.querySelector('.dim').textContent = lista.length ? `🪙 ${E.saldo()} moedas · clique num item pra usar` : 'vazio por enquanto · fale com o Serjão na avenida';
     pInv.querySelector('.grid3').innerHTML = lista.map(([id, n]) => `<div class="c ${E.segurando === id ? 'sel' : 'ok'}" data-id="${id}"><canvas width="48" height="48"></canvas>${ITENS[id].nome}${id === 'espetoInf' ? ' ×∞' : n > 1 ? ' ×' + n : ''}<small>${ITENS[id].info}${ITENS[id].segura ? (E.segurando === id ? ' · na mão (clique pra guardar)' : ' · clique pra segurar') : ''}${ehEspeto(id) ? ' · ou comer (na mão: segure o clique esquerdo)' : ''}</small></div>`).join('');
@@ -500,7 +500,7 @@ export function instalar(E) {
     if (k === 'KeyJ' && E.diario && E.diario.aberto()) { aba = aba === 'diario' ? 'mochila' : 'diario'; if (aba === 'mochila') E.diario.fecha(); E.abrirInventario(); }
     else if (aba === 'diario' && k === 'Escape' && E.diario.voltar()) { E.abrirInventario(); }
     else if (k === 'Tab' || k === 'KeyI' || k === 'Escape') { pInv.classList.add('hidden'); }
-    else if (aba === 'diario') { /* o diário engole as outras teclas (nada anda por trás dele) */ }
+    else if (aba === 'diario') { E.diario.tecla && E.diario.tecla(k); /* o diário engole as outras teclas (nada anda por trás dele) */ }
     else if (/^Arrow/.test(k) || /^Key[WASD]$/.test(k)) {
       if (cs.length) {
         const cols = Math.max(1, getComputedStyle(pInv.querySelector('.grid3')).gridTemplateColumns.split(' ').length);
@@ -664,7 +664,7 @@ export function instalar(E) {
     if (S.started && !S.paused && !S.ended) { S.flags.tempo = (S.flags.tempo || 0) + dt; META.tempoTotal = (META.tempoTotal || 0) + dt; }   // tempo de jogo (pra avaliação no fim)
     E.dlgTick(dt); tickMoedas(dt); tickObj(dt); tickAssombro(dt); E.maoTick(dt, E.third());
     if (E.L && E.L._portais) for (const f of E.L._portais) f(dt);
-    if (E.L && E.L._anims) E.L._anims = E.L._anims.filter(f => f(dt) !== false);   // animações que acabam (devolvem false)
+    if (E.L && E.L._anims) { const k = E.cenaPulando && E.cenaPulando() ? 40 : 1; E.L._anims = E.L._anims.filter(f => { let r; for (let i = 0; i < (k > 1 ? 8 : 1) && r !== false; i++) r = f(dt * k / (k > 1 ? 8 : 1)); return r !== false; }); }   // animações que acabam (devolvem false)
     if (hudT > 0) { hudT -= dt; avHud.style.opacity = Math.min(1, hudT); } else avHud.style.opacity = 0;
   };
   pintaSkin(); hudMoedas(false);

@@ -125,21 +125,7 @@ export function build(E, L) {
   };
   const sprite = (cv, h) => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(h * cv.width / cv.height, h), basic({ map: E.texFrom(cv), transparent: true, alphaTest: .5, side: THREE.DoubleSide })); m.position.y = h / 2; g.add(m); L.billboards.push(g); return E.add(g); };
   const tela = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d')); return c; };
-  // Magnific Cerolitos-Man: herói de malha amarela e roxa, cartola preta com aranha vermelha e o Acerolito no peito
-  const cerolitos = tela(64, 112, g => {
-    g.fillStyle = '#6a2fb0'; g.fillRect(19, 66, 11, 38); g.fillRect(34, 66, 11, 38);   // calça roxa
-    g.fillStyle = '#f2c81e'; g.fillRect(18, 100, 12, 8); g.fillRect(34, 100, 12, 8);   // botas amarelas
-    g.fillStyle = '#f2c81e'; g.fillRect(16, 34, 32, 34);   // tronco
-    g.fillStyle = '#6a2fb0'; g.beginPath(); g.moveTo(16, 38); g.lineTo(24, 38); g.lineTo(16, 60); g.fill(); g.beginPath(); g.moveTo(48, 38); g.lineTo(40, 38); g.lineTo(48, 60); g.fill();
-    g.fillStyle = '#f2c81e'; g.fillRect(8, 36, 8, 22); g.save(); g.translate(50, 36); g.rotate(-.9); g.fillRect(0, 0, 8, 24); g.restore();   // braço esquerdo e o direito pra cima
-    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(66, 4); g.lineTo(58, 18); g.stroke();   // teia
-    g.fillStyle = '#f2c81e'; g.beginPath(); g.ellipse(32, 24, 11, 12, 0, 0, 7); g.fill();   // cabeça
-    g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 1.2; for (const [x, s] of [[26, -1], [38, 1]]) { g.beginPath(); g.moveTo(x, 20); g.lineTo(x + s * 5, 23); g.lineTo(x, 28); g.closePath(); g.fill(); g.stroke(); }
-    g.strokeStyle = 'rgba(160,90,20,.55)'; g.lineWidth = .6; for (let y = 36; y < 68; y += 5) { g.beginPath(); g.moveTo(16, y); g.lineTo(48, y); g.stroke(); } for (let x = 20; x < 48; x += 6) { g.beginPath(); g.moveTo(x, 34); g.lineTo(x, 68); g.stroke(); }
-    g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(32, 48, 5, 0, 7); g.fill(); g.fillStyle = '#111'; g.fillRect(29, 41, 6, 4); g.fillRect(27, 44, 10, 1);   // o Acerolito no peito
-    g.fillStyle = '#121014'; g.fillRect(21, 0, 22, 14); g.fillRect(16, 13, 32, 3);   // cartola
-    g.fillStyle = '#d0202c'; g.beginPath(); g.arc(32, 8, 2.2, 0, 7); g.fill(); g.strokeStyle = '#d0202c'; g.lineWidth = .8; for (const s of [-1, 1]) for (const dy of [-2, 0, 2]) { g.beginPath(); g.moveTo(32, 8); g.lineTo(32 + s * 5, 8 + dy); g.stroke(); }
-  });
+  // o Magnific Cerolitos-Man é o do elenco (clubex.js · cerolitosMan): o mesmo desenho aqui, na vila e no retrato da conversa
   // os Bacanos: braços cruzados, como na foto
   const bacano = o => tela(64, 128, g => {
     g.fillStyle = o.tenis; g.fillRect(14, 116, 15, 9); g.fillRect(35, 116, 15, 9);
@@ -178,7 +164,7 @@ export function build(E, L) {
       s => [tx('Bem-vindo aos Portões!', 'Welcome to the Gates!'), tx(`Você jogou por ${s.min} minuto${N(s.min)}. `, `You played for ${s.min} minute${N(s.min)}. `) + (s.min <= 45 ? tx('Rápido demais, hein.', 'Way too fast, huh.') : s.min <= 90 ? tx('No tempo certo.', 'Right on time.') : tx('Aproveitou cada canto, gostei.', 'You enjoyed every corner, I like that.'))]],
     ['GUSTAVO', () => sprite(bacano({ pele: '#8a5634', cabelo: '#141010', barba: true, camisa: '#f4f2ec', calca: '#b8b8bc', tenis: '#1a1a1a' }), 1.9), 1.6, 4.3, '#9fe3aa',
       s => [tx('Chegou na festa!', 'You made it to the party!'), s.luta ? tx(`Vi a sua luta: nota ${s.luta.nota}, em ${s.luta.tempo} segundos`, `I saw your fight: grade ${s.luta.nota}, in ${s.luta.tempo} seconds`) + (s.luta.tentativas > 1 ? tx(`, na ${ord(s.luta.tentativas)} tentativa.`, `, on the ${ord(s.luta.tentativas)} try.`) : tx(', de primeira.', ', first try.')) : tx('Você chegou aqui sem lutar? Respeito.', 'You got here without fighting? Respect.'), tx('Pena rosa é parry. Nunca esqueça.', 'Pink feather means parry. Never forget.')]],
-    ['MAGNIFIC CEROLITOS-MAN', () => sprite(cerolitos, 1.9), 3.2, 3.6, '#ffd23a',
+    ['MAGNIFIC CEROLITOS-MAN', () => { const g = E.add(E.club('cerolitosMan', 1.9)); g.userData.semGorro = true; return g; }, 3.2, 3.6, '#ffd23a',
       s => [tx('O CLUBEX É PRA TODOS!', 'CLUBEX IS FOR EVERYONE!'), tx(`Ele não é só um herói... ele é o Homem-Cerolitos. E ele diz: sua nota é ${s.geral}.`, `He's not just a hero... he's the Cerolitos-Man. And he says: your grade is ${s.geral}.`)]],
     // o pessoal do Clubex e do Arquivo Passarex
     ['PASSAREX', () => E.add(E.club('passarex', 1.6)), -3.4, 3.4, '#ff8f8f',

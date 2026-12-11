@@ -6,6 +6,7 @@ export function build(E, L) {
   const { THREE } = E, S = E.state, rnd = E.rnd;
   E.seed(1025);
   const Q = S.flags.centro = S.flags.centro || { st: 0, found: {} };
+  const ALT = !!Q.alt;   // v2.21: a outra Naviraí (depois do Colombo): a floresta continua aberta, com falas novas e sem a máquina do tempo
   E.scene.background = new THREE.Color(0x1a1450);
   E.scene.fog = new THREE.FogExp2(0x38268c, .017);
   E.camera.far = 90;
@@ -223,7 +224,27 @@ export function build(E, L) {
     }
     return E.conversa([['MAGO', Q.mata >= 5 ? 'Você trouxe ele de volta. Agora devolva o boné pro dono, lá em Matagalé.' : 'O Serjão está esperando. Matagalé fica no fim da floresta, pelo corredor.', M]]);
   }
+  // v2.21 · a outra Naviraí: o Mago e o Macaco não lembram do Passarex, mas as esferas do Pássaro mostram que alguma coisa mudou
+  const ALT_FALAS = {
+    mago: [
+      [['MAGO', 'Ah... um viajante. Tenho a impressão de que já te conheço. Do filme, talvez? A gente veio de um filme feito à mão, sabia?', M], ['MAGO', 'Engraçado: hoje de manhã eu acordei com vontade de fazer um plano com goiabas. Pra quê, não faço ideia.', M]],
+      [['MAGO', 'As esferas do Pássaro andam mostrando duas Naviraís, uma por cima da outra. Numa tem fogo na praça. Na outra, só um assobio no escuro dando oi.', M], ['MAGO', 'Eu prefiro essa aqui. Você também, pela sua cara.', M]],
+      [['MAGO', 'Se for passear, a floresta é sua. Matagalé fica no fim do corredor de mato. E a trilha leva de volta pro centro.', M]],
+    ],
+    macaco: [
+      [['MACACO', 'Fala, chefe! Sócio do Mago, a seu dispor. Hoje eu montei uma máquina de goiaba e... não sei pra que serve.', K, { anim: 'pulo' }], ['MACACO', 'Atira goiaba. Só isso. Mas atira bonito!', K]],
+      [['MACACO', 'Sabe o que é estranho? Eu tenho certeza que já montei duas dessas. Uma doce e uma azeda. Mas só tem uma aqui.', K]],
+      [['MACACO', 'Se ver o Pássaro Cocô, ele tá pedindo refri de novo. Esse aí não muda em linha do tempo nenhuma.', K]],
+    ],
+    esferas: [
+      [['PÁSSARO DAS ESFERAS', 'Você voltou de muito longe. De 1491.', PE], ['PÁSSARO DAS ESFERAS', 'A máquina do tempo não existe mais. Nessa linha do tempo, ninguém precisou dela.', PE]],
+      [['PÁSSARO DAS ESFERAS', 'Eu concedo pedidos. Mas só se você pedir.', PE], ['VOCÊ', '(Eu não peço nada. Pela primeira vez, não precisa.)'], ['PÁSSARO DAS ESFERAS', 'Pedido certo.', PE]],
+    ],
+  };
+  const altN = { mago: 0, macaco: 0, esferas: 0 };
+  const falaAlt = id => E.conversa(ALT_FALAS[id][altN[id]++ % ALT_FALAS[id].length]);
   talkBox(mago, 'Falar com o Mago', async () => {
+    if (ALT) return falaAlt('mago');
     if (precisaMata()) return sequestro();
     if (Q.st === 0) return E.conversa([['MAGO', 'Ainda não é hora, viajante.', M], ['MAGO', 'O pássaro de Naviraí ainda está escondido pela cidade: na praça, na Pobresa e no IF. Ache ele primeiro.', M]]);
     if (Q.armas) return E.conversa([['MAGO', 'Vá até o centro da praça. E lembre: pena rosa dá pra rebater no ar.', M]]);
@@ -246,6 +267,7 @@ export function build(E, L) {
     return E.conversa([['MAGO', `Ainda falta${Q.doces ? '' : ' a doce'}${!Q.doces && !Q.azedas ? ' e' : ''}${Q.azedas ? '' : ' a azeda'}. As doces estão com o Pássaro das Esferas; as azedas, com o Pássaro Cocô.`, M]]);
   }, 'mago');
   talkBox(macaco, 'Falar com o Macaco', async () => {
+    if (ALT) return falaAlt('macaco');
     if (precisaMata()) return sequestro();
     if (!Q.plano) return E.conversa([['MACACO', 'Fala com o Mago primeiro, chefe. Ele gosta de explicar as coisas.', K]]);
     if (Q.armas) return E.conversa([['MACACO', 'Doce no [Q], azeda no [Q] de novo. E se encher as cartas... SUPER GOIABADA! Eu que inventei.', K]]);
@@ -296,6 +318,7 @@ export function build(E, L) {
     });
   }
   talkBox(esferas, 'Falar com o Pássaro das Esferas', async () => {
+    if (ALT) return falaAlt('esferas');
     if (Q.st >= 3) return tempoQuest();   // o segredo: depois da luta, ele tem uma coisa grande pra conceder
     if (!Q.plano) return E.conversa([['PÁSSARO DAS ESFERAS', '...', PE], ['VOCÊ', '(Ele te olha. As duas esferas brilham. Não diz nada.)']]);
     if (Q.doces) return E.conversa([['PÁSSARO DAS ESFERAS', 'Já concedi. E não peça careca.', PE]]);
@@ -363,7 +386,7 @@ export function build(E, L) {
   const LUZES = [['a', -11.2, -5.8], ['b', 10.6, 7.4], ['c', 1.8, -12.8]];
   const luzes = LUZES.map(([id, x, z]) => { const m = E.add(new THREE.Mesh(new THREE.PlaneGeometry(.7, .7), new THREE.MeshBasicMaterial({ map: luzT, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }))); m.position.set(x, .7, z); m.visible = false; m.userData.id = id; L.billboards.push(m); return m; });
   const luzAch = () => LUZES.filter(([id]) => Q.luzes && Q.luzes[id]).length;
-  const mostraLuzes = () => luzes.forEach(m => { m.visible = Q.tempo === 1 && !(Q.luzes && Q.luzes[m.userData.id]); });
+  const mostraLuzes = () => luzes.forEach(m => { m.visible = !ALT && Q.tempo === 1 && !(Q.luzes && Q.luzes[m.userData.id]); });
   // a máquina do tempo: um armário de madeira com um relógio na porta e dois anéis de latão girando
   const maquina = new THREE.Group(); maquina.position.set(-4.6, 0, -10.2); maquina.visible = false; E.add(maquina);
   const aneis = [];
@@ -375,7 +398,7 @@ export function build(E, L) {
     for (const [r, inc] of [[1.05, .4], [1.25, -.6]]) { const a = new THREE.Mesh(new THREE.TorusGeometry(r, .05, 6, 28), latao); a.position.y = 1.3; a.rotation.x = inc; maquina.add(a); aneis.push(a); }
     const luzM = new THREE.PointLight(0xa070ff, 5, 6, 1.5); luzM.position.set(0, 1.4, 1); maquina.add(luzM);
   }
-  const mostraMaquina = () => { maquina.visible = Q.tempo === 2; };
+  const mostraMaquina = () => { maquina.visible = !ALT && Q.tempo === 2; };
   E.circle(-4.6, -10.2, .8);
   E.interact(E.hitbox(1.4, 2.5, 1.4, -4.6, 1.25, -10.2), {
     label: () => maquina.visible && !S.dlg ? '[E] Máquina do tempo' : '',
@@ -430,7 +453,8 @@ export function build(E, L) {
     E.later(1, () => E.toast('Floresta de cogumelos<small>o Mago e o Macaco moram aqui · [H] dica</small>'));
     if (aflito()) { E.later(1.2, () => E.say('MAGO: VIAJANTE! Aqui, rápido!', 3, 'npc')); E.later(4.6, () => E.say('(O Mago está tremendo. As esferas do Pássaro estão pretas.)', 4)); }
     if (Q.st >= 1 && !Q.plano) E.later(3, () => E.say('(Uma luzinha verde perto do caldeirão. Alguém está mexendo uma poção.)', 4));
-    if (Q.st >= 3 && !Q.tempo) E.later(3, () => E.say('(A floresta está quieta. Só as esferas do Pássaro ainda brilham.)', 4));
+    if (ALT) E.later(3, () => E.say('(A floresta de sempre. O Mago e o Macaco continuam aqui. Será que eles lembram de mim?)', 4.5));
+    else if (Q.st >= 3 && !Q.tempo) E.later(3, () => E.say('(A floresta está quieta. Só as esferas do Pássaro ainda brilham.)', 4));
   };
   L.update = dt => {
     const t = L.t;
@@ -449,6 +473,7 @@ export function build(E, L) {
     if (L.glitchT > 0) L.glitchT -= dt; L.glitch = L.glitchT > 0 ? .3 : 0;
   };
   L.hint = () => {
+    if (ALT) return { text: 'Explore à vontade: o Mago e o Macaco estão perto do caldeirão, Matagalé fica no fim do corredor de mato (norte) e a trilha do sul volta pro centro, onde fica a passagem do Clubex.', target: mago.position.clone().setY(1.2) };
     if (Q.st >= 3 && Q.tempo === 1) return luzAch() < 3 ? { text: 'As três luzes roxas estão escondidas perto da beirada da floresta.', target: luzes.find(m => m.visible)?.position.clone().setY(1) } : { text: 'Volte pro Pássaro das Esferas. E peça.', target: esferas.position.clone().setY(1) };
     if (Q.st >= 3 && Q.tempo === 2) return { text: 'A máquina do tempo está entre os cogumelos.', target: maquina.position.clone().setY(1.2) };
     if (Q.st >= 3) return { text: 'Volte pela trilha pro centro: o café de Naviraí está na Pobresa.', target: new THREE.Vector3(0, 1.2, R + 3) };
