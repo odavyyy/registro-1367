@@ -2,7 +2,7 @@
  "name": "Registro 1367",
  "short_name": "Registro 1367",
  "lang": "pt-BR",
- "description": "Jogo de terror do Passarex.",
+ "description": "Jogo curto de terror dreamcore em primeira pessoa, no estilo PS1 e fita VHS. Ele não fala. Só assobia. Contém sustos, luzes piscando e modo online com chat. Recomendado para 12 anos ou mais.",
  "id": "./",
  "start_url": "./",
  "scope": "./",
@@ -22,6 +22,47 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
+  },
+  {
+   "src": "icones/icone-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "dir": "ltr",
+ "categories": [
+  "games",
+  "entertainment"
+ ],
+ "screenshots": [
+  {
+   "src": "../imagens/loja/1-menu.jpg",
+   "sizes": "1920x1080",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "Tela inicial"
+  },
+  {
+   "src": "../imagens/loja/2-casa.jpg",
+   "sizes": "1920x1080",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "A casa, em 1997"
+  },
+  {
+   "src": "../imagens/loja/3-floresta.jpg",
+   "sizes": "1920x1080",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "A floresta de cogumelos"
+  },
+  {
+   "src": "../imagens/loja/4-navio.jpg",
+   "sizes": "1920x1080",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "O navio, registro 1491"
   }
  ]
 }
