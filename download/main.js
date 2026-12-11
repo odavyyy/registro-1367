@@ -28,6 +28,7 @@ import { instalar as instalarExtras } from './extras.js';
 import { instalarUI, img as pxImg } from './ui.js';
 import { instalarCursor } from './cursor.js';
 import { instalarCena } from './cena.js';
+import { instalarDiario } from './diario.js';
 
 const FASES = { casa, colinas, amarelas, sonho, brinquedo, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
 const $ = id => document.getElementById(id);
@@ -213,7 +214,7 @@ E.figura = (fn, height, o = {}) => {
 
 /* elenco do Clubex (SVG do Davy) virando imagem: figurinhas no 3D, quadros na parede e o minijogo */
 const CLUB_BOX = {
-  acerolito: [-59, -215, 115, 225], bicho: [-133, -408, 224, 422], douradex: [-175, -438, 350, 452], homemDistinto: [-105, -470, 209, 484],
+  acerolito: [-59, -215, 115, 225], cerolitosMan: [-64, -172, 128, 182], bicho: [-133, -408, 224, 422], douradex: [-175, -438, 350, 452], homemDistinto: [-105, -470, 209, 484],
   macaco: [-62, -258, 159, 269], mago: [-80, -478, 270, 493], orelha: [-131, -186, 262, 203], passarex: [-183, -300, 365, 313],
   passaroEsferas: [-161, -210, 323, 223], ratabrumga: [-111, -100, 215, 113], rosengo: [-70, -401, 166, 414], larenjo: [-156, -475, 312, 488], serjao: [-100, -406, 300, 420], ted: [-89, -344, 178, 344],
   uperFleguis: [-132, -400, 264, 413],
@@ -674,7 +675,7 @@ function move(dt) {
   if (l > .08) {
     const m = Math.min(1, l); vx /= l; vz /= l;
     const run = keys.ShiftLeft || keys.ShiftRight || touch.run;
-    const sp = L.speed * E.dif().vel * (run ? 1.5 : 1) * m * dt * (1 - (L.pull || 0) * .8), p = player.pos;
+    const sp = L.speed * E.dif().vel * (run ? 1.5 : 1) * m * dt * (1 - (L.pull || 0) * .8) * (E.META && E.META.inv && E.META.inv.tenisTerco && !L.speedFixa && !L.montaria ? 1.07 : 1), p = player.pos;   // v2.19: o Tênis do Terço (+7%)
     if (!blocked(p.x + vx * sp, p.z)) p.x += vx * sp;
     if (!blocked(p.x, p.z + vz * sp)) p.z += vz * sp;
     player.run = !!run && !L.speedFixa;
@@ -692,6 +693,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyQ' && !e.repeat && state.started && !state.paused && !state.choosing && L.onCap) L.onCap();
   if (e.code === 'KeyT' && state.started && !state.paused && !state.choosing && L.onSwap) L.onSwap();
   if ((e.code === 'KeyI' || e.code === 'Tab') && state.started && !state.paused && !state.choosing) { e.preventDefault(); E.abrirInventario && E.abrirInventario(); }
+  if (e.code === 'KeyJ' && state.started && !state.paused && !state.choosing && !state.dlg && !state.cine && E.diario && E.diario.aberto()) { e.preventDefault(); E.abrirInventario && E.abrirInventario('diario'); }   // v2.19: J abre o diário
   if (/^Digit[1-3]$/.test(e.code) && state.started && !state.choosing && L.onGear) L.onGear(+e.code.slice(-1) - 1);
   if (e.code === 'KeyH') hint();
   if (state.choosing && /^(Digit|Numpad)[1-9]$/.test(e.code)) { const n = +e.code.slice(-1) - 1; if (document.querySelectorAll("#choice .opt").length > n) pick(n); }
@@ -780,6 +782,7 @@ const CAPS = [
   { id: 'luta', nome: 'A luta contra o Passarex', fase: 'centro', Q: { ...ACHOU, st: 2, plano: 1, doces: 1, azedas: 1, armas: 1, mata: 6 } },
   { id: 'apoc', nome: 'Depois da luta: o café', fase: 'centro', Q: { ...ACHOU, st: 3, plano: 1, doces: 1, azedas: 1, armas: 1, mata: 6 } },
   { id: 'portoes', nome: 'Os Portões do Clubex', fase: 'portoes', flags: { final: 'A' } },
+  { id: 'volta', nome: '★ A outra Naviraí', fase: 'centro', secreto: true, Q: { ...ACHOU, st: 4, plano: 1, doces: 1, azedas: 1, armas: 1, mata: 6, alt: 1 }, flags: { final: 'D' } },   // v2.19: o final alternativo (depois do Colombo)
   { id: 'ilha', nome: '★ A ilha dos Passarex', fase: 'ilha', secreto: true },   // só aparece com o final D ou com o código
 ];
 E.CAPS = CAPS;
@@ -1146,7 +1149,7 @@ const HIST = {
 };
 function capituloAtual() {
   if (L.id === 'casa' && state.flags.final) return null;
-  if (L.id === 'centro') { const st = (state.flags.centro || {}).st || 0; return st >= 3 ? 'apoc' : st >= 2 ? 'luta' : 'centro'; }
+  if (L.id === 'centro') { const st = (state.flags.centro || {}).st || 0; return (st >= 3 && (state.flags.centro || {}).alt) ? 'volta' : st >= 3 ? 'apoc' : st >= 2 ? 'luta' : 'centro'; }
   return L.id;
 }
 function capituloEntra() {
@@ -1160,6 +1163,7 @@ function capituloEntra() {
 function load(id) {
   state.prevId = L ? L.id : null;
   E.dlgFechar && E.dlgFechar();
+  E.diario && E.diario.entrouFase(id);   // v2.19: cada lugar novo vira uma página do diário
   if (L && state.started && L.id !== id && !state.clubex) markDone(L.id);
   if (FASES[id] && ['casa', 'colinas', 'amarelas', 'sonho', 'brinquedo', 'navio', 'salabranca', 'avenida', 'floresta', 'matagale', 'arvore', 'portoes'].includes(id) && !(id === 'casa' && state.flags.final)) E.marcaCap && E.marcaCap(id);
   if (L) {
@@ -1301,6 +1305,7 @@ instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque: IS_TOUCH });
 instalarFoto(E, { state, player, nomes: NOMES });
 instalarExtras(E);
 instalarCena(E);
+instalarDiario(E);
 instalarNet(E, { state, player, OPT });
 instalarExplorar(E);
 instalarCursor(E, { state, cv, lock, toque: IS_TOUCH });

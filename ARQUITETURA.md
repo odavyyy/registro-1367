@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **v2.18** (10/12/2026).
+> Última revisão: **v2.19** (11/12/2026).
 
 ## 1. Visão geral
 
@@ -32,6 +32,9 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 | `fases/serjao.js` (v2.18) | O Serjão e a churrasqueira (`montaChurrasqueira`) e o menu "só asso se pedirem" (`pedido`) |
 | `fases/praca-serjao.js` (v2.18) | O Serjão na praça e a cutscene do sequestro |
 | `fases/vila.js` (v2.18) | A vila dos Acerolitos, o Brejo das Acerolas e a casa do Rosengo (com o El Larenjo) |
+| `diario.js` (v2.19) | O Diário (aba do inventário): `META.diario`, `E.diario.ver/desbloqueia`, registros por personagem/lugar/acontecimento, rabiscos procedurais |
+| `fases/cenas-novas.js` (v2.19) | Cutscenes de chegada: `cenaCentro`, `cenaMatagale`, `cenaIlha` (uma vez por save em `S.flags.cenas`, nunca no passeio; todas puláveis) |
+| `fases/realidade.js` (v2.19) | O final alternativo: `aplicaRealidade` reescreve o centro quando `Q.alt` (NPCs, Homem-Distinto, passagem pro Clubex, objetivo/dica) |
 | `fases/interiores.js` (v2.18) | Salas internas + portas com teleporte (casas que dá pra entrar) e móveis prontos |
 | `fases/arvore-extra.js` (v2.18) | Visual novo da árvore, ocos do Passarex, arco/alvo e marcas do boné |
 | `fases/clubex.js` | O hub multiplayer (praça do Clubex, minigames, Arquivo); exporta `mostraVolta` |
@@ -144,3 +147,11 @@ Não há suíte automática no repositório. O que foi usado na v2.18 (Playwrigh
 - abrir cada capítulo com `?cap=<id>&debug` e conferir erros no console;
 - `window.G` (exposto pelo `main.js`) dá acesso a `G.E`, `G.L`, `G.state`, `G.player` pra posicionar o jogador e chamar interações;
 - multiplayer sem internet: duas abas com `?fakepeer=1&amigo=CODIGO1` e `?fakepeer=1&amigo=CODIGO2`, a segunda entrando na sala da primeira.
+
+## v2.19 · Notas rápidas
+- **Final alternativo**: `ilha.js final()` grava `S.flags.centro = {st:4, alt:1, mata:6}` e vai pro `centro`; `centro.js` usa `ALT = !!Q.alt` (`APOC` fica falso) e chama `aplicaRealidade` no fim do build. A passagem do centro leva ao `portoes`. Capítulo `volta` em `CAPS`.
+- **Diário**: `META.diario = {on, vistos, lidos}`; liga em `casa.js` ao puxar a TV; `E.diario.ver(id)` registra manualmente; personagens entram por `FALANTES` (envolve `E.conversa`); fatos são verificados a cada 1,5 s.
+- **Backrooms**: 3 presets em `amarelas.js` (`S.flags.backrooms`, `?bk=0|1|2`; no passeio vale sempre o 0).
+- **Terço**: `META.terco = {st, visitas}` (0 nada, 1 pedido, 2 achou, 3 entregue); recompensa `META.inv.tenisTerco` (+7% de velocidade, em `main.js`).
+- **Cutscenes**: `cena.js` ganhou `PULAR` (X/Backspace); `ctrl.pulou`.
+- Novos textos em inglês: `i18n-en-v219.js`. `sw.js`: `CACHE` = `registro1367-clubex-219`.

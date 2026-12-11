@@ -439,6 +439,92 @@ export function montaVila(E, L, ctx) {
     });
   }
 
+  /* ---------- 6. a casa do Cerolino (v2.19): o vizinho nerd de Acerolândia e o Homem-Cerolitos ---------- */
+  // O Homem-Cerolitos é uma paródia de Peter Parker e do Homem-Aranha: o herói mascarado que cuida da vila e do Clubex à noite,
+  // e o Cerolino, um Acerolito nerd, fotógrafo freelancer, sempre atrasado e sem grana, que "nunca está no mesmo lugar que ele".
+  // V.cerolitosMan: 1 conversou · 2 descobriu o segredo (a fantasia no baú) → conquista.
+  const CE = '#9fb8ff', HC = '#ff6a5e';
+  const sN = casa('cerolino', 47, -9, { r: 2.7, cor: '#6a7ab8', cor2: '#4a5a98', telhado: 0x2a2a5a, label: 'Entrar na casa do Cerolino',
+    placa: placa([['CEROLINO', 7], ['FOTOS · CIÊNCIAS · QUADRINHOS', 3]], 80, 22, '#2a2a5a', '#ffe9a8'),
+    sala: { w: 9, d: 6.4, parede: '#2a3050', parede2: '#3a4070', papel: 'bola', piso: '#3a3a4a', piso2: '#2a2a38', teto: 0x14162a, luz: 0xa8c0ff, forca: 11 } });
+  {
+    const R = sN;
+    R.janela('n', -3, '#1a2a5a');
+    // pôsteres: a capa de um gibi do herói, a tabela periódica das acerolas e um mapa do universo de quadrinhos
+    const gibi = E.canvasTex(48, 64, g => { g.fillStyle = '#d6232f'; g.fillRect(0, 0, 48, 64); g.fillStyle = '#2b4fa8'; g.fillRect(0, 40, 48, 24); g.strokeStyle = '#1a1a28'; g.lineWidth = 1; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(24, 32); g.lineTo(i * 10, 0); g.stroke(); }
+      g.fillStyle = '#ffe9a8'; g.font = 'bold 6px monospace'; g.textAlign = 'center'; g.fillText('HOMEM-', 24, 10); g.fillText('CEROLITOS', 24, 18); g.fillStyle = '#fff'; g.beginPath(); g.arc(24, 38, 9, 0, 7); g.fill(); g.fillStyle = '#1a1a28'; g.fillRect(19, 36, 4, 4); g.fillRect(26, 36, 4, 4); g.fillStyle = '#ffe9a8'; g.fillText('Nº 67', 24, 58); });
+    R.naParede('n', 0, 1.7, 1.1, 1.5, gibi);
+    const tabela = E.canvasTex(64, 40, g => { g.fillStyle = '#e8e0c8'; g.fillRect(0, 0, 64, 40); for (let r = 0; r < 4; r++) for (let c = 0; c < 9; c++) { g.fillStyle = ['#e87a5a', '#e8c85a', '#7ac87a', '#5aa8e8'][(r + c) % 4]; g.fillRect(3 + c * 6.5, 6 + r * 8, 5.5, 7); } g.fillStyle = '#3a2a1a'; g.font = 'bold 4px monospace'; g.textAlign = 'center'; g.fillText('TABELA PERIÓDICA DAS ACEROLAS', 32, 4); });
+    R.naParede('n', 3, 1.7, 1.8, 1.1, tabela);
+    const quadro = E.canvasTex(64, 40, g => { g.fillStyle = '#1a3a2a'; g.fillRect(0, 0, 64, 40); g.strokeStyle = '#e8e8d8'; g.lineWidth = 1; g.font = '5px monospace'; g.fillStyle = '#e8e8d8'; g.fillText('F = m·a', 6, 12); g.fillText('E = m·c²', 6, 22); g.fillText('67 = ???', 6, 32); g.beginPath(); g.moveTo(40, 30); g.quadraticCurveTo(48, 4, 58, 30); g.stroke(); });
+    R.naParede('o', 0, 1.7, 1.8, 1.1, quadro);
+    R.mesa(2.6, -1.6, { w: 1.8, d: .9, cor: 0x2a2a34 });
+    const tela = E.canvasTex(64, 40, g => { g.fillStyle = '#06101e'; g.fillRect(0, 0, 64, 40); g.fillStyle = '#5aff9a'; g.font = '5px monospace'; g.fillText('> radio_policia.exe', 3, 8); g.fillText('10-67 assalto na padaria', 3, 16); g.fillText('10-67 gato no telhado', 3, 24); g.fillText('> ligar_pro_clubex?_', 3, 34); });
+    R.objeto(new THREE.PlaneGeometry(.8, .5), basic({ map: tela }), 2.6, 1.25, -1.9);
+    R.objeto(new THREE.BoxGeometry(.9, .6, .08), 0x14141e, 2.6, 1.25, -1.95);
+    R.estante(-3.6, 1.0, { rot: Math.PI / 2, w: 2, cor: 0x3a2a4a });
+    R.estante(3.9, .6, { rot: -Math.PI / 2, w: 1.6, cor: 0x3a2a4a });
+    R.cama(-2.8, -1.7, { rot: 0, coberta: 0x2b4fa8, lencol: 0xd6232f });
+    R.planta(1.0, 2.4, .8);
+    // bonequinhos em cima da mesa e um modelo de nave pendurado
+    for (const [x, c] of [[-.35, 0xd6232f], [0, 0x2b4fa8], [.35, 0xf2c230]]) R.objeto(new THREE.CylinderGeometry(.05, .07, .22, 6), c, 2.6 + x, .9, -1.4);
+    R.objeto(new THREE.ConeGeometry(.2, .7, 6), 0x8a8aa0, -.6, 2.0, .4).rotation.x = Math.PI / 2;
+    R.objeto(new THREE.BoxGeometry(.5, .06, .3), 0x8a8aa0, -.6, 2.0, .15);
+    // o Cerolino, no computador
+    acerolito('CEROLINO', R.cx + 1.2, R.cz - 1.0, 1.05, 'rgba(60,110,200,.28)', CE);
+    let ntCe = 0;
+    ponto(R.hit(.9, 1.5, .9, 1.2, .75, -1.0), 'Cerolino', async () => {
+      if (!V.cerolitosMan) { V.cerolitosMan = 1; salva(); }
+      if (V.cerolitosMan >= 2 && ntCe === 0) { ntCe++; return E.conversa([['CEROLINO', 'Olha... eu não sei o que você viu naquele baú. Mas se viu, fica entre nós. Tá? A cidade precisa dele. E o Clubex também.', CE, { anim: 'treme' }]]); }
+      if (ntCe === 0) {
+        ntCe++;
+        await E.conversa([['CEROLINO', 'Ah! Visita! Cuidado com o bonequinho, é edição limitada. Foram três meses de mesada.', CE],
+          ['CEROLINO', 'Eu sou o Cerolino. Fotógrafo freelancer, estudante de ciências e colecionador de quadrinhos. Sempre atrasado, sempre sem grana, sempre com sono.', CE],
+          ['VOCÊ', '(Câmera no pescoço, um rádio da polícia chiando no monitor, e uma mancha vermelha e azul na manga. Deve ser tinta. Deve.)']]);
+      }
+      const i = await E.choice('O que perguntar?', ['Você é o Homem-Cerolitos?', 'Que quadrinhos são esses?', 'Só passei pra dar oi'], 2, 14);
+      if (i === 0) await E.conversa([['CEROLINO', 'Eu?! Que isso! Ele é mais alto. E mais descolado. E eu nem... ah.', CE, { anim: 'pulo', ico: '!' }], ['CEROLINO', 'Eu só tiro foto dele. Sempre de longe, sempre borrada. Pergunta pro jornal.', CE], ['CEROLINO', 'E olha que coincidência: ele e eu nunca estamos no mesmo lugar ao mesmo tempo. Que azar o meu.', CE]]);
+      else if (i === 1) await E.conversa([['CEROLINO', 'Os do Homem-Cerolitos, claro! Número 1: ele ganha poderes depois de ser picado por uma acerola radioativa.', CE], ['CEROLINO', 'Detalhe que o desenhista errou: acerola não pica. Eu avisei na carta de leitor. Dez cartas.', CE], ['CEROLINO', 'E o número 67 é raro, sabia? Só existe um. Tá comigo. Não, você não pode folhear.', CE]]);
+      else await E.conversa([['CEROLINO', 'Oi! Se for passar, fecha a porta. A teia... digo, a corrente de ar bagunça meus papéis.', CE]]);
+    }, 'cerolino');
+    // o baú: a fantasia, os lançadores de teia caseiros e as fotos recortadas (o segredo)
+    R.bau(-1.0, 2.3, Math.PI, 0x2b4fa8);
+    ponto(R.hit(1, .8, .8, -1.0, .4, 2.3), 'Baú', async () => {
+      if (V.cerolitosMan >= 2) return E.conversa([['VOCÊ', '(A fantasia vermelha e azul, dobradinha. Cheira a suor de herói e a pipoca.)']]);
+      await E.conversa([['VOCÊ', '(Dentro do baú: uma máscara vermelha com lentes grandes, uma roupa vermelha com desenhos de teia e dois lançadores feitos de carretel e elástico.)'], ['VOCÊ', '(No fundo, um recorte de jornal: “HERÓI SALVA PADARIA”, e uma foto borrada. A letra miúda: “fotos: Cerolino”.)'], ['VOCÊ', '(Mas... ele disse que nunca estavam no mesmo lugar.)'],
+        ['CEROLINO', 'Isso é do figurino de um amigo. Eu só guardo. Cosplay! É cosplay. Ele me empresta o espaço.', CE, { anim: 'susto', ico: '!' }]]);
+      V.cerolitosMan = 2; salva(); E.conquista('cerolitosman'); E.sfx.chime();
+      E.toast('★ Segredo de Acerolândia<small>a identidade do Homem-Cerolitos · fica entre nós</small>');
+    });
+  }
+  // lá fora: o Homem-Cerolitos na ronda da vila, e o Acerolito que tenta descobrir quem ele é
+  {
+    const heroi = add(E.club('cerolitosMan', 1.05)); heroi.position.set(41.8, 0, -9.4); E.circle(41.8, -9.4, .32); E.retrato.apelido('HOMEM-CEROLITOS', 'cerolitosMan', HC);
+    let nH = 0;
+    ponto(E.hitbox(.9, 1.5, .9, 41.8, .7, -9.4), 'Homem-Cerolitos', async () => {
+      if (!V.cerolitosMan) { V.cerolitosMan = 1; salva(); }
+      const L1 = [
+        [['HOMEM-CEROLITOS', 'Boa noite, cidadão! Seu amigo e vizinho Homem-Cerolitos, à disposição. Grandes poderes trazem grandes... acerolas.', HC, { anim: 'pulo' }]],
+        [['HOMEM-CEROLITOS', 'A ronda de hoje: um gato no telhado, a RataBrumga solta e o Clubex quase trancado. Normal. Eu fico de vigia nos portões toda noite. O Homem-Distinto não dorme, mas ajuda.', HC]],
+        [['HOMEM-CEROLITOS', 'Identidade secreta? Que isso! Eu nasci assim: com máscara. Pergunta pra qualquer Acerolito.', HC], ['VOCÊ', '(Eles tão tentando descobrir quem você é faz meses.)'], ['HOMEM-CEROLITOS', 'Eu sei. É a melhor parte. Ah, e se um deles te perguntar do Cerolino: nunca ouvi falar. Nunca estive no mesmo lugar que ele.', HC]],
+        [['HOMEM-CEROLITOS', 'O segredo de um herói é ter um dia de folga. O meu é quando o jornal paga a foto. Ou seja: nunca.', HC]],
+      ];
+      return E.conversa(L1[nH++ % L1.length]);
+    }, 'cerolitosman');
+    acerolito('ACEROLITO DETETIVE', 34.6, -2.6, 1.05, 'rgba(120,80,40,.3)', '#d8c8a0');
+    let nD = 0;
+    ponto(E.hitbox(.9, 1.5, .9, 34.6, .7, -2.6), 'Acerolito Detetive', () => {
+      const L2 = [
+        [['ACEROLITO DETETIVE', 'Psiu! Tô investigando. Quem é o Homem-Cerolitos de verdade? Faz quatro meses que a vila inteira tenta descobrir.', '#d8c8a0'], ['ACEROLITO DETETIVE', 'Lista de suspeitos: o Seu Ceroldo (muito baixo). O Mestre Acerolius (muito velho). A Dona Acerolinda (diz que não, mas quem sabe).', '#d8c8a0']],
+        [['ACEROLITO DETETIVE', 'Ele salvou a padaria, o gato do Seu Ceroldo e uma fila inteira do Clubex. E nunca deixa uma digital. Só teia.', '#d8c8a0'], ['ACEROLITO DETETIVE', 'Uma pista: ele sempre aparece quando o Cerolino tá atrasado pra alguma coisa. Coincidência, né? Já descartei o Cerolino. Ele é nerd demais.', '#d8c8a0']],
+        [['ACEROLITO DETETIVE', 'Se você descobrir, me conta! Eu só quero saber. Não vou contar pra ninguém. (Vou contar pra vila inteira.)', '#d8c8a0']],
+      ];
+      return E.conversa(L2[nD++ % L2.length]);
+    }, 'detetive');
+    const cartaz = placa([['PROCURA-SE', 6], ['A IDENTIDADE DO', 4], ['HOMEM-CEROLITOS', 4], ['RECOMPENSA: UM BOLO', 3]], 72, 40, '#d8c8a0', '#3a2a1a');
+    quad(1.3, .9, cartaz, 36.2, 1.5, -1.4, Math.PI, { dupla: true });
+  }
+
   /* ---------- a vila por fora: porteiro, Zezé (pega-pega), poço dos desejos, horta ---------- */
   acerolito('PORTEIRO ACEROLITO', 27.3, -7.8, 1.05, 'rgba(255,140,40,.25)', '#ffb070');
   ponto(E.hitbox(.9, 1.5, .9, 27.3, .7, -7.8), 'Porteiro', () => E.conversa(V.porteiro ? [['PORTEIRO ACEROLITO', ['Aura confirmada. Pode circular.', 'Se vir um pássaro de rosto de gente, não deixa entrar. Ele não tem aura. Tem susto.', 'O brejo é pro sul. Cuidado com as pedras sem flor.'][(V.porteiroN = (V.porteiroN || 0) + 1) % 3], '#ffb070']] : (V.porteiro = 1, salva(), [
@@ -650,6 +736,7 @@ export function montaVila(E, L, ctx) {
     if (!lugar) return null;
     const v3 = (x, z) => new THREE.Vector3(x, 1.2, z);
     if (lugar === 'casa') return { text: 'Pra sair, a porta fica atrás de você (parede de baixo).', target: v3(I.onde(p.x, p.z).cx, I.onde(p.x, p.z).z1 - .5) };
+    if (ctx.rosengoEspera && ctx.rosengoEspera()) return { text: 'O El Rosengo espera na porta da casa dele, no norte da vila (o telhado é um boné). Leve o boné até ele.', target: v3(CASAS.rosengo.x + .9, CASAS.rosengo.z + 6.6) };
     if (ctx.missao && ctx.missao()) return { text: ctx.missao() + ' O labirinto fica pelo portão oeste da vila.', target: v3(18, -6) };
     if (V.boloPedido && !V.bolo) { const f = ACEROLAS.find(a => !V.acer[a.id]); if (f) return { text: `Acerola dourada: ${f.txt}. (${nAcer()}/5)`, target: v3(f.x, f.z) }; return { text: 'Leve as cinco acerolas pra Dona Acerolinda.', target: v3(CASAS.acerolinda.x, CASAS.acerolinda.z) }; }
     if (!V.larenjo) return { text: 'A casa do El Rosengo (o telhado é um boné) fica no norte da vila. Alguém mora lá.', target: v3(CASAS.rosengo.x, CASAS.rosengo.z + 3.6) };

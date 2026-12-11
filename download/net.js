@@ -507,7 +507,8 @@ export function instalarNet(E, { state, player, OPT }) {
     #cxBar{right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;pointer-events:auto}
     body.touch #cxBar{bottom:auto;top:calc(64px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));flex-direction:row}
     body.touch #cxBar button{min-width:46px;min-height:46px;padding:0}
-    body.cxJogo.touch #bHint,body.cxJogo.touch #bRun,body.cxJogo.touch #bCap{display:none!important}
+    body.cxJogo.touch #bHint,body.cxJogo.touch #bCap{display:none!important}
+    body.cxJogo.touch #bRun{right:112px!important;bottom:26px!important}   /* v2.19: o botão de correr aparece também nos minijogos (no lugar do botão de dica, que some aqui) */
     body.cxAtk.touch #bAct{display:none!important}
     #cxBar button,.cxP button,.cxConv button,#cxHud button{font:inherit;color:#f4efdc;background:rgba(18,14,34,.9);border:2px solid #3d3468;border-radius:10px;padding:4px 10px;min-height:40px;cursor:pointer;line-height:1}
     #cxBar button:hover,.cxP button:hover{border-color:#ffd94a}

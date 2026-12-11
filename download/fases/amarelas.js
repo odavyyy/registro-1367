@@ -1,7 +1,26 @@
 // FASE 2 · As salas amarelas. Dentro da casinha não tem casinha: tem um labirinto de salas iguais.
 export function build(E, L) {
   const { THREE } = E, S = E.state, rnd = E.rnd;
-  E.seed(1367);
+  // v2.19 · TRÊS PRESETS: a cada partida nova as salas amarelas sorteiam uma das três configurações (labirinto, começo, saída e pistas próprios).
+  //   0 · Corredor de giz   (o labirinto de sempre; setas de giz no chão)
+  //   1 · Ala das pegadas   (começa no canto oposto; pegadas de lama no carpete)
+  //   2 · O rastro de luz   (outro labirinto; só as lâmpadas do caminho certo estão acesas)
+  // O sorteio fica em S.flags.backrooms (o mesmo preset em todo o save). No passeio com amigos vale sempre o 0 (todo mundo no mesmo mapa).
+  const PRESETS = [
+    { nome: 'Corredor de giz', seed: 1367, start: [0, 7], exit: [7, 0], dica: 'Tem setas de giz no chão. Alguém passou por aqui.' },
+    { nome: 'Ala das pegadas', seed: 4242, start: [7, 7], exit: [0, 0], dica: 'Pegadas de lama no carpete. Alguém passou por aqui.' },
+    { nome: 'O rastro de luz', seed: 9091, start: [0, 7], exit: [3, 0], dica: 'Só algumas lâmpadas estão acesas. Elas parecem te levar a algum lugar.' },
+  ];
+  const BK = (() => {
+    const q = new URLSearchParams(location.search).get('bk');
+    let v = S.flags.backrooms;
+    if (S.clubex) return 0;
+    if (q !== null && q !== '' && !isNaN(+q)) v = ((+q % 3) + 3) % 3;
+    else if (v === undefined) v = (S.flags.penas && S.flags.penas.length) || S.penas > 0 ? 0 : (Math.random() * 3) | 0;   // save antigo no meio da fase continua no labirinto de sempre
+    S.flags.backrooms = v; return v;
+  })();
+  const PRE = PRESETS[BK];
+  E.seed(PRE.seed);
   E.scene.background = new THREE.Color(0xb3a466);
   E.scene.fog = new THREE.FogExp2(0xbcae6e, .05);
   E.camera.far = 60;
@@ -79,11 +98,11 @@ export function build(E, L) {
   const hemi = E.add(new THREE.HemisphereLight(0xfff6d6, 0x7a6a35, 1.6));
 
   /* início e saída */
-  const start = [0, N - 1], exit = [N - 1, 0];
+  const start = PRE.start, exit = PRE.exit, ladoE = start[0] === 0;   // ladoE: o começo fica no lado esquerdo (parede oeste) ou direito (parede leste)
   L.spawn = { x: cx(start[0]), z: cz(start[1]) + 1, yaw: 0 };
   // a porta rosa por onde você entrou (atrás de você)
-  E.box(.95, 2.05, .08, lam({ color: 0x9fcfe0 }), cx(0), 1.03, half - .02);
-  E.interact(E.hitbox(1, 2, .3, cx(0), 1, half - .1), { label: () => '[E] Porta', act: () => { E.sfx.knob(); E.say('(Não abre. Do outro lado era a casinha.)', 3); } });
+  E.box(.95, 2.05, .08, lam({ color: 0x9fcfe0 }), cx(start[0]), 1.03, half - .02);
+  E.interact(E.hitbox(1, 2, .3, cx(start[0]), 1, half - .1), { label: () => '[E] Porta', act: () => { E.sfx.knob(); E.say('(Não abre. Do outro lado era a casinha.)', 3); } });
   // a saída: porta pastel com arco-íris, num mundo amarelo ela brilha
   const exitX = cx(exit[0]), exitZ = -half;
   const arch = E.canvasTex(48, 24, g => {
@@ -104,11 +123,34 @@ export function build(E, L) {
     g.strokeStyle = '#4e4358'; g.lineWidth = 2; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(34 + k * 9, 40); g.lineTo(38 + k * 9, 32); g.stroke(); }
   });
   const drawing = E.add(new THREE.Mesh(new THREE.PlaneGeometry(.8, .6), basic({ map: draw })));
-  drawing.rotation.y = Math.PI / 2; drawing.position.set(-half + .02, 1.5, cz(N - 1) - .6);
+  drawing.rotation.y = ladoE ? Math.PI / 2 : -Math.PI / 2; drawing.position.set(ladoE ? -half + .02 : half - .02, 1.5, cz(N - 1) - .6);
   E.interact(drawing, { label: () => '[E] Desenho', act: () => E.say('(“Acha as 3 penas”. Letra de criança.)', 3.5) });
 
   /* penas: escondidas nos becos sem saída */
-  const { dist: dStart } = bfs(start);
+  const { dist: dStart, prev: pStart } = bfs(start);
+  /* as pistas de cada preset: o caminho certo (da entrada até a porta do arco-íris), sem rnd (não mexe nas penas) */
+  const solucao = []; { let c = exit; while (c) { solucao.unshift(c); c = pStart[c[0] + ',' + c[1]]; } }
+  const h2 = (a, b) => { let x = Math.sin(a * 127.1 + b * 311.7 + BK * 17.3) * 43758.5453; return x - Math.floor(x); };
+  const pistaTex = (tipo) => E.canvasTex(32, 32, g => {
+    if (tipo === 'giz') { g.strokeStyle = 'rgba(255,250,240,.85)'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(16, 28); g.lineTo(16, 6); g.moveTo(8, 14); g.lineTo(16, 5); g.lineTo(24, 14); g.stroke(); }
+    else { g.fillStyle = 'rgba(48,28,12,.92)'; g.beginPath(); g.ellipse(16, 18, 6, 9, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(16, 5, 5, 3, 0, 0, 7); g.fill(); for (const dx of [-6, -2, 2, 6]) { g.beginPath(); g.arc(16 + dx * .9, 8, 1.5, 0, 7); g.fill(); } }
+  });
+  // preset 2 (rastro de luz): só as lâmpadas do caminho certo ficam acesas; as outras salas quase todas no escuro
+  panels.forEach(m => { if (BK === 2) { const i = Math.round((m.position.x + half - CS / 2) / CS), j = Math.round((m.position.z + half - CS / 2) / CS); if (!solucao.some(([a, b]) => a === i && b === j)) { if (h2(i, j) < .85) m.material = panelOff; } else m.material = panelOn; } m.userData.base = m.material; });
+  const tipoPista = BK === 0 ? 'giz' : BK === 1 ? 'pegada' : null;
+  if (tipoPista) {
+    const tex = pistaTex(tipoPista);
+    for (let k = 0; k < solucao.length - 1; k++) {
+      const [i, j] = solucao[k], [a, b] = solucao[k + 1], dx = a - i, dz = b - j, yaw = Math.atan2(dx, dz);
+      const marcas = tipoPista === 'giz' ? (k % 2 === 1 ? [.0] : []) : [-.28, .28, .75];   // giz: uma seta a cada duas salas · pegadas: três por passo
+      marcas.forEach((m, n) => {
+        if (tipoPista === 'pegada' && h2(k, n) < .22) return;   // algumas pegadas sumiram
+        const px = cx(i) + dx * CS * (.5 + m * .55) + (tipoPista === 'pegada' ? Math.cos(yaw) * (n % 2 ? .22 : -.22) : 0), pz = cz(j) + dz * CS * (.5 + m * .55) + (tipoPista === 'pegada' ? -Math.sin(yaw) * (n % 2 ? .22 : -.22) : 0);
+        const d = E.add(new THREE.Mesh(new THREE.PlaneGeometry(tipoPista === 'giz' ? 1.3 : .75, tipoPista === 'giz' ? 1.3 : 1.05), basic({ map: tex, transparent: true, alphaTest: .05, depthWrite: false, fog: true })));
+        d.rotation.set(-Math.PI / 2, 0, 0); d.rotation.order = 'YXZ'; d.rotation.y = yaw + Math.PI; d.position.set(px, .025 + k * .0005, pz);
+      });
+    }
+  }
   const ends = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
     const deg = [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]].filter(([a, b]) => open(i, j, a, b)).length;
@@ -273,6 +315,7 @@ export function build(E, L) {
     E.later(5, () => E.tutorial('amarelas', 'As salas amarelas', [['Shift', 'botão correr', 'correr'], ['H', 'botão dica', 'o passarinho guia mostra a saída'], ['E', 'botão da mão', 'pegar as penas escondidas (3)'], ['não olhe', '', 'se ele aparecer no fim do corredor, não fique olhando']], 'Ache a saída: a porta com arco-íris. Perto dela, ele vai correr atrás de você.'));
     E.later(1, () => E.voice('n_amarelas', 'Nenhuma planta da casa tem esses corredores.', 'nar'));
     E.later(5, () => { E.say('(Isso não é a casinha.)', 3); E.toast('As salas amarelas<small>explore · [H] dica</small>'); });
+    E.later(11, () => E.toast(PRE.nome + '<small>' + PRE.dica + '</small>'));   // v2.19: a pista do preset sorteado
   };
   const tmp = new THREE.Vector3();
   L.update = dt => {
@@ -294,8 +337,8 @@ export function build(E, L) {
     if (C.flick > 0) {
       C.flick -= dt; const off = Math.floor(C.flick / .2) % 2 === 0;   // no máximo ~2,5 piscadas por segundo (seguro p/ fotossensibilidade)
       amb.intensity = off ? .85 : 1.5; hemi.intensity = off ? .85 : 1.6;
-      panels.forEach((m, k) => { if (k % 3 === 0) m.material = off ? panelOff : panelOn; });
-      if (C.flick <= 0) { amb.intensity = 1.5; hemi.intensity = 1.6; panels.forEach((m, k) => { if (k % 3 === 0) m.material = panelOn; }); }
+      panels.forEach((m, k) => { if (k % 3 === 0) m.material = off ? panelOff : (m.userData.base || panelOn); });
+      if (C.flick <= 0) { amb.intensity = 1.5; hemi.intensity = 1.6; panels.forEach((m, k) => { if (k % 3 === 0) m.material = m.userData.base || panelOn; }); }
     }
     L.glitch = 0;
     updateChase(dt);
@@ -313,9 +356,9 @@ export function build(E, L) {
       }
     } else if (C.pxGone > 0) { C.pxGone -= dt; if (C.pxGone <= 0) { C.pxI++; placePx(C.pxI); if (Math.hypot(p.x - px.position.x, p.z - px.position.z) < 10) px.visible = false, C.pxGone = 5; } }
   };
-  L.debug = { CH, chaser, startChase, film(x, z, speed = 2.2, stop = 1.4) { chaser.position.set(x, 0, z); chaser.visible = true; Object.assign(CH, { phase: 'film', filmSpeed: speed, stop }); } };
+  L.debug = { BK, solucao, CH, chaser, startChase, film(x, z, speed = 2.2, stop = 1.4) { chaser.position.set(x, 0, z); chaser.visible = true; Object.assign(CH, { phase: 'film', filmSpeed: speed, stop }); } };
   /* segredo do Clubex: um quadro onde não devia ter quadro */
-  { const q = E.add(E.quadro('homemDistinto', .7, .95, '#efe6c8', 'EU SEI.')); q.position.set(-half + .08, 1.6, cz(start[1]) + 1.15); q.rotation.y = Math.PI / 2;
+  { const q = E.add(E.quadro('homemDistinto', .7, .95, '#efe6c8', 'EU SEI.')); q.position.set(ladoE ? -half + .08 : half - .08, 1.6, cz(start[1]) + 1.15); q.rotation.y = ladoE ? Math.PI / 2 : -Math.PI / 2;
     E.ovo('distinto', q, 'Quadro', () => E.say('(O Homem-Distinto, guardião dos portões. Enquanto todo mundo pergunta “que isso?”, ele já sabe.)', 4.5)); }
   E.moedas([[cx(1), null, cz(7)], [cx(3), null, cz(5)], [cx(3), null, cz(3)], [cx(6), null, cz(1)], [cx(5), null, cz(5)]]);
   L.hint = () => {

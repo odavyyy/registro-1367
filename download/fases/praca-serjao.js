@@ -9,7 +9,7 @@ import { montaChurrasqueira, pedido, SJ } from './serjao.js';
 
 export function montaSerjaoPraca(E, L, ctx) {
   const { THREE } = E, S = E.state, { Q, C } = ctx;
-  const APOC = Q.st >= 3;
+  const APOC = Q.st === 3 && !Q.alt;
   const levado = () => (Q.sjLevado || Q.mata >= 1) && !(Q.mata >= 6);
   // na frente da Pobresa, do lado da porta (a porta fica livre: z entre -1,1 e 1,1)
   const G = montaChurrasqueira(E, L, { x: -16.7, z: 3.1 });

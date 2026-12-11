@@ -370,7 +370,7 @@ export function build(E, L) {
       if (!C.saidPull) { C.saidPull = true; tvVoice('p_isso', 'Isso. Mais perto...'); }
     } else L.pull = Math.max(0, (L.pull || 0) - dt * .35);
     if (L.pull > .7 && !C.pullFlash) { C.pullFlash = true; E.flash(); }
-    if (L.pull >= 1 && !C.pulled) { C.pulled = true; E.goTo('colinas'); }
+    if (L.pull >= 1 && !C.pulled) { C.pulled = true; E.diario && E.diario.desbloqueia(); E.goTo('colinas'); }   // v2.19: a primeira vez dentro da TV desbloqueia o diário
     if (glitchT > 0) glitchT -= dt;
     L.glitch = Math.max(glitchT > 0 ? .6 : 0, C.tapeT > 0 && C.tapeT < 2.5 ? .4 : 0);
     drawer.position.z += ((C.drawerOpen ? tz + .3 : tz) - drawer.position.z) * Math.min(1, dt * 10);

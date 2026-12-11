@@ -31,6 +31,9 @@ const FALAS_MP = {
   rosengo: c => [['EL ROSENGO', '¡EL ROSENGO!', '#ff8fb1'], ...(c.sozinho ? [] : [['EL ROSENGO', `El Rosengo conta ${c.n + 1}. ${'¡El Rosengo! '.repeat(Math.min(4, c.n + 1)).trim()}`, '#ff8fb1'], ['VOCÊ', `(Ele cumprimentou cada um de nós com um “El Rosengo”. ${c.um} respondeu “El Rosengo” também.)`]])],
   larenjo: c => c.sozinho ? [['EL LARENJO', '¡EL LARENJO! Veio do Clubex? Cadê a festa? El Larenjo tem o chapéu pronto.', '#ffa94a']]
     : [['EL LARENJO', `Visita do Clubex! ${c.n + 1} de uma vez! Agora sim o chapéu faz sentido: É FESTA!`, '#ffa94a', { anim: 'pulo' }], ['EL LARENJO', `${c.um}, quer segurar o chapéu? Não. Brincadeira. Ninguém segura. Nem El Larenjo tira.`, '#ffa94a']],
+  cerolino: c => [['CEROLINO', c.sozinho ? 'Visita! Cuidado com o bonequinho. Se vir o Homem-Cerolitos por aí, avisa. Eu nunca o encontro. Que azar.' : `${c.n + 1} visitas! Ninguém encosta nos gibis. E ninguém comenta que o Homem-Cerolitos e eu nunca estamos no mesmo lugar. Ninguém!`, '#9fb8ff']],
+  cerolitosman: c => [['HOMEM-CEROLITOS', c.sozinho ? 'Boa noite, cidadão! Seu amigo e vizinho, à disposição.' : `Boa noite, cidadãos! ${c.n + 1} de uma vez? Hoje é dia de ronda em grupo! ${c.um}, você fica com o lado esquerdo.`, '#ff6a5e']],
+  detetive: c => [['ACEROLITO DETETIVE', c.sozinho ? 'Quem é o Homem-Cerolitos? Ninguém sabe. Eu vou descobrir.' : `${c.n + 1} testemunhas! Agora sim. Quem acha que viu o Homem-Cerolitos sem a máscara, levanta a mão. Ninguém? Estranho.`, '#d8c8a0']],
   acerolito: c => [['ACEROLITO', c.sozinho ? 'Que isso? Gente do Clubex!' : `Que isso? ${c.n + 1} pessoas do Clubex? QUE ISSO? Vou chamar o resto da vila!`, '#ffd23a']],
   anciao: c => [['ACEROLITO ANCIÃO', c.sozinho ? 'Hm. Visitante do portão de lá.' : `Em sessenta e sete anos, nunca vi tanta gente junta em Matagalé. ${c.um} tem cara de quem tem aura. Os outros eu ainda estou medindo.`, '#ffd23a']],
   acerolinda: c => [['DONA ACEROLINDA', c.sozinho ? 'Visita do Clubex! Entra, limpa o pé.' : `Que isso? ${c.n + 1} pés pra limpar! Um de cada vez. ${c.um}, você primeiro.`, '#ff9ab8']],
@@ -43,7 +46,7 @@ const FALAS_MP = {
   douradex: c => [['DOURADEX', c.sozinho ? 'É por ali, confia!' : `É por ali, confia! ${c.um}, confia também. Quanto mais gente confiando, mais por ali fica.`, '#ffd23a']],
   colombo: c => [['COLOMBO', c.sozinho ? 'Isso não está no mapa.' : 'Isso definitivamente não está no mapa. E vocês também não estavam na tripulação.', '#9fe3aa']],
   tonho: c => [['TONHO', c.sozinho ? 'Quer pegar o leme?' : `Um leme só, ${c.n + 1} marinheiros. Vai ter briga. Eu aposto no ${c.um}.`, '#9fd8ff']],
-  homemDistinto: c => [['HOMEM-DISTINTO', c.sozinho ? 'Bem-vindo de volta aos Portões.' : `Bem-vindos, todos. ${c.n + 1} convidados. O Clubex gosta de casa cheia.`, '#ffe9a8']],
+  homemDistinto: c => [['HOMEM-DISTINTO', c.sozinho ? 'Bem-vindo de volta aos Portões.' : `Bem-vindos, todos. ${c.n + 1} convidados. O Clubex gosta de casa cheia.`, '#ffe9a8'], ['HOMEM-DISTINTO', c.sozinho ? 'Eu já sei quem você é. Pode passar.' : 'Eu já sei quem cada um de vocês é. Os portões se abrem pra todos. Passem juntos.', '#ffe9a8']],
   orelha: c => [['ORELHA', c.sozinho ? 'Au.' : 'Au! Au! ' + 'Au! '.repeat(Math.min(3, c.n)).trim(), '#e8b070']],
 };
 const PADRAO = c => [['?', c.sozinho ? 'Que isso? Alguém do Clubex.' : `Que isso? ${c.n + 1} visitantes do Clubex de uma vez!`, '#ffd27a']];
@@ -57,17 +60,18 @@ const GOIABAS = {
 /* ---------- uma vez por sessão: o que o anfitrião decide (quem pegou a goiaba, o caldeirão, a jukebox, a fogueira) ---------- */
 export function instalarExplorar(E) {
   const NET = E.net; if (!NET) return;
-  const H = NET.xpHost = { pegos: {}, cald: {}, };
+  const H = NET.xpHost = { pegos: {}, cald: {}, portao: false };
+  NET.on('xp.portao', (d, from) => { if (!host()) return; H.portao = true; todos('xp.portaoOk', { id: from }); });   // v2.19: o Homem-Distinto abre os portões pra sala inteira
   const host = () => NET.isHost();
   const todos = (k, d) => { NET.say(k, d); NET.dispatchLocal(k, d); };
   NET.on('xp.pega', (d, from) => { if (!host() || !d || typeof d.f !== 'string') return; const k = d.f + ':' + (d.i | 0); if (H.pegos[k]) return; H.pegos[k] = from; todos('xp.ok', { f: d.f, i: d.i | 0, id: from }); });
-  NET.on('xp.qual', (d) => { if (!host() || !d || typeof d.f !== 'string') return; todos('xp.estado', { f: d.f, pegos: Object.keys(H.pegos).filter(k => k.startsWith(d.f + ':')).map(k => [+k.split(':')[1], H.pegos[k]]) }); });
+  NET.on('xp.qual', (d) => { if (!host() || !d || typeof d.f !== 'string') return; todos('xp.estado', { f: d.f, portao: !!H.portao, pegos: Object.keys(H.pegos).filter(k => k.startsWith(d.f + ':')).map(k => [+k.split(':')[1], H.pegos[k]]) }); });
   NET.on('xp.cald', (d, from) => { if (!host() || !d) return; const now = NET.now(); for (const id in H.cald) if (now - H.cald[id] > 25) delete H.cald[id]; H.cald[from] = now; const n = Object.keys(H.cald).length, precisa = Math.max(2, Math.min(3, [...NET.players.values()].filter(p => p.f === 'floresta').length)); todos('xp.caldN', { n, precisa, id: from }); if (n >= precisa) { H.cald = {}; todos('xp.pocao', { ids: [] }); } });
   NET.on('xp.juke', (d, from) => { if (!host() || !d) return; todos('xp.jukeOk', { i: (d.i | 0) % 4, id: from }); });
   NET.on('xp.conto', (d, from) => { if (!host() || !d) return; H.conto = ((H.conto || 0) + 1) % 6; todos('xp.contoOk', { i: H.conto, id: from }); });
   NET.on('xp.show', (d, from) => { if (!host() || !d) return; if (NET.now() - (H.show || 0) < 30) return; H.show = NET.now(); todos('xp.showOk', { id: from }); });
   // o lado de cada jogador: só reage se estiver na fase certa (E.L.xp é montado pelo explorarFase)
-  for (const k of ['xp.ok', 'xp.estado', 'xp.caldN', 'xp.pocao', 'xp.jukeOk', 'xp.contoOk', 'xp.showOk']) NET.on(k, (d, from) => { const X = E.L && E.L.xp; if (X && X.on[k]) try { X.on[k](d, from); } catch (e) { console.error('xp ' + k, e); } });
+  for (const k of ['xp.ok', 'xp.estado', 'xp.caldN', 'xp.pocao', 'xp.jukeOk', 'xp.contoOk', 'xp.showOk', 'xp.portaoOk']) NET.on(k, (d, from) => { const X = E.L && E.L.xp; if (X && X.on[k]) try { X.on[k](d, from); } catch (e) { console.error('xp ' + k, e); } });
 }
 
 /* ---------- cada fase visitada no passeio ---------- */
@@ -86,7 +90,9 @@ export function explorarFase(E, L) {
   const ajusta = () => {
     for (const o of L.interactables) {
       const it = o.userData.it; if (!it || it._mp) continue; it._mp = true;
-      if (it.npc) { const id = it.npc, lab = it.label; it.label = () => { if (S.dlg || falando) return ''; let t = ''; try { t = lab(); } catch (e) {} return t && t.startsWith('[E]') ? t : '[E] Conversar'; }; it.act = () => fala(id); }
+      if (it.npc) { const id = it.npc, lab = it.label; it.label = () => { if (S.dlg || falando) return ''; let t = ''; try { t = lab(); } catch (e) {} return t && t.startsWith('[E]') ? t : '[E] Conversar'; };
+        // v2.19 · Portões do Clubex: o Homem-Distinto fala e deixa todo mundo passar (os portões abrem pra sala inteira)
+        it.act = id === 'homemDistinto' && L.debug && L.debug.abrir ? async () => { await fala(id); if (L.debug.C.aberto) return; if (NET && NET.ativo) NET.toHost('xp.portao', {}); else X.on['xp.portaoOk']({ id: me() ? me().id : '' }); } : () => fala(id); }
       else if (!it.mp) { it.label = () => ''; it.act = () => {}; }
     }
   };
@@ -118,7 +124,8 @@ export function explorarFase(E, L) {
     if (eu) { NET.stats('fichas', 5); NET.stats('goiabasClubex', 1); E.sfx.chime(); E.conquista('passeio'); }
     NET.msg(eu ? '🟡 Goiaba dourada do Clubex! +5 fichas' : `🟡 ${nomeDe(quem)} pegou uma goiaba dourada`, `${somaPegas()}/${goiabas.length} nesta fase · só existem no passeio com amigos`);
   };
-  X.on['xp.estado'] = d => { if (d.f !== F) return; for (const [i] of d.pegos || []) { const q = goiabas[i]; if (q) { q.ok = false; q.g.visible = false; } } };
+  X.on['xp.portaoOk'] = () => { if (F === 'portoes' && L.debug && L.debug.abrir && !L.debug.C.aberto) L.debug.abrir(); };
+  X.on['xp.estado'] = d => { if (d.f !== F) return; if (d.portao) X.on['xp.portaoOk'](); for (const [i] of d.pegos || []) { const q = goiabas[i]; if (q) { q.ok = false; q.g.visible = false; } } };
   if (NET && NET.ativo) E.later(1, () => NET.toHost('xp.qual', { f: F }));
 
   /* ---------- só com amigos: um lugar ou uma atividade em cada fase grande ---------- */

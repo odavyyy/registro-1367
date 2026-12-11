@@ -19,13 +19,22 @@ export function instalarCena(E) {
   body.cine #sub,body.cine #prompt,body.cine #cross,body.cine #obj,body.cine #hkey,body.cine #objFx,body.cine #dogHint,body.cine #tl,body.cine #tr,body.cine #bl,body.cine #saved{opacity:0!important}
   body.cine #touch button,body.cine #touch #stick{opacity:0!important;pointer-events:none}
   .cenaTit{position:absolute;left:0;right:0;top:3.4%;text-align:center;z-index:8;font-family:'VT323',monospace;font-size:clamp(14px,3vmin,24px);letter-spacing:.3em;color:#ffe9a8;opacity:0;transition:opacity .6s;pointer-events:none}
-  body.cine .cenaTit.on{opacity:.85}`;
+  body.cine .cenaTit.on{opacity:.85}
+  .cenaPula{position:absolute;right:2.2%;bottom:2.6%;z-index:9;display:none;font-family:'VT323',monospace;font-size:clamp(14px,3vmin,24px);letter-spacing:.14em;color:#ffe9a8;background:rgba(13,10,22,.78);border:2px solid #ffe9a8;padding:.15em .7em;cursor:pointer;opacity:.82}
+  body.cine .cenaPula{display:block}.cenaPula:hover{opacity:1;background:#ffe9a8;color:#0d0a16}`;
   document.head.appendChild(css);
   const wrap = document.getElementById('wrap');
   const cima = document.createElement('div'); cima.className = 'cenaFx cima';
   const baixo = document.createElement('div'); baixo.className = 'cenaFx baixo';
   const tit = document.createElement('div'); tit.className = 'cenaTit';
-  wrap.append(cima, baixo, tit);
+  const pula = document.createElement('button'); pula.type = 'button'; pula.className = 'cenaPula'; pula.textContent = 'PULAR ▶';
+  wrap.append(cima, baixo, tit, pula);
+  let pulou = false;   // o jogador pediu pra pular: esperas e câmeras terminam na hora e as falas fecham sozinhas
+  const skipFns = new Set();   // esperas pendentes que o "pular" libera
+  const pular = () => { if (!S.cine || pulou) return; pulou = true; skipFns.forEach(f => f()); skipFns.clear(); E.dlgFechar && E.dlgFechar(); if (cam.res) { const r = cam.res; cam.res = null; r(); } };
+  pula.addEventListener('click', e => { e.stopPropagation(); pular(); });
+  pula.addEventListener('touchstart', e => { e.stopPropagation(); }, { passive: true });
+  addEventListener('keydown', e => { if (S.cine && (e.code === 'KeyX' || e.code === 'Backspace')) { e.preventDefault(); pular(); } });
 
   const cam = { pos: new THREE.Vector3(), alvo: new THREE.Vector3(), de: null, para: null, t: 0, dur: 0, res: null, segue: null, treme: 0 };
   const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
@@ -38,12 +47,14 @@ export function instalarCena(E) {
     // vai suave até a posição, olhando pro alvo
     camera(pos, alvo, dur = 1) {
       cam.segue = null;
+      if (pulou) { cam.pos.copy(v3(pos)); cam.alvo.copy(v3(alvo)); cam.para = null; return Promise.resolve(); }
       cam.de = { pos: cam.pos.clone(), alvo: cam.alvo.clone() }; cam.para = { pos: v3(pos), alvo: v3(alvo) }; cam.t = 0; cam.dur = Math.max(.01, dur);
       return new Promise(r => { cam.res = r; });
     },
     // acompanha um objeto que anda (função que devolve a posição)
     segue(fn, o = {}) { cam.para = null; cam.segue = { fn, dist: o.dist ?? 4, alt: o.alt ?? 1.8, lado: o.lado ?? 0, olhaY: o.olhaY ?? 1.2, suave: o.suave ?? 3 }; },
-    espera: s => new Promise(r => E.later(s, r)),
+    espera: s => pulou ? Promise.resolve() : new Promise(r => { let ok = false; const fim = () => { if (!ok) { ok = true; r(); } }; E.later(s, fim); skipFns.add(fim); }),
+    get pulou() { return pulou; },
     treme(k = .3) { cam.treme = Math.max(cam.treme, k); },
     titulo(t) { tit.textContent = t || ''; tit.classList.toggle('on', !!t); },
     get pos() { return cam.pos; },
@@ -53,6 +64,7 @@ export function instalarCena(E) {
     if (ativa) await ativa;   // uma cena por vez
     let fim;
     ativa = new Promise(r => { fim = r; });
+    pulou = false; skipFns.clear();
     S.cine = true; document.body.classList.add('cine');
     E.soltarTeclas && E.soltarTeclas();
     cam.pos.copy(E.camera.position); E.camera.getWorldDirection(cam.alvo); cam.alvo.multiplyScalar(4).add(cam.pos);
@@ -63,7 +75,7 @@ export function instalarCena(E) {
     S.cine = false; document.body.classList.remove('cine'); ctrl.titulo('');
     cam.segue = null; cam.para = null; cam.treme = 0;
     E.later(.05, () => { E.post && (E.post.fade.value = 0); });
-    ativa = null; fim();
+    pulou = false; skipFns.clear(); ativa = null; fim();
   };
   E.emCena = () => !!S.cine;
 
@@ -71,6 +83,7 @@ export function instalarCena(E) {
   // chamado pelo main.js a cada quadro, depois da fase: é ele quem manda na câmera durante a cena
   E.cenaTick = dt => {
     if (!S.cine) return;
+    if (pulou && E.dlgAberto && E.dlgAberto()) E.dlgFechar();   // fala aberta por uma cena que está sendo pulada
     if (cam.para) {
       cam.t += dt; const k = ease(Math.min(1, cam.t / cam.dur));
       cam.pos.lerpVectors(cam.de.pos, cam.para.pos, k); cam.alvo.lerpVectors(cam.de.alvo, cam.para.alvo, k);

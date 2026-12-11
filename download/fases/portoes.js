@@ -100,7 +100,7 @@ export function build(E, L) {
     const plT = E.canvasTex(64, 12, g => { g.fillStyle = '#241726'; g.fillRect(0, 0, 64, 12); g.fillStyle = '#ffd23a'; g.font = 'bold 7px monospace'; g.textAlign = 'center'; g.fillText(nome, 32, 8.5, 60); });
     const pl = E.add(new THREE.Mesh(new THREE.PlaneGeometry(1.3, .25), basic({ map: plT }))); const dx = -Math.sin(a), dz = -Math.cos(a);
     pl.position.set(x + dx * .715, .42, z + dz * .715); pl.rotation.y = Math.atan2(dx, dz);
-    E.interact(E.hitbox(1.6, 2.6, 1.6, x, 1.3, z), { label: () => S.dlg ? '' : '[E] ' + nome, act: () => { if (!S.dlg) { C.said['p' + k] = true; E.conversa(texto.map(t => [nome, t])); } } });
+    E.interact(E.hitbox(1.6, 2.6, 1.6, x, 1.3, z), { mp: true, label: () => S.dlg ? '' : '[E] ' + nome, act: () => { if (!S.dlg) { C.said['p' + k] = true; E.conversa(texto.map(t => [nome, t])); } } });
   });
   // o monumento 67 no meio
   const m67T = E.canvasTex(48, 48, g => { g.fillStyle = '#e8b830'; g.fillRect(0, 0, 48, 48); g.fillStyle = '#fff2c0'; g.font = 'bold 26px monospace'; g.textAlign = 'center'; g.fillText('67', 24, 34); });

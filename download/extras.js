@@ -61,6 +61,11 @@ export function instalar(E) {
     ['flecha', 'Na mosca', 'Acerte o alvo que só existe do outro lado do boné.'],
     ['runas', 'Olhos do outro lado', 'Ache as 4 marcas escondidas na árvore do Passarex.'],
     ['passeio', 'Turistas do Clubex', 'Descubra um segredo que só aparece passeando com amigos.'],
+    // v2.19: diário, final alternativo, Homem-Cerolitos e o terço perdido
+    ['diario', 'Caderno cheio', 'Complete todas as páginas do diário.'],
+    ['outra_navirai', 'A outra Naviraí', 'Volte no tempo depois de vencer o Colombo e reencontre a praça.'],
+    ['cerolitosman', 'Vizinho amigável', 'Descubra o segredo (mal guardado) do Homem-Cerolitos.'],
+    ['terco', 'Milagre de tênis', 'Devolva o terço perdido ao padre.'],
   ];
   E.CONQ = CONQ;
   E.conquista = id => {
@@ -408,12 +413,13 @@ export function instalar(E) {
     boloAcerola: { nome: 'Bolo de Acerola Dourada', info: 'Da Dona Acerolinda. Pra quem é maneiro, tem aura, é distinto e espirituoso.', cor: '#e8a82a' },
     carteirinha: { nome: 'Carteirinha de Acerolito honorário', info: 'Válida em Acerolândia e arredores. Não vale como RG.', cor: '#d8c8a0' },
     arco: { nome: 'Arco antigo', info: 'Achado na árvore do Passarex. Com o boné virado, aparece o que mirar.', cor: '#8a5a2a' },
+    tenisTerco: { nome: 'Tênis do Terço', info: 'Presente do padre. Um pouquinho mais rápido (+7%), pra sempre.', cor: '#3a8ad8' },
     boneRosengo: { nome: 'Boné do Rosengo', info: 'Emprestado. Aperte Q (no celular, o botão do boné). El Rosengo.', cor: '#d8b040' },
   };
   META.inv = META.inv || {};
   const invLista = () => {
     const Q = S.flags.centro || {}, out = [];
-    for (const id of ['espeto', 'espetao', 'boloAcerola', 'carteirinha']) if (META.inv[id]) out.push([id, META.inv[id]]);
+    for (const id of ['espeto', 'espetao', 'boloAcerola', 'carteirinha', 'tenisTerco']) if (META.inv[id]) out.push([id, META.inv[id]]);
     if (Q.arco) out.push(['arco', 1]);
     if (META.espetoInf) out.unshift(['espetoInf', 1]);
     for (const id of ['refri', 'doces', 'azedas', 'armas']) if (Q[id]) out.push([id, 1]);
@@ -429,6 +435,10 @@ export function instalar(E) {
       g.fillStyle = '#d8b040'; g.beginPath(); g.arc(w * .46, h * .56, w * .28, Math.PI, 0); g.fill(); g.fillRect(w * .18, h * .54, w * .56, h * .1);
       g.fillStyle = '#a87c18'; g.fillRect(w * .6, h * .6, w * .32, h * .07); g.fillStyle = '#fff2d6'; g.fillRect(w * .42, h * .36, w * .08, h * .08); return;
     }
+    if (id === 'tenisTerco') {
+      g.fillStyle = '#e8e8f0'; g.beginPath(); g.moveTo(w * .12, h * .62); g.lineTo(w * .42, h * .62); g.lineTo(w * .5, h * .42); g.lineTo(w * .62, h * .5); g.lineTo(w * .9, h * .62); g.lineTo(w * .9, h * .78); g.lineTo(w * .12, h * .78); g.fill();
+      g.fillStyle = '#3a8ad8'; g.fillRect(w * .12, h * .72, w * .78, h * .1); g.fillStyle = '#c8302c'; g.fillRect(w * .5, h * .5, w * .1, h * .1); return;
+    }
     if (ehEspeto(id) || id === 'espetao') {
       const big = id === 'espetao';
       g.strokeStyle = '#c8a070'; g.lineWidth = big ? 3 : 2; g.beginPath(); g.moveTo(w * .15, h * .85); g.lineTo(w * .85, h * .15); g.stroke();
@@ -440,8 +450,25 @@ export function instalar(E) {
     g.fillStyle = '#fff'; g.font = `bold ${w * .28 | 0}px monospace`; g.textAlign = 'center'; g.fillText(it.nome[0], w / 2, h / 2 + w * .1);
   }
   const pInv = mk('invP', 'INVENTÁRIO', 'o que você está carregando');
-  E.abrirInventario = () => {
+  // v2.19: o inventário virou uma mochila com abas: MOCHILA e DIÁRIO (o diário aparece quando a TV puxa você pela primeira vez)
+  let aba = 'mochila';
+  { const ab = document.createElement('div'); ab.className = 'abas'; ab.innerHTML = '<button type="button" data-a="mochila">🎒 MOCHILA</button><button type="button" data-a="diario">📓 DIÁRIO</button>';
+    pInv.insertBefore(ab, pInv.querySelector('.dim').nextSibling);
+    ab.onclick = e => { const b = e.target.closest('button'); if (!b) return; aba = b.dataset.a; if (aba === 'mochila' && E.diario) E.diario.fecha(); E.abrirInventario(); }; }
+  E.abrirInventario = (qual) => {
     if (!S.started || S.ended) return;
+    if (qual) aba = qual;
+    const temDiario = !!(E.diario && E.diario.aberto());
+    if (!temDiario) aba = 'mochila';
+    pInv.querySelectorAll('.abas button').forEach(b => { b.classList.toggle('on', b.dataset.a === aba); b.classList.toggle('off', b.dataset.a === 'diario' && !temDiario); });
+    pInv.querySelector('h2').textContent = aba === 'diario' ? 'DIÁRIO' : 'INVENTÁRIO';
+    if (aba === 'diario') {
+      pInv.querySelector('.grid3').style.display = 'block';
+      E.diario.render(pInv.querySelector('.grid3'), pInv.querySelector('.dim'), () => E.abrirInventario());
+      pInv.classList.remove('hidden'); try { document.exitPointerLock && document.exitPointerLock(); } catch (er) {}
+      return;
+    }
+    pInv.querySelector('.grid3').style.display = '';
     const lista = invLista();
     pInv.querySelector('.dim').textContent = lista.length ? `🪙 ${E.saldo()} moedas · clique num item pra usar` : 'vazio por enquanto · fale com o Serjão na avenida';
     pInv.querySelector('.grid3').innerHTML = lista.map(([id, n]) => `<div class="c ${E.segurando === id ? 'sel' : 'ok'}" data-id="${id}"><canvas width="48" height="48"></canvas>${ITENS[id].nome}${id === 'espetoInf' ? ' ×∞' : n > 1 ? ' ×' + n : ''}<small>${ITENS[id].info}${ITENS[id].segura ? (E.segurando === id ? ' · na mão (clique pra guardar)' : ' · clique pra segurar') : ''}${ehEspeto(id) ? ' · ou comer (na mão: segure o clique esquerdo)' : ''}</small></div>`).join('');
@@ -469,7 +496,10 @@ export function instalar(E) {
   addEventListener('keydown', e => {
     if (!E.invAberto()) return;
     const k = e.code, cs = invCards();
-    if (k === 'Tab' || k === 'KeyI' || k === 'Escape') { pInv.classList.add('hidden'); }
+    if (k === 'KeyJ' && E.diario && E.diario.aberto()) { aba = aba === 'diario' ? 'mochila' : 'diario'; if (aba === 'mochila') E.diario.fecha(); E.abrirInventario(); }
+    else if (aba === 'diario' && k === 'Escape' && E.diario.voltar()) { E.abrirInventario(); }
+    else if (k === 'Tab' || k === 'KeyI' || k === 'Escape') { pInv.classList.add('hidden'); }
+    else if (aba === 'diario') { /* o diário engole as outras teclas (nada anda por trás dele) */ }
     else if (/^Arrow/.test(k) || /^Key[WASD]$/.test(k)) {
       if (cs.length) {
         const cols = Math.max(1, getComputedStyle(pInv.querySelector('.grid3')).gridTemplateColumns.split(' ').length);

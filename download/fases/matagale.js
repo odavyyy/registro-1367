@@ -2,6 +2,7 @@
 // O Rosengo mora num recanto escondido, empresta o boné e, na volta, dá a recompensa.
 import { criaMapa, desenhaMapa, criaBone, T } from './bone.js';
 import { montaVila } from './vila.js';
+import { cenaMatagale } from './cenas-novas.js';
 
 export const MAPA = [
   '###################',
@@ -100,12 +101,20 @@ export function build(E, L) {
     ponto: (obj, label, act, extra = {}) => bone.interact(obj, '*', Object.assign({ mp: true, label: () => { const t = label(); return t ? '[E] ' + t : ''; }, act }, extra)),   // a vila vale no passeio com amigos (mp); NPCs ganham as falas de lá (npc)
     restauraCeu: () => bone.aplica(),
     missao: () => Q.mata < 6 ? L.objetivo() : null,
+    rosengoEspera: () => Q.mata === 5,
   });
   L.vila = vila;
+  // v2.19: o portão leste (a entrada de Acerolândia) agora aparece de longe: um facho dourado acima das copas e uma placa
+  { const g = M.pos(18, 9), fachoM = new THREE.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: .22, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide });
+    const facho = E.add(new THREE.Mesh(new THREE.CylinderGeometry(.5, .9, 16, 10, 1, true), fachoM)); facho.position.set(g.x, 8.4, g.z);
+    (L._anims || (L._anims = [])).push(() => { fachoM.opacity = .16 + Math.sin(L.t * 2) * .06; });
+    const plT = E.canvasTex(96, 24, c => { c.fillStyle = '#2a1a0e'; c.fillRect(0, 0, 96, 24); c.strokeStyle = '#ffd23a'; c.lineWidth = 1; c.strokeRect(1.5, 1.5, 93, 21); c.fillStyle = '#ffd23a'; c.font = 'bold 10px monospace'; c.textAlign = 'center'; c.fillText('ACEROLÂNDIA →', 48, 16); });
+    const pl = E.add(new THREE.Mesh(new THREE.PlaneGeometry(2.2, .55), E.basic({ map: plT }))); pl.position.set(g.x - 1.1, 2.4, g.z); pl.rotation.y = -Math.PI / 2;
+    const s0 = M.marca('S'), pl2 = E.add(new THREE.Mesh(new THREE.PlaneGeometry(2.2, .55), E.basic({ map: plT }))); pl2.position.set(s0.x + 1.5, 2.4, s0.z - 2.5); pl2.rotation.y = Math.PI / 2; }
   if (Q.pistas.anciao) cortina();
   L.missaoNome = () => Q.mata < 6 ? 'O RESGATE DO SERJÃO' : '';
   L.objetivoProg = () => !Q.pistas.anciao && Q.mata < 2 ? [Math.min(nPistas(), NECESSARIAS), NECESSARIAS] : null;
-  L.objetivo = () => Q.mata >= 6 ? 'Volte pela floresta e vá até o centro da praça.' : Q.mata === 5 ? 'Devolva o boné ao Rosengo.' : !Q.pistas.anciao ? (nPistas() < NECESSARIAS ? `Descubra pra onde o Passarex levou o Serjão: converse e procure rastros (${nPistas()}/${NECESSARIAS}).` : 'Alguém que conhece o mato pode juntar essas pistas.') : Q.mata < 2 ? 'Explore Matagalé. Tem mais alguém aqui.' : 'Encontre a árvore do Passarex.';
+  L.objetivo = () => Q.mata >= 6 ? 'Volte pela floresta e vá até o centro da praça.' : Q.mata === 5 ? 'Leve o boné ao El Rosengo, na porta da casa dele em Acerolândia (portão leste do labirinto).' : !Q.pistas.anciao ? (nPistas() < NECESSARIAS ? `Descubra pra onde o Passarex levou o Serjão: converse e procure rastros (${nPistas()}/${NECESSARIAS}).` : 'Alguém que conhece o mato pode juntar essas pistas.') : Q.mata < 2 ? 'Explore Matagalé. Tem mais alguém aqui.' : 'Encontre a árvore do Passarex.';
 
   /* ---------------- falar sem repetir clique ---------------- */
   let falando = false;
@@ -205,12 +214,16 @@ export function build(E, L) {
   /* ---------------- o Rosengo ---------------- */
   const RO = '#ff8fb1', SJ = '#ffb070';
   const rp = M.marca('R');
-  const rosengo = E.add(E.club('rosengo', 1.75)); rosengo.position.set(rp.x, 0, rp.z + .55); E.circle(rp.x, rp.z + .55, .35);
-  { const lz = E.add(new THREE.PointLight(0xff8fb1, 4, 5, 1.6)); lz.position.set(rp.x, 2.2, rp.z + .5); }
+  const CASA_ROSENGO = { x: 36.9, z: -14.4 };   // na frente da casa do El Rosengo (vila.js: casa 'rosengo' em 36,-21)
+  // v2.19: depois da árvore o El Rosengo (e o Serjão) esperam na PORTA DA CASA DELE, em Acerolândia: pra devolver o boné é preciso ir até a vila
+  const emCasa = Q.mata >= 5, RX = emCasa ? CASA_ROSENGO.x : rp.x, RZ = emCasa ? CASA_ROSENGO.z : rp.z + .55;
+  const rosengo = E.add(E.club('rosengo', 1.75)); rosengo.position.set(RX, 0, RZ); E.circle(RX, RZ, .35);
+  if (emCasa) rosengo.rotation.y = 0;
+  { const lz = E.add(new THREE.PointLight(0xff8fb1, 4, 5, 1.6)); lz.position.set(RX, 2.2, RZ - .05); }
   let serjao = null;
-  const poeSerjao = () => { if (serjao || Q.mata < 5) return; serjao = E.add(E.club('serjao', 1.85)); serjao.position.set(rp.x, 0, rp.z - .75); E.circle(rp.x, rp.z - .75, .35); };
+  const poeSerjao = () => { if (serjao || Q.mata < 5) return; const sx = emCasa ? RX + 1.7 : rp.x, sz = emCasa ? RZ + .2 : rp.z - .75; serjao = E.add(E.club('serjao', 1.85)); serjao.position.set(sx, 0, sz); E.circle(sx, sz, .35); };
   poeSerjao();
-  ponto(E.hitbox(1.2, 1.9, 1.4, rp.x, .95, rp.z + .55), () => Q.mata === 5 ? 'Devolver o boné' : 'El Rosengo', async () => {
+  ponto(E.hitbox(1.2, 1.9, 1.4, RX, .95, RZ), () => Q.mata === 5 ? 'Devolver o boné' : 'El Rosengo', async () => {
     if (Q.mata === 5) return recompensa();
     if (Q.mata >= 6) return E.conversa([['EL ROSENGO', '¡EL ROSENGO!', RO], ['VOCÊ', '(Ele está comendo um espeto de olhos fechados.)']]);
     if (Q.mata >= 2) return E.conversa([['EL ROSENGO', 'El Rosengo espera. Traz o Serjão.', RO], ...(Q.pistas.anciao ? [] : [['EL ROSENGO', 'Não sabe onde é? O ancião dos Acerolitos sabe. Se você levar pistas pra ele.', RO]])]);
@@ -234,7 +247,7 @@ export function build(E, L) {
     Q.mata = 2; E.save(); E.sfx.chime(); E.tone(392, .5, .05, 'triangle'); E.tone(587, .7, .05, 'triangle', null, .18);
     E.toast(`🧢 Boné do Rosengo<small>${E.isTouch ? 'botão do boné' : 'aperte Q'} pra trocar de lado</small>`);
     E.later(4.4, () => E.tutorial && E.tutorial('bone', 'O boné do Rosengo', [['Q', 'botão do boné', 'vira o boné e troca de dimensão']], 'Do outro lado, paredes somem, outras aparecem e pontes surgem. O Passarex sente cada troca.'));
-  }, 'N', 'rosengo');
+  }, emCasa ? '*' : 'N', 'rosengo');
   async function recompensa() {
     await E.conversa([
       ['EL ROSENGO', '¡SERJÃO! ¡EL ROSENGO!', RO],
@@ -284,8 +297,9 @@ export function build(E, L) {
 
   L.ambience = bus => { E.loopNoise('bandpass', 4600, 10, .016, bus); E.loopNoise('lowpass', 220, 0, .035, bus); E.loopNoise('bandpass', 900, 2, .008, bus); };
   L.enter = () => {
+    if (Q.mata === 1) cenaMatagale(E, M);   // v2.19: apresentação aérea (o céu e a paisagem), só na primeira chegada
     E.later(1, () => E.toast(Q.mata >= 6 ? 'Matagalé<small>Acerolândia</small>' : Q.mata === 5 ? 'Matagalé<small>devolva o boné ao Rosengo · [H] dica</small>' : 'Matagalé<small>pergunte aos Acerolitos e procure rastros · [H] dica</small>'));
-    if (Q.mata === 5) E.later(4, () => E.say('SERJÃO: Vou na frente avisar o rosado. Te espero lá no recanto dele.', 4, 'npc'));
+    if (Q.mata === 5) { E.later(4, () => E.say('SERJÃO: Vou na frente avisar o rosado. Te espero lá na casa dele, em Acerolândia.', 4, 'npc')); E.later(9, () => E.toast('Acerolândia<small>El Rosengo espera na porta da casa dele · a vila fica pelo portão leste do labirinto</small>')); }
   };
   let fiuT = 25;
   L.update = dt => {
@@ -308,7 +322,7 @@ export function build(E, L) {
   L.hint = () => {
     const nv = vila.dica(E.player.pos); if (nv) return nv;   // na vila, no brejo ou numa casa: dica de lá
     if (Q.mata >= 6) return rumo('Volte pela floresta e vá até o centro da praça.', ...em('S'));
-    if (Q.mata === 5) return rumo('Devolva o boné ao Rosengo, no recanto escondido do oeste.', 1, 10);
+    if (Q.mata === 5) return rumo('Leve o boné ao El Rosengo: ele espera na porta da casa dele, em Acerolândia. A vila fica pelo portão leste do labirinto.', 17, 9);
     if (!Q.pistas.anciao) {
       if (nPistas() >= NECESSARIAS) return rumo('Leve as pistas ao ancião, na vila.', ...em('e'));
       const falta = [['vigia', 'a', 'Pergunte ao vigia, na vila dos Acerolitos (oeste).'], ['pescador', 'f', 'Alguém pesca no riacho, a leste. Pergunte o que viu.'], ['brasa', 'g', 'Siga o cheiro de carvão no sudeste.'], ['pegadas', 'h', 'Procure no lamaçal, no nordeste.'], ['pena', 'n', 'Olhe os galhos do noroeste.']].find(f => !Q.pistas[f[0]]);

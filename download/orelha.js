@@ -22,7 +22,7 @@ export function criaOrelha(E, L, o = {}) {
   function monta() {
     if (C.montado || !cao.visible) return;
     C.montado = true; C.base = L.speed; cao.visible = false;
-    if (C.camAntes === undefined) { C.camAntes = E.OPT.cam | 0; if (!C.camAntes) E.OPT.cam = 1; }   // montado: 3ª pessoa, pra se ver em cima dele
+    // v2.19: montar NÃO troca mais a câmera sozinho: quem joga em 1ª pessoa continua em 1ª (a nuca do cachorro aparece na tela)
     L.montaria = { kind: 'orelha', obj: cao }; E.conquista && E.conquista('orelha');
     E.say('ORELHA: Au!', 2, 'npc'); latido(); hud.style.display = 'block';
     E.toast('Montado no Orelha<small>' + (E.isTouch ? 'MARCHA troca a velocidade · ✋ sem mirar em nada desce' : '[1] [2] [3] marchas · [E] sem mirar em nada desce') + '</small>');
