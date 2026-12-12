@@ -45,4 +45,11 @@ Object.assign(window.I18N_EN = window.I18N_EN || {}, {
   "uma cartola preta com uma aranha vermelha, uma malha amarela e roxa com um Acerolito no peito e dois lançadores": "a black top hat with a red spider, a yellow and purple suit with an Acerolito on the chest and two launchers",
   // câmera da chegada à ilha (só no navio)
   "1491 · UMA ILHA FORA DO MAPA": "1491 · AN ISLAND OFF THE MAP",
+  // v2.22: pedir música no show do Rosengo
+  "[E] Pedir uma música pro El Rosengo": "[E] Request a song from El Rosengo",
+  "EL ROSENGO! (Ele aponta o microfone pra você. Qual você quer ouvir?)": "EL ROSENGO! (He points the mic at you. Which one do you want to hear?)",
+  "Deixa tocando": "Keep it playing",
+  "EL ROSENGO! (Ele aponta pro próprio peito: essa já é a que ele tá cantando.)": "EL ROSENGO! (He points at his own chest: that's the one he's already singing.)",
+  "¡EL ROSENGO! (Ele estala os dedos pra banda e puxa “O Peso de Existir”.)": "¡EL ROSENGO! (He snaps his fingers at the band and kicks off “O Peso de Existir”.)",
+  "¡EL ROSENGO! (Ele estala os dedos pra banda e puxa “Quem És El Rosengo Gajo”.)": "¡EL ROSENGO! (He snaps his fingers at the band and kicks off “Quem És El Rosengo Gajo”.)",
 });

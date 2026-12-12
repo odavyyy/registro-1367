@@ -131,23 +131,49 @@ export function build(E, L) {
       const li = E.add(new THREE.PointLight(c, 8, 7, 1.5)); li.position.set(x, 3.2, 1.6);
       return { fe, li, x };
     });
-    // faixa do show
-    const fx = E.canvasTex(128, 24, g => { g.fillStyle = '#1a0a1e'; g.fillRect(0, 0, 128, 24); g.strokeStyle = '#ffd23a'; g.strokeRect(1, 1, 126, 22); g.fillStyle = '#ffd23a'; g.font = 'bold 10px monospace'; g.textAlign = 'center'; g.fillText('EL ROSENGO AO VIVO', 64, 11); g.fillStyle = '#ff8fb1'; g.font = 'bold 7px monospace'; g.fillText('“O PESO DE EXISTIR”', 64, 20); });
-    const faixa = E.add(new THREE.Mesh(new THREE.PlaneGeometry(4.6, .86), basic({ map: fx, side: THREE.DoubleSide }))); faixa.position.set(0, 4.45, 3.1);
-    E.interact(E.hitbox(1, 1.8, 1, 0, Y + .9, 1.2), { label: () => S.dlg ? '' : '[E] El Rosengo', act: () => E.say('EL ROSENGO! (Ele aponta o microfone pra você e continua cantando.)', 3.5, 'npc') });
-    Object.assign(SHOW, { banda, luzes, caixas });
+    // faixa do show (v2.22: muda com a música que está tocando)
+    // v2.22: o repertório do show. Toca uma depois da outra e dá pra pedir uma falando com o Rosengo
+    const SETLIST = [
+      { arq: 'audio/sfx/rosengo_show.mp3', nome: 'O Peso de Existir', fala: '¡EL ROSENGO! (Ele estala os dedos pra banda e puxa “O Peso de Existir”.)' },
+      { arq: 'audio/sfx/rosengo_gajo.mp3', nome: 'Quem És El Rosengo Gajo', fala: '¡EL ROSENGO! (Ele estala os dedos pra banda e puxa “Quem És El Rosengo Gajo”.)' },
+    ];
+    const fxT = nome => E.canvasTex(128, 24, g => { g.fillStyle = '#1a0a1e'; g.fillRect(0, 0, 128, 24); g.strokeStyle = '#ffd23a'; g.strokeRect(1, 1, 126, 22); g.fillStyle = '#ffd23a'; g.font = 'bold 10px monospace'; g.textAlign = 'center'; g.fillText('EL ROSENGO AO VIVO', 64, 11); g.fillStyle = '#ff8fb1'; g.font = 'bold 7px monospace'; g.fillText('“' + nome.toUpperCase() + '”', 64, 20, 122); });
+    const faixaTex = SETLIST.map(m => fxT(m.nome));
+    const faixa = E.add(new THREE.Mesh(new THREE.PlaneGeometry(4.6, .86), basic({ map: faixaTex[0], side: THREE.DoubleSide }))); faixa.position.set(0, 4.45, 3.1);
+    Object.assign(SHOW, { banda, luzes, caixas, faixaI: Math.random() < .5 ? 0 : 1 }); faixa.material.map = faixaTex[SHOW.faixaI];
+    const bufs = E._showBufs || (E._showBufs = {});
+    const carrega = i => bufs[i] ? Promise.resolve(bufs[i]) : fetch(SETLIST[i].arq).then(r => r.arrayBuffer()).then(ab => E.ac().decodeAudioData(ab)).then(b => (bufs[i] = b));
+    // toca a música i (desde = segundos); quando acaba, a banda puxa a próxima do repertório
+    SHOW.toca = (i, desde = 0) => {
+      const ac = E.ac(); if (!ac || !SHOW.lp || SHOW.parou) return;
+      SHOW.faixaI = i; faixa.material.map = faixaTex[i]; faixa.material.needsUpdate = true;
+      const velho = SHOW.src; SHOW.src = null; try { velho && velho.stop(); } catch (e) {}
+      const pedido = SHOW.pedido = (SHOW.pedido || 0) + 1;
+      carrega(i).then(buf => {
+        if (SHOW.parou || pedido !== SHOW.pedido) return;
+        const src = ac.createBufferSource(); src.buffer = buf; src.connect(SHOW.lp);
+        src.onended = () => { if (SHOW.src === src && !SHOW.parou) SHOW.toca((i + 1) % SETLIST.length); };
+        src.start(0, Math.min(desde, Math.max(0, buf.duration - 5))); SHOW.src = src;
+      }).catch(() => {});
+    };
+    E.interact(E.hitbox(1, 1.8, 1, 0, Y + .9, 1.2), { label: () => S.dlg ? '' : '[E] Pedir uma música pro El Rosengo', act: async () => {
+      const ops = SETLIST.map((m, k) => (k === SHOW.faixaI ? '♪ ' : '') + m.nome).concat(['Deixa tocando']);
+      const k = await E.choice('EL ROSENGO! (Ele aponta o microfone pra você. Qual você quer ouvir?)', ops, ops.length - 1, 12);
+      if (k == null || k >= SETLIST.length || SHOW.parou) return;
+      if (k === SHOW.faixaI) return E.say('EL ROSENGO! (Ele aponta pro próprio peito: essa já é a que ele tá cantando.)', 3.5, 'npc');
+      SHOW.toca(k, 0);
+      E.say(SETLIST[k].fala, 4, 'npc');
+    } });
     // a música: só dá pra ouvir chegando perto (some com a distância e fica abafada de longe)
     SHOW.som = () => {   // liga o som assim que o áudio do jogo existir
       const ac = E.ac(); if (!ac || SHOW.g || SHOW.parou) return;
       SHOW.g = E.gain(0); SHOW.pan = ac.createStereoPanner(); SHOW.lp = ac.createBiquadFilter(); SHOW.lp.type = 'lowpass'; SHOW.lp.frequency.value = 800;
       SHOW.an = ac.createAnalyser(); SHOW.an.fftSize = 256; SHOW.dados = new Uint8Array(SHOW.an.frequencyBinCount);
       SHOW.lp.connect(SHOW.pan).connect(SHOW.g); SHOW.lp.connect(SHOW.an);
-      const toca = buf => { if (SHOW.parou) return; const src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(SHOW.lp); src.start(0, Math.random() * 60); SHOW.src = src; };
-      if (E._showBuf) toca(E._showBuf);
-      else fetch('audio/sfx/rosengo_show.mp3').then(r => r.arrayBuffer()).then(ab => ac.decodeAudioData(ab)).then(b => { E._showBuf = b; toca(b); }).catch(() => {});
+      SHOW.toca(SHOW.faixaI, Math.random() * 60);   // chegando na praça, o show já está no meio de uma música
     };
     SHOW.som();
-    SHOW.parar = () => { SHOW.parou = true; try { SHOW.src && SHOW.src.stop(); } catch (e) {} if (SHOW.g) SHOW.g.gain.value = 0; if (SHOW.musBase !== undefined && E.MUS) E.MUS.base = SHOW.musBase; };
+    SHOW.parar = () => { SHOW.parou = true; const v = SHOW.src; SHOW.src = null; try { v && v.stop(); } catch (e) {} if (SHOW.g) SHOW.g.gain.value = 0; if (SHOW.musBase !== undefined && E.MUS) E.MUS.base = SHOW.musBase; };
     SHOW.tick = (dt, t) => {
       if (!SHOW.g) SHOW.som();
       const p = E.player.pos, d = Math.hypot(p.x, p.z - 1);

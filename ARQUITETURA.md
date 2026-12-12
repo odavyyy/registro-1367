@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **v2.21** (11/12/2026).
+> Última revisão: **v2.22** (11/12/2026).
 
 ## 1. Visão geral
 
@@ -170,3 +170,10 @@ Não há suíte automática no repositório. O que foi usado na v2.18 (Playwrigh
 - A outra Naviraí (`Q.alt`): `floresta.js` e `matagale.js` têm o modo `ALT` (falas e dicas próprias, sem missões). `realidade.js` limpa os gatilhos do centro e devolve só a trilha da floresta.
 - Cutscene da chegada à ilha: `cenaChegada` (cenas-novas.js), chamada por `arrive()` em navio.js. A fase `ilha` não tem mais cutscene.
 - Missão do terço: `centro.js` (NPC Dona Cida, só se `!APOC && !ALT`).
+
+## Show do El Rosengo (v2.22)
+
+- Fica em `fases/centro.js` (bloco `SHOW`), só antes do sequestro (`Q.st < 2`, sem `Q.mata`, fora do apocalipse).
+- Repertório em `SETLIST` (arquivo em `audio/sfx/`, nome, fala ao pedir). Pra pôr outra música: coloque o MP3 em `audio/sfx/`, adicione no `SETLIST`, no `ARQUIVOS` do `sw.js` (e troque o `CACHE`) e as falas novas no `i18n-en-*.js`.
+- `SHOW.toca(i, desde)` troca a música e a faixa do palco; quando uma acaba, a banda puxa a próxima. Falar com o Rosengo (`E.choice`) pede uma música. É só local (não sincroniza no multiplayer).
+
