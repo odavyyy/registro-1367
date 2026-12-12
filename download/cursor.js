@@ -9,6 +9,7 @@ const TELAS = [
   '#menu', '#pause', '#start', '#opts', '#how', '#cred', '#fasesP', '#extrasP', '#end', '#lost',
   '.cxP', '#cxChat.aberto', '#cxVoto', '#cxRes', '#cxMural', '#sinuca', '#criaP', '#arcade', '#conqP', '#radioP:not(.bg)',
   '#invP', '#skinP', '#rolagem', '.cxConv', '#ctrlEd', '#apP',
+  '.cenaPula',   // v2.21: numa cutscene o cursor aparece (sem pausar) pra dar pra clicar em PULAR
 ];
 const visivel = el => !!el && el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
 

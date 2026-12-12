@@ -377,7 +377,7 @@ let PROC = null;
 function setMusic(name, vol = .2) {
   if (!AC) return;
   if (MUS.name === name && MUS.src) { MUS.base = vol; return; }
-  if (MUS.src) { const { src, g } = MUS; g.gain.setTargetAtTime(0, AC.currentTime, .4); setTimeout(() => { try { src.stop(); } catch (e) {} }, 2000); }
+  if (MUS.src) { const { src, g } = MUS; g.gain.setTargetAtTime(0, AC.currentTime, .4); setTimeout(() => { try { src.stop(); } catch (e) {} try { g.disconnect(); } catch (e) {} }, 2600); }
   MUS.name = name; MUS.src = null; MUS.proc = null; MUS.base = vol;
   // v2.21: trilhas geradas na hora (musica-proc.js): nome "proc:arvore", "proc:matagale", "proc:centro"
   if (name && name.startsWith('proc:')) {

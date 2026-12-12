@@ -15,7 +15,7 @@ export function criaMusicaProc(AC) {
   function toca(nome, saida) {
     const T = FAIXAS[nome]; if (!T) return { para() {}, intens() {} };
     const out = AC.createGain(); out.gain.value = 1; out.connect(saida);
-    const calma = AC.createGain(), caca = AC.createGain(); calma.connect(out); caca.connect(out); caca.gain.value = 0;
+    const calma = AC.createGain(), caca = AC.createGain(), ev = AC.createGain(); calma.connect(out); caca.connect(out); ev.connect(out); caca.gain.value = 0;   // calma = drones · ev = batimento e sustos da faixa calma (somem quando a perseguição entra)
     // eco curtinho (pra teclas, sinos e a guitarra não ficarem secos)
     const ecoIn = AC.createGain(), eco = AC.createDelay(1), fb = AC.createGain(), lp = AC.createBiquadFilter();
     ecoIn.gain.value = T.eco ?? .4; eco.delayTime.value = T.ecoT ?? .3; fb.gain.value = .36; lp.type = 'lowpass'; lp.frequency.value = 2400;
@@ -47,29 +47,34 @@ export function criaMusicaProc(AC) {
       if (o.lfo) { const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = o.lfo; lg.gain.value = o.prof || (o.lp || 300) * .5; l.connect(lg); lg.connect(fl.frequency); l.start(); fontes.push(l); }
       if (o.trem) { const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = o.trem; lg.gain.value = v * .5; l.connect(lg); lg.connect(g.gain); l.start(); fontes.push(l); }
     };
-    const ctx = { nota, rui, drone, hz, calma, caca, eco: ecoIn, k: () => kAtual, rnd: Math.random };
+    const ctx = { nota, rui, drone, hz, calma, caca, ev, eco: ecoIn, k: () => kAtual, rnd: Math.random };
     const grades = T.grades.map(gr => ({ gr, i: 0, t: 0 }));
     let iniciado = false;
     const inicia = t0 => { iniciado = true; grades.forEach(g => { g.t = t0 + .05; }); T.init && T.init(ctx, t0); };
     const agenda = ate => {
       if (!vivo) return;
       if (!iniciado) inicia(AC.currentTime);
-      for (const g of grades) { const dt = 60 / g.gr.bpm / 4; while (g.t < ate) { g.gr.fn(ctx, g.i, g.t); g.i++; g.t += dt; } }
+      for (const g of grades) { const dt = 60 / g.gr.bpm / 4;
+        if (typeof AC.startRendering !== 'function' && g.t < AC.currentTime - .05) { const n = Math.ceil((AC.currentTime - g.t) / dt); g.i += n; g.t += n * dt; }   // ficou pra trás (timer segurado): pula as notas perdidas em vez de tocar tudo de uma vez
+        while (g.t < ate) { g.gr.fn(ctx, g.i, g.t); g.i++; g.t += dt; } }
     };
     let timer = null;
     if (typeof AC.startRendering !== 'function') {   // tempo real: agenda um pouquinho à frente e acompanha a intensidade
       timer = setInterval(() => {
         if (!vivo) return;
-        kAtual += (alvoK - kAtual) * .12; caca.gain.setTargetAtTime(alvoK * 1.5, AC.currentTime, 1.1); calma.gain.setTargetAtTime(1 - .5 * alvoK, AC.currentTime, 1.1);
+        kAtual += (alvoK - kAtual) * .12; caca.gain.setTargetAtTime(alvoK * 1.5, AC.currentTime, 1.1); calma.gain.setTargetAtTime(1 - .4 * alvoK, AC.currentTime, 1.1); ev.gain.setTargetAtTime(1 - alvoK, AC.currentTime, .9);
         agenda(AC.currentTime + .35);
       }, 60);
     }
     return {
       intens(k) { alvoK = Math.max(0, Math.min(1, k || 0)); },
       // pra renderização offline: instante e agenda tudo até "ate"
-      _offline(k, ate) { alvoK = kAtual = k; caca.gain.value = k * 1.5; calma.gain.value = 1 - .5 * k; inicia(0); agenda(ate); },
+      _offline(k, ate) { alvoK = kAtual = k; caca.gain.value = k * 1.5; calma.gain.value = 1 - .4 * k; ev.gain.value = 1 - k; inicia(0); agenda(ate); },
       get k() { return kAtual; },
-      para() { vivo = false; if (timer) clearInterval(timer); const t = AC.currentTime + .05; for (const o of fontes) { try { o.stop(t); } catch (e) {} } },
+      para() {
+        vivo = false; if (timer) clearInterval(timer); const t = AC.currentTime + .05; for (const o of fontes) { try { o.stop(t); } catch (e) {} }
+        setTimeout(() => { for (const n of [out, calma, caca, ev, ecoIn, eco, fb, lp]) { try { n.disconnect(); } catch (e) {} } }, 1500);   // depois da última nota morrer
+      },
     };
   }
   return { toca };
@@ -91,15 +96,15 @@ const FAIXAS = {
     },
     grades: [
       { bpm: 100, fn(c, i, t) {   // 1 passo = .15 s · 8 passos = um batimento (50 bpm)
-        if (i % 8 === 0) { c.nota(c.calma, 62, t, .16, { f2: 34, v: .34, a: .004 }); c.nota(c.calma, 58, t + .26, .18, { f2: 32, v: .26, a: .004 }); }
+        if (i % 8 === 0) { c.nota(c.ev, 62, t, .16, { f2: 34, v: .34, a: .004 }); c.nota(c.ev, 58, t + .26, .18, { f2: 32, v: .26, a: .004 }); }
         // um fantasma assobiando: duas notas que não combinam, descendo devagar
-        if (c.rnd() < .011) { const f = hz(88 + Math.floor(c.rnd() * 8)); c.nota(c.calma, f, t, 2.6, { f2: f * .93, v: .03, a: 1.2, r: 1.6, eco: .8 }); c.nota(c.calma, f * 1.06, t + .1, 2.4, { f2: f * .99, v: .018, a: 1.4, r: 1.6, eco: .8 }); }
+        if (c.rnd() < .011) { const f = hz(88 + Math.floor(c.rnd() * 8)); c.nota(c.ev, f, t, 2.6, { f2: f * .93, v: .03, a: 1.2, r: 1.6, eco: .8 }); c.nota(c.ev, f * 1.06, t + .1, 2.4, { f2: f * .99, v: .018, a: 1.4, r: 1.6, eco: .8 }); }
         // um acorde de cordas arranhando, entrando devagar
-        if (c.rnd() < .005) { const b = 45 + Math.floor(c.rnd() * 5); for (const iv of [0, 1, 6]) c.nota(c.calma, hz(b + iv), t, 3, { tipo: 'sawtooth', lp: 700, v: .022, a: 2, r: 2.4, det: iv * 7 }); }
+        if (c.rnd() < .005) { const b = 45 + Math.floor(c.rnd() * 5); for (const iv of [0, 1, 6]) c.nota(c.ev, hz(b + iv), t, 3, { tipo: 'sawtooth', lp: 700, v: .022, a: 2, r: 2.4, det: iv * 7 }); }
         // um estalo metálico, de longe
-        if (c.rnd() < .022) c.rui(c.calma, t, .05, { tipo: 'bandpass', f: 2400 + c.rnd() * 3000, q: 9, v: .014 });
+        if (c.rnd() < .022) c.rui(c.ev, t, .05, { tipo: 'bandpass', f: 2400 + c.rnd() * 3000, q: 9, v: .014 });
         // um rangido: serra subindo lento
-        if (c.rnd() < .004) c.nota(c.calma, hz(38), t, 2.2, { tipo: 'sawtooth', f2: hz(41), lp: 260, v: .03, a: 1.2, r: .8 });
+        if (c.rnd() < .004) c.nota(c.ev, hz(38), t, 2.2, { tipo: 'sawtooth', f2: hz(41), lp: 260, v: .03, a: 1.2, r: .8 });
       } },
       // a perseguição: 168 bpm. Só soa quando a intensidade sobe (o volume dela é a transição)
       { bpm: 168, fn(c, i, t) {

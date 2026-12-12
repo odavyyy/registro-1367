@@ -18,6 +18,12 @@ Object.assign(window.I18N_EN = window.I18N_EN || {}, {
   "Perdeu o terço da avó dela. Pediu baixinho que eu procure, sem contar pra ninguém.": "Lost her grandmother's rosary. Quietly asked me to look for it, without telling anyone.",
   "Ganhou o terço de volta e me deu os tênis do neto dela. Disse que não foi milagre. Foi pé.": "Got the rosary back and gave me her grandson's sneakers. Said it wasn't a miracle. It was feet.",
   "Uma moradora da praça perdeu o terço. Deve ter caído em algum lugar da cidade.": "A resident of the square lost her rosary. It must have fallen somewhere in the city.",
+  "Ajudar a Dona Cida?": "Help Dona Cida?",
+  "Obrigada. Que Deus te pague. Procure onde uma senhora como eu não costuma ir... ou onde eu fui uma vez só.": "Thank you. God bless you. Look where a lady like me doesn't usually go... or where I only went once.",
+  "procure o terço da Dona Cida pela cidade": "look for Dona Cida's rosary around the city",
+  "Presente da Dona Cida. Um pouquinho mais rápido (+#%), pra sempre.": "A gift from Dona Cida. A little faster (+#%), forever.",
+  "Meu Deus do céu, que noite foi essa? Eu só tô aqui esperando a poeira baixar, meu bem.": "Good heavens, what a night. I'm just here waiting for the dust to settle, dear.",
+  "Se Deus quiser, amanhã a praça tá de pé de novo.": "God willing, the square will be back on its feet tomorrow.",
   // a outra Naviraí: floresta e Matagalé continuam abertas
   "(A floresta continua a mesma. O Mago e o Macaco te esperam perto do caldeirão.)": "(The forest is the same as ever. The Wizard and the Monkey are waiting by the cauldron.)",
   "Explore à vontade: converse com o Mago e o Macaco, ou siga o corredor do fim da floresta até Matagalé.": "Explore freely: talk to the Wizard and the Monkey, or follow the corridor at the end of the forest to Matagalé.",

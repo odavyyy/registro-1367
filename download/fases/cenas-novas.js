@@ -53,9 +53,9 @@ export function cenaChegada(E, L, ctx) {
     c.corta({ x: 2.2, y: 3.6, z: 9 }, mira(0, 1.6, 58));                                   // da proa do navio: a praia chegando
     await c.espera(1.2);
     E.whistle && [0, 1, 2].forEach(i => E.later(i * .3, () => E.whistle(.04, { pitch: 1.05 + i * .1 })));
-    await c.camera({ x: -2, y: 2.4, z: 5 }, mira(0, 1.4, 56), 3);                          // a praia cheia de Passarex pulando
-    await c.espera(1.4);
-    await c.camera({ x: 2.4, y: 2.2, z: -4.4 }, { x: douradex.position.x, y: 1.5, z: douradex.position.z }, 2.2);   // o Douradex, no convés
+    await c.camera(mira(-5, 3.4, 37), mira(0, 1.8, 58), 3.6);                              // voa até a praia: os Passarex pulando, bem de perto
+    await c.espera(1.8);
+    await c.camera({ x: 2.4, y: 2.2, z: -4.4 }, { x: douradex.position.x, y: 1.5, z: douradex.position.z }, 3);   // o Douradex, no convés
     const d = ctx.fala(); await c.espera(Math.max(1.6, d || 0));
     await c.camera({ x: 0, y: 3.4, z: 7 }, mira(0, 1.4, 58), 2.4);
     await c.espera(.6);

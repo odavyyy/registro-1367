@@ -614,8 +614,8 @@ export function build(E, L) {
         if (T.st !== 1 || ALT || S.dlg) return; T.st = 2; rosario.visible = false; brilho.visible = false; E.salvarMeta(); E.sfx.chime();
         await E.conversa([['VOCÊ', '(Um terço de contas vinho, com uma cruzinha dourada. Estava escondido embaixo do banco do supino.)'], ['VOCÊ', '(Tenho que devolver pra Dona Cida, na praça.)']]); } });
       (L._anims || (L._anims = [])).push(() => { brilho.opacity = .2 + Math.sin(L.t * 3) * .1; brilho.visible = T.st === 1 && !ALT; rosario.visible = T.st === 1 && !ALT; }); }
-    // a Dona Cida: uma moradora qualquer, parada perto dos bancos da praça (só existe na Naviraí original, antes da cidade pegar fogo)
-    if (!APOC && !ALT) {
+    // a Dona Cida: uma moradora qualquer, parada perto dos bancos da praça (só existe na Naviraí original; com a cidade em chamas ela ainda está aqui, pra quem já aceitou a missão poder entregar o terço)
+    if (!ALT) {
       const cc = document.createElement('canvas'); cc.width = 48; cc.height = 96; const g = cc.getContext('2d');
       g.fillStyle = '#c8607a'; g.beginPath(); g.moveTo(14, 36); g.lineTo(34, 36); g.lineTo(40, 94); g.lineTo(8, 94); g.fill();   // vestido
       g.fillStyle = '#e8c0d0'; g.fillRect(12, 36, 24, 8); g.fillRect(8, 40, 6, 22); g.fillRect(34, 40, 6, 22);      // casaquinho
@@ -625,7 +625,7 @@ export function build(E, L) {
       E.retrato && E.retrato.registra('DONA CIDA', cc, { cor: CI });
       const cida = E.add(new THREE.Group()); const cm = new THREE.Mesh(new THREE.PlaneGeometry(.8, 1.6), basic({ map: E.texFrom(cc), transparent: true, alphaTest: .5 })); cm.position.y = .8; cida.add(cm); L.billboards.push(cida);
       cida.position.set(-8.2, 0, 6.4); E.circle(-8.2, 6.4, .3);
-      const CIDA = [
+      const CIDA = APOC ? [[['DONA CIDA', 'Meu Deus do céu, que noite foi essa? Eu só tô aqui esperando a poeira baixar, meu bem.', CI]], [['DONA CIDA', 'Se Deus quiser, amanhã a praça tá de pé de novo.', CI]]] : [
         [['DONA CIDA', 'Boa noite, meu bem. Tá frio hoje, né? Também não é só o frio: esse pássaro do jornal arrepia qualquer um.', CI], ['DONA CIDA', 'Mas eu já vi coisa pior. A fila do banco, por exemplo.', CI]],
         [['DONA CIDA', 'Ah, é você de novo. Gosto de gente que volta.', CI]],
       ];
@@ -634,8 +634,7 @@ export function build(E, L) {
         try {
           if (await tercoPerdido()) return;
           const n = T.visitas = (T.visitas || 0) + 1; E.salvarMeta();
-          if (T.st === 3 || n > 1 && T.st === 0) return E.conversa(CIDA[n === 1 ? 0 : 1]);
-          await E.conversa(CIDA[0]);
+          await E.conversa(CIDA[n === 1 ? 0 : 1]);
         } finally { C.cida = false; }
       } });
     }

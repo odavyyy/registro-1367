@@ -21,6 +21,7 @@ export function instalarCena(E) {
   .cenaTit{position:absolute;left:0;right:0;top:3.4%;text-align:center;z-index:8;font-family:'VT323',monospace;font-size:clamp(14px,3vmin,24px);letter-spacing:.3em;color:#ffe9a8;opacity:0;transition:opacity .6s;pointer-events:none}
   body.cine .cenaTit.on{opacity:.85}
   .cenaPula{position:fixed;right:max(2.2%,env(safe-area-inset-right));bottom:max(3%,env(safe-area-inset-bottom));z-index:60;display:none;touch-action:manipulation;font-family:'VT323',monospace;font-size:clamp(14px,3vmin,24px);letter-spacing:.14em;color:#ffe9a8;background:rgba(13,10,22,.78);border:2px solid #ffe9a8;padding:.15em .7em;cursor:pointer;opacity:.82}
+  body.touch .cenaPula .cenaTecla{display:none}
   body.touch .cenaPula{font-size:22px;padding:.45em 1.1em;min-width:96px;min-height:46px}   /* v2.21: no celular o #touch (z 20) cobria o botão; agora ele fica por cima de tudo e é grande */
   body.cine .cenaPula{display:block}.cenaPula:hover{opacity:1;background:#ffe9a8;color:#0d0a16}`;
   document.head.appendChild(css);
@@ -28,7 +29,7 @@ export function instalarCena(E) {
   const cima = document.createElement('div'); cima.className = 'cenaFx cima';
   const baixo = document.createElement('div'); baixo.className = 'cenaFx baixo';
   const tit = document.createElement('div'); tit.className = 'cenaTit';
-  const pula = document.createElement('button'); pula.type = 'button'; pula.className = 'cenaPula'; pula.textContent = 'PULAR ▶';
+  const pula = document.createElement('button'); pula.type = 'button'; pula.className = 'cenaPula'; pula.innerHTML = 'PULAR ▶<small class="cenaTecla"> [X]</small>';   // no PC o botão mostra a tecla
   wrap.append(cima, baixo, tit); document.body.appendChild(pula);   // fora do #wrap: nada cobre o botão (nem a camada de toque)
   let pulou = false;   // o jogador pediu pra pular: esperas e câmeras terminam na hora e as falas fecham sozinhas
   const skipFns = new Set();   // esperas pendentes que o "pular" libera
