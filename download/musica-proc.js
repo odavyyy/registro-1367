@@ -1,0 +1,163 @@
+// Trilhas geradas na hora (v2.21), sem arquivo de áudio: pesam quase nada e cada região ganha a sua identidade.
+//   arvore   · a Árvore do Passarex. Drone grave, batimento lento, intervalos que incomodam. Tem uma camada de PERSEGUIÇÃO
+//              (rápida, agoniante) que entra por cima, só com o volume, quando ele percebe você: sem corte e sem sobreposição de faixas.
+//   matagale · Matagalé. Calma, lo-fi, chill: acordes abertos, teclinha, chiado de disco e um sininho de vez em quando.
+//   centro   · o centro de Naviraí. Uma noite de cidade: baixo andando, guitarra abafada, bateria de vassourinha e um tema
+//              de 6 notas (o "tema de Naviraí") que volta a cada 8 compassos.
+// Uso: const m = criaMusicaProc(AC); const h = m.toca('arvore', saida); h.intens(0..1); h.para();
+// Funciona em AudioContext e em OfflineAudioContext (as notas são agendadas por tempo, não por eventos): dá pra renderizar e conferir o nível.
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+
+export function criaMusicaProc(AC) {
+  let rbuf = null;
+  const ruidoBuf = () => rbuf || (rbuf = (() => { const b = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })());
+
+  function toca(nome, saida) {
+    const T = FAIXAS[nome]; if (!T) return { para() {}, intens() {} };
+    const out = AC.createGain(); out.gain.value = 1; out.connect(saida);
+    const calma = AC.createGain(), caca = AC.createGain(); calma.connect(out); caca.connect(out); caca.gain.value = 0;
+    // eco curtinho (pra teclas, sinos e a guitarra não ficarem secos)
+    const ecoIn = AC.createGain(), eco = AC.createDelay(1), fb = AC.createGain(), lp = AC.createBiquadFilter();
+    ecoIn.gain.value = T.eco ?? .4; eco.delayTime.value = T.ecoT ?? .3; fb.gain.value = .36; lp.type = 'lowpass'; lp.frequency.value = 2400;
+    ecoIn.connect(eco); eco.connect(lp); lp.connect(fb); fb.connect(eco); lp.connect(out);
+    const fontes = [];   // osciladores contínuos (drones) que precisam parar no fim
+    let vivo = true, alvoK = 0, kAtual = 0;
+
+    const nota = (bus, f, t, d, o = {}) => {
+      const osc = AC.createOscillator(); osc.type = o.tipo || 'sine'; osc.frequency.setValueAtTime(f, t);
+      if (o.f2) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.f2), t + d);
+      if (o.det) osc.detune.value = o.det;
+      const g = AC.createGain(), v = o.v ?? .1, a = o.a ?? .01, r = o.r ?? d;
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d + r);
+      let n = osc; if (o.lp) { const fl = AC.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = o.lp; osc.connect(fl); n = fl; }
+      n.connect(g); g.connect(bus); if (o.eco) { const e = AC.createGain(); e.gain.value = o.eco; g.connect(e); e.connect(ecoIn); }
+      osc.start(t); osc.stop(t + a + d + r + .05);
+    };
+    const rui = (bus, t, d, o = {}) => {
+      const s = AC.createBufferSource(); s.buffer = ruidoBuf(); s.loop = true;
+      const fl = AC.createBiquadFilter(); fl.type = o.tipo || 'highpass'; fl.frequency.value = o.f || 6000; fl.Q.value = o.q || 1;
+      const g = AC.createGain(); g.gain.setValueAtTime(o.v ?? .03, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      s.connect(fl); fl.connect(g); g.connect(bus); s.start(t, Math.random() * 1.5); s.stop(t + d + .02);
+    };
+    // um oscilador que fica ligado o tempo todo (drone), com um filtro que respira devagar
+    const drone = (bus, f, tipo, v, o = {}) => {
+      const osc = AC.createOscillator(); osc.type = tipo; osc.frequency.value = f; if (o.det) osc.detune.value = o.det;
+      const fl = AC.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = o.lp || 300;
+      const g = AC.createGain(); g.gain.value = v; osc.connect(fl); fl.connect(g); g.connect(bus); osc.start(); fontes.push(osc);
+      if (o.lfo) { const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = o.lfo; lg.gain.value = o.prof || (o.lp || 300) * .5; l.connect(lg); lg.connect(fl.frequency); l.start(); fontes.push(l); }
+      if (o.trem) { const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = o.trem; lg.gain.value = v * .5; l.connect(lg); lg.connect(g.gain); l.start(); fontes.push(l); }
+    };
+    const ctx = { nota, rui, drone, hz, calma, caca, eco: ecoIn, k: () => kAtual, rnd: Math.random };
+    const grades = T.grades.map(gr => ({ gr, i: 0, t: 0 }));
+    let iniciado = false;
+    const inicia = t0 => { iniciado = true; grades.forEach(g => { g.t = t0 + .05; }); T.init && T.init(ctx, t0); };
+    const agenda = ate => {
+      if (!vivo) return;
+      if (!iniciado) inicia(AC.currentTime);
+      for (const g of grades) { const dt = 60 / g.gr.bpm / 4; while (g.t < ate) { g.gr.fn(ctx, g.i, g.t); g.i++; g.t += dt; } }
+    };
+    let timer = null;
+    if (typeof AC.startRendering !== 'function') {   // tempo real: agenda um pouquinho à frente e acompanha a intensidade
+      timer = setInterval(() => {
+        if (!vivo) return;
+        kAtual += (alvoK - kAtual) * .12; caca.gain.setTargetAtTime(alvoK * 1.5, AC.currentTime, 1.1); calma.gain.setTargetAtTime(1 - .5 * alvoK, AC.currentTime, 1.1);
+        agenda(AC.currentTime + .35);
+      }, 60);
+    }
+    return {
+      intens(k) { alvoK = Math.max(0, Math.min(1, k || 0)); },
+      // pra renderização offline: instante e agenda tudo até "ate"
+      _offline(k, ate) { alvoK = kAtual = k; caca.gain.value = k * 1.5; calma.gain.value = 1 - .5 * k; inicia(0); agenda(ate); },
+      get k() { return kAtual; },
+      para() { vivo = false; if (timer) clearInterval(timer); const t = AC.currentTime + .05; for (const o of fontes) { try { o.stop(t); } catch (e) {} } },
+    };
+  }
+  return { toca };
+}
+
+/* ------------------------------------------------------------------ as faixas ------------------------------------------------------------------ */
+const FAIXAS = {
+  // ---------- A ÁRVORE DO PASSAREX: tensa, desconfortável ----------
+  arvore: {
+    eco: .5, ecoT: .42,
+    init(c) {
+      // drone: um lá embaixo e outro desafinado em cima, batendo (a "batida" de duas notas quase iguais dá enjoo)
+      c.drone(c.calma, hz(33), 'sawtooth', .075, { lp: 180, lfo: .06, prof: 90 });
+      c.drone(c.calma, hz(33) * 1.012, 'sawtooth', .06, { lp: 160, lfo: .045, prof: 70 });
+      // intervalo de segunda menor + trítono, bem baixinho, respirando
+      c.drone(c.calma, hz(40), 'triangle', .05, { lp: 420, trem: .13 });
+      c.drone(c.calma, hz(46), 'triangle', .032, { lp: 500, trem: .09 });
+      c.drone(c.calma, hz(76), 'sine', .012, { lp: 1200, trem: .21 });
+    },
+    grades: [
+      { bpm: 100, fn(c, i, t) {   // 1 passo = .15 s · 8 passos = um batimento (50 bpm)
+        if (i % 8 === 0) { c.nota(c.calma, 62, t, .16, { f2: 34, v: .34, a: .004 }); c.nota(c.calma, 58, t + .26, .18, { f2: 32, v: .26, a: .004 }); }
+        // um fantasma assobiando: duas notas que não combinam, descendo devagar
+        if (c.rnd() < .011) { const f = hz(88 + Math.floor(c.rnd() * 8)); c.nota(c.calma, f, t, 2.6, { f2: f * .93, v: .03, a: 1.2, r: 1.6, eco: .8 }); c.nota(c.calma, f * 1.06, t + .1, 2.4, { f2: f * .99, v: .018, a: 1.4, r: 1.6, eco: .8 }); }
+        // um acorde de cordas arranhando, entrando devagar
+        if (c.rnd() < .005) { const b = 45 + Math.floor(c.rnd() * 5); for (const iv of [0, 1, 6]) c.nota(c.calma, hz(b + iv), t, 3, { tipo: 'sawtooth', lp: 700, v: .022, a: 2, r: 2.4, det: iv * 7 }); }
+        // um estalo metálico, de longe
+        if (c.rnd() < .022) c.rui(c.calma, t, .05, { tipo: 'bandpass', f: 2400 + c.rnd() * 3000, q: 9, v: .014 });
+        // um rangido: serra subindo lento
+        if (c.rnd() < .004) c.nota(c.calma, hz(38), t, 2.2, { tipo: 'sawtooth', f2: hz(41), lp: 260, v: .03, a: 1.2, r: .8 });
+      } },
+      // a perseguição: 168 bpm. Só soa quando a intensidade sobe (o volume dela é a transição)
+      { bpm: 168, fn(c, i, t) {
+        if (c.k() < .02) return;
+        const p = i % 16, B = c.caca, e = [28, 28, -1, 28, 29, -1, 28, -1, 28, 28, -1, 34, -1, 29, 28, -1][p];
+        if (e > 0) c.nota(B, hz(e + 12), t, .1, { tipo: 'sawtooth', lp: 420, v: .13, a: .004, r: .05 });
+        if (p % 4 === 0) c.nota(B, 128, t, .13, { f2: 38, v: .34, a: .003 });                                   // bumbo em todo tempo
+        if (p === 4 || p === 12) { c.rui(B, t, .14, { tipo: 'bandpass', f: 1700, q: .8, v: .11 }); c.nota(B, 210, t, .08, { f2: 120, v: .06, a: .002 }); }
+        if (p % 2 === 1) c.rui(B, t, .035, { f: 7500, v: .028 });
+        // pancadas dissonantes (mi, fá e sib juntos)
+        if (p === 0 || p === 6 || p === 10) for (const m of [52, 53, 58]) c.nota(B, hz(m), t, .1, { tipo: 'sawtooth', lp: 1500, v: .03, a: .003, r: .05 });
+        // violino agoniante: tremida aguda alternando mi e fá
+        if (p % 2 === 0) c.nota(B, hz(p % 4 === 0 ? 88 : 89), t, .13, { tipo: 'sawtooth', lp: 3600, v: .016, a: .01, r: .03, det: (p % 8) * 6 });
+        // sirene subindo ao longo de 8 compassos
+        if (p === 0) { const comp = Math.floor(i / 16) % 8, f0 = 300 + comp * 80; c.nota(B, f0, t, 1.45, { f2: f0 + 80, tipo: 'sawtooth', lp: 1800, v: .018, a: .2, r: .1 }); }
+      } },
+    ],
+  },
+
+  // ---------- MATAGALÉ: calma, lo-fi, chill ----------
+  matagale: {
+    eco: .55, ecoT: .34,
+    init(c) { c.drone(c.calma, hz(29), 'sine', .02, { lp: 120 }); },
+    grades: [{ bpm: 72, fn(c, i, t) {
+      const B = c.calma, p = i % 16, comp = Math.floor(i / 16) % 4;
+      const ACO = [[53, 57, 60, 64, 67], [52, 55, 59, 62, 66], [50, 53, 57, 60, 64], [48, 52, 55, 59, 62]], RAIZ = [41, 40, 38, 36];
+      if (p === 0) { for (const [k, m] of ACO[comp].entries()) { c.nota(B, hz(m), t, 3.4, { tipo: 'triangle', lp: 900, v: .036, a: .9, r: 1.5, det: (k - 2) * 5, eco: .35 }); }
+        c.nota(B, hz(RAIZ[comp]), t, .95, { v: .17, a: .02, r: .4 }); }
+      if (p === 6 || p === 10) c.nota(B, hz(RAIZ[comp] + (p === 10 ? 7 : 0)), t, .32, { v: .11, a: .02, r: .25 });
+      if (p === 0 || p === 10) c.nota(B, 112, t, .15, { f2: 46, v: .2, a: .004 });                                    // bumbo macio
+      if (p === 4 || p === 12) c.rui(B, t, .2, { tipo: 'bandpass', f: 2200, q: .7, v: .03 });                         // vassourinha
+      if (p % 2 === 0) c.rui(B, t + (p % 4 === 2 ? .028 : 0), .04, { f: 9000, v: .011 + (p % 8 === 0 ? .006 : 0) });  // chimbal com swing
+      // a teclinha: pentatônica, nunca a mesma frase
+      if (p % 2 === 0 && c.rnd() < .3) { const m = [72, 74, 76, 79, 81, 84][Math.floor(c.rnd() * 6)] - (c.rnd() < .3 ? 12 : 0); c.nota(B, hz(m), t, .5, { v: .05, a: .006, eco: .6 }); c.nota(B, hz(m) * 2, t, .25, { v: .013, a: .004 }); }
+      if (c.rnd() < .14) c.rui(B, t, .012, { f: 3000, v: .018 });                                                      // chiado de disco
+      if (c.rnd() < .008) { const m = [91, 95, 98][Math.floor(c.rnd() * 3)]; c.nota(B, hz(m), t, 1.8, { v: .028, a: .004, eco: .9 }); }   // um sininho
+    } }],
+  },
+
+  // ---------- CENTRO DE NAVIRAÍ: noite de cidade, com tema próprio ----------
+  centro: {
+    eco: .4, ecoT: .34,
+    init(c) { c.drone(c.calma, 100, 'sine', .006, { lp: 200 }); c.drone(c.calma, hz(26), 'sine', .02, { lp: 100 }); },   // o zumbido das lâmpadas e um chão grave
+    grades: [{ bpm: 88, fn(c, i, t) {
+      const B = c.calma, p = i % 16, bar = Math.floor(i / 16), comp = bar % 4;
+      const BX = [[38, 41, 45, 43], [34, 38, 41, 40], [43, 46, 50, 45], [45, 49, 52, 51]][comp], AC_ = [[50, 53, 57, 60, 64], [46, 50, 53, 57], [55, 58, 62, 65, 69], [49, 55, 58, 61]][comp];
+      const sw = p % 4 === 2 ? .035 : 0;
+      if (p % 4 === 0) c.nota(B, hz(BX[p / 4]), t, .26, { tipo: 'triangle', lp: 520, v: .24, a: .006, r: .1 });         // baixo andando
+      if (p === 3 || p === 10) for (const m of AC_) c.nota(B, hz(m), t + sw, .15, { tipo: 'sawtooth', lp: 1300, v: .026, a: .004, r: .08, eco: .25 });   // guitarra abafada
+      if (p === 0) for (const m of AC_) c.nota(B, hz(m + 12), t, 2.6, { tipo: 'triangle', lp: 1500, v: .014, a: 1.1, r: 1, eco: .2 });                 // cordas ao fundo
+      if (p === 0 || p === 8 || p === 11) c.nota(B, 125, t, .14, { f2: 48, v: .22, a: .004 });
+      if (p === 4 || p === 12) { c.rui(B, t, .09, { tipo: 'bandpass', f: 3000, q: 1.2, v: .06 }); c.nota(B, 190, t, .06, { f2: 140, v: .05, a: .002 }); }
+      if (p % 2 === 0) c.rui(B, t + sw, .035, { f: 8200, v: .014 + (p % 8 === 0 ? .007 : 0) });
+      // o tema de Naviraí: 6 notas num vibrafone, a cada 8 compassos (e uma resposta no meio)
+      const ct = bar % 8;
+      const TEMA = ct === 0 ? [[69, 0], [72, 3], [74, 4], [77, 8], [76, 11], [74, 12]] : ct === 4 ? [[77, 0], [76, 3], [74, 4], [72, 8], [69, 12]] : null;
+      if (TEMA) for (const [m, s] of TEMA) if (s === p) { c.nota(B, hz(m), t + sw, .7, { v: .06, a: .005, eco: .7 }); c.nota(B, hz(m) * 4, t + sw, .2, { v: .008, a: .003 }); }
+    } }],
+  },
+};
+export const FAIXAS_PROC = Object.keys(FAIXAS);

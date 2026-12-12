@@ -62,20 +62,6 @@ function acerolito(){
   b+=G(`<rect x="-24" y="-215" width="48" height="48" fill="#17151C" stroke="${O}" stroke-width="5"/><rect x="-24" y="-182" width="48" height="9" fill="#C8202C"/>${E(0,-167,38,8,'#17151C',5)}`,rot([-16,-16,-8,-26,-12,-16],0,-165,1.8,'0;.55;.72;.84;.92;1'));
   return body(b,{sh:42,mode:'hop'});
 }
-// v2.19 · o Homem-Cerolitos: um Acerolito de máscara vermelha, teia e lentes grandes (a identidade secreta fica por conta da vila)
-function cerolitosMan(){
-  const Rd='#D6232F',Bl='#2B4FA8';let b='';
-  b+=L(-14,-62,-18,-8,6,Bl)+L(14,-62,18,-8,6,Bl);
-  b+=E(-22,-6,12,6,'#1A1A28',4)+E(22,-6,12,6,'#1A1A28',4);
-  b+=C(0,-112,56,Rd);
-  b+=S('M0,-166 L0,-58 M-54,-112 L54,-112 M-40,-150 L40,-74 M40,-150 L-40,-74 M-30,-140 Q0,-128 30,-140 M-48,-100 Q0,-86 48,-100',2.5,'#7A1018');
-  b+=P('M-40,-124 Q-20,-140 -4,-120 Q-20,-100 -40,-108 Z','#fff',4)+P('M40,-130 Q20,-146 4,-124 Q20,-104 40,-114 Z','#fff',4);
-  b+=G(C(-18,-120,5,O,0)+C(18,-124,5,O,0),tr('0 0;0 0;-3 -1;-3 -1;3 -1;3 -1;0 0',5));
-  b+=C(14,-86,3,O,0);
-  b+=G(P('M-14,-84 C-40,-90 -66,-82 -58,-66 C-50,-58 -30,-62 -8,-68 C0,-72 -2,-82 -14,-84 Z','#F28C1E',5),rot([0,0,-8,4,0,0],-10,-76,1.8,'0;.55;.72;.84;.92;1'));
-  b+=S('M-9,-74 L9,-74 M0,-82 L0,-66 M-6,-80 L6,-68 M6,-80 L-6,-68',3,'#1A1A28');
-  return body(b,{sh:42,mode:'hop'});
-}
 function douradex(){
   const Gd='#E7B52C',H='#D9A21E',HD='#B8841A';let b='';
   b+=`<circle class="glow" cx="0" cy="-260" r="175" fill="url(#gold)"/>`;
@@ -327,5 +313,5 @@ function serjao(){
 }
 
 
-window.CLUBEX = { DEFS, homemDistinto, acerolito, cerolitosMan, douradex, passarex, passaroEsferas, rosengo, larenjo, ratabrumga, orelha, uperFleguis, bicho, macaco, mago, serjao };
+window.CLUBEX = { DEFS, homemDistinto, acerolito, douradex, passarex, passaroEsferas, rosengo, larenjo, ratabrumga, orelha, uperFleguis, bicho, macaco, mago, serjao };
 })();

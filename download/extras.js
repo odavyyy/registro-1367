@@ -414,7 +414,7 @@ export function instalar(E) {
     boloAcerola: { nome: 'Bolo de Acerola Dourada', info: 'Da Dona Acerolinda. Pra quem é maneiro, tem aura, é distinto e espirituoso.', cor: '#e8a82a' },
     carteirinha: { nome: 'Carteirinha de Acerolito honorário', info: 'Válida em Acerolândia e arredores. Não vale como RG.', cor: '#d8c8a0' },
     arco: { nome: 'Arco antigo', info: 'Achado na árvore do Passarex. Com o boné virado, aparece o que mirar.', cor: '#8a5a2a' },
-    tenisTerco: { nome: 'Tênis do Terço', info: 'Presente do padre. Um pouquinho mais rápido (+7%), pra sempre.', cor: '#3a8ad8' },
+    tenisTerco: { nome: 'Tênis do Terço', info: 'Presente da Dona Cida. Um pouquinho mais rápido (+7%), pra sempre.', cor: '#3a8ad8' },
     boneRosengo: { nome: 'Boné do Rosengo', info: 'Emprestado. Aperte Q (no celular, o botão do boné). El Rosengo.', cor: '#d8b040' },
   };
   META.inv = META.inv || {};
@@ -469,7 +469,7 @@ export function instalar(E) {
       pInv.classList.remove('hidden'); try { document.exitPointerLock && document.exitPointerLock(); } catch (er) {}
       return;
     }
-    pInv.querySelector('.grid3').style.display = '';
+    pInv.querySelector('.grid3').style.display = ''; pInv.querySelector('.grid3').classList.remove('dBox');
     const lista = invLista();
     pInv.querySelector('.dim').textContent = lista.length ? `🪙 ${E.saldo()} moedas · clique num item pra usar` : 'vazio por enquanto · fale com o Serjão na avenida';
     pInv.querySelector('.grid3').innerHTML = lista.map(([id, n]) => `<div class="c ${E.segurando === id ? 'sel' : 'ok'}" data-id="${id}"><canvas width="48" height="48"></canvas>${ITENS[id].nome}${id === 'espetoInf' ? ' ×∞' : n > 1 ? ' ×' + n : ''}<small>${ITENS[id].info}${ITENS[id].segura ? (E.segurando === id ? ' · na mão (clique pra guardar)' : ' · clique pra segurar') : ''}${ehEspeto(id) ? ' · ou comer (na mão: segure o clique esquerdo)' : ''}</small></div>`).join('');

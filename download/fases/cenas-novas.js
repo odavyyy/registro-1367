@@ -41,28 +41,23 @@ export function cenaMatagale(E, M) {
   });
 }
 
-/* ---------- Ilha dos Passarex: chegada de barco, o bando pulando e o Douradex ---------- */
-// ctx: { barco (Group do bote que chega), douradex (figura), bando (Passarex), pula(bool), anims: L._anims }
-export function cenaIlha(E, L, ctx) {
+/* ---------- A chegada do navio à Ilha dos Passarex (só na fase do navio, 1491): o bando pulando e o Douradex falando ---------- */
+// ctx: { land (Group da terra), bando (Passarex pulando), douradex (figura no convés), fala (() => duração da fala do Douradex), ponto (posição do Douradex no convés) }
+export function cenaChegada(E, L, ctx) {
   const S = E.state, THREE = E.THREE;
-  if (S.clubex || vista(S, 'ilha')) return Promise.resolve();
-  const { barco, douradex, bando } = ctx;
-  barco.visible = true; barco.position.set(-2, 0, 50);
+  if (S.clubex) return Promise.resolve();
+  const { land, bando, douradex } = ctx;
+  const mira = (x, y, z) => land.localToWorld(new THREE.Vector3(x, y, z));
   return E.cena(async c => {
     c.titulo('1491 · UMA ILHA FORA DO MAPA');
-    c.corta({ x: 9, y: 3.2, z: 56 }, { x: 0, y: .8, z: 36 });
-    let t0 = 0;
-    const anim = dt => { t0 += dt; if (!barco.visible) return false; const k = Math.min(1, t0 / 8.5); barco.position.z = 50 - 34 * (k * (2 - k)); barco.position.y = Math.sin(L.t * 2.2) * .08; barco.rotation.z = Math.sin(L.t * 1.6) * .05; return k < 1 || undefined; };
-    (L._anims || (L._anims = [])).push(anim);
-    c.segue(() => barco.position, { dist: 7.5, alt: 2.6, olhaY: 1.2, suave: 2 });
-    await c.espera(4.2);
-    ctx.festa.on = true;                                                           // o bando começa a pular
+    c.corta({ x: 2.2, y: 3.6, z: 9 }, mira(0, 1.6, 58));                                   // da proa do navio: a praia chegando
+    await c.espera(1.2);
     E.whistle && [0, 1, 2].forEach(i => E.later(i * .3, () => E.whistle(.04, { pitch: 1.05 + i * .1 })));
-    await c.camera({ x: -7, y: 2.2, z: 18 }, { x: 0, y: 1.3, z: 4 }, 2.6);        // a praia, com todo mundo pulando
-    await c.espera(1.3);
-    c.segue(() => barco.position, { dist: 5.5, alt: 1.8, olhaY: 1.3, suave: 3 });
-    await c.espera(1.6);
-    await E.conversa([['DOURADEX', 'É por ali, eu falei!', '#ffd23a', { anim: 'pulo' }]]);
-    await c.espera(.4);
-  }).then(() => { ctx.festa.on = false; barco.visible = false; if (douradex) douradex.visible = false; });
+    await c.camera({ x: -2, y: 2.4, z: 5 }, mira(0, 1.4, 56), 3);                          // a praia cheia de Passarex pulando
+    await c.espera(1.4);
+    await c.camera({ x: 2.4, y: 2.2, z: -4.4 }, { x: douradex.position.x, y: 1.5, z: douradex.position.z }, 2.2);   // o Douradex, no convés
+    const d = ctx.fala(); await c.espera(Math.max(1.6, d || 0));
+    await c.camera({ x: 0, y: 3.4, z: 7 }, mira(0, 1.4, 58), 2.4);
+    await c.espera(.6);
+  });
 }

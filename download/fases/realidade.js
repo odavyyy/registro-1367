@@ -14,6 +14,8 @@ export function aplicaRealidade(E, L, ctx) {
 
   // a campanha daqui já acabou: nada de gatilhos, eventos nem sustos antigos
   L.triggers.length = 0; L.events.length = 0; L.semAssombro = true;
+  // ...mas o mundo continua aberto: a trilha da floresta (e dali Matagalé, o brejo, o Mago e o Macaco) segue valendo, sem obrigar nada
+  if (ctx.TRILHA) E.trigger(p => Math.hypot(p.x - ctx.TRILHA.x - .8, p.z - ctx.TRILHA.z) < 1.1, () => { E.goTo('floresta'); });
   E.osd('▶ PLAY', 'NAVIRAÍ · OUTRA LINHA DO TEMPO');
   L.clock = () => '23:59';
 
@@ -36,7 +38,7 @@ export function aplicaRealidade(E, L, ctx) {
       const it = o.userData.it; if (!it || it._alt || !FALAS[it.npc]) continue; it._alt = true;
       const id = it.npc, lab = it.label;
       it.label = () => { if (S.dlg) return ''; let t = ''; try { t = lab(); } catch (e) {} return t && t.startsWith('[E]') ? t : '[E] Conversar'; };
-      it.act = async () => { if (S.dlg) return; if (id === 'padre' && L.tercoPerdido && await L.tercoPerdido()) return; await E.conversa(FALAS[id]()); };
+      it.act = async () => { if (S.dlg) return; await E.conversa(FALAS[id]()); };
     }
   };
   ajusta();

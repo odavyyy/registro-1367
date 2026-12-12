@@ -7,6 +7,7 @@
 // O progresso daqui fica em E.META.vila (vale pra todos os saves): acerolas douradas, segredos, atividades.
 // Tudo é opcional: a história do resgate do Serjão não depende da vila.
 import { criaInteriores } from './interiores.js';
+import { canvasCerolitosMan } from '../cerolitos-man.js';   // o desenho ORIGINAL do Magnific Cerolitos-Man (o mesmo dos Portões do Clubex)
 
 export const AC = '#ffd23a';
 // as regiões (mundo): o labirinto vai de x -19 a 19; a vila começa no portão leste
@@ -119,6 +120,12 @@ export function montaVila(E, L, ctx) {
       teto = new THREE.Mesh(new THREE.SphereGeometry(r * 1.08, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), lam({ color: 0xe0782e })); teto.position.y = o.h || 2.6; grp.add(teto);
       const aba = new THREE.Mesh(new THREE.CylinderGeometry(r * .9, r * .9, .12, 16, 1, false, -Math.PI / 2.6, Math.PI / 1.3), lam({ color: 0xb85a1e })); aba.position.set(sx * r * .55, (o.h || 2.6) + .05, sz * r * .55); aba.rotation.y = a + Math.PI / 2; grp.add(aba);
       const bot = new THREE.Mesh(new THREE.SphereGeometry(.28, 8, 6), lam({ color: 0x8a4a20 })); bot.position.y = (o.h || 2.6) + r * 1.05; grp.add(bot);
+    } else if (o.cartola) {   // v2.21: o telhado da casa do Homem-Cerolitos é a cartola preta dele, com a faixa vermelha e a aranha
+      const h0 = o.h || 2.6, preto = lam({ color: 0x121014 });
+      const aba = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.3, r * 1.3, .12, 16), preto); aba.position.y = h0 + .06; grp.add(aba);
+      teto = new THREE.Mesh(new THREE.CylinderGeometry(r * .86, r * .9, 1.9, 16), preto); teto.position.y = h0 + 1.05; grp.add(teto);
+      const faixa = new THREE.Mesh(new THREE.CylinderGeometry(r * .905, r * .905, .34, 16), lam({ color: 0xd0202c })); faixa.position.y = h0 + .45; grp.add(faixa);
+      const topo = new THREE.Mesh(new THREE.CylinderGeometry(r * .8, r * .86, .06, 16), preto); topo.position.y = h0 + 2.02; grp.add(topo);
     } else { teto = new THREE.Mesh(new THREE.ConeGeometry(r * 1.32, 2.2, 14), lam({ color: o.telhado || 0x8a6a2a })); teto.position.y = (o.h || 2.6) + 1.05; grp.add(teto); }
     // porta e janelas acesas viradas pra praça
     const pt = E.canvasTex(16, 32, g => { g.fillStyle = o.porta || '#5a3420'; g.fillRect(0, 0, 16, 32); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(2, 2, 12, 13); g.fillRect(2, 17, 12, 13); g.fillStyle = '#d8b040'; g.fillRect(12, 16, 2, 2); });
@@ -443,16 +450,20 @@ export function montaVila(E, L, ctx) {
   // O Homem-Cerolitos é uma paródia de Peter Parker e do Homem-Aranha: o herói mascarado que cuida da vila e do Clubex à noite,
   // e o Cerolino, um Acerolito nerd, fotógrafo freelancer, sempre atrasado e sem grana, que "nunca está no mesmo lugar que ele".
   // V.cerolitosMan: 1 conversou · 2 descobriu o segredo (a fantasia no baú) → conquista.
-  const CE = '#9fb8ff', HC = '#ff6a5e';
-  const sN = casa('cerolino', 47, -9, { r: 2.7, cor: '#6a7ab8', cor2: '#4a5a98', telhado: 0x2a2a5a, label: 'Entrar na casa do Cerolino',
-    placa: placa([['CEROLINO', 7], ['FOTOS · CIÊNCIAS · QUADRINHOS', 3]], 80, 22, '#2a2a5a', '#ffe9a8'),
-    sala: { w: 9, d: 6.4, parede: '#2a3050', parede2: '#3a4070', papel: 'bola', piso: '#3a3a4a', piso2: '#2a2a38', teto: 0x14162a, luz: 0xa8c0ff, forca: 11 } });
+  const CE = '#c8a0ff', HC = '#ffd23a';   // v2.21: as cores do herói são o roxo e o amarelo (malha amarela e roxa, cartola preta)
+  const sN = casa('cerolino', 47, -9, { r: 2.7, cor: '#6a2fb0', cor2: '#4a1f88', cartola: true, porta: '#f2c81e', label: 'Entrar na casa do Cerolino',
+    placa: placa([['CEROLINO', 7], ['FOTOS · CIÊNCIAS · QUADRINHOS', 3]], 80, 22, '#f2c81e', '#2a1448'),
+    sala: { w: 9, d: 6.4, parede: '#4a2a7a', parede2: '#6a3fb0', papel: 'bola', piso: '#3a2a4a', piso2: '#2a1f38', teto: 0x1a1030, luz: 0xe0c0ff, forca: 11 } });
   {
     const R = sN;
-    R.janela('n', -3, '#1a2a5a');
-    // pôsteres: a capa de um gibi do herói, a tabela periódica das acerolas e um mapa do universo de quadrinhos
-    const gibi = E.canvasTex(48, 64, g => { g.fillStyle = '#d6232f'; g.fillRect(0, 0, 48, 64); g.fillStyle = '#2b4fa8'; g.fillRect(0, 40, 48, 24); g.strokeStyle = '#1a1a28'; g.lineWidth = 1; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(24, 32); g.lineTo(i * 10, 0); g.stroke(); }
-      g.fillStyle = '#ffe9a8'; g.font = 'bold 6px monospace'; g.textAlign = 'center'; g.fillText('HOMEM-', 24, 10); g.fillText('CEROLITOS', 24, 18); g.fillStyle = '#fff'; g.beginPath(); g.arc(24, 38, 9, 0, 7); g.fill(); g.fillStyle = '#1a1a28'; g.fillRect(19, 36, 4, 4); g.fillRect(26, 36, 4, 4); g.fillStyle = '#ffe9a8'; g.fillText('Nº 67', 24, 58); });
+    R.janela('n', -3, '#2a1448');
+    // pôsteres: a capa de um gibi do herói (com o desenho dele), a teia gigante e a tabela periódica das acerolas
+    const gibi = E.canvasTex(48, 64, g => { g.fillStyle = '#6a2fb0'; g.fillRect(0, 0, 48, 64); g.fillStyle = '#f2c81e'; g.fillRect(0, 44, 48, 20); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(24, 36); g.lineTo(i * 10, 0); g.stroke(); }
+      g.drawImage(canvasCerolitosMan(), 12, 18, 24, 42);
+      g.fillStyle = '#ffe9a8'; g.font = 'bold 6px monospace'; g.textAlign = 'center'; g.fillText('HOMEM-', 24, 8); g.fillText('CEROLITOS', 24, 15); g.fillStyle = '#2a1448'; g.fillText('Nº 67', 24, 61); });
+    const teia = E.canvasTex(48, 48, g => { g.fillStyle = '#1a0f30'; g.fillRect(0, 0, 48, 48); g.strokeStyle = '#e8e0ff'; g.lineWidth = 1; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.beginPath(); g.moveTo(24, 24); g.lineTo(24 + Math.cos(a) * 24, 24 + Math.sin(a) * 24); g.stroke(); } for (const r of [6, 12, 18, 23]) { g.beginPath(); for (let i = 0; i <= 8; i++) { const a = i * Math.PI / 4, rr = r * (i % 2 ? .92 : 1); const x = 24 + Math.cos(a) * rr, y = 24 + Math.sin(a) * rr; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+      g.fillStyle = '#d0202c'; g.beginPath(); g.arc(24, 24, 3.2, 0, 7); g.fill(); });
+    R.naParede('n', -1.55, 1.7, 1.0, 1.0, teia);
     R.naParede('n', 0, 1.7, 1.1, 1.5, gibi);
     const tabela = E.canvasTex(64, 40, g => { g.fillStyle = '#e8e0c8'; g.fillRect(0, 0, 64, 40); for (let r = 0; r < 4; r++) for (let c = 0; c < 9; c++) { g.fillStyle = ['#e87a5a', '#e8c85a', '#7ac87a', '#5aa8e8'][(r + c) % 4]; g.fillRect(3 + c * 6.5, 6 + r * 8, 5.5, 7); } g.fillStyle = '#3a2a1a'; g.font = 'bold 4px monospace'; g.textAlign = 'center'; g.fillText('TABELA PERIÓDICA DAS ACEROLAS', 32, 4); });
     R.naParede('n', 3, 1.7, 1.8, 1.1, tabela);
@@ -464,10 +475,12 @@ export function montaVila(E, L, ctx) {
     R.objeto(new THREE.BoxGeometry(.9, .6, .08), 0x14141e, 2.6, 1.25, -1.95);
     R.estante(-3.6, 1.0, { rot: Math.PI / 2, w: 2, cor: 0x3a2a4a });
     R.estante(3.9, .6, { rot: -Math.PI / 2, w: 1.6, cor: 0x3a2a4a });
-    R.cama(-2.8, -1.7, { rot: 0, coberta: 0x2b4fa8, lencol: 0xd6232f });
+    R.cama(-2.8, -1.7, { rot: 0, coberta: 0x6a2fb0, lencol: 0xf2c81e });
+    // a cartola de reserva, em cima da estante
+    R.objeto(new THREE.CylinderGeometry(.2, .2, .26, 12), 0x121014, -3.6, 1.92, 1.0); R.objeto(new THREE.CylinderGeometry(.32, .32, .04, 12), 0x121014, -3.6, 1.78, 1.0); R.objeto(new THREE.CylinderGeometry(.205, .205, .06, 12), 0xd0202c, -3.6, 1.84, 1.0);
     R.planta(1.0, 2.4, .8);
     // bonequinhos em cima da mesa e um modelo de nave pendurado
-    for (const [x, c] of [[-.35, 0xd6232f], [0, 0x2b4fa8], [.35, 0xf2c230]]) R.objeto(new THREE.CylinderGeometry(.05, .07, .22, 6), c, 2.6 + x, .9, -1.4);
+    for (const [x, c] of [[-.35, 0x6a2fb0], [0, 0xf2c81e], [.35, 0x121014]]) R.objeto(new THREE.CylinderGeometry(.05, .07, .22, 6), c, 2.6 + x, .9, -1.4);
     R.objeto(new THREE.ConeGeometry(.2, .7, 6), 0x8a8aa0, -.6, 2.0, .4).rotation.x = Math.PI / 2;
     R.objeto(new THREE.BoxGeometry(.5, .06, .3), 0x8a8aa0, -.6, 2.0, .15);
     // o Cerolino, no computador
@@ -480,7 +493,7 @@ export function montaVila(E, L, ctx) {
         ntCe++;
         await E.conversa([['CEROLINO', 'Ah! Visita! Cuidado com o bonequinho, é edição limitada. Foram três meses de mesada.', CE],
           ['CEROLINO', 'Eu sou o Cerolino. Fotógrafo freelancer, estudante de ciências e colecionador de quadrinhos. Sempre atrasado, sempre sem grana, sempre com sono.', CE],
-          ['VOCÊ', '(Câmera no pescoço, um rádio da polícia chiando no monitor, e uma mancha vermelha e azul na manga. Deve ser tinta. Deve.)']]);
+          ['VOCÊ', '(Câmera no pescoço, um rádio da polícia chiando no monitor, e uma mancha amarela e roxa na manga. Deve ser tinta. Deve.)']]);
       }
       const i = await E.choice('O que perguntar?', ['Você é o Homem-Cerolitos?', 'Que quadrinhos são esses?', 'Só passei pra dar oi'], 2, 14);
       if (i === 0) await E.conversa([['CEROLINO', 'Eu?! Que isso! Ele é mais alto. E mais descolado. E eu nem... ah.', CE, { anim: 'pulo', ico: '!' }], ['CEROLINO', 'Eu só tiro foto dele. Sempre de longe, sempre borrada. Pergunta pro jornal.', CE], ['CEROLINO', 'E olha que coincidência: ele e eu nunca estamos no mesmo lugar ao mesmo tempo. Que azar o meu.', CE]]);
@@ -488,10 +501,10 @@ export function montaVila(E, L, ctx) {
       else await E.conversa([['CEROLINO', 'Oi! Se for passar, fecha a porta. A teia... digo, a corrente de ar bagunça meus papéis.', CE]]);
     }, 'cerolino');
     // o baú: a fantasia, os lançadores de teia caseiros e as fotos recortadas (o segredo)
-    R.bau(-1.0, 2.3, Math.PI, 0x2b4fa8);
+    R.bau(-1.0, 2.3, Math.PI, 0x6a2fb0);
     ponto(R.hit(1, .8, .8, -1.0, .4, 2.3), 'Baú', async () => {
-      if (V.cerolitosMan >= 2) return E.conversa([['VOCÊ', '(A fantasia vermelha e azul, dobradinha. Cheira a suor de herói e a pipoca.)']]);
-      await E.conversa([['VOCÊ', '(Dentro do baú: uma máscara vermelha com lentes grandes, uma roupa vermelha com desenhos de teia e dois lançadores feitos de carretel e elástico.)'], ['VOCÊ', '(No fundo, um recorte de jornal: “HERÓI SALVA PADARIA”, e uma foto borrada. A letra miúda: “fotos: Cerolino”.)'], ['VOCÊ', '(Mas... ele disse que nunca estavam no mesmo lugar.)'],
+      if (V.cerolitosMan >= 2) return E.conversa([['VOCÊ', '(A malha amarela e roxa, dobradinha, com a cartola em cima. Cheira a suor de herói e a pipoca.)']]);
+      await E.conversa([['VOCÊ', '(Dentro do baú: uma cartola preta com uma aranha vermelha, uma malha amarela e roxa com um Acerolito no peito e dois lançadores feitos de carretel e elástico.)'], ['VOCÊ', '(No fundo, um recorte de jornal: “HERÓI SALVA PADARIA”, e uma foto borrada. A letra miúda: “fotos: Cerolino”.)'], ['VOCÊ', '(Mas... ele disse que nunca estavam no mesmo lugar.)'],
         ['CEROLINO', 'Isso é do figurino de um amigo. Eu só guardo. Cosplay! É cosplay. Ele me empresta o espaço.', CE, { anim: 'susto', ico: '!' }]]);
       V.cerolitosMan = 2; salva(); E.conquista('cerolitosman'); E.sfx.chime();
       E.toast('★ Segredo de Acerolândia<small>a identidade do Homem-Cerolitos · fica entre nós</small>');
@@ -499,7 +512,11 @@ export function montaVila(E, L, ctx) {
   }
   // lá fora: o Homem-Cerolitos na ronda da vila, e o Acerolito que tenta descobrir quem ele é
   {
-    const heroi = add(E.club('cerolitosMan', 1.05)); heroi.position.set(41.8, 0, -9.4); E.circle(41.8, -9.4, .32); E.retrato.apelido('HOMEM-CEROLITOS', 'cerolitosMan', HC);
+    // o MESMO personagem dos Portões do Clubex (o desenho original, de pé, em vez de um boneco novo)
+    const cv = canvasCerolitosMan(), hAlt = 1.45;
+    const heroi = new THREE.Group(), hm = new THREE.Mesh(new THREE.PlaneGeometry(hAlt * cv.width / cv.height, hAlt), basic({ map: E.texFrom(cv), transparent: true, alphaTest: .5, side: THREE.DoubleSide }));
+    hm.position.y = hAlt / 2; heroi.add(hm); L.billboards.push(heroi); add(heroi); heroi.position.set(41.8, 0, -9.4); E.circle(41.8, -9.4, .32);
+    E.retrato.registra('HOMEM-CEROLITOS', cv, { cor: HC, recorte: { cx: .5, topo: 0, lado: .62 } });
     let nH = 0;
     ponto(E.hitbox(.9, 1.5, .9, 41.8, .7, -9.4), 'Homem-Cerolitos', async () => {
       if (!V.cerolitosMan) { V.cerolitosMan = 1; salva(); }

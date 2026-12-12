@@ -1,0 +1,42 @@
+// Textos novos da v2.21 em inglês (mesma regra: a chave é o texto em português, números trocados por '#').
+Object.assign(window.I18N_EN = window.I18N_EN || {}, {
+  // a Dona Cida e o terço (agora é ela, na Naviraí original, que pede)
+  "[E] Falar com a Dona Cida": "[E] Talk to Dona Cida",
+  "DONA CIDA": "DONA CIDA",
+  "Boa noite, meu bem. Tá frio hoje, né? Também não é só o frio: esse pássaro do jornal arrepia qualquer um.": "Good evening, dear. Chilly tonight, isn't it? And it's not just the cold: that bird from the newspaper gives anyone the shivers.",
+  "Mas eu já vi coisa pior. A fila do banco, por exemplo.": "But I've seen worse. The bank line, for example.",
+  "Ah, é você de novo. Gosto de gente que volta.": "Oh, it's you again. I like people who come back.",
+  "Meu bem, posso te pedir um favor? Em segredo?": "Dear, could I ask you a favor? In secret?",
+  "Meu bem... esse é o terço da minha avó! Onde estava?": "Dear... that's my grandmother's rosary! Where was it?",
+  "Na academia, dona Cida. Embaixo do banco do supino.": "At the gym, Dona Cida. Under the bench press.",
+  "Ah, claro. Fui pedir um copo d'água pro rapaz do supino e o terço escorregou da bolsa. Deus escreve certo por linhas tortas.": "Ah, of course. I went to ask the bench press guy for a glass of water and the rosary slipped out of my purse. God writes straight with crooked lines.",
+  "Não tenho muito. Mas meu neto me deu estes tênis e errou o número. Os meus joelhos já se despediram da corrida. Os seus, não.": "I don't have much. But my grandson gave me these sneakers and got the size wrong. My knees said goodbye to running long ago. Yours didn't.",
+  "Tenho que devolver pra Dona Cida, na praça.": "I have to give it back to Dona Cida, in the square.",
+  "A Dona Cida perdeu o terço da avó dela. Quem sabe onde? Algum canto da cidade que eu não olhei direito.": "Dona Cida lost her grandmother's rosary. Who knows where? Some corner of the city I didn't look at properly.",
+  "Sempre de olho no povo. Diz que a fé é a melhor lanterna.": "Always keeping an eye on the people. Says faith is the best flashlight.",
+  "Moradora da praça. Fala com todo mundo e acha que o pássaro do jornal é exagero.": "A resident of the square. Talks to everybody and thinks the bird in the newspaper is an exaggeration.",
+  "Perdeu o terço da avó dela. Pediu baixinho que eu procure, sem contar pra ninguém.": "Lost her grandmother's rosary. Quietly asked me to look for it, without telling anyone.",
+  "Ganhou o terço de volta e me deu os tênis do neto dela. Disse que não foi milagre. Foi pé.": "Got the rosary back and gave me her grandson's sneakers. Said it wasn't a miracle. It was feet.",
+  "Uma moradora da praça perdeu o terço. Deve ter caído em algum lugar da cidade.": "A resident of the square lost her rosary. It must have fallen somewhere in the city.",
+  // a outra Naviraí: floresta e Matagalé continuam abertas
+  "(A floresta continua a mesma. O Mago e o Macaco te esperam perto do caldeirão.)": "(The forest is the same as ever. The Wizard and the Monkey are waiting by the cauldron.)",
+  "Explore à vontade: converse com o Mago e o Macaco, ou siga o corredor do fim da floresta até Matagalé.": "Explore freely: talk to the Wizard and the Monkey, or follow the corridor at the end of the forest to Matagalé.",
+  "Matagalé está livre: o labirinto, a vila dos Acerolitos (portão leste) e o brejo. Pra voltar, é só seguir pelo sul até a floresta.": "Matagalé is open: the maze, the Acerolito village (east gate) and the marsh. To go back, just head south to the forest.",
+  "Viajante. Eu senti a fita mudar de lugar. O mundo está diferente, mas a floresta lembra de você.": "Traveler. I felt the tape shift. The world is different, but the forest remembers you.",
+  "Dizem que o Passarex nunca fez mal a ninguém. Eu lembro dele mais assustador. Talvez eu esteja velho. Talvez a gente tenha dado sorte.": "They say the Passarex never hurt anyone. I remember him scarier. Maybe I'm old. Maybe we got lucky.",
+  "Agora que não tem mais perigo, posso te contar: as goiabas eram só um plano B. O plano A era conversar.": "Now that the danger is gone, I can tell you: the guavas were just plan B. Plan A was talking.",
+  "Eu falei isso! Ninguém me ouve!": "I said that! Nobody listens to me!",
+  "Fique à vontade, viajante. Matagalé ainda fica no fim da floresta, pelo corredor. Os Acerolitos vão gostar da visita.": "Make yourself at home, traveler. Matagalé is still at the end of the forest, through the corridor. The Acerolitos will enjoy the visit.",
+  "Chefe! Sobraram três caixas de goiaba. Ninguém precisou atirar em nada. Quer uma?": "Boss! Three boxes of guava are left over. Nobody had to shoot at anything. Want one?",
+  "Sabia que a máquina de goiaba virou enfeite? O Mago pendurou na parede. Ficou bonito, vai.": "Did you know the guava machine became a decoration? The Wizard hung it on the wall. Looks nice, honestly.",
+  "Se for pra Matagalé, leva um recado: o corredor tá aberto e eu já varri o mato.": "If you go to Matagalé, take a message: the corridor is open and I already swept the weeds.",
+  "Mas só se você pedir. Hoje ninguém pediu nada. É um bom sinal.": "But only if you ask. Nobody asked for anything today. That's a good sign.",
+  "(As duas esferas brilham calmas. Nada de preto nelas.)": "(Both spheres glow calmly. Nothing black in them.)",
+  "Já fez cocô hoje? Não segura, hein. Faz mal.": "Did you poop today? Don't hold it in, okay? It's bad for you.",
+  // a casa do Cerolino, redesenhada com as cores do herói
+  "e uma mancha amarela e roxa na manga": "and a yellow and purple stain on the sleeve",
+  "(A malha amarela e roxa, dobradinha, com a cartola em cima.": "(The yellow and purple suit, folded, with the top hat on top.",
+  "uma cartola preta com uma aranha vermelha, uma malha amarela e roxa com um Acerolito no peito e dois lançadores": "a black top hat with a red spider, a yellow and purple suit with an Acerolito on the chest and two launchers",
+  // câmera da chegada à ilha (só no navio)
+  "1491 · UMA ILHA FORA DO MAPA": "1491 · AN ISLAND OFF THE MAP",
+});

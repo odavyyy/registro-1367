@@ -16,6 +16,15 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ## Atualizações
 
+### v2.21 · Correções da v2.19, trilhas novas e a outra Naviraí livre (11/12/2026)
+- **Diário e inventário**: depois de visitar o diário o inventário não abria mais (a caixa de itens perdia a classe). Corrigido. Clicar num personagem abre a página dele (desenho e o que você já descobriu) e dá pra navegar com ANTERIOR / PRÓXIMA / VOLTAR.
+- **Pular cutscenes**: no celular a camada de toque cobria o botão PULAR; agora ele fica por cima de tudo e é grande. No PC: botão com o mouse, tecla X ou Backspace.
+- **Homem-Cerolitos**: o boneco novo foi excluído. Vale o personagem original (malha amarela e roxa, cartola preta com aranha vermelha, Acerolito no peito), com o MESMO desenho dos Portões do Clubex (`cerolitos-man.js`). A casa dele foi refeita (telhado de cartola, paredes roxas, porta amarela, teia gigante, gibi com o desenho dele).
+- **A outra Naviraí** (depois de vencer o Colombo) continua explorável: a trilha da floresta funciona, o Mago, o Macaco e os pássaros conversam de novo, Matagalé e a vila ficam livres e as dicas não empurram mais o jogador por um caminho só.
+- **Cutscene da Ilha dos Passarex**: saiu da fase da ilha (a da viagem no tempo, que voltou a ser como era) e toca só na fase do navio de Colombo, ao chegar: os Passarex pulando na praia e o Douradex falando. Dá pra pular.
+- **O terço perdido**: quem pede agora é a Dona Cida, uma moradora qualquer da praça (não o padre), só na Naviraí original. Na outra Naviraí a missão não existe. A recompensa (tênis com +7% de velocidade) continua.
+- **Trilhas novas** (geradas na hora, sem arquivo de áudio; `musica-proc.js`): Árvore do Passarex (tensa e desconfortável) com uma camada de perseguição, rápida e agoniante, que entra só com o volume quando ele te percebe (sem corte nem sobreposição); Matagalé (calma, lo-fi); e o centro de Naviraí (noite de cidade, com um tema de 6 notas). Com a cidade em chamas o centro continua com a trilha de sempre.
+
 ### v2.20 · Câmera de cinema, texturas mais limpas e trocas de fase sem travar (11/12/2026)
 - **Câmera de cinema**: se você fica parado uns 14 segundos, a câmera começa a fazer takes em volta (órbita, aproximação, guindaste, panorâmica do cenário e por cima do ombro), com faixas de cinema e sem HUD. Qualquer tecla, clique, toque ou movimento do mouse devolve a câmera. Não liga em diálogo, cutscene, menu, perigo nem no Clubex online. Dá pra desligar em Opções.
 - **Texturas**: superfícies opacas agora usam mipmap e filtragem anisotrópica (chão e paredes de longe param de "chiar" e de ficar serrilhados; de perto continua o pixel quadrado). Um pouco mais de cor na imagem. Sem custo perceptível.

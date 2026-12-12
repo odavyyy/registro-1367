@@ -29,6 +29,7 @@ import { instalarUI, img as pxImg } from './ui.js';
 import { instalarCursor } from './cursor.js';
 import { instalarCena } from './cena.js';
 import { instalarDiario } from './diario.js';
+import { criaMusicaProc } from './musica-proc.js';
 import { instalarIdleCam } from './idlecam.js';
 
 const FASES = { casa, colinas, amarelas, sonho, brinquedo, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
@@ -225,7 +226,7 @@ E.figura = (fn, height, o = {}) => {
 
 /* elenco do Clubex (SVG do Davy) virando imagem: figurinhas no 3D, quadros na parede e o minijogo */
 const CLUB_BOX = {
-  acerolito: [-59, -215, 115, 225], cerolitosMan: [-64, -172, 128, 182], bicho: [-133, -408, 224, 422], douradex: [-175, -438, 350, 452], homemDistinto: [-105, -470, 209, 484],
+  acerolito: [-59, -215, 115, 225], bicho: [-133, -408, 224, 422], douradex: [-175, -438, 350, 452], homemDistinto: [-105, -470, 209, 484],
   macaco: [-62, -258, 159, 269], mago: [-80, -478, 270, 493], orelha: [-131, -186, 262, 203], passarex: [-183, -300, 365, 313],
   passaroEsferas: [-161, -210, 323, 223], ratabrumga: [-111, -100, 215, 113], rosengo: [-70, -401, 166, 414], larenjo: [-156, -475, 312, 488], serjao: [-100, -406, 300, 420], ted: [-89, -344, 178, 344],
   uperFleguis: [-132, -400, 264, 413],
@@ -371,12 +372,20 @@ function playBuf(buf, vol, o = {}) {
 // áudio gravado avulso (ex.: "PÁSSARO!", "O Clubex me chamou"), carregado na hora
 E.somGravado = async (n, vol = 1, o = {}) => { if (!AC) return; await loadSfx([n]); if (SFX[n]) playBuf(SFX[n], vol, o); };
 // música de fundo em loop, com troca suave e abaixando quando alguém fala
-const MUS = { name: null, src: null, g: null, base: 0 };
+const MUS = { name: null, src: null, g: null, base: 0, proc: null };
+let PROC = null;
 function setMusic(name, vol = .2) {
   if (!AC) return;
   if (MUS.name === name && MUS.src) { MUS.base = vol; return; }
   if (MUS.src) { const { src, g } = MUS; g.gain.setTargetAtTime(0, AC.currentTime, .4); setTimeout(() => { try { src.stop(); } catch (e) {} }, 2000); }
-  MUS.name = name; MUS.src = null; MUS.base = vol;
+  MUS.name = name; MUS.src = null; MUS.proc = null; MUS.base = vol;
+  // v2.21: trilhas geradas na hora (musica-proc.js): nome "proc:arvore", "proc:matagale", "proc:centro"
+  if (name && name.startsWith('proc:')) {
+    const g = AC.createGain(); g.gain.value = 0; g.connect(master);
+    PROC = PROC || criaMusicaProc(AC); const h = PROC.toca(name.slice(5), g);
+    g.gain.setTargetAtTime(vol * OPT.music, AC.currentTime, 1.4);
+    MUS.src = { stop: () => h.para() }; MUS.g = g; MUS.proc = h; return;
+  }
   if (!name || !SFX[name]) return;
   const g = AC.createGain(); g.gain.value = 0; g.connect(master);
   const s = AC.createBufferSource(); s.buffer = SFX[name]; s.loop = true; s.connect(g); s.start();
@@ -390,12 +399,14 @@ function duckMusic() {   // abaixa a música enquanto uma voz fala
 }
 E.setMusic = setMusic; E.MUS = MUS; E.loadSfx = loadSfx;
 // a trilha toca em loop o jogo inteiro; a floresta e os lugares do sonho têm a música dark fantasy deles
-const MUSICA_FASE = { clubex: ['musica', .1], floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
+const MUSICA_FASE = { clubex: ['musica', .1], arvore: ['proc:arvore', .6], matagale: ['proc:matagale', .6], centro: () => (L && L.musicaApoc ? ['trilha', .22] : ['proc:centro', .6]), floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
 function levelMusic() {
   if (RADIO_ON) return;
-  const [nome, vol] = (L && MUSICA_FASE[L.id]) || ['trilha', .22];
+  const faseM = () => { const m = L && MUSICA_FASE[L.id]; return (typeof m === 'function' ? m() : m) || ['trilha', .22]; };
+  const [nome, vol] = faseM();
   if (!AC) return;
-  loadSfx([nome]).then(() => { const [agora] = (L && MUSICA_FASE[L.id]) || ['trilha']; if (agora === nome && !state.ended && !RADIO_ON) setMusic(nome, vol); });
+  if (nome.startsWith('proc:')) { setMusic(nome, vol); return; }   // gerada na hora: não tem arquivo pra carregar
+  loadSfx([nome]).then(() => { const [agora] = faseM(); if (agora === nome && !state.ended && !RADIO_ON) setMusic(nome, vol); });
 }
 
 // legenda de som (só no inglês): quem não entende português acompanha o que está acontecendo. No máximo uma a cada 6 s,
@@ -1289,6 +1300,7 @@ function update(dt, pausado = false) {
   for (const t of L.triggers) if (!t.done && t.test(p)) { t.fn(); if (t.once) t.done = true; }
   for (let i = L.events.length - 1; i >= 0; i--) if (L.t >= L.events[i].at) { const ev = L.events.splice(i, 1)[0]; ev.fn(); }
   // um erro numa fase não pode congelar o jogo: registra uma vez e segue desenhando
+  if (MUS.proc) MUS.proc.intens(L.musicaK ? L.musicaK() : 0);   // v2.21: a camada de perseguição da trilha entra só com o volume (sem corte)
   try { L.update && L.update(dt); } catch (e) { if (!L.erroLogado) { L.erroLogado = true; console.error('fase ' + L.id, e); } }
   try { L.natal && L.natal(dt); } catch (e) { L.natal = null; console.error('natal', e); }
   if (state.cine) { E.cenaTick(dt); camera.getWorldDirection(fwd); for (const b of L.billboards) b.rotation.y = Math.atan2(camera.position.x - b.position.x, camera.position.z - b.position.z); }   // cutscene: a câmera é da cena (cena.js)

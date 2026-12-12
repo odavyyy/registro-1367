@@ -1,5 +1,7 @@
 // FASE 5 · Registro 1491. A fita pula para um convés no meio do oceano: Douradex aponta, Colombo duvida,
 // Tonho entrega o leme e o Passarex, lá no alto do mastro, assobia na direção da terra. Um ano antes de Colombo.
+import { cenaChegada } from './cenas-novas.js';
+
 export function build(E, L) {
   const { THREE } = E, S = E.state, rnd = E.rnd;
   E.seed(1491);
@@ -287,7 +289,7 @@ export function build(E, L) {
     if (!C.land && C.D < 140) { C.land = true; v('t_terra', 'TONHO: Terra à vista! Terra à vista!', tonho); }
     if (!C.arrived && C.D <= 40.5) arrive();
     // anoitece depois de chegar
-    if (C.arrived) { C.night = Math.min(1, C.night + dt * .12); paintSky(C.night); hemi.intensity = 2 - C.night * 1.4; sunL.intensity = 1.4 * (1 - C.night); }
+    if (C.arrived && C.cenaFim) { C.night = Math.min(1, C.night + dt * .12); paintSky(C.night); hemi.intensity = 2 - C.night * 1.4; sunL.intensity = 1.4 * (1 - C.night); }
     // rangidos
     creakT -= dt; if (creakT <= 0) { creakT = 4 + rnd() * 5; E.tone(140 + rnd() * 60, .6, .02, 'sawtooth', null, 0, 0, 100); }
     if (L.glitchT > 0) L.glitchT -= dt;
@@ -299,14 +301,18 @@ export function build(E, L) {
     C.arrived = true; C.helm = false; L.speed = 1.9;
     C.flag.visible = C.pole.visible = true;
     E.glitchText('12 OUT 1491', .7);
-    E.later(1.2, () => v('d_eu_falei', 'DOURADEX: Eu falei. Era por ali.', douradex));
-    E.later(4.5, () => v('c_ninguem', 'COLOMBO: Ninguém vai acreditar nisso.', colombo));
-    E.later(7.5, () => E.note(`<small>ARQUIVO PASSAREX · REGISTRO 1491</small><h2>Um ano antes de Colombo</h2>
+    // v2.21: a chegada à Ilha dos Passarex é uma cutscene (dá pra pular): o bando pulando na praia e o Douradex falando. É só aqui, no navio
+    // (a noite e o "sinal perdido" só começam depois da cena; quem pula, segue direto)
+    cenaChegada(E, L, { land, bando: C.bando, douradex, fala: () => v('d_eu_falei', 'DOURADEX: Eu falei. Era por ali.', douradex) }).then(() => {
+      C.cenaFim = true;
+      E.later(.6, () => v('c_ninguem', 'COLOMBO: Ninguém vai acreditar nisso.', colombo));
+      E.later(3.6, () => E.note(`<small>ARQUIVO PASSAREX · REGISTRO 1491</small><h2>Um ano antes de Colombo</h2>
       <p>Terra firme do outro lado do oceano. O Douradex fincou uma bandeira dourada na areia. O pássaro do mastro assobiou uma vez e não disse mais nada.</p>
       <p>Um ano depois, em 1492, Colombo voltou. E a fama ficou toda com ele.</p>
       <p class="hand">nenhum livro de história confirma o fiu fiu</p>`));
-    E.later(9, () => { px.removeFromParent(); const sil = E.add(E.sticker(1.1, { sil: true, eyes: true, s: .1 })); sil.position.set(0, 11.9, -1.5); E.whistle(.09, { pan: E.pan(sil.position) }); });
-    E.trigger(() => !S.noteOpen && C.night > .55, () => { L.glitchT = 1; E.glitchText('SINAL PERDIDO', .8); E.later(.6, () => E.goTo('salabranca')); });
+      E.later(5.2, () => { px.removeFromParent(); const sil = E.add(E.sticker(1.1, { sil: true, eyes: true, s: .1 })); sil.position.set(0, 11.9, -1.5); E.whistle(.09, { pan: E.pan(sil.position) }); });
+      E.trigger(() => !S.noteOpen && C.night > .55 && C.cenaFim, () => { L.glitchT = 1; E.glitchText('SINAL PERDIDO', .8); E.later(.6, () => E.goTo('salabranca')); });
+    });
   }
   L.exit = () => { L.speed = 1.9; L.roll = 0; };
   L.hint = () => {

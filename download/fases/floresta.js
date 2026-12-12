@@ -192,6 +192,20 @@ export function build(E, L) {
   for (const n of [mago, macaco, esferas, coco]) E.circle(n.position.x, n.position.z, .35);
   const talkBox = (n, label, fn, npc) => E.interact(E.hitbox(.9, 1.8, .9, n.position.x, 1, n.position.z), { npc, label: () => C.talking || S.dlg ? '' : '[E] ' + label, act: () => { if (!C.talking && !S.dlg) { C.talking = true; Promise.resolve(fn()).finally(() => { C.talking = false; }); } } });
   const M = '#c8a0ff', K = '#e8b070', PE = '#9fd8ff', PC = '#d8a070';
+  // v2.21 · a outra Naviraí (depois da viagem no tempo): a floresta continua toda explorável e todo mundo daqui conversa de novo
+  const ALT = !!Q.alt; let nAlt = 0;
+  const FALA_ALT = {
+    mago: [[['MAGO', 'Viajante. Eu senti a fita mudar de lugar. O mundo está diferente, mas a floresta lembra de você.', M], ['MAGO', 'Dizem que o Passarex nunca fez mal a ninguém. Eu lembro dele mais assustador. Talvez eu esteja velho. Talvez a gente tenha dado sorte.', M]],
+      [['MAGO', 'Agora que não tem mais perigo, posso te contar: as goiabas eram só um plano B. O plano A era conversar.', M], ['MACACO', 'Eu falei isso! Ninguém me ouve!', K]],
+      [['MAGO', 'Fique à vontade, viajante. Matagalé ainda fica no fim da floresta, pelo corredor. Os Acerolitos vão gostar da visita.', M]]],
+    macaco: [[['MACACO', 'Chefe! Sobraram três caixas de goiaba. Ninguém precisou atirar em nada. Quer uma?', K]],
+      [['MACACO', 'Sabia que a máquina de goiaba virou enfeite? O Mago pendurou na parede. Ficou bonito, vai.', K]],
+      [['MACACO', 'Se for pra Matagalé, leva um recado: o corredor tá aberto e eu já varri o mato.', K]]],
+    esferas: [[['PÁSSARO DAS ESFERAS', 'Eu concedo pedidos.', PE], ['PÁSSARO DAS ESFERAS', 'Mas só se você pedir. Hoje ninguém pediu nada. É um bom sinal.', PE]],
+      [['VOCÊ', '(As duas esferas brilham calmas. Nada de preto nelas.)']]],
+    coco: [[['PÁSSARO COCÔ', 'Boa noite, pessoal do grupo. Quer dizer... boa noite, você.', PC], ['PÁSSARO COCÔ', 'Já fez cocô hoje? Não segura, hein. Faz mal.', PC]]],
+  };
+  const falaAlt = id => { const l = FALA_ALT[id]; return E.conversa(l[nAlt++ % l.length]); };
   // depois das goiabas: o sequestro. A luta final só abre depois de resgatar o Serjão e devolver o boné
   // v2.18: o sequestro acontece na praça (cutscene em praca-serjao.js); o Mago só conta depois que você viu (ou de um save antigo já em Matagalé)
   const precisaMata = () => Q.armas && (Q.sjLevado || Q.mata) && (Q.st || 0) < 2;
@@ -224,6 +238,7 @@ export function build(E, L) {
     return E.conversa([['MAGO', Q.mata >= 5 ? 'Você trouxe ele de volta. Agora devolva o boné pro dono, lá em Matagalé.' : 'O Serjão está esperando. Matagalé fica no fim da floresta, pelo corredor.', M]]);
   }
   talkBox(mago, 'Falar com o Mago', async () => {
+    if (ALT) return falaAlt('mago');
     if (precisaMata()) return sequestro();
     if (Q.st === 0) return E.conversa([['MAGO', 'Ainda não é hora, viajante.', M], ['MAGO', 'O pássaro de Naviraí ainda está escondido pela cidade: na praça, na Pobresa e no IF. Ache ele primeiro.', M]]);
     if (Q.armas) return E.conversa([['MAGO', 'Vá até o centro da praça. E lembre: pena rosa dá pra rebater no ar.', M]]);
@@ -246,6 +261,7 @@ export function build(E, L) {
     return E.conversa([['MAGO', `Ainda falta${Q.doces ? '' : ' a doce'}${!Q.doces && !Q.azedas ? ' e' : ''}${Q.azedas ? '' : ' a azeda'}. As doces estão com o Pássaro das Esferas; as azedas, com o Pássaro Cocô.`, M]]);
   }, 'mago');
   talkBox(macaco, 'Falar com o Macaco', async () => {
+    if (ALT) return falaAlt('macaco');
     if (precisaMata()) return sequestro();
     if (!Q.plano) return E.conversa([['MACACO', 'Fala com o Mago primeiro, chefe. Ele gosta de explicar as coisas.', K]]);
     if (Q.armas) return E.conversa([['MACACO', 'Doce no [Q], azeda no [Q] de novo. E se encher as cartas... SUPER GOIABADA! Eu que inventei.', K]]);
@@ -296,6 +312,7 @@ export function build(E, L) {
     });
   }
   talkBox(esferas, 'Falar com o Pássaro das Esferas', async () => {
+    if (ALT) return falaAlt('esferas');
     if (Q.st >= 3) return tempoQuest();   // o segredo: depois da luta, ele tem uma coisa grande pra conceder
     if (!Q.plano) return E.conversa([['PÁSSARO DAS ESFERAS', '...', PE], ['VOCÊ', '(Ele te olha. As duas esferas brilham. Não diz nada.)']]);
     if (Q.doces) return E.conversa([['PÁSSARO DAS ESFERAS', 'Já concedi. E não peça careca.', PE]]);
@@ -305,6 +322,7 @@ export function build(E, L) {
     else await E.conversa([['VOCÊ', '(Você não pediu. Ele não concedeu. Funciona assim.)']]);
   }, 'esferas');
   talkBox(coco, 'Falar com o Pássaro Cocô', async () => {
+    if (ALT) return falaAlt('coco');
     if (Q.azedas) return E.conversa([['PÁSSARO COCÔ', 'Bom descanso. E não segura o cocô.', PC]]);
     if (Q.refri) { await E.conversa([['PÁSSARO COCÔ', 'Geladinho! Toma as azedas. E não segura o cocô.', PC]]); Q.azedas = true; Q.refri = false; E.save(); E.sfx.chime(); E.toast('Goiabas azedas<small>' + (Q.doces ? 'leve pro Macaco' : 'falta a doce') + '</small>'); return; }
     await E.conversa([['PÁSSARO COCÔ', 'Boa noite, pessoal do grupo. Quer dizer... boa noite, você.', PC], ['PÁSSARO COCÔ', 'Antes de todo mundo ir dormir, uma pergunta muito importante: você já fez cocô hoje?', PC]]);
@@ -430,7 +448,8 @@ export function build(E, L) {
     E.later(1, () => E.toast('Floresta de cogumelos<small>o Mago e o Macaco moram aqui · [H] dica</small>'));
     if (aflito()) { E.later(1.2, () => E.say('MAGO: VIAJANTE! Aqui, rápido!', 3, 'npc')); E.later(4.6, () => E.say('(O Mago está tremendo. As esferas do Pássaro estão pretas.)', 4)); }
     if (Q.st >= 1 && !Q.plano) E.later(3, () => E.say('(Uma luzinha verde perto do caldeirão. Alguém está mexendo uma poção.)', 4));
-    if (Q.st >= 3 && !Q.tempo) E.later(3, () => E.say('(A floresta está quieta. Só as esferas do Pássaro ainda brilham.)', 4));
+    if (ALT) E.later(3, () => E.say('(A floresta continua a mesma. O Mago e o Macaco te esperam perto do caldeirão.)', 4));
+    else if (Q.st >= 3 && !Q.tempo) E.later(3, () => E.say('(A floresta está quieta. Só as esferas do Pássaro ainda brilham.)', 4));
   };
   L.update = dt => {
     const t = L.t;
@@ -449,6 +468,7 @@ export function build(E, L) {
     if (L.glitchT > 0) L.glitchT -= dt; L.glitch = L.glitchT > 0 ? .3 : 0;
   };
   L.hint = () => {
+    if (ALT) return { text: 'Explore à vontade: converse com o Mago e o Macaco, ou siga o corredor do fim da floresta até Matagalé.', target: mago.position.clone().setY(1.2) };
     if (Q.st >= 3 && Q.tempo === 1) return luzAch() < 3 ? { text: 'As três luzes roxas estão escondidas perto da beirada da floresta.', target: luzes.find(m => m.visible)?.position.clone().setY(1) } : { text: 'Volte pro Pássaro das Esferas. E peça.', target: esferas.position.clone().setY(1) };
     if (Q.st >= 3 && Q.tempo === 2) return { text: 'A máquina do tempo está entre os cogumelos.', target: maquina.position.clone().setY(1.2) };
     if (Q.st >= 3) return { text: 'Volte pela trilha pro centro: o café de Naviraí está na Pobresa.', target: new THREE.Vector3(0, 1.2, R + 3) };

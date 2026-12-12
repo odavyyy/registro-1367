@@ -3,7 +3,6 @@
 // bando tranquilo que só assobia. O Colombo acabou de chegar e quer acabar com todos. Se você vencer, ele nunca
 // aprende a ter medo de gente, e ninguém aprende a ter medo dele: FINAL D · ELE NUNCA FOI MAU.
 import { lutar } from './boss.js';
-import { cenaIlha } from './cenas-novas.js';
 
 export function build(E, L) {
   const { THREE } = E, S = E.state, rnd = E.rnd;
@@ -70,14 +69,6 @@ export function build(E, L) {
   }
   const bote = E.add(new THREE.Mesh(new THREE.BoxGeometry(1.6, .5, 3.4), lam({ color: 0x6a4428 }))); bote.position.set(1.5, .05, -14.5); bote.rotation.y = .3;
 
-  /* o barco do Douradex: leva você até a ilha (cutscene de chegada, v2.19) */
-  const barco = new THREE.Group(); E.add(barco); barco.visible = false;
-  { const casco = lam({ color: 0x7a5230 }); const b = new THREE.Mesh(new THREE.BoxGeometry(2.4, .55, 4.8), casco); b.position.y = .1; barco.add(b);
-    const proa = new THREE.Mesh(new THREE.ConeGeometry(1.2, 1.6, 4), casco); proa.rotation.x = -Math.PI / 2; proa.rotation.y = Math.PI / 4; proa.position.set(0, .1, -3.1); proa.scale.y = .5; barco.add(proa);
-    const banco = new THREE.Mesh(new THREE.BoxGeometry(1.8, .12, .5), lam({ color: 0x4a2e18 })); banco.position.set(0, .45, .6); barco.add(banco); }
-  const douradexBarco = E.add(E.club('douradex', 1.7)); douradexBarco.visible = false;
-  (L._anims || (L._anims = [])).push(() => { if (!barco.visible) { douradexBarco.visible = false; return; } douradexBarco.visible = true; douradexBarco.position.set(barco.position.x, barco.position.y + .35, barco.position.z + .5); });
-  const festa = { on: false };   // o bando pula bem alto quando o barco chega
 
   /* o Colombo e o Tonho, na beira da praia, com uma rede */
   const colombo = E.add(E.figura('drawColombo', 1.8, { flip: true })); colombo.position.set(0, 0, -10.5);
@@ -136,21 +127,18 @@ export function build(E, L) {
 
   L.ambience = bus => { E.loopNoise('lowpass', 420, 0, .05, bus); E.loopNoise('bandpass', 900, .5, .012, bus); };
   L.enter = () => {
-    // v2.19: chegada de barco, com os Passarex pulando e o Douradex (cutscene, dá pra pular)
-    cenaIlha(E, L, { barco, douradex: douradexBarco, bando, festa }).then(() => {
-      E.glitchText('1491', .8);
-      E.later(1, () => E.toast('Ilha dos Passarex<small>1491 · antes de tudo</small>'));
-      E.later(2.2, () => E.say('(O barco me deixou na areia. Tá cheio deles aqui. E eles... estão brincando.)', 4.5));
-      E.later(5, () => fiuBando());
-      E.later(9, () => { if (!C.falou) E.say('(Tem um navio na beira da praia. E um homem de chapéu apontando uma luneta pra eles.)', 4.5); });
-    });
+    E.glitchText('1491', .8);
+    E.later(1, () => E.toast('Ilha dos Passarex<small>1491 · antes de tudo</small>'));
+    E.later(2.2, () => E.say('(A máquina me jogou na areia. Tá cheio deles aqui. E eles... estão brincando.)', 4.5));
+    E.later(5, () => fiuBando());
+    E.later(9, () => { if (!C.falou) E.say('(Tem um navio na beira da praia. E um homem de chapéu apontando uma luneta pra eles.)', 4.5); });
   };
   L.update = dt => {
     const t = L.t;
     const a = seaGeo.attributes.position;
     for (let i = 0; i < a.count; i++) a.array[i * 3 + 1] = seaBase[i * 3 + 1] + Math.sin(seaBase[i * 3] * .08 + t * .9) * .18 + Math.cos(seaBase[i * 3 + 2] * .07 + t * .7) * .14;
     a.needsUpdate = true;
-    for (const p of bando) { const b = p.userData.base; p.position.y = Math.abs(Math.sin(t * 2 + b.ph)) * (festa.on ? .75 : C.venceu ? .18 : .06); }
+    for (const p of bando) { const b = p.userData.base; p.position.y = Math.abs(Math.sin(t * 2 + b.ph)) * (C.venceu ? .18 : .06); }
     if (C.navioSai) { C.navioSai += dt; navio.position.z = -34 - C.navioSai * C.navioSai * 1.2; navio.rotation.z = Math.sin(t) * .03; } else navio.rotation.z = Math.sin(t * .8) * .02;
     colombo.userData.anim && colombo.userData.anim(t); tonho.userData.anim && tonho.userData.anim(t);
   };

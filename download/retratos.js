@@ -15,7 +15,7 @@ export function instalarRetratos(E) {
   const RECORTE = {
     mago: { cx: .44, topo: .0, lado: .78 }, macaco: { cx: .5, topo: .02, lado: .92 }, passaroEsferas: { cx: .5, topo: .02, lado: .62 },
     serjao: { cx: .5, topo: .0, lado: .72 }, rosengo: { cx: .56, topo: .0, lado: .9 }, larenjo: { cx: .55, topo: .0, lado: .66 },
-    acerolito: { cx: .5, topo: .0, lado: 1 }, cerolitosMan: { cx: .5, topo: .0, lado: 1 }, homemDistinto: { cx: .5, topo: .0, lado: .82 }, ratabrumga: { cx: .5, topo: 0, lado: 1 },
+    acerolito: { cx: .5, topo: .0, lado: 1 }, homemDistinto: { cx: .5, topo: .0, lado: .82 }, ratabrumga: { cx: .5, topo: 0, lado: 1 },
     douradex: { cx: .5, topo: .02, lado: .56 }, passarex: { cx: .5, topo: .0, lado: .66 }, orelha: { cx: .3, topo: 0, lado: .62 },
     ted: { cx: .5, topo: .0, lado: 1 }, bicho: { cx: .5, topo: .0, lado: .72 }, uperFleguis: { cx: .5, topo: .0, lado: .7 },
     _figura: { cx: .5, topo: .0, lado: 1 }, _canvas: { cx: .5, topo: .0, lado: 1 }, voce: { cx: .5, topo: .0, lado: 1 },
@@ -24,7 +24,7 @@ export function instalarRetratos(E) {
   const FALANTES = [
     [/^MAGO$/, 'mago', '#c8a0ff'], [/^MACACO/, 'macaco', '#e8b070'], [/^PÁSSARO DAS ESFERAS|^PÁSSARO$/, 'passaroEsferas', '#9fd8ff'],
     [/^SERJÃO/, 'serjao', '#ffb070'], [/^EL ROSENGO|^ROSENGO/, 'rosengo', '#ff8fb1'], [/^EL LARENJO|^LARENJO/, 'larenjo', '#ffa94a'],
-    [/^HOMEM-CEROLITOS|^CEROLINO/, 'cerolitosMan', '#ff6a5e'],
+    [/^CEROLINO/, 'acerolito', '#c8a0ff'],
     [/^ACEROLIT|^MAGNIFIC CEROLITOS|^DONA |^SEU |^VÓ |^TIO /, 'acerolito', '#ffd23a'], [/^HOMEM-DISTINTO/, 'homemDistinto', '#ffe9a8'],
     [/^RATABRUMGA/, 'ratabrumga', '#c8c8c8'], [/^DOURADEX/, 'douradex', '#ffd23a'], [/^PASSAREX/, 'passarex', '#ff6f5e'],
     [/^ORELHA/, 'orelha', '#e8b070'], [/^TED$/, 'ted', '#e8b070'], [/^BICHO QUE SABE/, 'bicho', '#9fe3aa'],

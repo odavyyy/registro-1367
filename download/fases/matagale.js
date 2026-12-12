@@ -114,7 +114,7 @@ export function build(E, L) {
   if (Q.pistas.anciao) cortina();
   L.missaoNome = () => Q.mata < 6 ? 'O RESGATE DO SERJÃO' : '';
   L.objetivoProg = () => !Q.pistas.anciao && Q.mata < 2 ? [Math.min(nPistas(), NECESSARIAS), NECESSARIAS] : null;
-  L.objetivo = () => Q.mata >= 6 ? 'Volte pela floresta e vá até o centro da praça.' : Q.mata === 5 ? 'Leve o boné ao El Rosengo, na porta da casa dele em Acerolândia (portão leste do labirinto).' : !Q.pistas.anciao ? (nPistas() < NECESSARIAS ? `Descubra pra onde o Passarex levou o Serjão: converse e procure rastros (${nPistas()}/${NECESSARIAS}).` : 'Alguém que conhece o mato pode juntar essas pistas.') : Q.mata < 2 ? 'Explore Matagalé. Tem mais alguém aqui.' : 'Encontre a árvore do Passarex.';
+  L.objetivo = () => Q.alt ? null : Q.mata >= 6 ? 'Volte pela floresta e vá até o centro da praça.' : Q.mata === 5 ? 'Leve o boné ao El Rosengo, na porta da casa dele em Acerolândia (portão leste do labirinto).' : !Q.pistas.anciao ? (nPistas() < NECESSARIAS ? `Descubra pra onde o Passarex levou o Serjão: converse e procure rastros (${nPistas()}/${NECESSARIAS}).` : 'Alguém que conhece o mato pode juntar essas pistas.') : Q.mata < 2 ? 'Explore Matagalé. Tem mais alguém aqui.' : 'Encontre a árvore do Passarex.';
 
   /* ---------------- falar sem repetir clique ---------------- */
   let falando = false;
@@ -321,6 +321,7 @@ export function build(E, L) {
   const em = ch => M.marcas[ch][0];
   L.hint = () => {
     const nv = vila.dica(E.player.pos); if (nv) return nv;   // na vila, no brejo ou numa casa: dica de lá
+    if (Q.alt) return { text: 'Matagalé está livre: o labirinto, a vila dos Acerolitos (portão leste) e o brejo. Pra voltar, é só seguir pelo sul até a floresta.', target: null };   // v2.21: a outra Naviraí continua toda explorável
     if (Q.mata >= 6) return rumo('Volte pela floresta e vá até o centro da praça.', ...em('S'));
     if (Q.mata === 5) return rumo('Leve o boné ao El Rosengo: ele espera na porta da casa dele, em Acerolândia. A vila fica pelo portão leste do labirinto.', 17, 9);
     if (!Q.pistas.anciao) {

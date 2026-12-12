@@ -16,11 +16,12 @@ export function instalarCena(E) {
   .cenaFx{position:absolute;left:0;right:0;height:0;background:#000;z-index:7;pointer-events:none;transition:height .45s ease}
   .cenaFx.cima{top:0}.cenaFx.baixo{bottom:0}
   body.cine .cenaFx{height:11.5%}
-  body.cine #sub,body.cine #prompt,body.cine #cross,body.cine #obj,body.cine #hkey,body.cine #objFx,body.cine #dogHint,body.cine #tl,body.cine #tr,body.cine #bl,body.cine #saved{opacity:0!important}
+  body.cine #toast,body.cine #sub,body.cine #prompt,body.cine #cross,body.cine #obj,body.cine #hkey,body.cine #objFx,body.cine #dogHint,body.cine #tl,body.cine #tr,body.cine #bl,body.cine #saved{opacity:0!important}
   body.cine #touch button,body.cine #touch #stick{opacity:0!important;pointer-events:none}
   .cenaTit{position:absolute;left:0;right:0;top:3.4%;text-align:center;z-index:8;font-family:'VT323',monospace;font-size:clamp(14px,3vmin,24px);letter-spacing:.3em;color:#ffe9a8;opacity:0;transition:opacity .6s;pointer-events:none}
   body.cine .cenaTit.on{opacity:.85}
-  .cenaPula{position:absolute;right:2.2%;bottom:2.6%;z-index:9;display:none;font-family:'VT323',monospace;font-size:clamp(14px,3vmin,24px);letter-spacing:.14em;color:#ffe9a8;background:rgba(13,10,22,.78);border:2px solid #ffe9a8;padding:.15em .7em;cursor:pointer;opacity:.82}
+  .cenaPula{position:fixed;right:max(2.2%,env(safe-area-inset-right));bottom:max(3%,env(safe-area-inset-bottom));z-index:60;display:none;touch-action:manipulation;font-family:'VT323',monospace;font-size:clamp(14px,3vmin,24px);letter-spacing:.14em;color:#ffe9a8;background:rgba(13,10,22,.78);border:2px solid #ffe9a8;padding:.15em .7em;cursor:pointer;opacity:.82}
+  body.touch .cenaPula{font-size:22px;padding:.45em 1.1em;min-width:96px;min-height:46px}   /* v2.21: no celular o #touch (z 20) cobria o botão; agora ele fica por cima de tudo e é grande */
   body.cine .cenaPula{display:block}.cenaPula:hover{opacity:1;background:#ffe9a8;color:#0d0a16}`;
   document.head.appendChild(css);
   const wrap = document.getElementById('wrap');
@@ -28,13 +29,16 @@ export function instalarCena(E) {
   const baixo = document.createElement('div'); baixo.className = 'cenaFx baixo';
   const tit = document.createElement('div'); tit.className = 'cenaTit';
   const pula = document.createElement('button'); pula.type = 'button'; pula.className = 'cenaPula'; pula.textContent = 'PULAR ▶';
-  wrap.append(cima, baixo, tit, pula);
+  wrap.append(cima, baixo, tit); document.body.appendChild(pula);   // fora do #wrap: nada cobre o botão (nem a camada de toque)
   let pulou = false;   // o jogador pediu pra pular: esperas e câmeras terminam na hora e as falas fecham sozinhas
   const skipFns = new Set();   // esperas pendentes que o "pular" libera
   const pular = () => { if (!S.cine || pulou) return; pulou = true; skipFns.forEach(f => f()); skipFns.clear(); E.dlgFechar && E.dlgFechar(); if (cam.res) { const r = cam.res; cam.res = null; r(); } };
   pula.addEventListener('click', e => { e.stopPropagation(); pular(); });
-  pula.addEventListener('touchstart', e => { e.stopPropagation(); }, { passive: true });
-  addEventListener('keydown', e => { if (S.cine && (e.code === 'KeyX' || e.code === 'Backspace')) { e.preventDefault(); pular(); } });
+  pula.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); pular(); }, { passive: false });
+  pula.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); }, { passive: false });
+  pula.addEventListener('pointerdown', e => e.stopPropagation());
+  // PC: X ou Backspace (ou o botão PULAR com o mouse)
+  addEventListener('keydown', e => { if (S.cine && (e.code === 'KeyX' || e.code === 'Backspace')) { e.preventDefault(); e.stopImmediatePropagation(); pular(); } }, true);
 
   const cam = { pos: new THREE.Vector3(), alvo: new THREE.Vector3(), de: null, para: null, t: 0, dur: 0, res: null, segue: null, treme: 0 };
   const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;

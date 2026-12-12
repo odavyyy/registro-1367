@@ -569,6 +569,8 @@ export function build(E, L) {
   }
 
   /* ---------------- som: madeira rangendo, gotas e um grave que não para ---------------- */
+  // v2.21: a trilha (musica-proc.js) tem uma camada de perseguição que entra quando ele percebe você (0 calmo · .45 desconfiado · 1 perseguindo)
+  L.musicaK = () => FUGINDO ? (caca && caca.espera <= 0 ? 1 : .35) : px ? (px.est === 'caca' ? 1 : px.est === 'alerta' ? .45 : 0) : 0;
   L.ambience = bus => { E.loopNoise('lowpass', 130, 0, .09, bus); E.loopNoise('bandpass', 620, 6, .012, bus); };
   let rangeT = 4;
   const upd = L.update;

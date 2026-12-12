@@ -79,13 +79,16 @@ export function instalarDiario(E) {
       [() => true, 'O cachorro do Kaiky. Ser lendário. Os medidores de aura quebram perto dele.'] ] },
     { id: 'padre', tipo: 'pessoa', nome: 'O Padre', rabisco: ['gente', '#e8e0c8', 'batina cruz'], textos: [
       [() => true, 'Cuida da catedral de Naviraí.'],
-      [() => (META.terco || {}).st >= 1, 'Perdeu o terço dele. Pediu baixinho que eu procure, sem contar pra ninguém.'],
-      [() => (META.terco || {}).st >= 3, 'Ganhou o terço de volta e me deu um tênis especial. Disse que não foi milagre. Foi pé.'] ] },
+      [() => true, 'Sempre de olho no povo. Diz que a fé é a melhor lanterna.'] ] },
+    { id: 'cida', tipo: 'pessoa', nome: 'Dona Cida', rabisco: ['gente', '#f0a8c8', 'chapeu'], textos: [
+      [() => true, 'Moradora da praça. Fala com todo mundo e acha que o pássaro do jornal é exagero.'],
+      [() => (META.terco || {}).st >= 1, 'Perdeu o terço da avó dela. Pediu baixinho que eu procure, sem contar pra ninguém.'],
+      [() => (META.terco || {}).st >= 3, 'Ganhou o terço de volta e me deu os tênis do neto dela. Disse que não foi milagre. Foi pé.'] ] },
     { id: 'bicho', tipo: 'pessoa', nome: 'O Bicho que Sabe', rabisco: ['bicho', '#9fe3aa', 'olhao'], textos: [
       [() => true, 'O oráculo do Clubex. "Ele sabe demasiado."'] ] },
     { id: 'marcao', tipo: 'pessoa', nome: 'Marcão da Calçaria', rabisco: ['gente', '#9fd8ff', 'tenis'], textos: [
       [() => true, 'Ancestral dos descendentes, guardião da calçada e das uper fléguis.'] ] },
-    { id: 'cerolitosman', tipo: 'pessoa', nome: 'Homem-Cerolitos', rabisco: ['gente', '#d8402a', 'mascara teia nerd'], textos: [
+    { id: 'cerolitosman', tipo: 'pessoa', nome: 'Homem-Cerolitos', rabisco: ['gente', '#f2c81e', 'cartola mascara teia'], textos: [
       [() => true, 'Herói mascarado de Acerolândia. Ninguém sabe quem ele é.'],
       [() => (META.vila || {}).cerolitosMan, 'Tem um quarto cheio de quadrinhos, bonecos e um computador piscando. Jura que não tem identidade secreta. Tem.'],
       [() => (META.vila || {}).cerolitosMan >= 2, 'Protege a cidade e o Clubex de noite. De dia, "um cara normal que gosta de teia". Tá na cara quem é. Não vou contar.'] ] },
@@ -112,7 +115,7 @@ export function instalarDiario(E) {
       [() => alt(), 'A praça voltou ao normal. E tem uma passagem pro Clubex bem no meio.'] ] },
     { id: 'igreja', tipo: 'lugar', nome: 'A catedral', rabisco: ['igreja', '#e8e0c8', 'cruz sino'], textos: [
       [() => true, 'Silêncio, bancos cheios. Todo mundo vira a cabeça quando eu entro.'],
-      [() => (META.terco || {}).st >= 1, 'O padre perdeu o terço. Deve ter caído em algum lugar da cidade.'] ] },
+      [() => (META.terco || {}).st >= 1, 'Uma moradora da praça perdeu o terço. Deve ter caído em algum lugar da cidade.'] ] },
     { id: 'floresta', tipo: 'lugar', nome: 'A floresta de cogumelos', rabisco: ['floresta', '#7a5ab8', 'cogumelo'], textos: [
       [() => true, 'Cogumelos enormes. O Mago, o Macaco e o Pássaro das Esferas moram aqui.'] ] },
     { id: 'matagale', tipo: 'lugar', nome: 'Matagalé', rabisco: ['floresta', '#3a7a3a', 'labirinto'], textos: [
@@ -156,13 +159,13 @@ export function instalarDiario(E) {
     { id: 'outra', tipo: 'fato', nome: 'A outra Naviraí', rabisco: ['estrela', '#ffe9a8', 'relogio'], textos: [
       [() => true, 'Viajar no tempo mudou a realidade. A maioria nunca ouviu falar do Passarex. Eu preciso voltar ao centro da praça: tem uma passagem pro Clubex.'] ] },
     { id: 'terco', tipo: 'fato', nome: 'O terço perdido', rabisco: ['estrela', '#c8a0ff', 'terco'], textos: [
-      [() => true, 'O padre perdeu o terço. Quem sabe onde? Algum canto da cidade que eu não olhei direito.'],
+      [() => true, 'A Dona Cida perdeu o terço da avó dela. Quem sabe onde? Algum canto da cidade que eu não olhei direito.'],
       [() => (META.terco || {}).st >= 3, 'Achei e devolvi. De recompensa: um tênis que me deixa um pouquinho mais rápido.'] ] },
   ];
   const BYID = Object.fromEntries(REGISTROS.map(r => [r.id, r]));
 
   /* ------------------------------------------------------------------ como cada página é registrada ------------------------------------------------------------------ */
-  const FALANTES = [[/^PASSAREX/, 'passarex'], [/^DOURADEX/, 'douradex'], [/^COLOMBO/, 'colombo'], [/^TONHO/, 'tonho'], [/^HOMEM-DISTINTO/, 'homem'],
+  const FALANTES = [[/^DONA CIDA/, 'cida'], [/^PASSAREX/, 'passarex'], [/^DOURADEX/, 'douradex'], [/^COLOMBO/, 'colombo'], [/^TONHO/, 'tonho'], [/^HOMEM-DISTINTO/, 'homem'],
     [/^ACEROLIT|^MAGNIFIC|^PORTEIRO|^ZEZÉ|^DONA |^SEU |^DJ |^MC |^MESTRE /, 'acerolito'], [/^EL ROSENGO|^ROSENGO/, 'rosengo'], [/^EL LARENJO|^LARENJO/, 'larenjo'],
     [/^SERJÃO/, 'serjao'], [/^MAGO$/, 'mago'], [/^MACACO/, 'macaco'], [/^PÁSSARO DAS ESFERAS|^PÁSSARO$/, 'esferas'], [/^PÁSSARO COCÔ/, 'coco'],
     [/^RATABRUMGA/, 'rata'], [/^ORELHA/, 'orelha'], [/^TED$/, 'ted'], [/^PADRE/, 'padre'], [/^BICHO QUE SABE/, 'bicho'], [/^UPER|^MARCÃO/, 'marcao'], [/^HOMEM-CEROLITOS|^CEROLITOS MAN|^CEROLINO/, 'cerolitosman']];
@@ -171,7 +174,7 @@ export function instalarDiario(E) {
   const FATOS = [
     ['esconderijos', () => Q().st >= 1], ['sequestro', () => Q().sjLevado], ['bone', () => Q().mata >= 2], ['resgate', () => Q().mata >= 5], ['luta', () => Q().st >= 3 && !alt() || conq('nocaute')],
     ['cafe', () => conq('soro')], ['caravela', () => conq('navegador')], ['volta', () => conq('colombo')], ['outra', () => alt()],
-    ['terco', () => (META.terco || {}).st >= 1], ['padre', () => (META.terco || {}).st >= 1],
+    ['terco', () => (META.terco || {}).st >= 1],
     ['orelha', () => conq('orelha')], ['bicho', () => conq('segredos')],
   ];
 
@@ -318,7 +321,8 @@ export function instalarDiario(E) {
   #invP .dFolha h3{margin:0;font-size:1.3em;line-height:1.1;letter-spacing:.06em;color:#6a2a1a}
   #invP .dFolha p{margin:0 0 .35em;text-shadow:none}
   #invP .dFolha .t{color:#3a2a1a}#invP .dFolha .nv{color:#2a4a7a}
-  #invP .dFolha button{grid-column:1/-1;justify-self:start;font:inherit;background:#3a2a1a;color:#e8dcc0;border:0;padding:0 .8em;cursor:pointer;line-height:1.5}
+  #invP .dFolha .dNav{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+  #invP .dFolha button{font:inherit;background:#3a2a1a;color:#e8dcc0;border:0;padding:0 .8em;cursor:pointer;line-height:1.5}
   @media (max-width:560px){#invP .dFolha{grid-template-columns:1fr;font-size:1.15em}#invP .dFolha canvas{max-width:150px;grid-row:auto}}`;
   document.head.appendChild(css);
 
@@ -328,13 +332,16 @@ export function instalarDiario(E) {
   E.diario.render = (box, tituloEl, refaz) => {
     const n = nVistos(), tot = REGISTROS.length;
     if (tituloEl) tituloEl.textContent = aberta ? 'uma página do seu caderno' : `${n}/${tot} páginas · os desenhos são seus (e ficaram assim mesmo)`;
-    box.className = 'dBox'; box.style.display = 'block';
+    box.classList.add('dBox'); box.style.display = 'block';   // (mantém a classe grid3: o inventário volta a achar a caixa pelo nome)
     if (aberta) {
       const r = BYID[aberta], tx = E.diario.texto(r);
-      box.innerHTML = `<div class="dFolha"><canvas width="240" height="240"></canvas><div><h3>${r.nome}</h3>${tx.map((t, i) => `<p class="${i ? 'nv' : 't'}">${i ? '+ ' : ''}${t}</p>`).join('')}</div><button type="button">◀ VOLTAR</button></div>`;
+      box.innerHTML = `<div class="dFolha"><canvas width="240" height="240"></canvas><div><h3>${r.nome}</h3>${tx.map((t, i) => `<p class="${i ? 'nv' : 't'}">${i ? '+ ' : ''}${t}</p>`).join('')}</div><div class="dNav"><button type="button" class="dVolta">◀ VOLTAR</button>${(() => { const vs = REGISTROS.filter(x => x.tipo === r.tipo && D.vistos[x.id]); return vs.length > 1 ? '<button type="button" class="dAnt">‹ ANTERIOR</button><button type="button" class="dProx">PRÓXIMA ›</button>' : ''; })()}</div></div>`;
       const cv = box.querySelector('canvas'); cv.getContext('2d').drawImage(rabisca(r, 240), 0, 0);
       D.lidos[r.id] = tx.length; salva();
-      box.querySelector('button').onclick = () => { aberta = null; refaz(); };
+      box.querySelector('.dVolta').onclick = () => { aberta = null; refaz(); };
+      const vs = REGISTROS.filter(x => x.tipo === r.tipo && D.vistos[x.id]), pos = vs.indexOf(r);
+      const vai = d => { if (vs.length > 1) { aberta = vs[(pos + d + vs.length) % vs.length].id; refaz(); } };
+      const bA = box.querySelector('.dAnt'), bP = box.querySelector('.dProx'); if (bA) bA.onclick = () => vai(-1); if (bP) bP.onclick = () => vai(1);
       return;
     }
     const lista = REGISTROS.filter(r => r.tipo === tipoAtual);

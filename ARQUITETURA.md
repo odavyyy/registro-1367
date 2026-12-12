@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **v2.20** (11/12/2026).
+> Última revisão: **v2.21** (11/12/2026).
 
 ## 1. Visão geral
 
@@ -32,6 +32,8 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 | `fases/serjao.js` (v2.18) | O Serjão e a churrasqueira (`montaChurrasqueira`) e o menu "só asso se pedirem" (`pedido`) |
 | `fases/praca-serjao.js` (v2.18) | O Serjão na praça e a cutscene do sequestro |
 | `fases/vila.js` (v2.18) | A vila dos Acerolitos, o Brejo das Acerolas e a casa do Rosengo (com o El Larenjo) |
+| `musica-proc.js` (v2.21) | Trilhas geradas na hora (`arvore`, `matagale`, `centro`): `criaMusicaProc(AC).toca(nome, saida)`. Uma fase escolhe a faixa em `MUSICA_FASE` (main.js, nome `proc:...`) e pode definir `L.musicaK()` (0..1) pra subir a camada de perseguição por volume |
+| `cerolitos-man.js` (v2.21) | O desenho original do Magnific Cerolitos-Man, usado nos Portões do Clubex, na vila e no retrato |
 | `idlecam.js` (v2.20) | Câmera de cinema ao ficar parado (`E.idleCam`; opção `OPT.idleCam`; reaproveita `body.cine`/faixas de `cena.js`) |
 | `diario.js` (v2.19) | O Diário (aba do inventário): `META.diario`, `E.diario.ver/desbloqueia`, registros por personagem/lugar/acontecimento, rabiscos procedurais |
 | `fases/cenas-novas.js` (v2.19) | Cutscenes de chegada: `cenaCentro`, `cenaMatagale`, `cenaIlha` (uma vez por save em `S.flags.cenas`, nunca no passeio; todas puláveis) |
@@ -161,3 +163,10 @@ Não há suíte automática no repositório. O que foi usado na v2.18 (Playwrigh
 - `main.js load()` chama `liberaFase` (dispose de geometria, materiais, texturas e sombras da fase anterior) e a transição chama `aquecerFase` (compileAsync + initTexture) segurando o branco até ficar pronto (máx. 3 s).
 - `E.mip` (ligado nos gráficos "realistas"): `psx()` aplica mipmap/anisotropia em materiais opacos com `map`. Sprites transparentes ficam sem mipmap.
 - `E.idleAvatar` força o boneco em quadro (1 = costas, 2 = frente) nos takes da câmera de cinema.
+
+## v2.21 · Notas rápidas
+- Diário dentro do inventário: o render do diário só ADICIONA a classe `dBox` à caixa `.grid3` (se trocar a classe, o inventário perde a caixa e para de abrir).
+- `cena.js`: o botão PULAR fica no `body` (fora do `#wrap`), porque o `#touch` (z 20) cobre o `#wrap` no celular.
+- A outra Naviraí (`Q.alt`): `floresta.js` e `matagale.js` têm o modo `ALT` (falas e dicas próprias, sem missões). `realidade.js` limpa os gatilhos do centro e devolve só a trilha da floresta.
+- Cutscene da chegada à ilha: `cenaChegada` (cenas-novas.js), chamada por `arrive()` em navio.js. A fase `ilha` não tem mais cutscene.
+- Missão do terço: `centro.js` (NPC Dona Cida, só se `!APOC && !ALT`).
