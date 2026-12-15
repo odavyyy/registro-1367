@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **v2.22** (11/12/2026).
+> Última revisão: **v2.23** (15/12/2026).
 
 ## 1. Visão geral
 
@@ -177,3 +177,8 @@ Não há suíte automática no repositório. O que foi usado na v2.18 (Playwrigh
 - Repertório em `SETLIST` (arquivo em `audio/sfx/`, nome, fala ao pedir). Pra pôr outra música: coloque o MP3 em `audio/sfx/`, adicione no `SETLIST`, no `ARQUIVOS` do `sw.js` (e troque o `CACHE`) e as falas novas no `i18n-en-*.js`.
 - `SHOW.toca(i, desde)` troca a música e a faixa do palco; quando uma acaba, a banda puxa a próxima. Falar com o Rosengo (`E.choice`) pede uma música. É só local (não sincroniza no multiplayer).
 
+
+## TUCTUC (v2.23)
+
+- Quadro na parede direita da sala (`fases/casa.js`, arte `download/img/tuctuc-quadro.png`, texto TUCTUC desenhado no canvas).
+- No navio (`fases/navio.js`): sprite `download/img/tuctuc.png` no convés (billboard) + 4 jacarés (`crocs`) que pulam e levam soco; contador `C.defended`. Arte gerada em pixel art cartoon a partir das fotos do Davy.

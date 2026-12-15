@@ -131,6 +131,29 @@ export function build(E, L) {
   const colombo = E.add(E.figura('drawColombo', 1.8, { flip: true })); colombo.position.set(1.3, 0, -1.8);
   const tonho = E.add(E.figura('drawTonho', 1.72)); tonho.position.set(1.1, 1.05, 6.9);
   const px = E.add(E.sticker(1.1, { outline: true, s: .1 })); px.position.set(0, 11.9, -1.5);
+  // v2.23: TUCTUC, de colete, defendendo o navio dos jacarés
+  const tt = (() => {
+    const c = document.createElement('canvas'); c.width = 140; c.height = 144; const img = new Image(), tex = E.texFrom(c);
+    img.onload = () => { c.getContext('2d').drawImage(img, 0, 0); tex.needsUpdate = true; }; img.src = 'img/tuctuc.png';
+    const grp = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2 * 144 / 140), E.basic({ map: tex, transparent: true, alphaTest: .5 }));
+    m.position.y = .62; grp.add(m); grp.userData.m = m; L.billboards.push(grp); E.add(grp); grp.position.set(-1.2, 0, .2);
+    const lb = E.canvasTex(64, 16, g => { g.fillStyle = '#241726'; g.fillRect(0, 0, 64, 16); g.fillStyle = '#e8c84a'; g.font = 'bold 12px monospace'; g.textAlign = 'center'; g.fillText('TUCTUC', 32, 13); });
+    const tag = new THREE.Mesh(new THREE.PlaneGeometry(.6, .15), E.basic({ map: lb })); tag.position.y = 1.42; grp.add(tag);
+    return grp; })();
+  E.circle(-1.2, .2, .35);
+  E.interact(E.hitbox(.8, 1.3, .8, -1.2, .65, .2), { label: () => '[E] Falar com o TUCTUC', act: () => { C.flex = .9; E.say('TUCTUC: Pode vir, jacaré! Nesse barco ninguém encosta!', 3); E.tone(220, .15, .05, 'square'); E.tone(330, .15, .05, 'square', null, .1); } });
+  const crocTex = E.canvasTex(48, 20, g => {
+    g.fillStyle = '#3f7a3a'; g.fillRect(2, 8, 34, 8); g.fillRect(34, 9, 12, 5); g.fillStyle = '#2c5a2a'; for (let x = 4; x < 34; x += 4) g.fillRect(x, 6, 2, 3);
+    g.fillStyle = '#6aa85a'; g.fillRect(4, 13, 30, 3); g.fillStyle = '#f4f0dc'; for (let x = 36; x < 46; x += 2) g.fillRect(x, 13, 1, 2);
+    g.fillStyle = '#ffd23a'; g.fillRect(31, 7, 3, 2); g.fillStyle = '#111'; g.fillRect(32, 7, 1, 2);
+  });
+  const crocs = [];
+  for (let k = 0; k < 4; k++) {
+    const side = k % 2 ? 1 : -1, g = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .7), E.basic({ map: crocTex, transparent: true, alphaTest: .5 }));
+    m.position.y = .3; g.add(m); L.billboards.push(g); E.add(g);
+    crocs.push({ g, m, side, z: -4 + k * 3.2, st: 'nada', t: 1 + k * 2.2, ph: k * 1.7, x: side * (4.6 + k * .4), y: -1.7, hit: false });
+  }
+  C.flex = 0; C.defended = 0;
   const cast = [douradex, colombo, tonho];
   E.circle(.7, -8, .35); E.circle(1.3, -1.8, .35); E.circle(1.1, 6.9, .35);
   const talk = (who, txt, npc) => E.interact(E.hitbox(.8, 1.8, .8, who.position.x, who.position.y + .9, who.position.z), { npc, label: () => '[E] ' + txt, act: () => talkTo(who) });
@@ -260,6 +283,30 @@ export function build(E, L) {
     const sunRel = wrap(-2.2 - C.H);
     sun.position.set(Math.sin(sunRel) * 250, 26 - C.night * 40, -Math.cos(sunRel) * 250); sun.lookAt(sky.position.x, 0, sky.position.z);
     sunL.position.set(Math.sin(sunRel) * 30, 15, -Math.cos(sunRel) * 30);
+    // v2.23: jacarés rondando e o TUCTUC defendendo
+    C.flex = Math.max(0, C.flex - dt);
+    tt.userData.m.position.y = .62 + (C.flex > 0 ? Math.abs(Math.sin(t * 14)) * .08 : Math.sin(t * 2) * .02);
+    { const k = C.flex > 0 ? 1.18 : 1; tt.userData.m.scale.set((C.face || 1) * k, k, 1); }
+    for (const c of crocs) {
+      c.t -= dt;
+      if (c.st === 'nada') {
+        c.y = -1.7 + Math.sin(t * 2 + c.ph) * .05; c.z += Math.sin(t * .6 + c.ph) * dt * .8; c.z = Math.max(-6, Math.min(6, c.z));
+        c.x += (c.side * 4.4 - c.x) * dt * .8;
+        if (c.t <= 0 && !C.arrived) { c.st = 'pula'; c.t = 0; c.hit = false; }
+      } else if (c.st === 'pula') {
+        c.t += dt; const u = c.t / 1.5; c.x = c.side * (4.4 - 1.5 * Math.sin(Math.min(1, u) * Math.PI)); c.y = -1.7 + Math.sin(Math.min(1, u) * Math.PI) * 2.7;
+        if (!c.hit && u > .45) {   // TUCTUC acerta o soco
+          c.hit = true; C.flex = 1.1; C.defended++; C.face = c.side;
+          E.noiseHit(.18, .3, 700); E.tone(160, .2, .08, 'square', null, 0, 0, 60);
+          E.say(C.defended === 1 ? 'TUCTUC: Soco de pixel!' : ['TUCTUC: Sai pra lá, jacaré!', 'TUCTUC: Músculo é isso aqui!', 'TUCTUC: Não mexe com o barco!'][C.defended % 3], 2.4);
+          c.st = 'voa'; c.t = 0;
+        } else if (u >= 1) { c.st = 'nada'; c.t = 4 + rnd() * 3; }
+      } else if (c.st === 'voa') {
+        c.t += dt; c.x += c.side * dt * 9; c.y += (2.5 - c.t * 7) * dt * 1.2; c.m.rotation.z = c.side * c.t * 9;
+        if (c.y < -1.7) { c.y = -1.7; c.m.rotation.z = 0; c.st = 'nada'; c.t = 5 + rnd() * 4; E.noiseHit(.2, .15, 1200); }
+      }
+      c.g.position.set(c.x, c.y, c.z); c.m.scale.x = -c.side;
+    }
     // mar: ondas e correnteza
     const pa = seaGeo.attributes.position;
     for (let k = 0; k < pa.count; k++) { const x = seaBase[k * 3], z = seaBase[k * 3 + 2]; pa.setY(k, Math.sin(x * .08 + t * 1.3) * .35 + Math.cos(z * .07 + t * .9) * .3); }

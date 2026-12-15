@@ -167,6 +167,19 @@ export function build(E, L) {
   const picMat = basic({ map: birdFull });
   const pic = E.add(new THREE.Mesh(new THREE.PlaneGeometry(.5, .4), picMat)); pic.rotation.y = -Math.PI / 2; pic.position.set(W - .065, 1.6, 1.4);
   E.interact(pic, { label: () => '[E] Quadro', act: () => E.say(C.birdGone ? '(O galho tá vazio.)' : '(Um passarinho num galho. Sempre esteve aí.)', 3) });
+  // v2.23: quadro do TUCTUC na parede (foto engraçada em pixel art cartoon)
+  { const c = document.createElement('canvas'); c.width = 96; c.height = 128; const g = c.getContext('2d');
+    const tex = E.texFrom(c), img = new Image();
+    const paint = ok => {
+      g.fillStyle = '#3a2a1a'; g.fillRect(0, 0, 96, 128); g.fillStyle = '#e8c84a'; g.fillRect(4, 4, 88, 120); g.fillStyle = '#5a2a6a'; g.fillRect(7, 7, 82, 114);
+      g.imageSmoothingEnabled = false; if (ok) g.drawImage(img, 10, 10, 76, 90);
+      g.fillStyle = '#e8c84a'; g.fillRect(10, 100, 76, 17); g.fillStyle = '#241726'; g.font = 'bold 14px monospace'; g.textAlign = 'center'; g.fillText('TUCTUC', 48, 113);
+      tex.needsUpdate = true;
+    };
+    paint(false); img.onload = () => paint(true); img.src = 'img/tuctuc-quadro.png';
+    const tt = E.add(new THREE.Mesh(new THREE.PlaneGeometry(.42, .56), basic({ map: tex }))); tt.rotation.y = -Math.PI / 2; tt.position.set(W - .065, 1.55, -.5);
+    box(.05, .6, .46, lam({ color: 0x3a2a1a }), W - .03, 1.55, -.5, { occ: false });
+    E.interact(tt, { label: () => '[E] Quadro', act: () => E.say('TUCTUC. (Quem pendurou isso aí? Eu amei.)', 3) }); }
   const clockTex = E.canvasTex(32, 32, g => {
     g.fillStyle = '#e8e0cc'; g.beginPath(); g.arc(16, 16, 15, 0, 7); g.fill();
     g.fillStyle = '#222'; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.fillRect(16 + Math.sin(a) * 12, 16 - Math.cos(a) * 12, 1, 1); }
