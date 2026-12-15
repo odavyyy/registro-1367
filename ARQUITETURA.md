@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **v2.23** (15/12/2026).
+> Última revisão: **v2.24** (15/12/2026).
 
 ## 1. Visão geral
 
@@ -182,3 +182,4 @@ Não há suíte automática no repositório. O que foi usado na v2.18 (Playwrigh
 
 - Quadro na parede direita da sala (`fases/casa.js`, arte `download/img/tuctuc-quadro.png`, texto TUCTUC desenhado no canvas).
 - No navio (`fases/navio.js`): sprite `download/img/tuctuc.png` no convés (billboard) + 4 jacarés (`crocs`) que pulam e levam soco; contador `C.defended`. Arte gerada em pixel art cartoon a partir das fotos do Davy.
+- v2.24: quadro movido pra z=.35 (a estante tampava), áudio `audio/sfx/tuctuc.mp3` ao falar com o TUCTUC (`E.somGravado('tuctuc')`), 6 jacarés nadando junto do casco (`bx`/`bz`), lunge a cada 2-4 s. Cuidado: o timer `c.t` dos jacarés só desce no estado `nada`.

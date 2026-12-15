@@ -177,8 +177,8 @@ export function build(E, L) {
       tex.needsUpdate = true;
     };
     paint(false); img.onload = () => paint(true); img.src = 'img/tuctuc-quadro.png';
-    const tt = E.add(new THREE.Mesh(new THREE.PlaneGeometry(.42, .56), basic({ map: tex }))); tt.rotation.y = -Math.PI / 2; tt.position.set(W - .065, 1.55, -.5);
-    box(.05, .6, .46, lam({ color: 0x3a2a1a }), W - .03, 1.55, -.5, { occ: false });
+    const tt = E.add(new THREE.Mesh(new THREE.PlaneGeometry(.42, .56), basic({ map: tex }))); tt.rotation.y = -Math.PI / 2; tt.position.set(W - .065, 1.55, .35);
+    box(.05, .6, .46, lam({ color: 0x3a2a1a }), W - .03, 1.55, .35, { occ: false });
     E.interact(tt, { label: () => '[E] Quadro', act: () => E.say('TUCTUC. (Quem pendurou isso aí? Eu amei.)', 3) }); }
   const clockTex = E.canvasTex(32, 32, g => {
     g.fillStyle = '#e8e0cc'; g.beginPath(); g.arc(16, 16, 15, 0, 7); g.fill();
