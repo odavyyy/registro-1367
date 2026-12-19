@@ -47,7 +47,7 @@ export function build(E, L) {
     g.fillStyle = '#c99a2e'; g.beginPath(); g.arc(24, 24, 9, 0, 7); g.fill(); g.fillStyle = '#efe4c8'; g.font = 'bold 9px monospace'; g.textAlign = 'center'; g.fillText('67', 24, 28);
   });
   const sailM = lam({ map: sailT, side: THREE.DoubleSide });
-  const masts = [[0, -1.5, 13], [0, -7, 9]];
+  const masts = [[0, -1.5, 11.4], [0, -7, 9]];   // o mastro grande termina no cesto: antes ele atravessava o Passarex e tampava o corpo
   masts.forEach(([x, z, h], i) => {
     const m = E.add(new THREE.Mesh(new THREE.CylinderGeometry(.13, .18, h, 8), darkWood)); m.position.set(x, h / 2, z); E.circle(x, z, .3);
     for (const [y, w, sh] of i ? [[5.5, 4.4, 3.2]] : [[5.2, 5, 3.6], [9.6, 3.8, 2.6]]) {
@@ -130,7 +130,9 @@ export function build(E, L) {
   const douradex = E.add(E.club('douradex', 1.78)); douradex.position.set(.7, 0, -8);
   const colombo = E.add(E.figura('drawColombo', 1.8, { flip: true })); colombo.position.set(1.3, 0, -1.8);
   const tonho = E.add(E.figura('drawTonho', 1.72)); tonho.position.set(1.1, 1.05, 6.9);
-  const px = E.add(E.sticker(1.1, { outline: true, s: .1 })); px.position.set(0, 11.9, -1.5);
+  const px = E.add(E.sticker(1.9, { outline: true, s: .14, fog: false })); px.position.set(0, 11.5, -1.5);
+  // uma lanterna no cesto: dá pra achar ele de qualquer ponto do convés
+  const lant = E.add(new THREE.PointLight(0xffc070, 5, 7, 1.5)); lant.position.set(.4, 12.4, -.9);
   // v2.23: TUCTUC, de colete, defendendo o navio dos jacarés
   const tt = (() => {
     const c = document.createElement('canvas'); c.width = 140; c.height = 144; const img = new Image(), tex = E.texFrom(c);
@@ -195,7 +197,7 @@ export function build(E, L) {
   function toggleHelm() {
     if (C.arrived) return;
     if (!C.talked.tonho) { talkTo(tonho); }
-    C.helm = !C.helm;
+    C.helm = !C.helm; L.noLeme = C.helm; E.atualizaMusica();   // no leme entra a música do mar
     L.speed = C.helm ? 0 : 1.9;
     if (C.helm) { E.player.pos.set(0, 0, 7.25); E.player.yaw = 0; E.player.pitch = -.05; C.nagT = 2; E.toast(E.isTouch ? 'No leme<small>joystick para os lados vira o navio · siga o fiu fiu</small>' : 'No leme<small>[A] e [D] viram o navio · siga o fiu fiu</small>'); }
     E.sfx.knob();
@@ -345,7 +347,7 @@ export function build(E, L) {
   };
   function arrive() {
     E.conquista('navegador');
-    C.arrived = true; C.helm = false; L.speed = 1.9;
+    C.arrived = true; C.helm = false; L.speed = 1.9; L.noLeme = false; E.atualizaMusica();
     C.flag.visible = C.pole.visible = true;
     E.glitchText('12 OUT 1491', .7);
     // v2.21: a chegada à Ilha dos Passarex é uma cutscene (dá pra pular): o bando pulando na praia e o Douradex falando. É só aqui, no navio
@@ -357,8 +359,13 @@ export function build(E, L) {
       <p>Terra firme do outro lado do oceano. O Douradex fincou uma bandeira dourada na areia. O pássaro do mastro assobiou uma vez e não disse mais nada.</p>
       <p>Um ano depois, em 1492, Colombo voltou. E a fama ficou toda com ele.</p>
       <p class="hand">nenhum livro de história confirma o fiu fiu</p>`));
-      E.later(5.2, () => { px.removeFromParent(); const sil = E.add(E.sticker(1.1, { sil: true, eyes: true, s: .1 })); sil.position.set(0, 11.9, -1.5); E.whistle(.09, { pan: E.pan(sil.position) }); });
-      E.trigger(() => !S.noteOpen && C.night > .55 && C.cenaFim, () => { L.glitchT = 1; E.glitchText('SINAL PERDIDO', .8); E.later(.6, () => E.goTo('salabranca')); });
+      // a aparição no mastro: só depois que a nota fecha, e o assobio só toca com ele já no lugar
+      E.later(4, () => E.trigger(() => !S.noteOpen && !S.dlg && C.night > .3, () => {
+        px.visible = false; C.sil = E.add(E.sticker(2.2, { sil: true, eyes: true, s: .16, fog: false })); C.sil.position.set(0, 11.5, -1.5); lant.color.setHex(0xff5030); lant.intensity = 9;
+        C.silT = 0; E.whistle(.12, { pan: E.pan(C.sil.position) }); E.later(1.4, () => E.say('(O assobio veio de cima. Do mastro.)', 3.2));
+      }));
+      const olhei = () => { if (!C.sil) return false; C.silT += 1 / 60; return C.silT > 2 && E.looking(new THREE.Vector3(0, 12.6, -1.5), .9) || C.silT > 11; };   // espera você olhar (ou uns segundos)
+      E.trigger(() => !S.noteOpen && C.night > .55 && C.cenaFim && olhei(), () => { L.glitchT = 1; E.glitchText('SINAL PERDIDO', .8); E.later(.6, () => E.goTo('salabranca')); });
     });
   }
   L.exit = () => { L.speed = 1.9; L.roll = 0; };

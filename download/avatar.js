@@ -10,6 +10,7 @@ export const ITENS = [
   ['chapeu', 'nada', 'Nada'], ['chapeu', 'bone', 'Boné vermelho'], ['chapeu', 'gorro', 'Gorro de Natal'],
   ['chapeu', 'cartola', 'Mini cartola', { preco: 5 }], ['chapeu', 'dourado', 'Boné Douradex', { preco: 8 }],
   ['chapeu', 'aureola', 'Auréola de aura', { conq: 'portoes', como: 'Zere o jogo' }], ['chapeu', 'coroa', 'Coroa', { conq: 'nota_s', como: 'Tire nota S na luta' }],
+  ['chapeu', 'ferro', 'Coroa de ferro', { conq: 'ferro', como: 'Zere o jogo na Alma de Ferro' }],
   ['chapeu', 'mago', 'Chapéu de mago', { conq: 'final_c', como: 'Veja o final secreto' }], ['chapeu', 'pato', 'Pato de cabeça', { prova: M => M.egg && M.egg.pato, como: '??? Alguém no Plantão gosta de ser apertado' }],
   ['rosto', 'nada', 'Nada'], ['rosto', 'oculos', 'Óculos'], ['rosto', 'escuros', 'Óculos escuros', { conq: 'plantao', como: 'Sobreviva ao Plantão' }],
   ['rosto', 'tapaolho', 'Tapa-olho', { conq: 'navegador', como: 'Chegue às Américas' }], ['rosto', 'focinho', 'Focinho do Rosengo', { conq: 'fliperama', como: 'Recupere o boné do Rosengo' }],
@@ -73,6 +74,7 @@ export function criarAvatar(E, META, salvar, aoMudar) {
     if (c === 'gorro') { p('t', '#ffffff', 0, 1.92 + alto, 0, .32, .09, .32); const k = p('k', '#d0201a', .05, 2.15 + alto, 0, .27, .4, .27); k.rotation.z = -.25; p('e', '#ffffff', .11, 2.35 + alto, 0, .085); }
     if (c === 'cartola') { p('t', '#17151c', 0, 1.95 + alto, 0, .33, .04, .33); p('t', '#17151c', 0, 2.15 + alto, 0, .2, .38, .2); p('t', '#c8202c', 0, 2.02 + alto, 0, .205, .07, .205); }
     if (c === 'aureola') { const r = p('r', '#ffe97a', 0, 2.22 + alto, 0, .25); r.rotation.x = Math.PI / 2; }
+    if (c === 'ferro') { p('t', '#5a626c', 0, 1.99 + alto, 0, .25, .13, .25); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; p('k', i % 2 ? '#8a94a0' : '#3a4048', Math.cos(a) * .21, 2.13 + alto, Math.sin(a) * .21, .045, i % 2 ? .2 : .12, .045); } p('k', '#c8302c', 0, 2.02 + alto, .25, .06, .06, .03); }
     if (c === 'coroa') { p('t', '#f4c828', 0, 1.99 + alto, 0, .24, .12, .24); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; p('k', '#f4c828', Math.cos(a) * .2, 2.12 + alto, Math.sin(a) * .2, .05, .14, .05); } }
     if (c === 'mago') { p('t', '#3a2a8a', 0, 1.94 + alto, 0, .44, .03, .44); p('k', '#3a2a8a', 0, 2.24 + alto, 0, .27, .6, .27); p('e', '#ffe97a', 0, 2.14 + alto, .22, .05); }
     if (c === 'pato') { p('e', '#f4c828', 0, 2.07 + alto, 0, .19, .13, .22); p('e', '#f4c828', 0, 2.25 + alto, .1, .11); p('c', '#e8701c', 0, 2.22 + alto, .23, .09, .04, .09); for (const s of [-1, 1]) p('c', '#111111', s * .05, 2.29 + alto, .19, .025, .025, .025); }

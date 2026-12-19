@@ -1,4 +1,4 @@
-import { abrirCreditos } from '../creditos.js';
+import { terminaCampanha } from '../fim.js';
 import { desenhaCerolitosMan } from '../cerolitos-man.js';
 // FIM · Os Portões do Clubex. Depois da fita, um hino sobe pro céu e você chega nos portões, acima das nuvens.
 // O Homem-Distinto te recebe ("Eu sei."), os portões se abrem e lá dentro fica o salão dos segredos do Clubex:
@@ -286,41 +286,7 @@ export function build(E, L) {
   function terminar() {
     if (C.fim) return; C.fim = true;
     pararHino();
-    const F = S.flags.final || 'A';
-    const T = {
-      A: ['FINAL A · FITA EJETADA', 'Ele quase não te notou. A fita saiu sozinha e, lá longe, alguém assobiou.'],
-      B: ['FINAL B · CONEXÃO PERDIDA', 'Ele te notou demais. E agora sabe onde você mora.'],
-      C: ['FINAL C · REGISTRO 1368', 'Final secreto. Todas as pistas e todas as penas, sem chamar a atenção dele. Mas alguém continua gravando.'],
-      D: ['FINAL D · ELE NUNCA FOI MAU', 'Final secreto do tempo. Você voltou a 1491 e salvou o bando. Agora o fiu fiu é só um oi.'],
-    }[F];
-    let got = []; try { got = JSON.parse(localStorage.getItem('registro1367-finais')) || []; } catch (e) {}
-    const pistas = ['recorte', 'diario', 'colorir'].filter(k => S.clues[k]).length;
-    const nConq = Object.keys(E.META.conq).length;
-    const corrida = E.sr.zerou(), tempo = S.flags.t || 0;
-    E.clearSave();
-    // primeiro os créditos; o resultado do final fica por trás, pra quem quiser ver
-    abrirCreditos(E, { aoMenu: () => E.voltarMenu(), aoResultado: () => {} });
-    E.end(`<div class="fimBox">
-      <h1>■ ${T[0]}</h1>
-      <p>${T[1]}</p>
-      <p class="dim">Você passou pelos Portões do Clubex. O Homem-Distinto já sabia.</p>
-      <div class="stats"><span>⏱ ${Math.floor(tempo / 60)}:${(tempo % 60).toFixed(2).padStart(5, '0')}${corrida && corrida.novo ? ' · RECORDE' : ''}</span><span>${E.dif().nome}</span><span>Pistas ${pistas}/3</span><span>Penas ${S.penas}/3</span><span>Ele te notou ${S.noticed}x</span><span>Segredos ${E.ovosAchados()}/${E.OVOS_TOTAL}</span><span>🪙 ${E.totalMoedas()}</span><span>🏆 ${nConq}/${E.CONQ.length}</span></div>
-      <p>Finais encontrados: ${got.filter(f => f !== 'D').length}/3${got.includes('D') ? ' + ★ o final do tempo' : ''}</p>
-      <p class="dim"><b>DIFICULDADES LIBERADAS</b>: escolha no menu, em “Desafios”.</p>
-      <p class="dim"><b>SKINS LIBERADAS</b>: troque no menu em “Skins e roupas”.</p>
-      <p class="codigo">🔑 Perdeu o save? No menu, vá em <b style="font-size:1em;letter-spacing:0">CAPÍTULOS</b> → <b style="font-size:1em;letter-spacing:0">TENHO UM CÓDIGO</b> e digite <b>1367</b>. Libera tudo de novo.</p>
-      ${E.promo}
-      <details><summary>Créditos, bugs e tira-dúvidas</summary>
-        <div style="text-align:center"><img src="${(() => { const c = document.createElement('canvas'); c.width = 240; c.height = 340; const g = c.getContext('2d'); g.translate(120, 330); g.scale(.42, .42); window.drawPassarex(g, 1.6, {}); return c.toDataURL(); })()}" alt="Passarex" style="height:120px;image-rendering:pixelated">
-        <h2 style="margin:.2em 0">REGISTRO 1367 · um jogo do Arquivo Passarex</h2>
-        <p><b>Feito por oDavyy e Os Bacanos</b> (turma 1025A · IFMS Campus Naviraí), com Claude Code.<br>Passarex, o Clubex e toda a lore são d’Os Bacanos. Obrigado por jogar.</p>
-        <p class="dim">🚧 O jogo está em ALFA e recebe atualização quase todo dia. Achou um bug? <a href="https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml" target="_blank" rel="noopener">Relate aqui</a> que a gente corrige o mais rápido possível.</p>
-        </div>
-        <h3 style="color:#ffd94a;font-weight:400;margin:.6em 0 .2em">Tira-dúvidas: por que cada coisa está no jogo</h3>
-        ${FAQ.map(f => `<p><b>${f[0]}</b><br>${f[1]}</p>`).join('')}
-      </details>
-      </div>
-      <div class="fimBtns"><button data-fim="1">⌂ VOLTAR AO MENU <small>[R]</small></button></div>`, { semMusica: true });
+    terminaCampanha(E, S.flags.final || 'A', { texto: 'Você passou pelos Portões do Clubex. O Homem-Distinto já sabia.', faq: FAQ });
   }
 
   L.ambience = bus => { E.loopNoise('lowpass', 500, 0, .02, bus); hinoBus = E.gain(.9, bus); };

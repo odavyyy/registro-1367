@@ -32,6 +32,7 @@ import { instalarCursor } from './cursor.js';
 import { instalarCena } from './cena.js';
 import { instalarDiario } from './diario.js';
 import { instalarEscolhas } from './escolhas.js';
+import { instalarFerro } from './ferro.js';
 import { criaMusicaProc } from './musica-proc.js';
 import { instalarIdleCam } from './idlecam.js';
 
@@ -412,7 +413,7 @@ function duckMusic() {   // abaixa a música enquanto uma voz fala
 }
 E.setMusic = setMusic; E.MUS = MUS; E.loadSfx = loadSfx;
 // a trilha toca em loop o jogo inteiro; a floresta e os lugares do sonho têm a música dark fantasy deles
-const MUSICA_FASE = { clubex: ['musica', .1], arvore: ['proc:arvore', .6], matagale: ['proc:matagale', .6], centro: () => (L && L.musicaApoc ? ['trilha', .22] : ['proc:centro', .6]), floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
+const MUSICA_FASE = { amarelas: null /* Backrooms: só o zumbido */, navio: () => (L && L.noLeme ? ['proc:navio', .6] : ['trilha', .22]), clubex: ['musica', .1], arvore: ['proc:arvore', .6], matagale: ['proc:matagale', .6], centro: () => (L && L.musicaApoc ? ['trilha', .22] : ['proc:centro', .6]), floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
 function levelMusic() {
   if (RADIO_ON) return;
   const faseM = () => { const m = L && MUSICA_FASE[L.id]; return (typeof m === 'function' ? m() : m) || (m === null ? [null, 0] : ['trilha', .22]); };
@@ -652,6 +653,8 @@ function updateScare(dt) {
 E.die = respawn => {
   if (state.dead) return;
   state.dead = true;
+  if (L.id === 'arvore' && !REPLAY) { state.flags.mortesArvore = (state.flags.mortesArvore || 0) + 1; salvaFlags(); }   // pesa no final (escolhas.js)
+  if (E.derrota('pego')) { E.voice('p_peguei', 'Te peguei.', 'tv', { prio: PRIO_DLG }); E.scare(1.4, .6); return; }   // Alma de Ferro: sem volta
   E.voice('p_peguei', 'Te peguei.', 'tv', { prio: PRIO_DLG });
   E.scare(1.0, .6);
   setTimeout(() => { $('lost').classList.remove('hidden'); if (state.dead) E.voice('n_sinal', 'Sinal perdido. Retomando a fita.', 'nar', { prio: PRIO_DLG }); }, 950 + 1500);
@@ -698,6 +701,7 @@ function hint() {
   if (!L.hint || hintCd > 0 || !state.started || state.paused || state.ended) return;
   hintCd = 3;
   const h = L.hint(); if (!h) return;
+  L.aoDica && L.aoDica();
   E.say(h.text, 5, 'dica');
   const pts = h.path || (h.target ? [h.target] : null);
   if (pts) E.guide(pts);
@@ -799,7 +803,7 @@ function readSave() {
 }
 let savedT = 0, resumePos = null;
 E.save = (extra = {}) => {
-  if (REPLAY) return;   // repetindo uma fase: não mexe no save
+  if (REPLAY || state.fitaMorta) return;   // repetindo uma fase (ou Alma de Ferro já perdida): não mexe no save
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       fase: L.id, noticed: state.noticed, clues: state.clues, penas: state.penas, flags: state.flags,
@@ -810,7 +814,7 @@ E.save = (extra = {}) => {
 };
 // grava só as flags da campanha, sem mexer no ponto de retorno (E.save() sem pos apagaria o checkpoint)
 function salvaFlags() {
-  if (REPLAY || !state.started) return;
+  if (REPLAY || !state.started || state.fitaMorta) return;
   try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) { s.flags = state.flags; localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } } catch (e) {}
 }
 E.salvaFlags = salvaFlags;
@@ -886,7 +890,7 @@ function voltarMenu() {
   E.sr && E.sr.sair();
   if (state.clubex) { state.clubex = false; E.net && E.net.sair(); mostraVolta(E, false); }
   state.started = false; state.paused = false; state.ended = false; state.noteOpen = false; state.painting = false;
-  state.dead = false; state.trans = null; state.exerc = null; state.ultimoCap = null;
+  state.dead = false; state.trans = null; state.exerc = null; state.ultimoCap = null; state.fitaMorta = null; E.ferroLimpa();
   E.dlgFechar && E.dlgFechar();
   if (state.choosing) { state.choosing = null; $('choice').classList.add('hidden'); $('tchoice').classList.add('hidden'); }
   for (const id of ['end', 'pause', 'note', 'lost', 'loading', 'scare', 'gtext']) $(id).classList.add('hidden');
@@ -1076,6 +1080,7 @@ async function begin(cont) {
     state.noticed = SAVE0.noticed || 0; state.clues = SAVE0.clues || {}; state.penas = SAVE0.penas || 0; state.flags = SAVE0.flags || {};
     resumePos = ['vilasol', 'estrelas', 'reino'].includes(SAVE0.fase) ? null : SAVE0.pos; load(SAVE0.fase);   // save antigo de um sonho começa o sonho novo do início
   } else if (SAVE0) { E.clearSave(); load(L.id); }
+  if (!cont && !REPLAY && OPT.ferro) state.flags.ferro = 1;   // Alma de Ferro vale pra campanha inteira, desde o começo
   await Promise.race([Promise.all([loadVoices(), loadSfx(['fiufiu', 'jumpscare']), window.PX_PRONTO]), new Promise(r => setTimeout(r, 8000))]);
   setMusic(null);
   loadSfx(['trilha', 'musica']).then(() => { if (!state.ended) levelMusic(); });   // a trilha toca em loop o jogo inteiro
@@ -1086,6 +1091,7 @@ async function begin(cont) {
   state.started = true; if (!IS_TOUCH) lock();
   E.sr.sair(); E.sr.entrou(L.id, !(cont && SAVE0 && SAVE0.pos));
   E.save(cont && SAVE0 && SAVE0.pos ? { pos: SAVE0.pos } : {});
+  if (E.ferroConfere()) return;
   L.enter && L.enter();
   capituloEntra();
   setTimeout(() => E.tutorialBasico && E.tutorialBasico(), 2500);
@@ -1281,7 +1287,7 @@ function load(id) {
   scene.fog = null; scene.background = new THREE.Color(0); camera.far = 90;
   FASES[id].build(E, L);
   if (state.clubex && id !== 'clubex') explorarFase(E, L);
-  if (id !== 'clubex') try { decorarNatal(E, L); } catch (e) { console.error('natal ' + id, e); }
+  if (id !== 'clubex' && id !== 'amarelas') try { decorarNatal(E, L); } catch (e) { console.error('natal ' + id, e); }
   // chão em camadas (rua, calçada, caminho, tapete...) piscava: cada camada plana perto do chão ganha um "empurrão" de profundidade
   L.group.updateMatrixWorld(true);
   const up = new THREE.Vector3(), nq = new THREE.Quaternion();
@@ -1387,7 +1393,7 @@ function frame(now) {
   E.sr && E.sr.tick(real);
   E.grafico && E.grafico.tick(player.pos);
   postU.time.value = now / 1000;
-  updateTouchUI();
+  updateTouchUI(); E.ferroTick();
   if (rodaMundo()) update(dt, state.paused);
   else if (!state.started) {
     camera.position.set(player.pos.x, player.camY, player.pos.z); camera.rotation.set(player.pitch, player.yaw, 0);
@@ -1406,6 +1412,7 @@ instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque: IS_TOUCH });
 instalarFoto(E, { state, player, nomes: NOMES });
 instalarExtras(E);
 instalarEscolhas(E);
+instalarFerro(E, { state, repetindo: () => REPLAY, apagaSave: () => { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} SAVE0 = null; }, voltarMenu });
 instalarCena(E);
 instalarDiario(E);
 instalarIdleCam(E, { state, player, camera, OPT, post: postU });

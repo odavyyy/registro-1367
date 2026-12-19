@@ -7,6 +7,8 @@
 import { criaRata } from './chefe-rata.js';
 export function lutar(E, opts = {}) {
   return new Promise(resolve => {
+    let morto = false;   // Alma de Ferro: caiu, acabou a campanha
+    E.perigo('luta');
     const S = E.state;
     const COL = opts.chefe === 'colombo';   // o final secreto: a mesma luta, mas contra o Colombo, na ilha dos Passarex em 1491
     const RATA = opts.chefe === 'rata';   // a RataBrumga, dentro da árvore (o resto dela está em chefe-rata.js)
@@ -318,7 +320,7 @@ export function lutar(E, opts = {}) {
     function tick(dt) {
       stT += dt; if (msgT > 0) msgT -= dt; if (wob > 0) wob -= dt; if (bannerT > 0) bannerT -= dt; if (flashT > 0) flashT -= dt;
       if (state === 'intro') { if ((tries > 0 && stT > 2.2) || (stT > .8 && (K.J || K.F))) { state = 'luta'; stT = 0; K.J = K.F = false; } return; }
-      if (state === 'perdeu') { if (stT > 2.4) { tries++; reset(); state = 'intro'; stT = 1; } return; }
+      if (state === 'perdeu') { if (morto) { if (S.ended || !S.fitaMorta) fim(true); return; } if (stT > 2.4) { tries++; reset(); state = 'intro'; stT = 1; } return; }
       if (state === 'ganhou') { if (stT > 5.5 || (stT > 2.5 && (K.J || K.F))) fim(); return; }
       stats.t += dt;
       // você
@@ -416,7 +418,7 @@ export function lutar(E, opts = {}) {
     function hurt() {
       if (P.inv > 0 || state !== 'luta') return;
       P.hp--; P.inv = 1.9; wob = .3; stats.hits++; E.noiseHit(.3, .3, 800); E.tone(160, .25, .08, 'square', null, 0, 0, 80);
-      if (P.hp <= 0) { state = 'perdeu'; stT = 0; if (RATA) E.gritoOutro(.35); else E.scream(.35); }
+      if (P.hp <= 0) { state = 'perdeu'; stT = 0; morto = E.derrota('luta', 2400); if (RATA) E.gritoOutro(.35); else E.scream(.35); }
     }
     function nota() {
       let pts = 0;
@@ -622,14 +624,15 @@ export function lutar(E, opts = {}) {
       if (raf !== -1) raf = requestAnimationFrame(loop);
     }
     let acabou = false;
-    function fim() {
+    function fim(semVolta) {   // semVolta: Alma de Ferro perdida (fecha a luta, mas a história não continua)
       if (acabou) return; acabou = true;
-      E.setMusic && E.setMusic(musAntes === 'chefao' ? 'trilha' : (musAntes || 'trilha'), .22);
+      if (!semVolta) E.perigo(null);
+      if (!semVolta) E.setMusic && E.setMusic(musAntes === 'chefao' ? 'trilha' : (musAntes || 'trilha'), .22);
       cancelAnimationFrame(raf); raf = -1;
       E.soltarTeclas && E.soltarTeclas();
       removeEventListener('keydown', down, true); removeEventListener('keyup', up, true); removeEventListener('pointerup', pu);
       ov.remove(); S.painting = false; S.noteOpen = false;
-      resolve();
+      if (!semVolta) resolve();
     }
     reset();
     raf = requestAnimationFrame(loop);

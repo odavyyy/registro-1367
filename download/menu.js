@@ -176,11 +176,14 @@ export function instalarMenu(E, api) {
       ${escolha('speedrun', 'Cronômetro na tela', [[1, 'LIGADO'], [0, 'DESLIGADO']], OPT.speedrun ? 1 : 0, 'Não conta pausa. Recorde do jogo inteiro: comece em NOVO JOGO.')}
       <h3>Dificuldade</h3>${livre ? '' : '<p>🔒 Zere o jogo para liberar. (Código 1367 em Capítulos também libera.)</p>'}
       ${Object.entries(DIFS).map(([id, d]) => `<div class="linha"><span>${d.nome}<small>${d.info}</small></span><span class="escolha"><button data-dif="${id}" class="${atualD === id ? 'sel' : ''}" ${livre || id === 'normal' ? '' : 'disabled style="opacity:.4"'}>${atualD === id ? 'EM USO' : 'ESCOLHER'}</button></span></div>`).join('')}
+      <h3>Alma de Ferro</h3>
+      ${escolha('ferro', 'Uma vida só', [[1, 'LIGADA'], [0, 'DESLIGADA']], OPT.ferro ? 1 : 0, 'Vale a partir do próximo NOVO JOGO. Qualquer derrota apaga a campanha, e fechar o jogo no meio de uma luta ou perseguição também conta. Conquistas e skins ficam.')}
       <h3>Recordes do jogo inteiro</h3>${rec.jogo.length ? rec.jogo.slice(0, 5).map((r, i) => `<p>${i + 1}º · ${fmt(r.t)} · ${(DIFS[r.dif] || DIFS.normal).nome} · ${r.data}</p>`).join('') : '<p>Nenhum ainda.</p>'}
       <h3>Melhores tempos por capítulo</h3>${Object.keys(rec.cap).length ? Object.entries(rec.cap).map(([k, t]) => `<p>${E.nomeFase(k)}: ${fmt(t)}</p>`).join('') : '<p>Nenhum ainda.</p>'}`;
   }
   pg.desafios.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return; e.stopPropagation();
+    if (b.dataset.e === 'ferro') OPT.ferro = b.dataset.v === '1';
     if (b.dataset.e === 'speedrun') OPT.speedrun = b.dataset.v === '1';
     if (b.dataset.dif) OPT.dif = b.dataset.dif;
     E.salvarOpt(); const sc = conteudo.scrollTop; desafios(); conteudo.scrollTop = sc;

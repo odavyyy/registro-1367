@@ -1,5 +1,6 @@
 // A ÁRVORE DO PASSAREX · exploração furtiva com o boné, a RataBrumga, o resgate do Serjão e a fuga.
 // Aqui o tom é sério: pouca luz, ele ronda de verdade, ouve, procura e persegue.
+import { modeloPassarex } from '../passarex.js';
 import { criaMapa, desenhaMapa, criaBone, T } from './bone.js';
 import { EXPLORA, FUGA } from './arvore-mapas.js';
 import { lutar } from './boss.js';
@@ -74,16 +75,8 @@ export function build(E, L) {
   const poeHud = (txt, k, cor) => { if (txt !== ultHud) { hudEst.textContent = txt; ultHud = txt; } hudBar.style.visibility = k > .02 ? 'visible' : 'hidden'; hudI.style.width = Math.min(100, k * 100) + '%'; hudI.style.background = cor; };
 
   /* ---------------- o Passarex em pé no mundo ---------------- */
-  function bicho(alt) {
-    const o = E.sticker(alt, { eyes: true, s: .14 }); E.add(o);
-    const lz = new THREE.PointLight(0xffe0a0, 2.2, 4, 1.6); lz.position.set(0, alt * .8, .3); o.add(lz);
-    // os olhos acesos atravessam o escuro: dá pra ver de longe que ele está ali
-    const pc = E.passarexCanvas(.14, {}), PE = window.PX_EYE, larg = alt * pc.pw / pc.ph, base = alt / 2 - alt * (pc.ph - pc.oy) / pc.ph;
-    const halo = E.canvasTex(16, 16, g => { const rg = g.createRadialGradient(8, 8, 0, 8, 8, 8); rg.addColorStop(0, '#fff'); rg.addColorStop(.3, '#ffe6a0'); rg.addColorStop(1, 'rgba(255,180,60,0)'); g.fillStyle = rg; g.fillRect(0, 0, 16, 16); });
-    const hm = new THREE.MeshBasicMaterial({ map: halo, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
-    for (const sx of [PE.lx, PE.rx]) { const e = new THREE.Mesh(new THREE.PlaneGeometry(.22, .22), hm); e.position.set((pc.ox + sx * pc.s - pc.pw / 2) / pc.pw * larg, base + (pc.ph / 2 - (pc.oy + PE.y * pc.s)) / pc.ph * alt, .03); o.add(e); }
-    return o;
-  }
+  const bicho = alt => modeloPassarex(E, alt);   // passarex.js: o mesmo modelo dos Backrooms
+  const PESADELO = E.difId() === 'pesadelo', FOME = PESADELO ? 1.13 : 1;   // no Pesadelo ele anda um pouco mais rápido e escuta a dica
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   let coracaoT = 0;
   function coracao(dt, d) {
@@ -270,6 +263,8 @@ export function build(E, L) {
       if (Q.mata < 3) return rumo('O caminho do ninho está aberto, no meio da galeria de cima.', em('Z'));
       return rumo('O Serjão está no alto da árvore.', [10, 3]);
     };
+    // Pesadelo: o passarinho da dica pia, e ele escuta. Vai até o lugar do som; se te achar lá, a caça começa (a visão dele resolve)
+    L.aoDica = () => { if (!PESADELO || !px.ativo || bone.dim || Q.mata >= 3) return; const p = E.player.pos; px.graca = 0; E.later(.9, () => { E.whistle(.1, { pan: E.pan(px.pos), pitch: .8 }); E.say('(O passarinho piou. Ele também ouviu.)', 2.8); px.ouviu(p.clone ? p.clone() : { x: p.x, z: p.z }, 1); }); };
     L.debug = { Q, A, M, D, bone, px, fuga: false, esconderijo: () => esconderijo, sai };
 
     /* ---------------- a cabeça dele ---------------- */
@@ -345,7 +340,7 @@ export function build(E, L) {
         let v = 0;
         if (C.est === 'ronda' || C.est === 'investiga') {
           v = C.est === 'ronda' ? 1.35 : 2;
-          if (andaAte(C.pos, C.cam, v, dt)) {
+          if (andaAte(C.pos, C.cam, v * FOME, dt)) {
             if (C.est === 'investiga') { C.est = 'procura'; C.buscas = 3; C.espera = 1.4; }
             else if (Math.random() < .45) { C.est = 'ouvir'; C.espera = 1.2 + Math.random() * 2.2; } else novaRonda();
           } else if (C.est === 'ronda' && Math.random() < dt * .045) { C.cam = []; C.est = 'ouvir'; C.espera = .8 + Math.random() * 1.5; }   // para do nada
@@ -359,7 +354,7 @@ export function build(E, L) {
           v = 2.75;
           if (C.vendo) { C.perdido = 0; C.alvo = M.cel(p.x, p.z); } else C.perdido += dt;
           if ((C.recalc -= dt) <= 0) { C.recalc = .35; C.cam = M.caminho(celPx(), C.alvo || M.cel(p.x, p.z), false, 'px'); }
-          if (C.vendo && d < 2.6) { C.pos.x += dx / d * v * dt; C.pos.z += dz / d * v * dt; C.olhar = Math.atan2(dx, dz); } else andaAte(C.pos, C.cam, v, dt);
+          if (C.vendo && d < 2.6) { C.pos.x += dx / d * v * FOME * dt; C.pos.z += dz / d * v * FOME * dt; C.olhar = Math.atan2(dx, dz); } else andaAte(C.pos, C.cam, v * FOME, dt);
           // te viu entrar no esconderijo: ele vai até lá e te puxa
           if (esconderijo && esconderijo.visto && d < 1.5) return pegou();
           if (esconderijo && esconderijo.visto) { C.perdido = 0; C.alvo = M.cel(p.x, p.z); }
@@ -370,7 +365,7 @@ export function build(E, L) {
           else if (!C.cam.length) {
             if (C.buscas-- <= 0) novaRonda();
             else { const [c, r] = celPx(), op = M.alcance([c, r], false, 'px').filter(([cc, rr]) => rr >= 10 && Math.abs(cc - c) + Math.abs(rr - r) <= 4); if (op.length) C.cam = M.caminho([c, r], op[(Math.random() * op.length) | 0], false, 'px'); }
-          } else if (andaAte(C.pos, C.cam, v, dt)) C.espera = .6 + Math.random();
+          } else if (andaAte(C.pos, C.cam, v * FOME, dt)) C.espera = .6 + Math.random();
         }
         // vira pra onde está andando
         if (C.cam.length) { const q = M.pos(C.cam[0][0], C.cam[0][1]); C.olhar = Math.atan2(q.x - C.pos.x, q.z - C.pos.z); }
@@ -433,6 +428,8 @@ export function build(E, L) {
 
     function fim(motivo) {
       if (falhou || saiu) return; falhou = true; S.dead = true;
+      S.flags.mortesArvore = (S.flags.mortesArvore || 0) + 1; E.salvaFlags();
+      if (E.derrota('arvore')) { E.scare(1.4, .55); poeHud('', 0, '#000'); return; }
       E.scare(1, .55); poeHud('', 0, '#000');
       setTimeout(() => { if (E.L === L) telaFalha(motivo); }, 1100);
     }

@@ -2,6 +2,7 @@
 //   arvore   · a Árvore do Passarex. Drone grave, batimento lento, intervalos que incomodam. Tem uma camada de PERSEGUIÇÃO
 //              (rápida, agoniante) que entra por cima, só com o volume, quando ele percebe você: sem corte e sem sobreposição de faixas.
 //   matagale · Matagalé. Calma, lo-fi, chill: acordes abertos, teclinha, chiado de disco e um sininho de vez em quando.
+//   navio    · o leme do navio de Colombo, 1491. Um 6/8 de mar: fole, alaúde, tambor de convés e um tema antigo que nunca resolve.
 //   centro   · o centro de Naviraí. Uma noite de cidade: baixo andando, guitarra abafada, bateria de vassourinha e um tema
 //              de 6 notas (o "tema de Naviraí") que volta a cada 8 compassos.
 // Uso: const m = criaMusicaProc(AC); const h = m.toca('arvore', saida); h.intens(0..1); h.para();
@@ -141,6 +142,31 @@ const FAIXAS = {
       if (p % 2 === 0 && c.rnd() < .3) { const m = [72, 74, 76, 79, 81, 84][Math.floor(c.rnd() * 6)] - (c.rnd() < .3 ? 12 : 0); c.nota(B, hz(m), t, .5, { v: .05, a: .006, eco: .6 }); c.nota(B, hz(m) * 2, t, .25, { v: .013, a: .004 }); }
       if (c.rnd() < .14) c.rui(B, t, .012, { f: 3000, v: .018 });                                                      // chiado de disco
       if (c.rnd() < .008) { const m = [91, 95, 98][Math.floor(c.rnd() * 3)]; c.nota(B, hz(m), t, 1.8, { v: .028, a: .004, eco: .9 }); }   // um sininho
+    } }],
+  },
+
+  // ---------- O LEME DE COLOMBO (1491): mar, história e mistério ----------
+  navio: {
+    eco: .55, ecoT: .46,
+    init(c) {   // o fole: ré e lá respirando com a onda, e uma nota que quase briga com elas
+      c.drone(c.calma, hz(38), 'sawtooth', .04, { lp: 260, lfo: .11, prof: 120 });
+      c.drone(c.calma, hz(45), 'triangle', .03, { lp: 520, trem: .11 });
+      c.drone(c.calma, hz(62) * 1.004, 'sine', .009, { lp: 1200, trem: .07 });
+    },
+    grades: [{ bpm: 58, fn(c, i, t) {   // 12 passos = um compasso de 6/8 bem lento (a onda sobe e desce)
+      const B = c.calma, p = i % 12, bar = Math.floor(i / 12), comp = bar % 8;
+      // ré dórico: Dm · C · Dm · Am · Bb · C · Dm · A sem terça (fica no ar)
+      const AC_ = [[50, 57, 62, 65], [48, 55, 60, 64], [50, 57, 62, 69], [45, 52, 57, 60], [46, 53, 58, 62], [48, 55, 60, 67], [50, 57, 62, 65], [45, 52, 57, 64]][comp];
+      const ORD = [0, 1, 2, 3, 2, 1, 0, 2, 3, 2, 1, 2];
+      c.nota(B, hz(AC_[ORD[p]] + (p === 8 ? 12 : 0)), t + c.rnd() * .012, .5, { tipo: 'triangle', lp: 1900, v: p % 6 === 0 ? .075 : .042, a: .004, r: .5, eco: .35 });   // alaúde
+      if (p === 0) { c.nota(B, hz(AC_[0] - 12), t, 2.2, { tipo: 'triangle', lp: 300, v: .16, a: .05, r: 1 });
+        for (const m of AC_.slice(1)) c.nota(B, hz(m), t, 2.4, { tipo: 'sawtooth', lp: 820, v: .012, a: .9, r: 1.2, det: (m % 3) * 5 }); }   // o fole abre
+      if (p === 0) c.nota(B, 92, t, .34, { f2: 44, v: .26, a: .004 }); if (p === 7) c.nota(B, 80, t, .22, { f2: 42, v: .13, a: .004 });   // tambor do convés
+      if (p === 6) c.rui(B, t, 1.5, { tipo: 'lowpass', f: 700, v: .035 });   // a água bate no casco
+      // o tema: uma rabeca distante, frase e resposta, e depois quatro compassos só de mar
+      const ct = bar % 16, T = { 4: [[69, 0, 5], [72, 6, 3], [74, 9, 3]], 5: [[76, 0, 6], [74, 6, 5]], 6: [[72, 0, 3], [69, 3, 3], [67, 6, 5]], 7: [[69, 0, 10]], 10: [[74, 0, 5], [77, 6, 5]], 11: [[76, 0, 3], [72, 3, 3], [74, 6, 5]], 12: [[70, 0, 5], [69, 6, 5]], 13: [[67, 0, 10]], 15: [[73, 0, 9]] }[ct];
+      if (T) for (const [m, s, d] of T) if (s === p) { c.nota(B, hz(m), t, d * .2, { tipo: 'sawtooth', lp: 1500, v: .03, a: .16, r: .6, eco: .8 }); c.nota(B, hz(m) * 1.006, t + .03, d * .2, { tipo: 'triangle', lp: 2200, v: .022, a: .22, r: .6, eco: .6 }); }
+      if (c.rnd() < .006) c.nota(B, hz(86), t, 2.4, { f2: hz(85), v: .012, a: 1, r: 1.2, eco: .9 });   // algo lá longe, na névoa
     } }],
   },
 
