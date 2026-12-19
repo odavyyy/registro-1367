@@ -6,18 +6,20 @@ import { lutar } from './boss.js';
 import { montaSerjaoPraca } from './praca-serjao.js';
 import { cenaCentro } from './cenas-novas.js';
 import { aplicaRealidade } from './realidade.js';
+import { centroFinal } from './finais.js';
 
 export function build(E, L) {
   const { THREE } = E, S = E.state, rnd = E.rnd;
   E.seed(79950);
   const Q = S.flags.centro = S.flags.centro || { st: 0, found: {} };
-  const ALT = !!Q.alt;   // v2.19: o final alternativo (depois do Colombo): a outra Naviraí, sem a campanha (realidade.js)
+  const FIM = Q.fim;   // v1.0: 'A' (centro livre) ou 'B' (corrompido), depois da casa (finais.js)
+  const ALT = !!(Q.alt || FIM);   // v2.19: o final alternativo (depois do Colombo): a outra Naviraí, sem a campanha (realidade.js)
   const APOC = Q.st === 3 && !ALT;
   L.musicaApoc = APOC;   // v2.21: o centro tem trilha própria; com a cidade em chamas continua a trilha de sempre
   E.marcaCap && E.marcaCap(ALT ? 'volta' : Q.st >= 3 ? 'apoc' : Q.st >= 2 ? 'luta' : 'centro');
-  const SKY = APOC ? 0x5a2a1e : 0x1c2244;
+  const SKY = FIM === 'A' ? 0xd88a6a : FIM === 'B' ? 0x1a0612 : APOC ? 0x5a2a1e : 0x1c2244;
   E.scene.background = new THREE.Color(SKY);
-  E.scene.fog = new THREE.FogExp2(APOC ? 0x6a3a22 : 0x1c2244, APOC ? .045 : .03);
+  E.scene.fog = new THREE.FogExp2(FIM ? SKY : APOC ? 0x6a3a22 : 0x1c2244, FIM === 'A' ? .012 : FIM === 'B' ? .034 : APOC ? .045 : .03);
   E.camera.far = 130;
   L.floor = 'rua'; L.speed = 2.3; L.eye = 1.6; L.reach = 2.3;
   E.osd(APOC ? '<span class="rec">● REC</span>' : '▶ PLAY', APOC ? 'NAVIRAÍ · DEPOIS DA LUTA' : 'CENTRO DE NAVIRAÍ · MS');
@@ -42,7 +44,7 @@ export function build(E, L) {
     if (x <= -19 && x > POB.x0 + .4 && Math.abs(z) < 3.5) return x > -19.9 ? Math.abs(z) < 1.1 : true;   // Pobresa (porta + loja)
     return false;
   };
-  L.spawn = ALT && S.prevId === 'floresta' ? { x: 13.4, z: -6.9, yaw: Math.PI / 2 } : APOC || ALT ? { x: 0, z: 17, yaw: 0 } : { x: 0, z: 34, yaw: 0, pitch: -.02 };
+  L.spawn = ALT && S.prevId === 'floresta' ? { x: 13.4, z: -6.9, yaw: Math.PI / 2 } : S.prevId === 'pizzaria' ? { x: 12.2, z: 12.2, yaw: Math.PI / 4 } : S.prevId === 'escola' ? { x: 1, z: IFZ - 2.6, yaw: 0 } : APOC || ALT ? { x: 0, z: 17, yaw: 0 } : { x: 0, z: 34, yaw: 0, pitch: -.02 };
   const asph = E.canvasTex(64, 64, (g, w, h) => { g.fillStyle = APOC ? '#2e2824' : '#3a3a40'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 600, ['#2c2c32', '#48484e', '#333338']); }, [24, 24]);
   const road = E.add(new THREE.Mesh(new THREE.PlaneGeometry(160, 160, 40, 40), lam({ map: asph }))); road.rotation.x = -Math.PI / 2; road.position.z = 20;
   const grassT = E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = APOC ? '#5a5030' : '#3f6a34'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 300, APOC ? ['#4a4028', '#6a5a38'] : ['#36602e', '#4a7a3c', '#2f5a2a']); }, [10, 10]);
@@ -55,9 +57,9 @@ export function build(E, L) {
 
   /* céu: estrelas, lua e nuvens (ou céu vermelho e fumaça, depois da luta) */
   const ceuT = E.canvasTex(512, 128, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, APOC ? '#2a0a08' : '#05070f'); gr.addColorStop(.5, APOC ? '#7a2a14' : '#1c2244'); gr.addColorStop(1, APOC ? '#6a3a22' : '#1c2244');
+    const gr = g.createLinearGradient(0, 0, 0, h); const cs = FIM === 'A' ? ['#4a6ab0', '#f0a878', '#f8d8a0'] : FIM === 'B' ? ['#000000', '#3a0a24', '#1a0612'] : APOC ? ['#2a0a08', '#7a2a14', '#6a3a22'] : ['#05070f', '#1c2244', '#1c2244']; gr.addColorStop(0, cs[0]); gr.addColorStop(.5, cs[1]); gr.addColorStop(1, cs[2]);
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    if (!APOC) for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(255,255,240,${.3 + Math.random() * .6})`; g.fillRect((Math.random() * w) | 0, (Math.random() * h * .45) | 0, 1, 1); }
+    if (!APOC && FIM !== 'A') for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(255,255,240,${.3 + Math.random() * .6})`; g.fillRect((Math.random() * w) | 0, (Math.random() * h * .45) | 0, 1, 1); }
   });
   const ceu = new THREE.Group(); E.add(ceu);
   ceu.add(new THREE.Mesh(new THREE.SphereGeometry(120, 16, 12), new THREE.MeshBasicMaterial({ map: ceuT, side: THREE.BackSide, fog: false, depthWrite: false })));
@@ -69,7 +71,7 @@ export function build(E, L) {
   L.ceuTick = t => { ceu.position.set(E.camera.position.x, 0, E.camera.position.z); for (const n of nuvs) { const a = n.userData.a + t * .006; n.position.set(Math.sin(a) * 100, n.userData.h, Math.cos(a) * 100); n.lookAt(0, n.userData.h * .4, 0); } };
 
   /* luz */
-  E.add(new THREE.HemisphereLight(APOC ? 0xff9a6a : 0x6a7ab0, APOC ? 0x2a1a14 : 0x22222e, APOC ? 1.6 : 1.8));
+  E.add(new THREE.HemisphereLight(FIM === 'A' ? 0xffe0c0 : FIM === 'B' ? 0xa04a6a : APOC ? 0xff9a6a : 0x6a7ab0, FIM === 'A' ? 0x6a5a50 : APOC ? 0x2a1a14 : 0x22222e, FIM === 'A' ? 2.9 : APOC ? 1.6 : 1.8));
   const lampHeads = [];
   const poolTex = E.canvasTex(64, 64, g => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, 'rgba(255,190,120,.8)'); r.addColorStop(1, 'rgba(255,140,80,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
   function poste(x, z, h = 4.2) {
@@ -89,7 +91,7 @@ export function build(E, L) {
     if (APOC) roof.rotation.z = .35;
     E.circle(0, 0, 2.7); }
   /* ---------------- o show no coreto: El Rosengo canta “O Peso de Existir” com os Acerolitos na banda ---------------- */
-  const SHOW = !APOC && (Q.st || 0) < 2 && !Q.mata ? {} : null;   // depois do sequestro o Rosengo está em Matagalé
+  const SHOW = !APOC && !FIM && (Q.st || 0) < 2 && !Q.mata ? {} : null;   // depois do sequestro o Rosengo está em Matagalé
   if (SHOW) {
     const Y = .5;   // altura do piso do coreto
     const banda = [];
@@ -286,7 +288,14 @@ export function build(E, L) {
 
   predio(-Math.PI / 4, 'SORVETERIA', '#f8d8e8', '#4080c0');
   predio(Math.PI * .75, 'FARMÁCIA', '#e8eee6', '#2a8a4a', 5);
-  predio(-Math.PI * .75, 'PADARIA', '#e9d6a8', '#a8402c', 5);
+  predio(-Math.PI * .75, 'PIZZARIA DO MANUEL', '#e9d6a8', '#a8402c', 5);
+  // v1.0: a porta da pizzaria (de dia, padaria) e a do IFMS. Com a cidade em chamas e nos finais, fechadas
+  { const a = Math.PI / 4, aberta = !APOC && !FIM, r = 19.55, dx = Math.sin(a), dz = Math.cos(a);
+    const pt = box(1.5, 2.3, .12, basic({ color: aberta ? 0xffd9a0 : 0x2a1a14 }), dx * r, 1.15, dz * r, { occ: false }); pt.rotation.y = a; const ml = box(.08, 2.3, .16, lam({ color: 0x5a2a1a }), dx * (r - .03), 1.15, dz * (r - .03), { occ: false }); ml.rotation.y = a;
+    if (aberta) { const l = E.add(new THREE.PointLight(0xffc080, 14, 8, 1.5)); l.position.set(dx * 18, 2.4, dz * 18); }
+    const h = E.hitbox(1.7, 2.3, 1, dx * 19.3, 1.15, dz * 19.3); h.rotation.y = a;
+    E.interact(h, { label: () => S.dlg ? '' : aberta ? '[E] Entrar na pizzaria' : 'Fechada', act: () => { if (!aberta || S.dlg) return; C.mount && C.desmonta && C.desmonta(); E.sfx.creak(); E.goTo('pizzaria'); } });
+    E.interact(E.hitbox(2.4, 2.5, .8, 1, 1.25, IFZ - .3), { label: () => S.dlg ? '' : aberta ? '[E] Entrar no IFMS' : 'Portas fechadas', act: () => { if (!aberta || S.dlg) return; C.mount && C.desmonta && C.desmonta(); E.sfx.creak(); E.goTo('escola'); } }); }
 
   // CATEDRAL (norte): dá pra entrar. Lá dentro, o sacrário. Lugar de respeito: aqui não tem susto, falha de tela nem Passarex.
   { const cw = lam({ color: 0xf6f1e4, side: THREE.DoubleSide }), wood = lam({ color: 0x6a4428 });
@@ -978,6 +987,8 @@ export function build(E, L) {
     if (APOC) E.loopNoise('bandpass', 1400, .8, .02, bus); else E.loopNoise('bandpass', 4300, 8, .015, bus);
   };
   L.enter = () => {
+    const volta = ['escola', 'pizzaria'].includes(S.prevId);   // v1.0: voltando de uma porta da praça, nada de repetir a chegada
+    if (volta) return;
     if (!APOC && Q.st === 0) cenaCentro(E);   // v2.19: apresentação aérea da cidade (uma vez; dá pra pular)
     E.later(9, () => E.tutorial('centro', 'O centro de Naviraí', [['E', 'botão da mão', 'subir no patinete ou chamar o Orelha pra montar'], ['1 2 3', 'MARCHA', 'marchas do cachorro (velocidade)'], ['C', '🐕 CHAMAR', 'o cachorro vem até você'], ['E sem mirar', 'botão da mão', 'descer do patinete ou do cachorro']], 'A praça, a Pobresa e o IF ficam aqui. O Passarex está escondido nos três.'));
     if (APOC) {
@@ -1083,5 +1094,6 @@ export function build(E, L) {
     return { text: 'Vá até o centro da praça. Ele está esperando.', target: new THREE.Vector3(0, 1.2, 4) };
   };
   L.debug = { Q, C, SJP, dogs, achou, lutar: () => lutar(E), entregar, falarCao, montar: k => montar(k, dogs[k] ? dogs[k].obj : null) };
-  if (ALT) aplicaRealidade(E, L, { Q, C, TRILHA });   // v2.19: por último, pra sobrescrever objetivo, dicas, gatilhos e as falas dos NPCs
+  if (FIM) centroFinal(E, L, { Q, C }, FIM);
+  else if (ALT) aplicaRealidade(E, L, { Q, C, TRILHA });   // v2.19: por último, pra sobrescrever objetivo, dicas, gatilhos e as falas dos NPCs
 }

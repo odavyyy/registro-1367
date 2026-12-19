@@ -1,4 +1,5 @@
 // FASE 0 · A sala de casa (1997). Achar a fita, colocar no videocassete, ser puxado pela TV.
+import { casaFinal } from './finais.js';
 export function build(E, L) {
   const { THREE } = E, S = E.state, rnd = E.rnd;
   E.seed(7);
@@ -409,94 +410,31 @@ export function build(E, L) {
 
   /* ===== os três finais (voltando da avenida, a fita termina aqui) ===== */
   L.semAssombro = !!S.flags.final;
-  if (S.flags.final) finalMode(S.flags.final);
-  function finalMode(F) {
-    L.interactables.length = 0; L.speed = 0; L.hint = null; L.debug.final = F;
-    tape.visible = false; fig.visible = false; C.lampOn = true;
-    L.spawn = F === 'C' ? { x: -4.5, z: -2.4, yaw: -2.22, pitch: -.02 } : { x: 0, z: .35, yaw: 0, pitch: -.12 };
-    if (F === 'C') L.eye = 1.36;
-    L.clock = () => F === 'C' ? '00:13' : '00:04';
-    const gv = vcrDisp.userData.ctx, vcrTxt = t => { gv.fillStyle = '#111'; gv.fillRect(0, 0, 48, 12); gv.fillStyle = '#3f6'; gv.font = '10px monospace'; gv.fillText(t, 6, 10); vcrDisp.needsUpdate = true; };
-    const ej = E.add(new THREE.Mesh(tape.geometry, tape.material)); ej.position.set(.62, .55, -2.72); ej.visible = false;
-    // você mesmo, sentado no sofá (só aparece no final C, visto de fora)
-    const me = E.add(new THREE.Group()); me.position.set(0, 0, 1.0); me.visible = F === 'C';
-    const dark = lam({ color: 0x1a1820 });
+  if (S.flags.final === 'C') finalMode();
+  else if (S.flags.final) casaFinal(E, L, { C, tape, fig, tvCtx, tvTex, tvLight, lampLight, shade, vcrDisp, door, drawStatic, drawTV, bus: () => ({ tv: tvBus, chia: staticG, zum: humG }) }, S.flags.final);
+  // FINAL C: você se vê sentado no sofá, filmado do lado de fora da janela. Depois, o arquivo (arquivo.js)
+  function finalMode() {
+    L.interactables.length = 0; L.triggers.length = 0; L.speed = 0; L.hint = null; L.debug.final = 'C'; L.semAssombro = true;
+    tape.visible = false; fig.visible = false; C.lampOn = true; C.tapeIn = true;
+    L.spawn = { x: -4.5, z: -2.4, yaw: -2.22, pitch: -.02 }; L.eye = 1.36; L.clock = () => '00:13';
+    const me = E.add(new THREE.Group()); me.position.set(0, 0, 1.0); const dark = lam({ color: 0x1a1820 });
     { const b = new THREE.Mesh(new THREE.BoxGeometry(.46, .62, .28), dark); b.position.y = .82; me.add(b); }
     const meHead = new THREE.Mesh(new THREE.SphereGeometry(.13, 8, 6), dark); meHead.position.y = 1.26; me.add(meHead);
     { const face = new THREE.Mesh(new THREE.PlaneGeometry(.14, .12), basic({ color: 0xb8a898 })); face.position.set(0, 0, -.125); face.rotation.y = Math.PI; meHead.add(face); }
-    let ft = 0, mode = 'play', lampOff = false, headTurn = 0, ejecting = false;
-    const blueScreen = (a, b) => { const g = tvCtx; g.fillStyle = '#1d2c8c'; g.fillRect(0, 0, 160, 120); g.fillStyle = '#e8e8ff'; g.font = '12px monospace'; g.fillText(a, 10, 20); if (b) g.fillText(b, 30, 66); };
-    function drawFinal() {
-      const g = tvCtx;
-      if (F === 'C') { C.tapeIn = true; drawTV(20, L.t); return; }
-      if (mode === 'play') return blueScreen('▶ PLAY', 'REGISTRO 1367');
-      if (mode === 'stop') return blueScreen('■ STOP', '⏏ EJECT');
-      drawStatic(g);
-      if (F === 'B' && Math.floor(L.t) % 2 === 0) { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 50, 160, 22); g.fillStyle = '#ff4040'; g.font = '11px monospace'; g.fillText('CONEXÃO PERDIDA', 26, 65); }
-    }
-    function ending() {
-      let got = []; try { got = JSON.parse(localStorage.getItem('registro1367-finais')) || []; } catch (e) {}
-      if (!got.includes(F)) got.push(F); try { localStorage.setItem('registro1367-finais', JSON.stringify(got)); } catch (e) {}
-      const T = {
-        A: ['FINAL A · FITA EJETADA', 'Ele quase não te notou. A fita saiu sozinha e, lá longe, alguém assobiou.'],
-        B: ['FINAL B · CONEXÃO PERDIDA', 'Ele te notou demais. E agora sabe onde você mora.'],
-        C: ['FINAL C · REGISTRO 1368', 'Final secreto. Você achou todas as pistas e todas as penas sem chamar a atenção dele. Mas alguém continua gravando.'],
-      }[F];
-      E.save();
-      // a fita acaba... e alguma coisa te chama lá pra cima
-      E.note(`<small>ARQUIVO PASSAREX · FIM DO REGISTRO</small><h2>${T[0]}</h2><p>${T[1]}</p><p class="hand">e então, uma música começou a tocar, lá do céu</p>`);
-      E.trigger(() => !S.noteOpen, () => { E.glitchText('↑', .6); E.later(.5, () => E.goTo('portoes')); });
-    }
+    let ft = 0, headTurn = 0; const baseYaw = L.spawn.yaw;
     L.enter = () => {
-      if (F === 'A') {
-        E.osd('▶ PLAY', 'OUT. 25 1997 · NAVIRAÍ — MS');
-        E.later(.8, () => E.say('(Acordei no sofá. A fita ainda tava rodando.)', 3.5));
-        E.later(3.2, () => { mode = 'static'; });
-        E.later(4.4, () => { mode = 'stop'; vcrTxt('EJECT'); ejecting = true; ej.visible = true; E.noiseHit(.15, .3, 700); E.tone(90, .4, .15, 'square', null, .1); E.osd('■ STOP', 'OUT. 25 1997 · NAVIRAÍ — MS'); });
-        E.later(5.6, () => E.voice('n_final_a', 'Fita ejetada. Nenhuma outra gravação foi encontrada na casa.', 'nar'));
-        E.later(11, () => E.whistle(.02, { pan: -.9 }));
-        E.later(12.6, () => E.say('(...lá fora. Bem longe.)', 3));
-        E.later(15.5, ending);
-      } else if (F === 'B') {
-        E.osd('<span class="rec">● REC</span>', 'OUT. 25 1997 · NAVIRAÍ — MS');
-        mode = 'static';
-        E.later(.8, () => E.say('(Acordei no sofá. A TV só chiava.)', 3.5));
-        E.later(3.4, () => { C.lampOn = false; E.sfx.click(); });
-        E.later(4.4, () => { lampOff = true; E.sfx.click(); });
-        E.later(5.6, () => {
-          const f = E.fwd; fig.position.set(E.player.pos.x + f.x * 1.3, 0, E.player.pos.z + f.z * 1.3); fig.visible = true;
-          E.noiseHit(.5, .2, 2500, null, 'highpass'); L.glitchT = .5;
-        });
-        E.later(6.2, () => E.voice('p_achei_casa', 'Achei a sua casa.', 'tv'));
-        E.later(9, () => E.scare(1.1, .6));
-        E.later(10.2, () => E.voice('n_final_b', 'Conexão perdida. O morador nunca foi localizado.', 'nar', { overlap: true }));
-        E.later(10.4, ending);
-      } else {
-        E.osd('<span class="rec">● REC</span>', 'REGISTRO 1368 · NAVIRAÍ — MS');
-        E.later(1.4, () => E.voice('p_minha_vez', 'Agora é a minha vez de gravar.', 'tv'));
-        E.later(5, () => { headTurn = 1; });
-        E.later(7.2, () => E.voice('n_final_c', 'Registro mil trezentos e sessenta e oito. Gravado do lado de fora da janela.', 'nar'));
-        E.later(11.5, () => E.whistle(.06));
-        E.later(13.5, ending);
-      }
+      E.musicaCala && E.musicaCala('tv', true); E.osd('<span class="rec">● REC</span>', 'REGISTRO 1368 · NAVIRAÍ — MS');
+      E.later(1.4, () => E.voice('p_minha_vez', 'Agora é a minha vez de gravar.', 'tv'));
+      E.later(5, () => { headTurn = 1; });
+      E.later(7.2, () => E.voice('n_final_c', 'Registro mil trezentos e sessenta e oito. Gravado do lado de fora da janela.', 'nar'));
+      E.later(12, () => E.whistle(.06));
+      E.later(14, () => { E.glitchText('1368', .7); E.later(.6, () => E.goTo('arquivo')); });
     };
-    const baseYaw = L.spawn.yaw;
     L.update = dt => {
-      ft += dt;
-      drawFinal(); tvTex.needsUpdate = true;
-      tvLight.intensity = 1.6 + Math.random() * .9; tvLight.color.setHex(F === 'C' ? 0xffd0e0 : 0x9fb4ff);
-      const lampOn = C.lampOn || (!lampOff && Math.floor(L.t * 2) % 2 === 0);
-      lampLight.intensity = lampOn ? 9 : 0; shade.material.color.setHex(lampOn ? 0xffd9a0 : 0x4a4038);
-      if (tvBus) tvBus.gain.value = F === 'C' ? .25 : .7;
-      if (staticG) staticG.gain.value = mode === 'static' ? .12 : .01;
-      if (humG) humG.gain.value = .03;
-      if (ejecting) ej.position.z = Math.min(-2.42, ej.position.z + dt * .12);
-      if (F === 'C') {   // câmera na mão, do lado de fora
-        E.player.yaw += (baseYaw + Math.sin(ft * .5) * .03 - E.player.yaw) * Math.min(1, dt * 2);
-        meHead.rotation.y += ((headTurn ? 1.4 : 0) - meHead.rotation.y) * Math.min(1, dt * .8);
-      }
-      if (L.glitchT > 0) L.glitchT -= dt;
-      L.glitch = L.glitchT > 0 ? .6 : 0; L.red = 0; L.pull = 0;
+      ft += dt; drawTV(20, L.t); tvTex.needsUpdate = true; tvLight.intensity = 1.6 + Math.random() * .9; tvLight.color.setHex(0xffd0e0); lampLight.intensity = 9;
+      if (tvBus) tvBus.gain.value = .25; if (staticG) staticG.gain.value = .01; if (humG) humG.gain.value = .03;
+      E.player.yaw += (baseYaw + Math.sin(ft * .5) * .03 - E.player.yaw) * Math.min(1, dt * 2);   // câmera na mão, do lado de fora
+      meHead.rotation.y += ((headTurn ? 1.4 : 0) - meHead.rotation.y) * Math.min(1, dt * .8); L.glitch = 0; L.red = 0; L.pull = 0;
     };
   }
 }

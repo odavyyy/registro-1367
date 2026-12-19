@@ -145,6 +145,55 @@ const FAIXAS = {
     } }],
   },
 
+  // ---------- FINAL A: Naviraí de manhã. O mesmo tema do centro, agora em maior, com palmas e sanfona ----------
+  aurora: {
+    eco: .4, ecoT: .31,
+    init(c) { c.drone(c.calma, hz(43), 'triangle', .02, { lp: 300, trem: .12 }); },
+    grades: [{ bpm: 104, fn(c, i, t) {
+      const B = c.calma, p = i % 16, bar = Math.floor(i / 16), k = bar % 4, AC_ = [[55, 59, 62, 67], [52, 55, 59, 64], [48, 55, 60, 64], [50, 57, 62, 66]][k], BX = [43, 40, 36, 38][k];
+      if (p === 0 || p === 6 || p === 10) c.nota(B, hz(BX + (p === 10 ? 7 : 0)), t, .24, { tipo: 'triangle', lp: 520, v: .2, a: .006, r: .12 });
+      if (p % 4 === 2) for (const m of AC_) c.nota(B, hz(m), t, .13, { tipo: 'sawtooth', lp: 1700, v: .022, a: .006, r: .08, eco: .2 });   // sanfona no contratempo
+      if (p === 0) for (const m of AC_) c.nota(B, hz(m + 12), t, 2, { tipo: 'triangle', lp: 1800, v: .014, a: .7, r: .9 });
+      if (p % 8 === 0) c.nota(B, 118, t, .14, { f2: 48, v: .2, a: .003 }); if (p % 8 === 4) c.rui(B, t, .1, { tipo: 'bandpass', f: 1900, q: 1.1, v: .05 }); if (p % 2 === 0) c.rui(B, t, .03, { f: 8600, v: .012 });
+      const T = { 0: [[74, 0], [78, 3], [79, 4], [83, 8], [81, 11], [79, 12]], 2: [[76, 0], [79, 4], [84, 8], [83, 12]], 4: [[83, 0], [81, 3], [79, 4], [78, 8], [74, 12]], 6: [[72, 0], [74, 2], [76, 4], [79, 8], [74, 12]] }[bar % 8];
+      if (T) for (const [m, s] of T) if (s === p) { c.nota(B, hz(m), t, .5, { tipo: 'triangle', v: .06, a: .005, eco: .6 }); c.nota(B, hz(m) * 2, t, .25, { v: .012, a: .004 }); }
+    } }],
+  },
+  // ---------- FINAL B: o mesmo tema, com a fita escorregando: notas que caem, compassos que faltam ----------
+  ruina: {
+    eco: .7, ecoT: .51,
+    init(c) { c.drone(c.calma, hz(26), 'sawtooth', .06, { lp: 150, lfo: .05, prof: 80 }); c.drone(c.calma, hz(26) * 1.03, 'sawtooth', .045, { lp: 140, lfo: .07, prof: 60 }); c.drone(c.calma, hz(69), 'sine', .008, { lp: 1600, trem: .19 }); },
+    grades: [{ bpm: 47, fn(c, i, t) {
+      const B = c.calma, p = i % 16, bar = Math.floor(i / 16); if (c.rnd() < .13) return;   // a fita engole pedaços
+      const T = bar % 2 === 0 ? [[69, 0], [72, 3], [74, 4], [77, 8], [76, 11], [74, 12]] : [[77, 0], [76, 4], [72, 9]];
+      for (const [m, s] of T) if (s === p) { const f = hz(m - 12) * (1 + (c.rnd() - .5) * .05); c.nota(B, f, t, 1.2, { tipo: 'triangle', f2: f * (c.rnd() < .5 ? .84 : 1.03), lp: 1100, v: .06, a: .02, r: .8, eco: .9 }); if (c.rnd() < .35) c.nota(B, f * 1.06, t + .19, .9, { tipo: 'sawtooth', f2: f * .7, lp: 900, v: .02, a: .05, eco: .8 }); }
+      if (c.rnd() < .06) c.rui(B, t, .4 + c.rnd() * .5, { tipo: 'bandpass', f: 900 + c.rnd() * 3000, q: 2, v: .035 });
+      if (p === 0) c.nota(B, 70, t, .8, { f2: 30, v: .2, a: .01 });
+      if (c.rnd() < .03) for (let k = 0; k < 6; k++) c.nota(B, hz(81), t + k * .06, .04, { tipo: 'square', lp: 1800, v: .018, a: .002, r: .02 });   // a nota que engasga
+    } }],
+  },
+  // ---------- FINAL C: um arquivo que grava a si mesmo: três notas de piano, um motor de fita, nenhuma resolução ----------
+  registro: {
+    eco: .65, ecoT: .66,
+    init(c) { c.drone(c.calma, 60, 'sawtooth', .012, { lp: 160 }); c.drone(c.calma, hz(41), 'sine', .03, { lp: 300, trem: .08 }); },
+    grades: [{ bpm: 60, fn(c, i, t) {
+      const B = c.calma, p = i % 32, v = Math.floor(i / 32) % 4, T = [[[65, 0], [68, 6], [72, 12]], [[65, 0], [68, 6], [73, 12]], [[63, 0], [68, 6], [72, 12], [70, 20]], [[65, 0], [68, 6], [72, 12], [77, 24]]][v];
+      for (const [m, s] of T) if (s === p) { c.nota(B, hz(m), t, 1.6, { v: .06, a: .004, r: 1.6, eco: .8 }); c.nota(B, hz(m) * 2, t, .7, { v: .014, a: .003 }); c.nota(B, hz(m) * 1.003, t, 1.4, { tipo: 'triangle', lp: 700, v: .02, a: .01, r: 1.2 }); }
+      if (p % 4 === 0) c.rui(B, t, .02, { f: 5200, v: .012 }); if (p === 0) c.nota(B, hz(29), t, 3, { v: .08, a: .3, r: 1.6 });
+    } }],
+  },
+  // ---------- A PIZZARIA DO MANUEL: o rádio do balcão, um fado preguiçoso ----------
+  pizzaria: {
+    eco: .25, ecoT: .22,
+    grades: [{ bpm: 92, fn(c, i, t) {
+      const B = c.calma, p = i % 8, bar = Math.floor(i / 8), k = bar % 8, AC_ = [[57, 60, 64], [57, 60, 64], [56, 59, 64], [56, 62, 64], [56, 59, 62], [56, 62, 64], [57, 60, 64], [57, 60, 69]][k], BX = [45, 40, 40, 44, 40, 47, 45, 40][k];
+      if (p === 0) c.nota(B, hz(BX), t, .4, { tipo: 'triangle', lp: 420, v: .15, a: .006, r: .2 }); if (p === 4 || p === 6) for (const m of AC_) c.nota(B, hz(m), t, .18, { tipo: 'triangle', lp: 1600, v: .03, a: .004, r: .12, eco: .2 });
+      const M = [[76, 0], [77, 3], [76, 4], [74, 8], [72, 12], [71, 16], [74, 20], [72, 24], [71, 27], [69, 28], [68, 32], [71, 36], [74, 40], [72, 44], [71, 48], [68, 52], [69, 56]];
+      for (const [m, s] of M) if (s === i % 64 && Math.floor(i / 64) % 3 !== 2) for (let q = 0; q < 3; q++) c.nota(B, hz(m), t + q * .075, .09, { tipo: 'triangle', lp: 2800, v: .038 - q * .008, a: .003, r: .12, eco: .4 });   // guitarra portuguesa, em tremolo
+      if (c.rnd() < .05) c.rui(B, t, .02, { f: 2600, v: .01 });
+    } }],
+  },
+
   // ---------- O LEME DE COLOMBO (1491): mar, história e mistério ----------
   navio: {
     eco: .55, ecoT: .46,

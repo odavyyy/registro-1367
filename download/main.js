@@ -1,6 +1,7 @@
 // REGISTRO 1367 · motor do jogo (render PS1 + VHS, jogador, interação, som, HUD, fases)
 import * as THREE from 'three';
 import { decorar as decorarNatal } from './natal.js';
+import { instalarGamepad } from './gamepad.js';
 import * as casa from './fases/casa.js';
 import * as colinas from './fases/colinas.js';
 import * as amarelas from './fases/amarelas.js';
@@ -17,6 +18,10 @@ import * as centro from './fases/centro.js';
 import * as floresta from './fases/floresta.js';
 import * as portoes from './fases/portoes.js';
 import * as ilha from './fases/ilha.js';
+import * as escola from './fases/escola.js';
+import * as pizzaria from './fases/pizzaria.js';
+import * as fita from './fases/fita.js';
+import * as arquivo from './fases/arquivo.js';
 import * as matagale from './fases/matagale.js';
 import * as arvore from './fases/arvore.js';
 import * as clubex from './fases/clubex.js';
@@ -36,7 +41,7 @@ import { instalarFerro } from './ferro.js';
 import { criaMusicaProc } from './musica-proc.js';
 import { instalarIdleCam } from './idlecam.js';
 
-const FASES = { casa, colinas, amarelas, sonho, brinquedo, upperflags, bicho, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
+const FASES = { casa, colinas, amarelas, sonho, brinquedo, upperflags, bicho, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha, escola, pizzaria, fita, arquivo, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
 const $ = id => document.getElementById(id);
 const RW = 426, RH = 240;   // 16:9 (era 4:3, 320x240, até a v2.9.1)
 const params = new URLSearchParams(location.search);
@@ -413,7 +418,7 @@ function duckMusic() {   // abaixa a música enquanto uma voz fala
 }
 E.setMusic = setMusic; E.MUS = MUS; E.loadSfx = loadSfx;
 // a trilha toca em loop o jogo inteiro; a floresta e os lugares do sonho têm a música dark fantasy deles
-const MUSICA_FASE = { amarelas: null /* Backrooms: só o zumbido */, navio: () => (L && L.noLeme ? ['proc:navio', .6] : ['trilha', .22]), clubex: ['musica', .1], arvore: ['proc:arvore', .6], matagale: ['proc:matagale', .6], centro: () => (L && L.musicaApoc ? ['trilha', .22] : ['proc:centro', .6]), floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
+const MUSICA_FASE = { amarelas: null /* Backrooms: só o zumbido */, navio: () => (L && L.noLeme ? ['proc:navio', .6] : ['trilha', .22]), clubex: ['musica', .1], arvore: ['proc:arvore', .6], matagale: ['proc:matagale', .6], fita: null, arquivo: ['proc:registro', .55], escola: null, pizzaria: ['proc:pizzaria', .5], centro: () => (L && L.musicaFim ? [L.musicaFim === 'A' ? 'proc:aurora' : 'proc:ruina', .6] : L && L.musicaApoc ? ['trilha', .22] : ['proc:centro', .6]), floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
 function levelMusic() {
   if (RADIO_ON) return;
   const faseM = () => { const m = L && MUSICA_FASE[L.id]; return (typeof m === 'function' ? m() : m) || (m === null ? [null, 0] : ['trilha', .22]); };
@@ -797,7 +802,7 @@ E.promo = `<div class="promo big">
 
 /* ============ save (fica no navegador de quem joga) ============ */
 const SAVE_KEY = 'registro1367-save';
-const NOMES = { ilha: 'a ilha dos Passarex', casa: 'a sala de casa', colinas: 'as colinas', amarelas: 'as salas amarelas', sonho: 'a vila do sol que dorme', vilasol: 'a vila do sol que dorme', estrelas: 'a estrada das estrelas', reino: 'o reino adormecido', brinquedo: 'a sala de brincar', upperflags: 'a Calçada Sagrada', bicho: 'o Arquivo do Bicho que Sabe', avenida: 'a avenida de Naviraí', navio: 'o navio de 1491', salabranca: 'a sala branca', centro: 'o centro de Naviraí', floresta: 'a floresta de cogumelos', matagale: 'Matagalé', arvore: 'a árvore do Passarex', portoes: 'os Portões do Clubex' };
+const NOMES = { escola: 'o IFMS de Naviraí', pizzaria: 'a pizzaria do Manuel', fita: 'a fita se desfazendo', arquivo: 'o arquivo 1368', ilha: 'a ilha dos Passarex', casa: 'a sala de casa', colinas: 'as colinas', amarelas: 'as salas amarelas', sonho: 'a vila do sol que dorme', vilasol: 'a vila do sol que dorme', estrelas: 'a estrada das estrelas', reino: 'o reino adormecido', brinquedo: 'a sala de brincar', upperflags: 'a Calçada Sagrada', bicho: 'o Arquivo do Bicho que Sabe', avenida: 'a avenida de Naviraí', navio: 'o navio de 1491', salabranca: 'a sala branca', centro: 'o centro de Naviraí', floresta: 'a floresta de cogumelos', matagale: 'Matagalé', arvore: 'a árvore do Passarex', portoes: 'os Portões do Clubex' };
 function readSave() {
   try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && FASES[s.fase] ? s : null; } catch (e) { return null; }
 }
@@ -830,7 +835,7 @@ function markDone(id) {
   if (REPLAY || !FASE_ORDER.includes(id) || DONE.has(id)) return;
   DONE.add(id); try { localStorage.setItem(DONE_KEY, JSON.stringify([...DONE])); } catch (e) {}
 }
-if (SAVE0) FASE_ORDER.slice(0, Math.max(0, FASE_ORDER.indexOf(['vilasol', 'estrelas', 'reino'].includes(SAVE0.fase) ? 'sonho' : SAVE0.fase))).forEach(markDone);   // quem já tinha save não perde nada
+if (SAVE0) FASE_ORDER.slice(0, Math.max(0, FASE_ORDER.indexOf({ vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', escola: 'centro', pizzaria: 'centro', fita: 'arvore', arquivo: 'arvore' }[SAVE0.fase] || SAVE0.fase))).forEach(markDone);   // quem já tinha save não perde nada
 if (DONE.has('brinquedo') || DONE.has('reino') || DONE.has('vilasol')) for (const id of ['sonho']) { DONE.add(id); try { localStorage.setItem(DONE_KEY, JSON.stringify([...DONE])); } catch (e) {} }   // fases novas: já liberadas pra quem tinha passado dali
 /* ============ capítulos: dá pra voltar em qualquer um que você já alcançou (pra pegar o que faltou) ============ */
 const ACHOU = { st: 1, found: { praca: 1, pobreza: 1, if: 1 } };
@@ -1015,6 +1020,10 @@ function buildOpts() {
     <button class="tog" data-t="idleCam">Câmera de cinema ao ficar parado: <b>${OPT.idleCam === false ? 'DESLIGADA' : 'LIGADA'}</b></button>
     <button class="tog" data-t="tutor">Ver o tutorial de novo</button>
     <button class="tog" data-t="full">Tela cheia <small>(G)</small></button>
+    <label>Controle: zona morta do analógico <span>${pct(OPT.padZona)}</span><input type="range" min="0" max=".5" step=".02" value="${OPT.padZona}" data-k="padZona"></label>
+    <label>Controle: sensibilidade da câmera <span>${pct(OPT.padSens)}</span><input type="range" min=".4" max="2" step=".1" value="${OPT.padSens}" data-k="padSens"></label>
+    <button class="tog" data-t="padInvY">Controle: inverter eixo Y da câmera: <b>${OPT.padInvY ? 'LIGADO' : 'DESLIGADO'}</b></button>
+    <button class="tog" data-t="padVibra">Controle: vibração nos sustos: <b>${OPT.padVibra ? 'LIGADO' : 'DESLIGADO'}</b></button>
     ${IS_TOUCH ? '<button class="tog" data-t="controles">Ajustar os botões na tela</button>' : ''}
     <button class="tog" data-t="apagar">🗑 Apagar meus dados deste jogo</button>
     <button class="tog" data-t="lang" data-no-tr>🌐 Idioma / Language: <b>${window.I18N && I18N.lang === 'en' ? 'ENGLISH' : 'PORTUGUÊS'}</b></button>`;
@@ -1224,7 +1233,7 @@ const HIST = {
   portoes: [12, 'O Clubex. Uma Confraria que só abre os portões pra quem tem aura.'],
 };
 function capituloAtual() {
-  if (L.id === 'casa' && state.flags.final) return null;
+  if ((L.id === 'casa' && state.flags.final) || (L.id === 'centro' && (state.flags.centro || {}).fim)) return null;
   if (L.id === 'centro') { const st = (state.flags.centro || {}).st || 0; return (st >= 3 && (state.flags.centro || {}).alt) ? 'volta' : st >= 3 ? 'apoc' : st >= 2 ? 'luta' : 'centro'; }
   return L.id;
 }
@@ -1287,7 +1296,7 @@ function load(id) {
   scene.fog = null; scene.background = new THREE.Color(0); camera.far = 90;
   FASES[id].build(E, L);
   if (state.clubex && id !== 'clubex') explorarFase(E, L);
-  if (id !== 'clubex' && id !== 'amarelas') try { decorarNatal(E, L); } catch (e) { console.error('natal ' + id, e); }
+  if (!['clubex', 'amarelas', 'bicho', 'fita', 'arquivo'].includes(id) && !state.flags.final) try { decorarNatal(E, L); } catch (e) { console.error('natal ' + id, e); }
   // chão em camadas (rua, calçada, caminho, tapete...) piscava: cada camada plana perto do chão ganha um "empurrão" de profundidade
   L.group.updateMatrixWorld(true);
   const up = new THREE.Vector3(), nq = new THREE.Quaternion();
@@ -1393,7 +1402,7 @@ function frame(now) {
   E.sr && E.sr.tick(real);
   E.grafico && E.grafico.tick(player.pos);
   postU.time.value = now / 1000;
-  updateTouchUI(); E.ferroTick();
+  updateTouchUI(); E.ferroTick(); E.padTick && E.padTick(dt);
   if (rodaMundo()) update(dt, state.paused);
   else if (!state.started) {
     camera.position.set(player.pos.x, player.camY, player.pos.z); camera.rotation.set(player.pitch, player.yaw, 0);
@@ -1438,3 +1447,4 @@ window.G = {
     renderer.setRenderTarget(null); renderer.render(postScene, postCam);
   }
 };
+instalarGamepad(E, { state, player, keys, touch, OPT, fechaNota: closeNote });   // v1.0: controles Xbox, PlayStation e genéricos
