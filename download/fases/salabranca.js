@@ -61,7 +61,7 @@ export function build(E, L) {
     document.exitPointerLock && document.exitPointerLock();
     jogo = abrirPlantao(E, venceu => {
       jogo = null; C.playing = false; S.painting = false; S.noteOpen = false;
-      if (venceu) win(); else if (!C.saindo) E.say('(Larguei o plantão. Dá pra voltar no computador quando quiser.)', 3);
+      if (venceu) win(); else if (!C.saindo && !S.fitaMorta) E.say('(Larguei o plantão. Dá pra voltar no computador quando quiser.)', 3);
     });
     C.cheat = () => jogo && jogo.cheat(); C.jogo = () => jogo;
   }

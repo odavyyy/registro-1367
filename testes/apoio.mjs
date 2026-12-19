@@ -31,5 +31,7 @@ export async function abre(o = {}) {
     foto: async n => { fs.mkdirSync(SAIDA, { recursive: true }); const p = path.join(SAIDA, n + '.png'); await page.screenshot({ path: p }); return p; },
     // entra no jogo como uma pessoa: clica na tela inicial (com ?cap= o clique já começa a fase)
     comeca: async () => { await page.evaluate(() => document.getElementById('start').click()); await page.waitForFunction(() => G.state.started, null, { timeout: 30000 }); },
+    // CONTINUAR do menu, com o save passado em abre({ save })
+    continua: async () => { await page.evaluate(() => document.querySelector('#start [data-k="cont"]').click()); await page.waitForFunction(() => G.state.started, null, { timeout: 30000 }); },
     fecha: async () => { await ctx.close(); if (!o.nav) await nav.close(); if (!o.srv) srv.fecha(); } };
 }

@@ -13,3 +13,20 @@ export async function andaAte(j, alvo, { perto = 1, max = 40000, correr = false 
   await j.page.keyboard.up('KeyW'); if (correr) await j.page.keyboard.up('ShiftLeft');
   return ok;
 }
+// mira num ponto do mundo e aperta E (a fase decide se há algo ali). Devolve a etiqueta que apareceu
+export async function usa(j, [x, y, z], tecla = 'KeyE') {
+  await j.jogo(([x, y, z]) => { const p = G.player.pos, ey = G.L.eye || 1.6, dx = x - p.x, dz = z - p.z; G.player.yaw = Math.atan2(-dx, -dz); G.player.pitch = Math.atan2(y - ey - (p.y || 0), Math.hypot(dx, dz)); }, [x, y, z]);
+  await j.page.waitForTimeout(350); const t = await j.jogo(() => (document.getElementById('prompt') || document.getElementById('hint') || {}).textContent || ''); await j.page.keyboard.press(tecla); await j.page.waitForTimeout(200); return t;
+}
+// passa as falas com E e responde às escolhas com a lista dada, até a condição valer
+export async function conversa(j, ate, { escolhas = [], max = 120000 } = {}) {
+  const t0 = Date.now(), fn = `(${ate})()`, falas = []; let ult = '';
+  while (Date.now() - t0 < max) {
+    const r = await j.page.evaluate(fn => ({ fim: !!(0, eval)(fn), esc: !!G.state.choosing, dlg: !!G.state.dlg, nota: !!G.state.noteOpen, txt: (document.querySelector('#dlg') || {}).innerText || '' }), fn);
+    if (r.txt !== ult && r.dlg) { ult = r.txt; falas.push(r.txt); }
+    if (r.fim) return { ok: true, falas };
+    if (r.esc) { await j.page.waitForTimeout(500); await j.page.keyboard.press('Digit' + ((escolhas.length ? escolhas.shift() : 0) + 1)); } else if (r.dlg || r.nota) await j.page.keyboard.press('KeyE');
+    await j.page.waitForTimeout(130);
+  }
+  return { ok: false, falas };
+}
