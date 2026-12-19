@@ -29,6 +29,7 @@ import { instalarUI, img as pxImg } from './ui.js';
 import { instalarCursor } from './cursor.js';
 import { instalarCena } from './cena.js';
 import { instalarDiario } from './diario.js';
+import { instalarEscolhas } from './escolhas.js';
 import { criaMusicaProc } from './musica-proc.js';
 import { instalarIdleCam } from './idlecam.js';
 
@@ -1398,6 +1399,7 @@ instalarDesafio(E, { state, OPT, nomes: NOMES, repetindo: () => REPLAY });
 instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque: IS_TOUCH });
 instalarFoto(E, { state, player, nomes: NOMES });
 instalarExtras(E);
+instalarEscolhas(E);
 instalarCena(E);
 instalarDiario(E);
 instalarIdleCam(E, { state, player, camera, OPT, post: postU });

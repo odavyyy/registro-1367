@@ -749,8 +749,7 @@ export function build(E, L) {
       E.later(d2 + 1.5, () => E.trigger(() => !S.noteOpen, () => irPraCasa())); });
   }
   function irPraCasa() {
-    const pistas = ['recorte', 'diario', 'colorir'].filter(k => S.clues[k]).length;
-    S.flags.final = pistas === 3 && S.penas >= 3 && S.noticed <= 1 ? 'C' : S.noticed >= 3 ? 'B' : 'A';
+    S.flags.final = E.calculaFinal();   // escolhas.js
     E.glitchText('VOLTANDO PRA CASA', .7);
     E.later(.8, () => E.goTo('casa'));
   }

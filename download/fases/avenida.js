@@ -363,9 +363,7 @@ export function build(E, L) {
   });
   function finale() {
     if (C.going) return; C.going = true;
-    const pistas = ['recorte', 'diario', 'colorir'].filter(k => S.clues[k]).length;
-    const fin = pistas === 3 && S.penas >= 3 && S.noticed <= 1 ? 'C' : S.noticed >= 3 ? 'B' : 'A';
-    S.flags.final = fin; E.sfx.knob(); E.sfx.creak();
+    S.flags.final = E.calculaFinal(); E.sfx.knob(); E.sfx.creak();
     E.later(.6, () => E.goTo('casa'));
   }
 
