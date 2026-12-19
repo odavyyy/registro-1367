@@ -155,5 +155,6 @@ export function instalarUI(E, api) {
       d.remove(); document.body.classList.remove('editando'); $('bCap').style.display = cap; voltar.forEach(o => o.classList.remove('hidden')); aplica();
     });
   };
+  E.pausar = api.pausar;   // v1.0: o controle (Start) e o aviso de desconexão pausam por aqui
   instalarMenu(E, api);
 }

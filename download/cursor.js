@@ -9,7 +9,8 @@ const TELAS = [
   '#menu', '#pause', '#start', '#opts', '#how', '#cred', '#fasesP', '#extrasP', '#end', '#lost',
   '.cxP', '#cxChat.aberto', '#cxVoto', '#cxRes', '#cxMural', '#sinuca', '#criaP', '#arcade', '#conqP', '#radioP:not(.bg)',
   '#invP', '#skinP', '#rolagem', '.cxConv', '#ctrlEd', '#apP',
-  '.cenaPula',   // v2.21: numa cutscene o cursor aparece (sem pausar) pra dar pra clicar em PULAR
+  '.cenaPula',   // v2.21: numa cutscene o cursor aparece (sem pausar) pra dar pra clicar em PULAR (v1.0: só quando o botão está visível, depois do 1º toque)
+  '#colorir',    // v1.0: a página de colorir da avenida (e o controle, que usa cursor virtual nela)
 ];
 const visivel = el => !!el && el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
 
@@ -28,12 +29,13 @@ export function instalarCursor(E, { state, cv, lock, toque }) {
 
   let porMim = false, ultimoGesto = 0;
   // um clique ou tecla é o "gesto" que o navegador exige para prender o mouse de novo
-  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { ultimoGesto = performance.now(); }, true);
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, e => { if (e.isTrusted) ultimoGesto = performance.now(); }, true);   // v1.0: tecla sintética do controle não é gesto do usuário
   addEventListener('click', () => { ultimoGesto = performance.now(); setTimeout(confere, 0); }, true);
 
   // convite (balãozinho "IR JUNTO") não rouba o mouse no meio de uma partida com tiro
   const algumaTela = () => TELAS.some(s => (s !== '.cxConv' || !document.body.classList.contains('cxAtk')) && [...document.querySelectorAll(s)].some(visivel));
   E.telaAberta = algumaTela;
+  E.telasVisiveis = () => TELAS.flatMap(s => [...document.querySelectorAll(s)]).filter(visivel);   // v1.0: o controle (gamepad.js) navega por foco nelas
   const jogando = () => state.started && !state.paused && !state.ended && !state.foto && !state.trans;
 
   function confere() {
@@ -42,7 +44,7 @@ export function instalarCursor(E, { state, cv, lock, toque }) {
     if (tela && preso) { E.livre = true; porMim = true; try { document.exitPointerLock(); } catch (e) {} return; }
     if (tela) { E.livre = true; porMim = true; return; }
     // nenhuma tela aberta: se fui eu que soltei, prendo de novo (só dá logo depois de um clique/tecla)
-    if (!preso && porMim && jogando() && !state.noteOpen && !state.painting && !state.dlg && !(E.net && E.net.teclando && E.net.teclando())) {
+    if (!preso && porMim && E.entrada !== 'pad' && jogando() && !state.noteOpen && !state.painting && !state.dlg && !(E.net && E.net.teclando && E.net.teclando())) {
       if (performance.now() - ultimoGesto < 4000) { porMim = false; lock(); }
     }
     if (preso) porMim = false;
