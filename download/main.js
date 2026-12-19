@@ -373,9 +373,16 @@ function playBuf(buf, vol, o = {}) {
   return s;
 }
 // áudio gravado avulso (ex.: "PÁSSARO!", "O Clubex me chamou"), carregado na hora
-E.somGravado = async (n, vol = 1, o = {}) => { if (!AC) return; await loadSfx([n]); if (SFX[n]) playBuf(SFX[n], vol, o); };
+// (fica anotado em SOLTOS: se a fase trocar no meio, o som para junto)
+const SOLTOS = new Set();
+E.somGravado = async (n, vol = 1, o = {}) => {
+  if (!AC) return; const fase = L; await loadSfx([n]); if (!SFX[n] || fase !== L) return;
+  const s = playBuf(SFX[n], vol, o); SOLTOS.add(s); s.onended = () => SOLTOS.delete(s); return s;
+};
 // música de fundo em loop, com troca suave e abaixando quando alguém fala
-const MUS = { name: null, src: null, g: null, base: 0, proc: null };
+// CALA: motivos pra trilha ficar muda enquanto outra música toca (TV, show, cena...). Vazio = trilha normal.
+const MUS = { name: null, src: null, g: null, base: 0, proc: null, cala: new Set() };
+E.musicaCala = (motivo, liga = true) => { if (liga) MUS.cala.add(motivo); else MUS.cala.delete(motivo); };
 let PROC = null;
 function setMusic(name, vol = .2) {
   if (!AC) return;
@@ -398,19 +405,21 @@ function setMusic(name, vol = .2) {
 function duckMusic() {   // abaixa a música enquanto uma voz fala
   if (!MUS.g || !AC) return;
   const talking = AC.currentTime < (VOZ.until || 0) || state.dlg;   // também abaixa durante as conversas
-  MUS.g.gain.setTargetAtTime(MUS.base * OPT.music * (talking ? .4 : 1), AC.currentTime, .25);
+  MUS.g.gain.setTargetAtTime(MUS.cala.size ? 0 : MUS.base * OPT.music * (talking ? .4 : 1), AC.currentTime, .25);
 }
 E.setMusic = setMusic; E.MUS = MUS; E.loadSfx = loadSfx;
 // a trilha toca em loop o jogo inteiro; a floresta e os lugares do sonho têm a música dark fantasy deles
 const MUSICA_FASE = { clubex: ['musica', .1], arvore: ['proc:arvore', .6], matagale: ['proc:matagale', .6], centro: () => (L && L.musicaApoc ? ['trilha', .22] : ['proc:centro', .6]), floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
 function levelMusic() {
   if (RADIO_ON) return;
-  const faseM = () => { const m = L && MUSICA_FASE[L.id]; return (typeof m === 'function' ? m() : m) || ['trilha', .22]; };
+  const faseM = () => { const m = L && MUSICA_FASE[L.id]; return (typeof m === 'function' ? m() : m) || (m === null ? [null, 0] : ['trilha', .22]); };
   const [nome, vol] = faseM();
   if (!AC) return;
+  if (!nome) { setMusic(null); return; }   // fase sem música (o silêncio faz parte)
   if (nome.startsWith('proc:')) { setMusic(nome, vol); return; }   // gerada na hora: não tem arquivo pra carregar
   loadSfx([nome]).then(() => { const [agora] = faseM(); if (agora === nome && !state.ended && !RADIO_ON) setMusic(nome, vol); });
 }
+E.atualizaMusica = levelMusic;   // a fase mudou de momento (ex.: o leme do navio): reavalia a trilha
 
 // legenda de som (só no inglês): quem não entende português acompanha o que está acontecendo. No máximo uma a cada 6 s,
 // e nunca por cima de uma fala.
@@ -503,7 +512,25 @@ E.end = (html, o = {}) => {
 };
 
 /* ============ vozes (geradas no VoiceStudio: audio/voz/*.mp3) ============ */
-const VOZ = { dur: {}, buf: {}, src: null };
+// CANAL ÚNICO DE VOZ (v1.0): só uma fala por vez. Uma fala nova corta a anterior na hora.
+// Prioridade: conversa (3) > personagem em cena (2) > narração e comentários soltos do Passarex (1).
+// Uma fala de prioridade menor nunca interrompe uma maior: a narração espera a vez, o comentário solto é descartado.
+const VOZ = { dur: {}, buf: {}, src: null, prio: 0, until: 0 };
+const VOZ_PRIO = { npc: 2 }, PRIO_DLG = 3;
+const vozAtiva = () => !!(AC && VOZ.src && AC.currentTime < VOZ.until);
+function cortaVoz() {
+  const s = VOZ.src; VOZ.src = null; VOZ.until = 0; VOZ.prio = 0;
+  if (s) { try { s.stop(); } catch (e) {} }
+}
+E.cortaVoz = cortaVoz; E.vozAtiva = vozAtiva; E.VOZ = VOZ;
+function tocaVoz(buf, saida, prio) {
+  cortaVoz();
+  const s = AC.createBufferSource(); s.buffer = buf; s.connect(saida); s.start();
+  VOZ.src = s; VOZ.prio = prio; VOZ.until = AC.currentTime + buf.duration;
+  return s;
+}
+// narrações que podem repetir (aviso de morte e finais); as outras tocam uma vez por campanha (S.flags.narr)
+const NARR_REPETE = /^n_(sinal|final_)/;
 async function loadVoices() {
   try { VOZ.dur = await (await fetch('audio/voz/duracoes.json', { cache: 'no-cache' })).json(); } catch (e) { return; }
   await Promise.all(Object.keys(VOZ.dur).filter(id => !id.startsWith('f_')).map(async id => {
@@ -513,32 +540,35 @@ async function loadVoices() {
 // voz de uma fala de diálogo: o arquivo se chama 'f_' + uma conta feita com "QUEM|texto" (a mesma do ferramentas/falas_principais.py)
 const idFala = s => { let h = 5381; for (const c of s) h = (Math.imul(h, 33) ^ c.codePointAt(0)) >>> 0; return 'f_' + h.toString(16).padStart(8, '0'); };
 let falaVez = 0, falaSrc = null;
-E.falaPara = () => { falaVez++; if (falaSrc) { try { falaSrc.stop(); } catch (e) {} if (VOZ.src === falaSrc) VOZ.until = 0; falaSrc = null; } };
+E.falaPara = () => { falaVez++; if (falaSrc) { if (VOZ.src === falaSrc) cortaVoz(); falaSrc = null; } };
 E.falaDe = async (quem, txt) => {
-  E.falaPara();
+  E.falaPara(); cortaVoz();   // a conversa manda: cala narração e comentários na hora, mesmo que a linha nova não tenha voz
   const id = idFala(`${quem}|${txt}`), vez = falaVez;
   if (!AC || !VOZ.dur[id]) return false;
   try { if (!VOZ.buf[id]) VOZ.buf[id] = await AC.decodeAudioData(await (await fetch(`audio/voz/${id}.mp3`)).arrayBuffer()); } catch (e) { return false; }
   if (vez !== falaVez) return false;   // já passou pra outra fala
-  if (VOZ.src) { try { VOZ.src.stop(); } catch (e) {} }
-  const s = AC.createBufferSource(); s.buffer = VOZ.buf[id]; s.connect(E.gain(1.15, master)); s.start();
-  falaSrc = VOZ.src = s; VOZ.until = AC.currentTime + s.buffer.duration;
+  falaSrc = tocaVoz(VOZ.buf[id], E.gain(1.15, master), PRIO_DLG);
   return true;
 };
 E.idFala = idFala;
 E.temVoz = (quem, txt) => !!VOZ.dur[idFala(`${quem}|${txt}`)];   // a caixa de diálogo só faz o "bip" de letra em quem não tem voz gravada
-// toca uma fala com legenda; o:{dest, pan, vol}
+// toca uma fala com legenda; o:{dest, pan, vol, prio}. Devolve a duração (as sequências usam pra marcar a próxima).
 E.voice = (id, text, cls = 'tv', o = {}) => {
   const b = VOZ.buf[id], dur = b ? b.duration : (VOZ.dur[id] || Math.max(2, text.length / 14));
+  const prio = o.prio ?? VOZ_PRIO[cls] ?? 1, narra = cls === 'nar' && !NARR_REPETE.test(id);
+  if (narra && (state.flags.narr || {})[id]) return dur;   // já foi narrada nesta campanha
+  if ((state.dlg && prio < PRIO_DLG) || (vozAtiva() && VOZ.prio > prio)) {   // alguém mais importante está falando
+    const n = o.espera || 0;
+    if (cls === 'nar' && n < 20) E.later(1.5, () => E.voice(id, text, cls, { ...o, espera: n + 1 }));
+    return dur;
+  }
+  if (narra) { (state.flags.narr = state.flags.narr || {})[id] = 1; salvaFlags(); }
   E.say(text, dur + .8, cls);
   if (b && AC) {
-    if (VOZ.src && !o.overlap) { try { VOZ.src.stop(); } catch (e) {} }
-    const s = AC.createBufferSource(); s.buffer = b;
     let out = o.dest || master;
     const g = AC.createGain(); g.gain.value = o.vol ?? 1;
     if (o.pan !== undefined) { const p = AC.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, o.pan)); p.connect(out); out = p; }
-    s.connect(g).connect(out); s.start();
-    VOZ.src = s; VOZ.until = AC.currentTime + b.duration;
+    g.connect(out); tocaVoz(b, g, prio);
   }
   return dur;
 };
@@ -619,9 +649,9 @@ function updateScare(dt) {
 E.die = respawn => {
   if (state.dead) return;
   state.dead = true;
-  E.voice('p_peguei', 'Te peguei.', 'tv', { overlap: true });
+  E.voice('p_peguei', 'Te peguei.', 'tv', { prio: PRIO_DLG });
   E.scare(1.0, .6);
-  setTimeout(() => { $('lost').classList.remove('hidden'); E.voice('n_sinal', 'Sinal perdido. Retomando a fita.', 'nar'); }, 950);
+  setTimeout(() => { $('lost').classList.remove('hidden'); if (state.dead) E.voice('n_sinal', 'Sinal perdido. Retomando a fita.', 'nar', { prio: PRIO_DLG }); }, 950 + 1500);
   setTimeout(() => { respawn && respawn(); }, 2600);
   setTimeout(() => { $('lost').classList.add('hidden'); state.dead = false; }, 3600);
 };
@@ -775,6 +805,12 @@ E.save = (extra = {}) => {
     $('saved').classList.add('on'); savedT = 2;
   } catch (e) {}
 };
+// grava só as flags da campanha, sem mexer no ponto de retorno (E.save() sem pos apagaria o checkpoint)
+function salvaFlags() {
+  if (REPLAY || !state.started) return;
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) { s.flags = state.flags; localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } } catch (e) {}
+}
+E.salvaFlags = salvaFlags;
 E.clearSave = () => { if (REPLAY) return; try { localStorage.removeItem(SAVE_KEY); } catch (e) {} };
 let SAVE0 = params.get('fase') || params.get('cap') ? null : readSave();
 
@@ -952,7 +988,7 @@ E.salvarOpt = () => saveOpt();
 function saveOpt() { try { localStorage.setItem(OPT_KEY, JSON.stringify(OPT)); } catch (e) {} applyOpt(); }
 function applyOpt() {
   if (master) master.gain.value = OPT.vol;
-  if (MUS.g && AC) MUS.g.gain.setTargetAtTime(MUS.base * OPT.music * (state.paused ? .5 : 1), AC.currentTime, .2);
+  if (MUS.g && AC) MUS.g.gain.setTargetAtTime(MUS.cala.size ? 0 : MUS.base * OPT.music * (state.paused ? .5 : 1), AC.currentTime, .2);
   if (!state.started && AC && !RADIO_ON) { if (OPT.menuMusic) setMusic('musica', .4); else setMusic(null); }
   document.body.classList.toggle('nosubs', !OPT.subs);
 }
@@ -1216,6 +1252,8 @@ function aquecerFase() {
 function load(id) {
   state.prevId = L ? L.id : null;
   E.dlgFechar && E.dlgFechar();
+  // nada da fase anterior continua soando: vozes, sons avulsos e músicas especiais
+  E.falaPara(); cortaVoz(); SOLTOS.forEach(s => { try { s.stop(); } catch (e) {} }); SOLTOS.clear(); MUS.cala.clear();
   E.diario && E.diario.entrouFase(id);   // v2.19: cada lugar novo vira uma página do diário
   if (L && state.started && L.id !== id && !state.clubex) markDone(L.id);
   if (FASES[id] && ['casa', 'colinas', 'amarelas', 'sonho', 'brinquedo', 'navio', 'salabranca', 'avenida', 'floresta', 'matagale', 'arvore', 'portoes'].includes(id) && !(id === 'casa' && state.flags.final)) E.marcaCap && E.marcaCap(id);
