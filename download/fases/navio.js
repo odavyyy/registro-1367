@@ -130,7 +130,7 @@ export function build(E, L) {
   const douradex = E.add(E.club('douradex', 1.78)); douradex.position.set(.7, 0, -8);
   const colombo = E.add(E.figura('drawColombo', 1.8, { flip: true })); colombo.position.set(1.3, 0, -1.8);
   const tonho = E.add(E.figura('drawTonho', 1.72)); tonho.position.set(1.1, 1.05, 6.9);
-  const px = E.add(E.sticker(1.9, { outline: true, s: .14, fog: false })); px.position.set(0, 11.5, -1.5);
+  const px = E.add(E.sticker(2.3, { outline: true, s: .14, fog: false })); px.position.set(0, 11.5, -1.5);
   // uma lanterna no cesto: dá pra achar ele de qualquer ponto do convés
   const lant = E.add(new THREE.PointLight(0xffc070, 5, 7, 1.5)); lant.position.set(.4, 12.4, -.9);
   // v2.23: TUCTUC, de colete, defendendo o navio dos jacarés
@@ -263,6 +263,8 @@ export function build(E, L) {
 
   L.update = dt => {
     const t = L.t, p = E.player.pos;
+    // ele fica em pé na borda do cesto, do lado em que você está: dentro dele, visto de baixo, a madeira tampava o corpo
+    { const dx = p.x, dz = p.z + 1.5, l = Math.hypot(dx, dz) || 1, q = C.sil || px; q.position.set(dx / l * .78, 11.85, -1.5 + dz / l * .78); lant.position.set(q.position.x + .5, 13, q.position.z + .5); }
     for (const c of cast) c.userData.anim && c.userData.anim(t);   // o Douradex (do Clubex) é figurinha parada: sem anim
     if (aceroPop) { aceroPop.userData.t += dt; aceroPop.position.y = .55 + Math.abs(Math.sin(aceroPop.userData.t * 5)) * .25 * Math.max(0, 1 - aceroPop.userData.t / 3); if (aceroPop.userData.t > 3.5) { aceroPop.removeFromParent(); aceroPop = null; } }
     // leme
@@ -361,7 +363,7 @@ export function build(E, L) {
       <p class="hand">nenhum livro de história confirma o fiu fiu</p>`));
       // a aparição no mastro: só depois que a nota fecha, e o assobio só toca com ele já no lugar
       E.later(4, () => E.trigger(() => !S.noteOpen && !S.dlg && C.night > .3, () => {
-        px.visible = false; C.sil = E.add(E.sticker(2.2, { sil: true, eyes: true, s: .16, fog: false })); C.sil.position.set(0, 11.5, -1.5); lant.color.setHex(0xff5030); lant.intensity = 9;
+        px.visible = false; C.sil = E.add(E.sticker(2.9, { sil: true, eyes: true, s: .16, fog: false })); C.sil.position.set(0, 11.5, -1.5); lant.color.setHex(0xff5030); lant.intensity = 9;
         C.silT = 0; E.whistle(.12, { pan: E.pan(C.sil.position) }); E.later(1.4, () => E.say('(O assobio veio de cima. Do mastro.)', 3.2));
       }));
       const olhei = () => { if (!C.sil) return false; C.silT += 1 / 60; return C.silT > 2 && E.looking(new THREE.Vector3(0, 12.6, -1.5), .9) || C.silT > 11; };   // espera você olhar (ou uns segundos)
