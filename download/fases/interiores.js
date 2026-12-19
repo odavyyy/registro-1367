@@ -23,6 +23,37 @@ export function criaInteriores(E, L, cfg = {}) {
     else E.speckle(g, w, h, 60, [cor2]);
   });
 
+  // v2.26: BATENTE = moldura de caixas + vão escuro + folha de caixa presa numa dobradiça. Espaço local: +z pra FORA da parede (z=0 é a face da parede),
+  // +x à direita de quem olha de frente. A folha gira SEMPRE pra +z (pra longe da parede e da moldura), então não atravessa nada.
+  // Folha fechada em z .06 a .11 (atrás da face da moldura, .12 ou .14); a frente do vão escuro fica em z=.03. Nada coplanar (z-fighting).
+  function batente(o = {}) {
+    const g = new THREE.Group(), cor = o.cor || '#5a3420', zf = o.zf ?? .14, zb = o.zb ?? -.3;
+    const mold = lamb(o.moldura ?? new THREE.Color(cor).multiplyScalar(.55).getHex());
+    const peca = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); g.add(b); return b; };
+    const jt = .13, W = 1.1, H = 2.0, prof = zf - zb;
+    for (const s of [-1, 1]) peca(jt, H + .16, prof, mold, s * (W / 2 + jt / 2), (H + .16) / 2, (zf + zb) / 2);
+    peca(W + jt * 2, .16, prof, mold, 0, H + .08, (zf + zb) / 2);
+    peca(W, H, .1, lamb(0x0e0806), 0, H / 2, -.02);   // o vão escuro (atrás da folha): frente em z=.03
+    const t = E.canvasTex(16, 32, c => { c.fillStyle = cor; c.fillRect(0, 0, 16, 32); c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(2, 2, 12, 13); c.fillRect(2, 17, 12, 13); c.fillStyle = '#d8b040'; c.fillRect(12, 16, 2, 2); });
+    const lado = lamb(new THREE.Color(cor).multiplyScalar(.5).getHex()), face = E.basic({ map: t });
+    const fw = .98, fh = 1.92, piv = new THREE.Group(); piv.position.set(-fw / 2, 0, .085); g.add(piv);   // dobradiça à esquerda (a maçaneta fica à direita)
+    const folha = new THREE.Mesh(new THREE.BoxGeometry(fw, fh, .05), [lado, lado, lado, lado, face, face]); folha.position.set(fw / 2, .04 + fh / 2, 0); piv.add(folha);
+    let rodando = 0;
+    const B = { g, folha, piv, ang: 0,
+      pose(a) { B.ang = a; piv.rotation.y = -a; },
+      // abre, segura e fecha (atraso em segundos); chamar de novo reinicia
+      toca(atraso = 0, dur = 1.1) {
+        const id = ++rodando; let t = -atraso;
+        (L._anims || (L._anims = [])).push(dt => {
+          if (id !== rodando) return false;
+          t += dt; if (t < 0) return true;
+          const ab = t < .28 ? t / .28 : t < dur - .4 ? 1 : Math.max(0, 1 - (t - (dur - .4)) / .4);
+          B.pose(1.75 * ab * ab * (3 - 2 * ab)); if (t >= dur) { B.pose(0); return false; } return true;
+        });
+      } };
+    return B;
+  }
+
   function sala(id, o = {}) {
     const i = salas.length, cx = 320 + (i % 4) * 40, cz = -60 + Math.floor(i / 4) * 40;
     const w = o.w || 8, d = o.d || 6, h = o.h || 2.9;
@@ -36,7 +67,8 @@ export function criaInteriores(E, L, cfg = {}) {
     caixa(.2, h, d, pm, R.x0 - .1, h / 2, cz); caixa(.2, h, d, pm, R.x1 + .1, h / 2, cz);
     // rodapé e uma luz quente no meio
     const rod = lamb(o.rodape || 0x4a2a18);
-    for (const z of [R.z0 + .03, R.z1 - .03]) E.box(w, .14, .04, rod, cx, .07, z, { occ: false });
+    E.box(w, .14, .04, rod, cx, .07, R.z0 + .03, { occ: false });
+    for (const s2 of [-1, 1]) { const a0 = .55 + .13 - .03, a1 = w / 2; E.box(a1 - a0, .14, .04, rod, cx + s2 * (a0 + a1) / 2, .07, R.z1 - .03, { occ: false }); }   // o rodapé da parede da porta para na moldura
     for (const x of [R.x0 + .03, R.x1 - .03]) E.box(.04, .14, d, rod, x, .07, cz, { occ: false });
     // uma luz só pra todas as salas (cada luz a mais pesa em todo o mapa): ela vai pra sala onde você entrar
     R.luzCfg = { cor: o.luz ?? 0xffd8a0, forca: o.forca ?? 10, dist: Math.max(w, d) * 1.5, y: h - .4 };
@@ -44,8 +76,7 @@ export function criaInteriores(E, L, cfg = {}) {
     add(new THREE.Mesh(new THREE.CylinderGeometry(.01, .01, .25, 4), lamb(0x222222))).position.set(cx, h - .12, cz);
     // a porta de saída fica sempre no meio da parede de baixo (z1)
     R.saida = { x: cx, z: R.z1 - .9, yaw: 0 };
-    { const pt = E.canvasTex(16, 32, g => { g.fillStyle = '#5a3420'; g.fillRect(0, 0, 16, 32); g.fillStyle = '#3a2010'; g.fillRect(2, 2, 12, 13); g.fillRect(2, 17, 12, 13); g.fillStyle = '#d8b040'; g.fillRect(12, 16, 2, 2); });
-      const pm2 = add(new THREE.Mesh(new THREE.PlaneGeometry(1, 2), E.basic({ map: pt }))); pm2.position.set(cx, 1, R.z1 - .005); pm2.rotation.y = Math.PI; R.portaMesh = pm2; }
+    { const b = batente({ cor: '#5a3420', zb: -.05, zf: .14 }); b.g.position.set(cx, 0, R.z1); b.g.rotation.y = Math.PI; add(b.g); R.batente = b; }   // a moldura entra .05 na parede; a folha abre pra dentro da sala
     R.anda = (x, z) => x > R.x0 + .3 && x < R.x1 - .3 && z > R.z0 + .3 && z < R.z1 - .3;
 
     /* ---------- móveis (colisão em círculo ou caixa) ---------- */
@@ -109,17 +140,24 @@ export function criaInteriores(E, L, cfg = {}) {
   function porta(R, fora, label, o = {}) {
     const ponto = cfg.ponto;
     const hb = E.hitbox(o.w || 1.3, 2.1, o.d || 1.1, fora.x, 1.05, fora.z);
-    ponto(hb, () => (o.pode && o.pode() !== true ? o.trancada || label : label), () => {
+    const rotulo = () => (o.pode && o.pode() !== true ? o.trancada || label : label);
+    const entra = () => {
       const pode = o.pode ? o.pode() : true;
       if (pode !== true) { E.say(typeof pode === 'string' ? pode : '(Trancada.)', 3); E.sfx && E.sfx.knob(); return; }
+      o.visual && o.visual.toca(0, 1.0);   // a porta de fora abre enquanto a tela pisca
       teleporta(R.saida.x, R.saida.z, 0, () => { dentro = R; acende(R); cfg.aoEntrar && cfg.aoEntrar(R); o.aoEntrar && o.aoEntrar(); });
-    });
+    };
+    ponto(hb, rotulo, entra);
+    // v2.26: a mira (raio) só acerta caixa de fora pra dentro: quem encostava na porta ficava DENTRO da caixa grande e perdia o [E]. A laje fina cola na porta e fica na frente da parede.
+    { const lj = E.hitbox(1.2, 2.1, .12, fora.x - Math.sin(fora.yaw) * .49, 1.05, fora.z - Math.cos(fora.yaw) * .49); lj.rotation.y = fora.yaw; ponto(lj, rotulo, entra); }
     const volta = { x: fora.x + Math.sin(fora.yaw) * 1.3, z: fora.z + Math.cos(fora.yaw) * 1.3 };   // na frente da porta, olhando pra fora
-    ponto(E.hitbox(1.3, 2.1, .6, R.cx, 1.05, R.z1 - .3), () => 'Sair', () => teleporta(volta.x, volta.z, fora.yaw + Math.PI, () => { const r = dentro; dentro = null; acende(null); cfg.aoSair && cfg.aoSair(r); }));
+    const sai = () => { R.batente && R.batente.toca(0, 1.0); teleporta(volta.x, volta.z, fora.yaw + Math.PI, () => { const r = dentro; dentro = null; acende(null); cfg.aoSair && cfg.aoSair(r); o.visual && o.visual.toca(0, 1.0); }); };
+    ponto(E.hitbox(1.3, 2.1, .6, R.cx, 1.05, R.z1 - .3), () => 'Sair', sai);
+    ponto(E.hitbox(1.2, 2.1, .12, R.cx, 1.05, R.z1 - .06), () => 'Sair', sai);   // laje fina: vale pra quem encosta na porta
     R.fora = fora;
   }
   return {
-    sala, porta, teleporta, salas,
+    sala, porta, teleporta, salas, batente,
     anda: (x, z) => salas.some(R => R.anda(x, z)),
     dentro: () => dentro,
     acende,

@@ -505,9 +505,142 @@ export function kit(E, L) {
     });
   }
 
+  /* ---------- mata densa em camadas (v2.26) ----------
+     Só InstancedMesh (≈ 13 chamadas de desenho no total, qualquer quantidade de plantas) e um gerador de números próprio:
+     NÃO mexe na sequência de R() nem em nenhuma função de cima. Quem chama passa o que precisa ficar livre:
+       livres: [[x, z, raio]]  personagens, máquinas, goiabas (nada alto ali; plantas baixas só um pouco longe)
+       trilhas: [[[[x,z],...], meiaLargura]]  caminhos (nada alto na faixa; só capim e samambaia nas bordas)
+       vista(a): true se o ângulo a (atan2(x,z)) é de vista aberta (só planta baixa)
+       solidos: [{x,z,r}]  o que já colide (as árvores novas mantêm folga de ~1,1 m pra passar)
+     Árvores e cogumelões grandes ganham E.circle só no tronco. Arbusto, samambaia, tronco caído e capim não colidem (baixos). */
+  function mata(p, o = {}) {
+    const k = o.leve ? .55 : 1, andavel = o.andavel ?? 20.5, borda = o.borda ?? 21.6, livres = o.livres || [], trilhas = o.trilhas || [], vista = o.vista || (() => false);
+    let sd = (o.seed ?? 7) >>> 0;
+    const r = () => { sd = (sd + 0x6D2B79F5) >>> 0; let t = sd; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const gauss = () => (r() + r() + r() - 1.5) / .75;
+    const dSeg = (x, z, pts) => { let m = 1e9; for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return m; };
+    // livre de personagens e caminhos? alto: árvore/cogumelão (exige o raio todo); baixo: só não pisa no meio do caminho
+    const livre = (x, z, rr, alto) => {
+      for (const [a, b, c] of livres) if (Math.hypot(x - a, z - b) < (alto ? c + rr : c * .4 + rr * .4)) return false;
+      for (const [pts, w] of trilhas) if (dSeg(x, z, pts) < (alto ? w + rr + .4 : w * .6 + rr * .5)) return false;
+      return true;
+    };
+    const col = (o.solidos || []).map(c => [c.x, c.z, c.r]);
+    const cabe = (x, z, rad) => { const d = Math.hypot(x, z); if (d > andavel - rad - .9 && d < andavel + .3) return false; if (d >= andavel + .3) return d < borda - rad - .5; return col.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + rad + 1.1); };
+    const marca = (x, z, rad) => { if (Math.hypot(x, z) < andavel + .3) { col.push([x, z, rad]); E.circle(x, z, rad); } };
+    const sorteia = (n, f, tentativas = 60) => { let ok = 0; for (let i = 0; i < n * tentativas && ok < n; i++) if (f()) ok++; return ok; };
+    const centros = (n, r0, r1) => [...Array(n)].map(() => { const a = r() * 6.283, d = Math.sqrt(r0 * r0 + r() * (r1 * r1 - r0 * r0)); return [Math.sin(a) * d, Math.cos(a) * d]; });
+    const D = new THREE.Object3D(), cor = c => new THREE.Color(c);
+    const monta = (geo, mat, itens, ordem = 'XYZ') => {   // itens: [x, y, z, sx, sy, sz, ry, cor, rx?, rz?]
+      const im = new THREE.InstancedMesh(geo, mat, Math.max(1, itens.length)); im.count = itens.length; im.frustumCulled = false;
+      D.rotation.order = ordem;
+      itens.forEach(([x, y, z, sx, sy, sz, ry, c, rx = 0, rz = 0], i) => { D.position.set(x, y, z); D.rotation.set(rx, ry, rz); D.scale.set(sx, sy, sz); D.updateMatrix(); im.setMatrixAt(i, D.matrix); im.setColorAt(i, cor(c)); });
+      D.rotation.order = 'XYZ'; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; if (itens.length) gm.add(im); return im;
+    };
+    const mat = (emis, extra = {}) => new THREE.MeshLambertMaterial(Object.assign({ color: 0xffffff, flatShading: true, emissive: hex(emis) }, extra));
+    const pick = l => l[(r() * l.length) | 0];
+    const FOLHA = ['#1d5c4a', '#256a52', '#2f7a5a', '#1f4f6a', '#2d6a8a', '#3a5a9a', '#4a3a8a', '#2a7a6a', '#1a4a3a'], TRONCO = ['#3a2a44', '#4a3350', '#2e2438', '#54405e'];
+    const BUSH = ['#1f6a4a', '#2a7a52', '#3a8a5a', '#2a6a7a', '#4a4a9a', '#5a3a8a', '#2a5a3a'], CAPIM = ['#2a6a52', '#3a8a62', '#2a5a7a', '#5a4a9a', '#4a9a6a'];
+    const COGU = ['#c8302c', '#8a3ac8', '#e87a2a', '#2a7ad8', '#c83a8a', '#3ac8a0', '#e8c43a'];
+    const info = {}, gm = new THREE.Group(); gm.name = 'mata'; p.add(gm);
+
+    /* --- fundo e meio: árvores comuns (tronco + copa redonda + ponta de cone), em bosques irregulares --- */
+    const tr = [], cp1 = [], cp2 = [];
+    const arvore = (x, z) => {
+      const d = Math.hypot(x, z), a = Math.atan2(x, z), fundo = d > 16.5;
+      if (vista(a) && d < andavel + .3) return false;
+      let cr = .9 + Math.pow(r(), 1.4) * (fundo ? 1.7 : 1.1), h = (fundo ? 4 : 3.2) + Math.pow(r(), 1.5) * (fundo ? 4.6 : 3.2);
+      h = Math.max(h, (2.05 + cr * .8) / .72);   // a copa começa acima da cabeça: nunca fecha a câmera
+      const th = .85 + Math.sqrt(h / 4) * .4 + r() * .25, rad = Math.max(.28, .2 * th + .07);
+      if (!livre(x, z, cr * .7, true) || !cabe(x, z, rad)) return false;
+      marca(x, z, rad);
+      const ry = r() * 6.283, inc = (r() - .5) * .12, fol = pick(FOLHA), fol2 = cor(fol).offsetHSL((r() - .5) * .04, 0, .04).getStyle();
+      tr.push([x, 0, z, th, h * .82, th, ry, pick(TRONCO), inc, inc * .6]);
+      const cy = h * .72, ach = .72 + r() * .28;
+      cp1.push([x, cy, z, cr, cr * ach, cr * (.9 + r() * .2), ry, fol]);
+      cp2.push([x, cy + cr * .35, z, cr * (.55 + r() * .25), cr * (1 + r() * .9), cr * (.55 + r() * .25), ry, fol2]);
+      return true;
+    };
+    { const nB = Math.round(34 * k), nA = Math.round(172 * k), bos = centros(nB, 8.8, 20.6);
+      let feitas = 0; const alvo = nA;
+      for (let t = 0; t < alvo * 70 && feitas < alvo; t++) {
+        let x, z;
+        if (r() < .22) { const [c] = centros(1, 8.8, 21.1); [x, z] = c; } else { const c = bos[(r() * bos.length) | 0]; x = c[0] + gauss() * 2.1; z = c[1] + gauss() * 2.1; }
+        if (Math.hypot(x, z) < 9.4) continue;
+        if (arvore(x, z)) feitas++;
+      }
+      info.arvores = tr.length; }
+    monta(new THREE.CylinderGeometry(.12, .2, 1, 6).translate(0, .5, 0), mat('#0c0818'), tr);
+    monta(new THREE.IcosahedronGeometry(1, 0), mat('#0a1a26'), cp1);
+    monta(new THREE.ConeGeometry(1, 1.5, 6).translate(0, .75, 0), mat('#0a1a26'), cp2);
+
+    /* --- árvores em forma de cogumelo: grandes (sólidas, haste alta) e pequenas (baixas, de enfeite) --- */
+    const hastes = [], capas = [];
+    const bolinhas = tela(32, 16, g => { g.fillStyle = '#cfc6dc'; g.fillRect(0, 0, 32, 16); g.fillStyle = '#ffffff'; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc((i * 11.3) % 30 + 1, (i * 5.7) % 12 + 2, 1.2 + (i % 3) * .5, 0, 7); g.fill(); } }, { nitido: true, rep: [2, 1] });
+    const cogu = (x, z, grande) => {
+      const d = Math.hypot(x, z), a = Math.atan2(x, z);
+      if (grande && vista(a) && d < andavel + .3) return false;
+      const cr = grande ? 1 + r() * 1.2 : .28 + r() * .42, sh = grande ? 2.1 + r() * 1.6 : .22 + r() * .7, sr = grande ? .26 + r() * .16 : .06 + r() * .05, rad = Math.max(.28, sr * .9 + .08);
+      if (!livre(x, z, grande ? cr * .9 : cr, grande) || (grande && !cabe(x, z, rad))) return false;
+      if (grande) marca(x, z, rad);
+      const c = pick(COGU), ry = r() * 6.283, inc = (r() - .5) * .14;
+      hastes.push([x, 0, z, sr, sh, sr, ry, grande ? '#d8d0e8' : '#c8c0d8']);
+      capas.push([x, sh - .04, z, cr, cr * .62, cr, ry, c, inc, inc * .7]);
+      return true;
+    };
+    { const nG = Math.round(92 * k), nP = Math.round(170 * k), bos = centros(Math.round(26 * k), 5, 20.4);
+      info.cogGrandes = sorteia(nG, () => { const c = bos[(r() * bos.length) | 0]; const x = c[0] + gauss() * 2.4, z = c[1] + gauss() * 2.4; return Math.hypot(x, z) > 7.5 && cogu(x, z, true); }, 70);
+      info.cogPequenos = sorteia(nP, () => { const c = bos[(r() * bos.length) | 0]; return cogu(c[0] + gauss() * 2.8, c[1] + gauss() * 2.8, false); }, 40); }
+    monta(new THREE.CylinderGeometry(.62, .92, 1, 8).translate(0, .5, 0), mat('#1a1428'), hastes);
+    monta(new THREE.SphereGeometry(1, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), mat('#241838', { map: bolinhas, side: THREE.DoubleSide }), capas);
+
+    /* --- arbustos (camada do meio) em moitas, junto das árvores e dos caminhos --- */
+    { const it = [], moitas = centros(Math.round(64 * k), 3, 20.6);
+      for (const [x, z] of o.perto || []) moitas.push([x, z]);
+      sorteia(Math.round(250 * k), () => {
+        const c = moitas[(r() * moitas.length) | 0], x = c[0] + gauss() * 1.2, z = c[1] + gauss() * 1.2, bs = .32 + r() * .46;
+        if (Math.hypot(x, z) > borda - .7 || !livre(x, z, bs, false)) return false;
+        it.push([x, bs * .4, z, bs, bs * (.62 + r() * .2), bs * (.9 + r() * .3), r() * 6.283, pick(BUSH)]); return true;
+      }, 30);
+      info.arbustos = it.length; monta(new THREE.IcosahedronGeometry(1, 0), mat('#0a1a14'), it); }
+
+    /* --- samambaias (camada de perto): leque de lâminas curvas --- */
+    { const pos = [], idx = [], N = 7, prof = [[0, 0, .1], [.3, .3, .09], [.62, .44, .06], [.92, .3, 0]];
+      for (let b = 0; b < N; b++) { const a = b / N * 6.283 + (b % 2) * .3, ca = Math.cos(a), sa = Math.sin(a), len = .72 + (b % 3) * .13, base = pos.length / 3;
+        for (const [rr, hh, w] of prof) { const x = ca * rr * len, z = sa * rr * len; pos.push(x - sa * w, hh * len, z + ca * w, x + sa * w, hh * len, z - ca * w); }
+        for (let i = 0; i < prof.length - 1; i++) { const q = base + i * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      const it = [], moitas = centros(Math.round(80 * k), 2.5, 20.6); for (const [x, z] of o.perto || []) moitas.push([x, z]);
+      sorteia(Math.round(300 * k), () => {
+        const c = moitas[(r() * moitas.length) | 0], x = c[0] + gauss() * 1.3, z = c[1] + gauss() * 1.3, s = .65 + r() * .9;
+        if (Math.hypot(x, z) > borda - .6 || !livre(x, z, s * .5, false)) return false;
+        it.push([x, .02, z, s, s * (.8 + r() * .5), s, r() * 6.283, pick(['#2f8a5a', '#3a9a6a', '#2a7a62', '#4aa06a', '#3a7a9a', '#5a6ab0'])]); return true;
+      }, 30);
+      info.samambaias = it.length; monta(g, mat('#0a2a1a', { side: THREE.DoubleSide }), it); }
+
+    /* --- troncos caídos (cilindro deitado: gira em z e depois em y) --- */
+    { const it = [];
+      info.troncos = sorteia(Math.round(34 * k), () => {
+        const a = r() * 6.283, d = 5 + Math.sqrt(r()) * 15.4, x = Math.sin(a) * d, z = Math.cos(a) * d, len = 1.8 + r() * 2.4, th = .17 + r() * .2;
+        if (!livre(x, z, len * .5, false)) return false;
+        it.push([x, th * .85, z, th, len, th, r() * 6.283, pick(TRONCO), 0, Math.PI / 2 + (r() - .5) * .12]); return true;
+      }, 40);
+      monta(new THREE.CylinderGeometry(.85, 1, 1, 7), mat('#0c0818'), it, 'YXZ'); }
+
+    /* --- capim alto em tufos (camada de perto) --- */
+    { const it = [], tufos = centros(Math.round(360 * k), 1.5, 21);
+      for (const [x, z] of o.perto || []) for (let i = 0; i < 3; i++) tufos.push([x, z]);
+      for (const [x, z] of tufos) { const nb = 5 + ((r() * 5) | 0);
+        for (let i = 0; i < nb; i++) { const xx = x + gauss() * .4, zz = z + gauss() * .4, alt = .22 + r() * .5;
+          if (Math.hypot(xx, zz) > borda - .5 || !livre(xx, zz, .1, false)) continue;
+          it.push([xx, 0, zz, 1, alt, 1, r() * 3, pick(CAPIM), (r() - .5) * .5, (r() - .5) * .5]); } }
+      info.capim = it.length; monta(new THREE.ConeGeometry(.04, 1, 3).translate(0, .5, 0), mat('#08201a'), it); }
+    info.grupo = gm; return info;
+  }
+
   const tique = (dt, t) => { for (const f of vivos) f(dt, t); };
   const soltar = () => { for (const t of descartar) t.dispose(); };
-  return { THREE, R, somDragao, set obra(v) { obra = v; }, funde, revoada, anima, tique, soltar, luz, solido, tela, manchas, brilho, malha, copias, ruido, fbm, rocha, ceu, serra, lua, castelo, dragao, voa, fogo, rugido, casinha, cogumelo, flores, capim, galhada, pinheiros, vagalumes, chao, estrada, pedrinhas, rachado, relampago, vivos };
+  return { THREE, R, mata, somDragao, set obra(v) { obra = v; }, funde, revoada, anima, tique, soltar, luz, solido, tela, manchas, brilho, malha, copias, ruido, fbm, rocha, ceu, serra, lua, castelo, dragao, voa, fogo, rugido, casinha, cogumelo, flores, capim, galhada, pinheiros, vagalumes, chao, estrada, pedrinhas, rachado, relampago, vivos };
 }
 
 // as bordas das áreas abertas

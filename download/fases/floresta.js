@@ -439,6 +439,16 @@ export function build(E, L) {
   E.portal(0, R + 4.9, Math.PI, '← VOLTAR PRO CENTRO', '#ffd23a');
   E.trigger(p => p.z > R + 4.4 && Math.abs(p.x) < 1.7, () => { E.goTo('centro'); });
 
+  // v2.26: a mata fechada e natural (só InstancedMesh; menos plantas no celular). Fica livre: caminhos, personagens, máquinas, goiabas, vista (norte e leste) e as saídas.
+  Z.mata(L.group, {
+    leve: !!E.isTouch, andavel: R + 5.5, borda: BORDA, vista: a => { const d = x => Math.abs(Math.atan2(Math.sin(a - x), Math.cos(a - x))); return d(Math.PI) < 1.15 || d(Math.PI / 2) < .72; }, seed: 1367, solidos: L.circles,
+    livres: [[-2.2, -5.2, 2.4], [-.6, -4.4, 2.2], [3.4, -6, 2.4], [5.6, -3, 2.4], [-3.4, -4, 2], [-2.4, -4.7, 1.6], [5.6, -6, 1.6], [-6.4, -9.2, 1.8], [-7.2, 3.4, 2.2],
+      [-11.2, -5.8, 1.6], [10.6, 7.4, 1.6], [1.8, -12.8, 1.6], [-4.6, -10.2, 2.6], [-18.2, .6, 4.2], [-16.6, -7.6, 3.4], [-19.4, 4.4, 2.4], [0, 10, 1.4], [-8, -1, 1.4], [0, -9, 1.6], [6, -9.5, 1.6],
+      [0, -R - 4.9, 3], [0, R + 4.9, 3], [1.8, R + 2, 1.6], [0, -2, 2]],
+    trilhas: [[[[0, R + 6.4], [.25, 13], [-.3, 8], [-.9, 3], [-1.7, -2.6]], 2.2], [[[-1.7, -2.6], [0, -R - 5.5]], 2.6], [[[12.5, -1.5], [24, -1.5]], 2.2]],
+    perto: [[-1.7, -2.6], [-.3, 8], [.25, 13], [2.6, 17], [-2.6, 17.5], [12.6, 2], [18, -4], [-6, 8]],   // moitas que acompanham os caminhos
+  });
+
   E.moedas([[0, null, 10], [-8, null, -1], [0, null, -9], [6, null, -9.5]]);
 
   L.ambience = bus => { E.loopNoise('bandpass', 5200, 9, .012, bus); E.loopNoise('lowpass', 240, 0, .03, bus); };

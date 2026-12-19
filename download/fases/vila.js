@@ -113,8 +113,8 @@ export function montaVila(E, L, ctx) {
   function casa(id, x, z, o) {
     const r = o.r || 2.8, a = Math.atan2(PRACA.x - x, PRACA.z - z) + (o.gira || 0), sx = Math.sin(a), sz = Math.cos(a);
     const grp = add(new THREE.Group()); grp.position.set(x, 0, z);
-    const parede = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.05, o.h || 2.6, 14), lam({ map: E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = o.cor; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 90, [o.cor2 || 'rgba(0,0,0,.15)', 'rgba(255,255,255,.12)']); }) }));
-    parede.position.y = (o.h || 2.6) / 2; grp.add(parede); occ.push(parede); E.circle(x, z, r + .05);
+    const parede = new THREE.Mesh(new THREE.CylinderGeometry(r, r, o.h || 2.6, 24), lam({ map: E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = o.cor; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 90, [o.cor2 || 'rgba(0,0,0,.15)', 'rgba(255,255,255,.12)']); }) }));
+    parede.position.y = (o.h || 2.6) / 2; grp.add(parede); occ.push(parede); E.circle(x, z, r + .1);   // v2.26: parede reta (24 lados): antes ela afunilava e as facetas cortavam a porta e as janelas
     let teto;
     if (o.bone) {   // o telhado do Rosengo é um boné laranja, com a aba virada pra porta
       teto = new THREE.Mesh(new THREE.SphereGeometry(r * 1.08, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), lam({ color: 0xe0782e })); teto.position.y = o.h || 2.6; grp.add(teto);
@@ -128,14 +128,14 @@ export function montaVila(E, L, ctx) {
       const topo = new THREE.Mesh(new THREE.CylinderGeometry(r * .8, r * .86, .06, 16), preto); topo.position.y = h0 + 2.02; grp.add(topo);
     } else { teto = new THREE.Mesh(new THREE.ConeGeometry(r * 1.32, 2.2, 14), lam({ color: o.telhado || 0x8a6a2a })); teto.position.y = (o.h || 2.6) + 1.05; grp.add(teto); }
     // porta e janelas acesas viradas pra praça
-    const pt = E.canvasTex(16, 32, g => { g.fillStyle = o.porta || '#5a3420'; g.fillRect(0, 0, 16, 32); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(2, 2, 12, 13); g.fillRect(2, 17, 12, 13); g.fillStyle = '#d8b040'; g.fillRect(12, 16, 2, 2); });
-    const dm = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 2.1), basic({ map: pt })); dm.position.set(sx * (r + .02), 1.05, sz * (r + .02)); dm.rotation.y = a; grp.add(dm);
+    // v2.26: a porta é um batente de verdade (moldura + vão + folha que abre pra fora), colado na parede reta. Janelas e placa a r+.012 (a parede nunca passa de r)
+    const bt = I.batente({ cor: o.porta || '#5a3420' }); bt.g.position.set(x + sx * r, 0, z + sz * r); bt.g.rotation.y = a; add(bt.g);
     const jm = basic({ color: 0xffc860 });
-    for (const da of [-.75, .75]) { const ja = a + da, j = new THREE.Mesh(new THREE.PlaneGeometry(.55, .5), jm); j.position.set(Math.sin(ja) * (r + .03), 1.65, Math.cos(ja) * (r + .03)); j.rotation.y = ja; grp.add(j); }
-    if (o.placa) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.9, .5), basic({ map: o.placa })); pl.position.set(sx * (r + .05), 2.35, sz * (r + .05)); pl.rotation.y = a; grp.add(pl); }
+    for (const da of [-.75, .75]) { const ja = a + da, j = new THREE.Mesh(new THREE.PlaneGeometry(.55, .5), jm); j.position.set(x + Math.sin(ja) * (r + .012), 1.65, z + Math.cos(ja) * (r + .012)); j.rotation.y = ja; add(j); }
+    if (o.placa) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.3, .36), basic({ map: o.placa })); pl.position.set(x + sx * (r + .012), 2.4, z + sz * (r + .012)); pl.rotation.y = a; add(pl); }
     const sala = I.sala(id, o.sala);
-    I.porta(sala, { x: x + sx * (r + .55), z: z + sz * (r + .55), yaw: a }, o.label, { pode: o.pode, trancada: o.trancada });
-    CASAS[id] = { x, z, r, a, sala, grp };
+    I.porta(sala, { x: x + sx * (r + .55), z: z + sz * (r + .55), yaw: a }, o.label, { pode: o.pode, trancada: o.trancada, visual: bt });
+    CASAS[id] = { x, z, r, a, sala, grp, bt };
     return sala;
   }
 
@@ -239,7 +239,7 @@ export function montaVila(E, L, ctx) {
         ['EL LARENJO', 'O Rosengo só fala “El Rosengo” porque El Larenjo falou “El Larenjo” primeiro. Primo mais velho escolhe primeiro. Por quatro minutos.', LJ],
         ['EL LARENJO', 'Ele ficou um ano sem falar comigo. Quer dizer... falando só “El Rosengo”. Que é o que ele fala sempre. Então ninguém percebeu.', LJ]],
     ];
-    const SOLTAS = ['El Larenjo e El Rosengo dividiam o mesmo berço. Um rosa, um laranja. Parecia salada de fruta.', 'Se encontrar o Rosengo, fala que o chapéu continua firme. Ele vai entender.', 'El Larenjo tentou tirar o chapéu uma vez. O chapéu não deixou.', 'Acerolândia tem muita aura. Mas laranja é a cor da aura que sobra.', '¡EL LARENJO!'];
+    const SOLTAS = ['El Larenjo e El Rosengo dividiam o mesmo berço. Um rosa, um laranja. Parecia salada de fruta.', 'Se encontrar o Rosengo, fala que o chapéu continua firme. Ele vai entender.', 'El Larenjo tentou tirar o chapéu uma vez. O chapéu não deixou.', 'Acerolândia tem muita aura. Mas laranja é a cor da aura que sobra.', 'El Larenjo viu o Homem-Distinto uma vez, de longe. Ele olhou pro chapéu de festa e acenou com a cabeça. El Larenjo nunca mais lavou aquele lado.', '¡EL LARENJO!'];
     ponto(R.hit(1, 1.8, 1, 1, .9, .8), 'El Larenjo', async () => {
       const n = V.larenjo || 0;
       if (n < FALAS_LJ.length) { await E.conversa(FALAS_LJ[n]()); V.larenjo = n + 1; salva(); if (V.larenjo === FALAS_LJ.length) E.conquista('larenjo'); return; }
@@ -269,7 +269,7 @@ export function montaVila(E, L, ctx) {
     void da; void chama; void pote; void bolo;
     ponto(R.hit(.8, 1.4, .8, -1, .7, -1.6), 'Dona Acerolinda', async () => {
       const n = nAcer();
-      if (V.bolo) return E.conversa([['DONA ACEROLINDA', ['O bolo dourado ficou na sua mochila, viu? Não divide com o Passarex.', 'Quer outra receita? Só se pedir. Igual o Serjão.', 'Que isso? Já tá com fome de novo?'][(V.boloN = (V.boloN || 0) + 1) % 3], '#ff9ab8']]);
+      if (V.bolo) return E.conversa([['DONA ACEROLINDA', ['O bolo dourado ficou na sua mochila, viu? Não divide com o Passarex.', 'Quer outra receita? Só se pedir. Igual o Serjão.', 'Que isso? Já tá com fome de novo?', 'Uma vez mandei um bolo pros portões do Clubex. O Homem-Distinto comeu em silêncio e devolveu o prato lavado. Tá emoldurado.'][(V.boloN = (V.boloN || 0) + 1) % 4], '#ff9ab8']]);
       if (!V.boloPedido) {
         V.boloPedido = 1; salva();
         await E.conversa([
@@ -313,7 +313,7 @@ export function montaVila(E, L, ctx) {
     R.estante(-3.3, 1.2, { rot: Math.PI / 2, w: 1.6 });
     acerolito('SEU CEROLDO', R.cx + 1.6, R.cz - 1.2, 1.05, 'rgba(80,130,255,.25)', '#9fc8ff');
     let nMed = 0;
-    ponto(R.hit(.8, 1.4, .8, 1.6, .7, -1.2), 'Seu Ceroldo', () => E.conversa(V.ceroldo ? [['SEU CEROLDO', ['Aura é igual farofa: quem tem, espalha.', 'Já quebrou o medidor de hoje? Não? Tá devendo.', 'O Passarex? Aura negativa. O ponteiro anda pra trás.'][(V.ceroldoN = (V.ceroldoN || 0) + 1) % 3], '#9fc8ff']] : (V.ceroldo = 1, salva(), [
+    ponto(R.hit(.8, 1.4, .8, 1.6, .7, -1.2), 'Seu Ceroldo', () => E.conversa(V.ceroldo ? [['SEU CEROLDO', ['Aura é igual farofa: quem tem, espalha.', 'Já quebrou o medidor de hoje? Não? Tá devendo.', 'O Passarex? Aura negativa. O ponteiro anda pra trás.', 'Já tentei medir a aura do Homem-Distinto. O ponteiro não mexeu. Ele só olhou pra mim, e o medidor pediu desculpas.'][(V.ceroldoN = (V.ceroldoN || 0) + 1) % 4], '#9fc8ff']] : (V.ceroldo = 1, salva(), [
       ['SEU CEROLDO', 'Que isso? Cuidado com a parede! Cada medidor ali é uma memória.', '#9fc8ff'],
       ['SEU CEROLDO', 'Seu Ceroldo, colecionador de medidores de aura. Aura é um dos quatro requisitos de um Acerolito. Tem que ter. Medir é outra história.', '#9fc8ff'],
       ['SEU CEROLDO', 'O último que sobrou inteiro tá na mesa. Quer medir a sua? Só aperta o botão.', '#9fc8ff']])), 'ceroldo');
@@ -367,7 +367,7 @@ export function montaVila(E, L, ctx) {
     acerolito('MC ACEROLETE', R.cx + 1, R.cz - 1.5, 1, 'rgba(60,220,190,.25)', '#8affd0');
     ponto(R.hit(2.8, 1.4, .8, 0, .7, -1.5), () => V.batida ? 'Os gêmeos' : 'Falar com os gêmeos', async () => {
       if (simon.ativo) return;
-      if (V.batida) return E.conversa([['DJ CEROLITO', ['Lá no brejo tem umas pedras que cantam. Elas gostam da nossa batida.', 'Quer tocar de novo? Os tambores tão aí.', 'A banda do Rosengo usa a nossa batida no coreto. Sem pagar.'][(V.gemN = (V.gemN || 0) + 1) % 3], '#c8a0ff'], ['MC ACEROLETE', 'Que isso? Que isso! Que isso.', '#8affd0']]);
+      if (V.batida) return E.conversa([['DJ CEROLITO', ['Lá no brejo tem umas pedras que cantam. Elas gostam da nossa batida.', 'Quer tocar de novo? Os tambores tão aí.', 'A banda do Rosengo usa a nossa batida no coreto. Sem pagar.', 'A gente tocou pro Homem-Distinto uma vez. Ele não bateu palma. Falou “eu sei”. Foi o melhor elogio da nossa carreira.'][(V.gemN = (V.gemN || 0) + 1) % 4], '#c8a0ff'], ['MC ACEROLETE', 'Que isso? Que isso! Que isso.', '#8affd0']]);
       await E.conversa([
         ['DJ CEROLITO', 'Que isso? Visita no estúdio! Eu sou o DJ Cerolito.', '#c8a0ff'],
         ['MC ACEROLETE', 'E eu sou a MC Acerolete. Gêmeos. Ela é a mais espirituosa. Eu sou a mais espirituosa também.', '#8affd0'],
@@ -422,7 +422,11 @@ export function montaVila(E, L, ctx) {
     R.naParede('o', .4, 1.6, 1.8, 1.15, quadroT);
     acerolito('MESTRE ACEROLIUS', R.cx + 1.4, R.cz - .6, 1.15, 'rgba(40,40,70,.32)', '#d8c8a0');
     ponto(R.hit(.8, 1.5, .8, 1.4, .7, -.6), 'Mestre Acerolius', async () => {
-      if (V.carteirinha) return E.conversa([['MESTRE ACEROLIUS', ['Acerolito honorário não para de estudar. Mas pode tirar uma soneca.', 'O quinto requisito? Quem sabe, sabe. Quem não sabe... também não sei.', 'Maneiro, aura, distinto, espirituoso. Repete comigo. Agora de trás pra frente.'][(V.mestreN = (V.mestreN || 0) + 1) % 3], '#d8c8a0']]);
+      if (V.carteirinha) {
+        const j = await E.choice('Mestre Acerolius', ['Perguntar do Homem-Distinto', 'Só ouvir a aula'], 1, 20);
+        if (j === 0) return E.conversa([['MESTRE ACEROLIUS', 'Ele cumpriu os quatro requisitos antes de existir prova. Eu só escrevi o que ele fez, num quadro.', '#d8c8a0'], ['MESTRE ACEROLIUS', 'Chegou primeiro aos portões do Clubex. Hoje guarda eles. Quando passa por aqui, eu largo o giz e me ajoelho. Giz cai. Respeito não.', '#d8c8a0'], ['MESTRE ACEROLIUS', 'Se quiser ler o caminho dele, procure os quatro marcos de pedra pela vila. E a cartola, no altar da praça.', '#d8c8a0']]);
+        return E.conversa([['MESTRE ACEROLIUS', ['Acerolito honorário não para de estudar. Mas pode tirar uma soneca.', 'O quinto requisito? Quem sabe, sabe. Quem não sabe... também não sei.', 'Maneiro, aura, distinto, espirituoso. Repete comigo. Agora de trás pra frente.'][(V.mestreN = (V.mestreN || 0) + 1) % 3], '#d8c8a0']]);
+      }
       await E.conversa([
         ['MESTRE ACEROLIUS', 'Hm. Um aluno. Sente-se. Não nessa cadeira, essa é do primeiro Acerolito.', '#d8c8a0'],
         ['MESTRE ACEROLIUS', 'Todo Acerolito cumpre quatro requisitos. Quem acertar a prova ganha a carteirinha de Acerolito honorário.', '#d8c8a0'],
@@ -535,6 +539,7 @@ export function montaVila(E, L, ctx) {
         [['ACEROLITO DETETIVE', 'Psiu! Tô investigando. Quem é o Homem-Cerolitos de verdade? Faz quatro meses que a vila inteira tenta descobrir.', '#d8c8a0'], ['ACEROLITO DETETIVE', 'Lista de suspeitos: o Seu Ceroldo (muito baixo). O Mestre Acerolius (muito velho). A Dona Acerolinda (diz que não, mas quem sabe).', '#d8c8a0']],
         [['ACEROLITO DETETIVE', 'Ele salvou a padaria, o gato do Seu Ceroldo e uma fila inteira do Clubex. E nunca deixa uma digital. Só teia.', '#d8c8a0'], ['ACEROLITO DETETIVE', 'Uma pista: ele sempre aparece quando o Cerolino tá atrasado pra alguma coisa. Coincidência, né? Já descartei o Cerolino. Ele é nerd demais.', '#d8c8a0']],
         [['ACEROLITO DETETIVE', 'Se você descobrir, me conta! Eu só quero saber. Não vou contar pra ninguém. (Vou contar pra vila inteira.)', '#d8c8a0']],
+        [['ACEROLITO DETETIVE', 'Tem um mistério maior que o Homem-Cerolitos: o Homem-Distinto. Primeiro Acerolito nos portões do Clubex. Eu perguntei como ele chegou.', '#d8c8a0'], ['ACEROLITO DETETIVE', 'Ele respondeu: “eu já sabia”. Passei três dias anotando isso. Ainda não entendi o que eu anotei.', '#d8c8a0']],
       ];
       return E.conversa(L2[nD++ % L2.length]);
     }, 'detetive');
@@ -544,7 +549,7 @@ export function montaVila(E, L, ctx) {
 
   /* ---------- a vila por fora: porteiro, Zezé (pega-pega), poço dos desejos, horta ---------- */
   acerolito('PORTEIRO ACEROLITO', 27.3, -7.8, 1.05, 'rgba(255,140,40,.25)', '#ffb070');
-  ponto(E.hitbox(.9, 1.5, .9, 27.3, .7, -7.8), 'Porteiro', () => E.conversa(V.porteiro ? [['PORTEIRO ACEROLITO', ['Aura confirmada. Pode circular.', 'Se vir um pássaro de rosto de gente, não deixa entrar. Ele não tem aura. Tem susto.', 'O brejo é pro sul. Cuidado com as pedras sem flor.'][(V.porteiroN = (V.porteiroN || 0) + 1) % 3], '#ffb070']] : (V.porteiro = 1, salva(), [
+  ponto(E.hitbox(.9, 1.5, .9, 27.3, .7, -7.8), 'Porteiro', () => E.conversa(V.porteiro ? [['PORTEIRO ACEROLITO', ['Aura confirmada. Pode circular.', 'Se vir um pássaro de rosto de gente, não deixa entrar. Ele não tem aura. Tem susto.', 'O brejo é pro sul. Cuidado com as pedras sem flor.', 'Vê o altar da cartola, ali na praça? Quando o Homem-Distinto passa, eu me ajoelho. Todo mundo se ajoelha. É o único dia em que o chão da vila é varrido.', 'O Homem-Distinto foi o primeiro Acerolito a chegar nos portões do Clubex. Eu ainda tô tentando chegar na esquina.'][(V.porteiroN = (V.porteiroN || 0) + 1) % 5], '#ffb070']] : (V.porteiro = 1, salva(), [
     ['PORTEIRO ACEROLITO', 'Alto lá! A placa é clara: só entra quem tem aura.', '#ffb070'],
     ['VOCÊ', 'E como você sabe se eu tenho?'],
     ['PORTEIRO ACEROLITO', '...Você perguntou com educação. Isso é distinto. Distinto conta como aura. Pode passar.', '#ffb070'],
@@ -552,7 +557,7 @@ export function montaVila(E, L, ctx) {
   // o Zezé: um Acerolitinho que quer brincar de pega-pega (foge quando você chega perto)
   const zeze = { obj: acerolito('ZEZÉ', PRACA.x + 4, PRACA.z + 3, .7, 'rgba(255,230,120,.2)'), vel: 0, pegos: 0, cd: 0, fala: 0, alvo: new THREE.Vector3() };
   ponto(E.hitbox(1.4, 1.2, 1.4, 0, .5, 0, zeze.obj), () => V.zeze ? 'Zezé' : zeze.pegos ? '' : 'Zezé', async () => {
-    if (V.zeze) return E.conversa([['ZEZÉ', ['De novo? Amanhã! Hoje cansei.', 'Você é o mais rápido de Acerolândia. Depois do TED.', 'Que isso? Você de novo?'][(V.zezeN = (V.zezeN || 0) + 1) % 3], AC]]);
+    if (V.zeze) return E.conversa([['ZEZÉ', ['De novo? Amanhã! Hoje cansei.', 'Você é o mais rápido de Acerolândia. Depois do TED.', 'Que isso? Você de novo?', 'Quando o Homem-Distinto passa, eu fico quietinho de joelho no chão. É o único jogo em que eu não corro!'][(V.zezeN = (V.zezeN || 0) + 1) % 4], AC]]);
     if (zeze.pegos) return;
     await E.conversa([['ZEZÉ', 'Que isso? Gente grande! Brinca de pega-pega? Você pega eu três vezes e ganha uma figurinha!', AC, { anim: 'pulo' }]]);
     zeze.pegos = 0; zeze.brincando = true; E.say('(Pega o Zezé três vezes. Encoste nele!)', 3);
@@ -595,6 +600,102 @@ export function montaVila(E, L, ctx) {
   { const fr = basic({ color: 0xe8302a }), folha = lam({ color: 0x2f6a30 });
     for (let k = 0; k < 8; k++) { const x = 29 + (k % 4) * 1.6, z = 6.5 + ((k / 4) | 0) * 2.2; const b = add(new THREE.Mesh(new THREE.IcosahedronGeometry(.6, 0), folha)); b.position.set(x, .55, z); E.circle(x, z, .5); for (let j = 0; j < 4; j++) { const m = add(new THREE.Mesh(new THREE.SphereGeometry(.07, 5, 4), fr)); m.position.set(x + Math.cos(j * 1.7) * .5, .5 + (j % 2) * .3, z + Math.sin(j * 1.7) * .5); } }
     quad(1.2, .4, placa([['HORTA COMUNITÁRIA', 5], ['NÃO PISAR', 4]], 64, 20), 28.2, .9, 5.3, Math.PI / 2, { dupla: true }); }
+
+  /* ================= v2.26 · o HOMEM-DISTINTO: altar da cartola, os quatro marcos e a reverência ================= */
+  // O primeiro Acerolito a chegar aos portões do Clubex; hoje, o guardião deles. Os quatro marcos contam como ele cumpriu cada requisito no caminho.
+  // Progresso em S.flags.distinto = { maneiro, aura, distinto, espirituoso } (save). Ao completar: E.decide('vila_distinto', 1, 'distinto').
+  const HDC = '#ff8f8f';
+  E.retrato.apelido('HOMEM-DISTINTO', 'homemDistinto', HDC); E.retrato.apelido('ACEROLITO DA PRAÇA', 'acerolito', AC);
+  const FD = () => (S.flags.distinto = S.flags.distinto || {});
+  const nMarcos = () => ['maneiro', 'aura', 'distinto', 'espirituoso'].filter(k => FD()[k]).length;
+  const pedra = lam({ color: 0x7a7a86 });
+  const marco = (id, x, z, titulo, sub, falas) => {
+    const yaw = Math.atan2(PRACA.x - x, PRACA.z - z), g = add(new THREE.Group()); g.position.set(x, 0, z); g.rotation.y = yaw;
+    const laje = new THREE.Mesh(new THREE.BoxGeometry(.95, 1.6, .24), pedra); laje.position.y = .8; g.add(laje); occ.push(laje);
+    const topo = new THREE.Mesh(new THREE.BoxGeometry(1.1, .12, .34), pedra); topo.position.y = 1.66; g.add(topo);
+    const ins = new THREE.Mesh(new THREE.PlaneGeometry(.8, .8), basic({ map: placa([[titulo, 6], [sub, 4], ['O PRIMEIRO ACEROLITO', 3]], 64, 64, '#4a4a56', '#ffe9a8') })); ins.position.set(0, .85, .13); g.add(ins);
+    const cand = new THREE.Mesh(new THREE.SphereGeometry(.07, 6, 5), basic({ color: 0xffd060 })); cand.position.set(.38, 1.78, 0); g.add(cand);
+    E.circle(x, z, .62);
+    ponto(E.hitbox(1.4, 1.9, 1.4, x, .95, z), `Marco: ${titulo}`, async () => {
+      const novo = !FD()[id], primeiro = novo && nMarcos() === 0;
+      await E.conversa(falas());
+      if (!novo) return;
+      FD()[id] = 1; E.sfx.chime(); E.tone(784, .3, .04, 'triangle', null, .1);
+      if (primeiro) E.diario && E.diario.ver('requisitos', true);
+      E.toast(`★ Marco do Homem-Distinto<small>${titulo.toLowerCase()} · ${nMarcos()}/4</small>`);
+      E.save && E.save();
+      if (nMarcos() >= 4) {
+        E.decide && E.decide('vila_distinto', 1, 'distinto');
+        E.later(1.2, () => E.conversa([['VOCÊ', '(Os quatro marcos juntos. Maneiro, aura, distinto, espirituoso. O caminho inteiro de um Acerolito até os portões.)'], ['VOCÊ', '(No altar, a cartola parece um pouco mais reta. Deve ser coisa da minha cabeça.)']]));
+      }
+    });
+  };
+  marco('maneiro', 30.5, -10.5, 'SER MANEIRO', 'a chegada', () => [
+    ['PLACA', '“PRIMEIRO MARCO · SER MANEIRO. O primeiro Acerolito chegou aos portões do Clubex sem pressa, assobiando.”'],
+    ['PLACA', '“O guarda perguntou o que ele queria. Ele disse: passar. O portão achou maneiro e abriu sozinho.”'],
+    ['VOCÊ', '(Maneiro é isso: chegar onde todo mundo trava e fazer parecer uma caminhada.)']]);
+  marco('aura', 51, -4.5, 'TER AURA', 'a fila', () => [
+    ['PLACA', '“SEGUNDO MARCO · TER AURA. Ele não falou nada. Ficou parado diante do portão por uma hora.”'],
+    ['PLACA', '“Quando ele foi embora, a fila inteira tinha se endireitado sem ninguém pedir. Isso é aura.”'],
+    ['VOCÊ', '(Eu fico parado uma hora e só consigo uma cãibra.)']]);
+  marco('distinto', 42, 4.5, 'SER DISTINTO', 'o brejo', () => [
+    ['PLACA', '“TERCEIRO MARCO · SER DISTINTO. Ele atravessou o brejo sem sujar o sapato e pediu licença ao sapo.”'],
+    ['PLACA', '“O sapo pediu licença de volta. É assim que se faz.”'],
+    ['VOCÊ', '(Distinto é quando até o sapo te trata por senhor.)']]);
+  marco('espirituoso', 33.5, -15.5, 'SER ESPIRITUOSO', 'a deixa', () => [
+    ['PLACA', '“QUARTO MARCO · SER ESPIRITUOSO. No portão, o segurança disse: só entra quem for espirituoso.”'],
+    ['PLACA', '“Ele respondeu: então eu entro, porque o senhor acabou de me dar a deixa. O portão riu primeiro.”'],
+    ['VOCÊ', '(Dizem que o segurança riu uma semana inteira. E depois pediu transferência.)']]);
+
+  // o altar da cartola do primeiro Acerolito (e a reverência, opcional)
+  { const x = 39, z = -12.5, preto = lam({ color: 0x121014 }), g = add(new THREE.Group()); g.position.set(x, 0, z);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.5, .3, 1.5), pedra); base.position.y = .15; g.add(base); occ.push(base);
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(.42, .55, .7, 8), pedra); ped.position.y = .65; g.add(ped);
+    const aba = new THREE.Mesh(new THREE.CylinderGeometry(.46, .46, .05, 14), preto); aba.position.y = 1.025; g.add(aba);
+    const copa = new THREE.Mesh(new THREE.CylinderGeometry(.27, .3, .42, 14), preto); copa.position.y = 1.26; g.add(copa);
+    const fx = new THREE.Mesh(new THREE.CylinderGeometry(.305, .305, .09, 14), lam({ color: 0xd0202c })); fx.position.y = 1.12; g.add(fx);
+    for (const [a, b] of [[-.62, -.62], [.62, -.62], [-.62, .62], [.62, .62]]) { const v = new THREE.Mesh(new THREE.SphereGeometry(.06, 6, 5), basic({ color: 0xffd060 })); v.position.set(a, .36, b); g.add(v); }
+    E.circle(x, z, .95);
+    const hdFig = add(E.club('homemDistinto', 1.95)); hdFig.visible = false; hdFig.userData.semGorro = true;
+    ponto(E.hitbox(1.8, 1.6, 1.8, x, .8, z), 'Altar da cartola', async () => {
+      const n = nMarcos();
+      await E.conversa([
+        ['PLACA', '“ALTAR DO PRIMEIRO ACEROLITO. Aqui descansa a cartola dele. Ele não a usa mais: dizem que a cartola ficou, de tão distinta.”'],
+        ['VOCÊ', '(Nem uma poeira. Alguém limpa isso todo dia. De joelhos.)'],
+        ['PLACA', '“Ele foi o primeiro Acerolito a chegar aos portões do Clubex. Hoje é o guardião deles. Os Acerolitos o reverenciam e se ajoelham quando ele passa.”'],
+        n >= 4 ? ['PLACA', '“Os quatro marcos foram lidos. Quem lê o caminho inteiro já sabe o que ele sabia: o resto é só andar.”']
+          : n === 0 ? ['PLACA', '“Quatro marcos contam como ele cumpriu cada requisito no caminho: maneiro, aura, distinto, espirituoso. Estão espalhados pela vila.”']
+          : ['PLACA', '“Quatro marcos contam o caminho dele. Ainda faltam alguns, espalhados pela vila.”'],
+      ]);
+      const i = await E.choice('O altar da cartola', ['Esperar o Homem-Distinto passar', 'Deixar a cartola em paz'], 1, 20);
+      if (i === 0) await reverencia(hdFig);
+    });
+  }
+  // a cena curta: o Homem-Distinto atravessa a praça e os Acerolitos se ajoelham. Ele fala pouco: já sabe.
+  async function reverencia(hd) {
+    const rota = [[44, -12], [40.4, -9.2], [38, -7.4], [35.4, -9.4]], fig = [];
+    for (const [fx, fz] of [[41.6, -7.4], [39.8, -6.2], [36.8, -8.4], [37.4, -6.2], [40, -10.2]]) { const a = add(E.club('acerolito', 1)); a.position.set(fx, 0, fz); a.userData.semGorro = true; fig.push(a); }
+    const caminha = (o, x, z, seg) => new Promise(res => { const x0 = o.position.x, z0 = o.position.z; let t = 0; (L._anims || (L._anims = [])).push(dt => { t += dt; const u = Math.min(1, t / seg); o.position.x = x0 + (x - x0) * u; o.position.z = z0 + (z - z0) * u; o.position.y = Math.abs(Math.sin(t * 5)) * .03; if (u >= 1) { o.position.y = 0; res(); return false; } return true; }); });
+    const ajoelha = (o, sim) => { let t = 0; (L._anims || (L._anims = [])).push(dt => { t += dt * 2.5; const u = Math.min(1, t), k = sim ? u : 1 - u; o.scale.y = 1 - .34 * k; o.rotation.z = .18 * k; return u < 1; }); };
+    await E.cena(async c => {
+      c.titulo('A REVERÊNCIA');
+      hd.position.set(rota[0][0], 0, rota[0][1]); hd.visible = true;
+      c.corta({ x: 36.6, y: 2.4, z: -3.2 }, { x: 40.4, y: 1.1, z: -9 });
+      await c.espera(1.1);
+      E.tone(196, 1.2, .03, 'sine'); 
+      const ida = (async () => { await caminha(hd, rota[1][0], rota[1][1], 3); await caminha(hd, rota[2][0], rota[2][1], 2.4); })();
+      await c.espera(1.6); fig.forEach((a, i) => E.later(i * .25, () => ajoelha(a, true))); E.sfx.knob();
+      await ida;
+      await E.conversa([['ACEROLITO DA PRAÇA', 'Guardião dos portões. Primeiro de nós.', AC]]);
+      await E.conversa([['HOMEM-DISTINTO', 'Eu sei.', HDC]]);
+      await caminha(hd, rota[3][0], rota[3][1], 2.2);
+      await E.conversa([['HOMEM-DISTINTO', 'Levantem.', HDC]]);
+      fig.forEach((a, i) => E.later(i * .2, () => ajoelha(a, false)));
+      await c.espera(1.2);
+    });
+    hd.visible = false; fig.forEach(a => { a.visible = false; });
+    if (!V.reverencia) { V.reverencia = 1; salva(); }
+  }
 
   /* ================= o Brejo das Acerolas ================= */
   // o lago (só dá pra atravessar nas pedras: as com flor aguentam, as outras afundam)
@@ -662,7 +763,7 @@ export function montaVila(E, L, ctx) {
   // o pescador do brejo (irmão do pescador do riacho)
   acerolito('PESCADOR DO BREJO', 44.2, 26.8, 1, 'rgba(60,160,80,.25)', '#9fe3aa');
   { const vara = add(new THREE.Mesh(new THREE.CylinderGeometry(.015, .02, 2.2, 4), lam({ color: 0x8a6a3a }))); vara.position.set(45, 1, 27.4); vara.rotation.z = -.9; }
-  ponto(E.hitbox(.9, 1.4, .9, 44.2, .7, 26.8), 'Pescador do brejo', () => E.conversa(V.pescador ? [['PESCADOR DO BREJO', ['Shhh. Sapo tem ouvido.', 'Meu irmão pesca no riacho. Eu pesco aqui. A gente não se fala desde a briga do anzol.', 'As pedras sem flor eram do meu avô. Ele pisava em todas. Ele nadava bem.'][(V.pescN = (V.pescN || 0) + 1) % 3], '#9fe3aa']] : (V.pescador = 1, salva(), [
+  ponto(E.hitbox(.9, 1.4, .9, 44.2, .7, 26.8), 'Pescador do brejo', () => E.conversa(V.pescador ? [['PESCADOR DO BREJO', ['Shhh. Sapo tem ouvido.', 'Meu irmão pesca no riacho. Eu pesco aqui. A gente não se fala desde a briga do anzol.', 'As pedras sem flor eram do meu avô. Ele pisava em todas. Ele nadava bem.', 'Dizem que o primeiro Acerolito atravessou o brejo sem molhar o sapato. Meu avô jurou que viu. Meu avô jurava muita coisa.'][(V.pescN = (V.pescN || 0) + 1) % 4], '#9fe3aa']] : (V.pescador = 1, salva(), [
     ['PESCADOR DO BREJO', 'Shhh. Peixe do brejo é mais desconfiado que peixe do riacho.', '#9fe3aa'],
     ['PESCADOR DO BREJO', 'Tá vendo as pedras no lago? Só aguentam as que têm florzinha rosa. As outras afundam. Dizem que é pra ninguém chegar fácil na ilha.', '#9fe3aa'],
     ['PESCADOR DO BREJO', 'E lá no fundo, no leste, tem umas pedras que cantam. Ninguém sabe a música. Os gêmeos da vila dizem que sabem. Os gêmeos dizem muita coisa.', '#9fe3aa']])), 'pescador');
