@@ -12,7 +12,7 @@ export function build(E, L) {
   const { lam, basic, box } = E;
   const X = 12, Z = 10, HT = 7, MZ = 3.4;    // salão 24 x 20 com mezanino ao fundo
   L.rect = { x0: -X, x1: X, z0: -Z, z1: Z };
-  L.spawn = { x: 0, z: 7.5, yaw: 0 };
+  L.spawn = S.prevId === 'bicho' ? { x: 10, z: -1.5, yaw: Math.PI / 2 } : S.prevId === 'upperflags' ? { x: -6, z: 8, yaw: 0 } : { x: 0, z: 7.5, yaw: 0 };
 
   const clouds = E.canvasTex(64, 64, (g, w, h) => {
     g.fillStyle = '#a9c7da'; g.fillRect(0, 0, w, h);
@@ -67,9 +67,9 @@ export function build(E, L) {
   const SCENES = {
     praia: g => { const s = g.createLinearGradient(0, 0, 0, 60); s.addColorStop(0, '#f6a07a'); s.addColorStop(1, '#ffd9a8'); g.fillStyle = s; g.fillRect(0, 0, 64, 60); g.fillStyle = '#ffe27a'; g.beginPath(); g.arc(32, 58, 12, Math.PI, 0); g.fill(); g.fillStyle = '#5a8ab0'; g.fillRect(0, 58, 64, 12); g.fillStyle = '#ecd6a8'; g.fillRect(0, 70, 64, 26); },
     navio: g => { g.fillStyle = '#2f4a5e'; g.fillRect(0, 0, 64, 96); g.fillStyle = '#d8c8a0'; g.fillRect(0, 66, 64, 30); g.fillStyle = '#3a2a22'; g.save(); g.translate(32, 66); g.rotate(-.18); g.fillRect(-24, -10, 48, 12); g.fillRect(-2, -42, 3, 34); g.fillStyle = '#e8e0d0'; g.fillRect(2, -40, 14, 16); g.restore(); },
-    escada: g => { g.fillStyle = '#f5e6a8'; g.fillRect(0, 0, 64, 96); g.fillStyle = '#e0cc84'; for (let k = 0; k < 8; k++) g.fillRect(8 + k * 5, 90 - k * 9, 56 - k * 5, 9); g.fillStyle = '#6fa8dc'; g.fillRect(46, 10, 12, 20); },
+    escada: g => { g.fillStyle = '#f5e6a8'; g.fillRect(0, 0, 64, 96); g.fillStyle = '#e0cc84'; for (let k = 0; k < 8; k++) g.fillRect(8 + k * 5, 90 - k * 9, 56 - k * 5, 9); g.fillStyle = '#6fa8dc'; g.fillRect(46, 10, 12, 20); g.fillStyle = '#7a5a3a'; g.fillRect(0, 4, 7, 88); g.fillRect(58, 34, 6, 60); for (let y = 8; y < 88; y += 8) { g.fillStyle = y % 16 ? '#c8202c' : '#3a6a4a'; g.fillRect(1, y, 5, 5); } },
     rua: g => { const s = g.createLinearGradient(0, 0, 0, 50); s.addColorStop(0, '#5a3a6a'); s.addColorStop(1, '#e0907a'); g.fillStyle = s; g.fillRect(0, 0, 64, 50); g.fillStyle = '#3a3a40'; g.beginPath(); g.moveTo(0, 96); g.lineTo(30, 50); g.lineTo(34, 50); g.lineTo(64, 96); g.fill(); g.fillStyle = '#2a7a3a'; g.fillRect(6, 36, 12, 6); g.fillStyle = '#fff'; g.font = '4px monospace'; g.fillText('NAVIRAÍ', 6, 41); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(46, 16, 6, 3, 0, 0, 7); g.fill(); g.fillStyle = '#333'; g.fillRect(45, 15, 2, 2); },
-    campo: g => { g.fillStyle = '#f7c3d6'; g.fillRect(0, 0, 64, 60); g.fillStyle = '#8fd17e'; g.beginPath(); g.ellipse(32, 80, 50, 30, 0, 0, 7); g.fill(); g.fillStyle = '#f2b6c4'; g.fillRect(26, 44, 12, 9); g.fillStyle = '#e08aa2'; g.beginPath(); g.moveTo(24, 44); g.lineTo(32, 37); g.lineTo(40, 44); g.fill(); },
+    campo: g => { g.fillStyle = '#f7c3d6'; g.fillRect(0, 0, 64, 60); g.fillStyle = '#8fd17e'; g.beginPath(); g.ellipse(32, 80, 50, 30, 0, 0, 7); g.fill(); g.fillStyle = '#f4efe2'; g.beginPath(); g.moveTo(10, 96); g.lineTo(29, 54); g.lineTo(35, 54); g.lineTo(54, 96); g.fill(); g.fillStyle = '#ffd23a'; g.fillRect(25, 44, 6, 5); g.fillRect(33, 44, 6, 5); g.fillStyle = '#4a90d8'; g.fillRect(25, 48, 6, 2); g.fillRect(33, 48, 6, 2); },
     quarto: g => { g.fillStyle = '#c9b8e0'; g.fillRect(0, 0, 64, 96); g.fillStyle = '#a58fc8'; g.fillRect(0, 70, 64, 26); g.fillStyle = '#fff'; g.fillRect(20, 20, 22, 28); g.strokeStyle = '#4e4358'; g.beginPath(); g.arc(31, 32, 5, 0, 7); g.stroke(); g.fillStyle = '#e8a0b0'; g.fillRect(4, 62, 26, 12); },
     vermelho: g => { g.fillStyle = '#8a0c12'; g.fillRect(0, 0, 64, 96); g.fillStyle = '#3a0408'; g.fillRect(14, 50, 36, 3); g.fillStyle = '#f4e2a8'; g.fillRect(22, 34, 3, 3); g.fillRect(39, 34, 3, 3); },
     parede: g => { g.fillStyle = '#b8846a'; g.fillRect(0, 0, 64, 96); g.fillStyle = '#9a6a52'; for (let y = 0; y < 96; y += 6) { g.fillRect(0, y, 64, 1); for (let x = (y / 6) % 2 ? 0 : 8; x < 64; x += 16) g.fillRect(x, y, 1, 6); } },
@@ -77,9 +77,9 @@ export function build(E, L) {
   const DOORS = [
     { id: 'praia', side: 'W', p: -1.5, rota: 'entardecer', color: 0xf6c1cf, line: '(Uma praia vazia, de tardinha.)' },
     { id: 'navio', side: 'W', p: 5.5, rota: 'noite', color: 0xbfe0f0, line: '(Cheiro de mar. Um navio encalhado.)' },
-    { id: 'escada', side: 'E', p: -1.5, rota: 'entardecer', color: 0xfbe3a1, line: '(Uma escada. Lá em cima, uma porta azul.)' },
+    { id: 'escada', side: 'E', p: -1.5, dest: 'bicho', color: 0xfbe3a1, line: '(Uma escada entre estantes sem fim. Lá em cima, alguém anda de um lado pro outro, resmungando.)' },
     { id: 'rua', side: 'E', p: 6, rota: 'noite', color: 0xcbb8ec, line: '(Uma avenida. A placa diz NAVIRAÍ.)' },
-    { id: 'campo', side: 'S', p: -6, rota: 'entardecer', color: 0xbfeac0, line: '(As colinas de novo. A casinha rosa.)' },
+    { id: 'campo', side: 'S', p: -6, dest: 'upperflags', color: 0xbfeac0, line: '(Uma calçada branca no meio do campo. No fim dela, um par de tênis brilhando.)' },
     { id: 'quarto', side: 'S', p: 6, rota: 'noite', color: 0xf8cfa8, line: '(Um quarto de criança. Uma página de colorir na parede.)' },
     { id: 'vermelho', side: 'N', p: -4, color: 0xf2a6a6, bad: true },
     { id: 'parede', side: 'N', p: 4.5, color: 0xd6d6d6, wall: true },
@@ -101,15 +101,16 @@ export function build(E, L) {
     const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.15, .06), lam({ color: d.color })); leaf.position.set(.55, 1.08, 0); hinge.add(leaf);
     const knob = new THREE.Mesh(new THREE.BoxGeometry(.07, .07, .07), lam({ color: 0xf0d070 })); knob.position.set(.95, 1.0, .05); hinge.add(knob);
     L.occluders.push(leaf);
-    d.hinge = hinge; d.open = 0; d.target = 0; d.locked = false;
+    d.hinge = hinge; d.open = 0; d.target = 0; d.locked = false; d.feita = !!(d.dest && (S.flags.portas || {})[d.dest]);   // v1.0: lembrança já visitada nesta campanha
     E.interact(leaf, {
-      label: () => d.locked ? 'Trancada' : d.target ? (d.wall ? 'Só parede' : '[E] Entrar') : '[E] Abrir a porta',
+      label: () => d.feita ? 'Você já voltou desta porta' : d.locked ? 'Trancada' : d.target ? (d.wall ? 'Só parede' : '[E] Entrar') : '[E] Abrir a porta',
       act: () => openDoor(d)
     });
     E.interact(peek, { label: () => d.target && !d.wall && !d.locked ? '[E] Entrar' : '', act: () => { if (d.target) openDoor(d); } });
     d.world = new THREE.Vector3(); g.localToWorld(d.world.set(0, 1.2, .8));
   });
   function openDoor(d) {
+    if (d.feita) { E.sfx.knob(); E.say('(Já voltei dessa. A lembrança terminou.)', 2.8); return; }
     if (d.locked) { E.sfx.knob(); return; }
     if (!d.target) {
       d.target = 1; E.sfx.creak();
@@ -154,6 +155,7 @@ export function build(E, L) {
   // atravessar a porta: a fita segue para a avenida de Naviraí (de tardinha ou de noite)
   function finish(d) {
     if (L.leaving) return; L.leaving = true;
+    if (d.dest) { E.whistle(.04); E.glitchText(d.dest === 'bicho' ? 'ARQUIVO' : 'CALÇADA', .6); E.later(.4, () => E.goTo(d.dest)); return; }   // v1.0: lembranças opcionais; no fim delas você volta pra cá
     S.rota = d.rota; S.flags.rota = d.rota; S.flags.porta = d.id;
     E.whistle(.06);
     E.glitchText('REGISTRO 1491', .6);
@@ -218,7 +220,9 @@ export function build(E, L) {
   L.hint = () => {
     if (!S.clues.diario) return { text: 'Uma das portas tem cheiro de mar.', target: navio.world.clone() };
     const p = E.player.pos;
-    const ok = DOORS.filter(d => !d.bad && !d.wall && !d.locked).sort((a, b) => a.world.distanceTo(p) - b.world.distanceTo(p));
+    const ok = DOORS.filter(d => !d.dest && !d.bad && !d.wall && !d.locked).sort((a, b) => a.world.distanceTo(p) - b.world.distanceTo(p));
+    const extra = DOORS.filter(d => d.dest && !d.feita);
+    if (extra.length) return { text: extra.length === 2 ? 'Duas portas guardam lembranças do Clubex: a do campo e a da escada. As outras levam adiante.' : 'Ainda falta uma lembrança do Clubex. As outras portas levam adiante.', target: extra[0].world.clone() };
     return { text: 'Escolha uma porta e entre. Só não confie na vermelha.', target: ok[0].world.clone() };
   };
 }

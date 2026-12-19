@@ -1,0 +1,1 @@
+{ "name": "registro-1367-testes", "private": true, "type": "module", "scripts": { "fases": "node fases.mjs", "audio": "node auditoria-audio.mjs", "regras": "node regras.mjs" }, "devDependencies": { "acorn": "^8", "acorn-walk": "^8", "playwright-core": "^1" } }

@@ -1,0 +1,20 @@
+// Abre cada capítulo, joga alguns segundos e falha se houver erro de console, arquivo ausente ou laço parado.
+// uso: node fases.mjs [capítulos...]   (5 por vez, cada um na sua aba, num navegador só)
+import { chromium } from 'playwright-core';
+import { abre, servidor } from './apoio.mjs';
+const caps = process.argv.slice(2).length ? process.argv.slice(2) : ['casa', 'colinas', 'amarelas', 'sonho', 'brinquedo', 'upperflags', 'bicho', 'navio', 'salabranca', 'avenida', 'centro', 'floresta', 'matagale', 'arvore', 'luta', 'apoc', 'portoes', 'volta', 'ilha'];
+const srv = await servidor(); let ruim = 0; const fila = caps.slice();
+const nav = await chromium.launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] });
+async function um(c) {
+  let j; try {
+    j = await abre({ srv, nav, q: `cap=${c}&debug`, meta: { zerou: true } });
+    if (!await j.jogo(c => G.E.CAPS.some(x => x.id === c), c)) throw Error('capítulo não existe');
+    await j.comeca(); const t0 = await j.jogo(() => G.L.t); await j.page.waitForTimeout(5000);
+    const r = await j.jogo(() => ({ t: G.L.t, id: G.L.id, erro: !!G.L.erroLogado }));
+    const p = []; if (r.erro) p.push('erro no update'); if (r.t - t0 < 1.5) p.push('laço parado ' + (r.t - t0).toFixed(1)); p.push(...j.erros);
+    await j.foto('fase-' + c); if (p.length) ruim++; console.log(p.length ? 'FALHA' : 'ok   ', c, r.id, 't=' + r.t.toFixed(1), [...new Set(p)].slice(0, 4).join(' | '));
+  } catch (e) { ruim++; console.log('FALHA', c, e.message.split('\n')[0], j ? j.erros.slice(0, 3).join(' | ') : ''); }
+  if (j) await j.fecha();
+}
+await Promise.all(Array.from({ length: 5 }, async () => { while (fila.length) await um(fila.shift()); }));
+await nav.close(); srv.fecha(); console.log(ruim ? ruim + ' com falha' : 'todas ok'); process.exit(ruim ? 1 : 0);

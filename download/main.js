@@ -8,6 +8,8 @@ import * as sonho from './fases/sonho.js';
 import { montaSoma } from './soma.js';
 import { abrirMural } from './mural.js';
 import * as brinquedo from './fases/brinquedo.js';
+import * as upperflags from './fases/upperflags.js';
+import * as bicho from './fases/bicho.js';
 import * as avenida from './fases/avenida.js';
 import * as navio from './fases/navio.js';
 import * as salabranca from './fases/salabranca.js';
@@ -33,7 +35,7 @@ import { instalarEscolhas } from './escolhas.js';
 import { criaMusicaProc } from './musica-proc.js';
 import { instalarIdleCam } from './idlecam.js';
 
-const FASES = { casa, colinas, amarelas, sonho, brinquedo, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
+const FASES = { casa, colinas, amarelas, sonho, brinquedo, upperflags, bicho, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
 const $ = id => document.getElementById(id);
 const RW = 426, RH = 240;   // 16:9 (era 4:3, 320x240, até a v2.9.1)
 const params = new URLSearchParams(location.search);
@@ -791,7 +793,7 @@ E.promo = `<div class="promo big">
 
 /* ============ save (fica no navegador de quem joga) ============ */
 const SAVE_KEY = 'registro1367-save';
-const NOMES = { ilha: 'a ilha dos Passarex', casa: 'a sala de casa', colinas: 'as colinas', amarelas: 'as salas amarelas', sonho: 'a vila do sol que dorme', vilasol: 'a vila do sol que dorme', estrelas: 'a estrada das estrelas', reino: 'o reino adormecido', brinquedo: 'a sala de brincar', avenida: 'a avenida de Naviraí', navio: 'o navio de 1491', salabranca: 'a sala branca', centro: 'o centro de Naviraí', floresta: 'a floresta de cogumelos', matagale: 'Matagalé', arvore: 'a árvore do Passarex', portoes: 'os Portões do Clubex' };
+const NOMES = { ilha: 'a ilha dos Passarex', casa: 'a sala de casa', colinas: 'as colinas', amarelas: 'as salas amarelas', sonho: 'a vila do sol que dorme', vilasol: 'a vila do sol que dorme', estrelas: 'a estrada das estrelas', reino: 'o reino adormecido', brinquedo: 'a sala de brincar', upperflags: 'a Calçada Sagrada', bicho: 'o Arquivo do Bicho que Sabe', avenida: 'a avenida de Naviraí', navio: 'o navio de 1491', salabranca: 'a sala branca', centro: 'o centro de Naviraí', floresta: 'a floresta de cogumelos', matagale: 'Matagalé', arvore: 'a árvore do Passarex', portoes: 'os Portões do Clubex' };
 function readSave() {
   try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && FASES[s.fase] ? s : null; } catch (e) { return null; }
 }
@@ -817,7 +819,7 @@ let SAVE0 = params.get('fase') || params.get('cap') ? null : readSave();
 
 /* ============ fases terminadas (dá pra repetir pelo menu) ============ */
 let REPLAY = params.has('repetir');
-const FASE_ORDER = ['casa', 'colinas', 'amarelas', 'sonho', 'brinquedo', 'navio', 'salabranca', 'avenida', 'centro', 'floresta', 'matagale', 'arvore'];
+const FASE_ORDER = ['casa', 'colinas', 'amarelas', 'sonho', 'brinquedo', 'upperflags', 'bicho', 'navio', 'salabranca', 'avenida', 'centro', 'floresta', 'matagale', 'arvore'];
 const DONE_KEY = 'registro1367-fases';
 const DONE = new Set((() => { try { return JSON.parse(localStorage.getItem(DONE_KEY)) || []; } catch (e) { return []; } })());
 function markDone(id) {
@@ -834,6 +836,8 @@ const CAPS = [
   { id: 'amarelas', nome: 'As salas amarelas', fase: 'amarelas' },
   { id: 'sonho', nome: 'Os lugares que a fita sonha', fase: 'sonho' },
   { id: 'brinquedo', nome: 'A sala de brincar', fase: 'brinquedo' },
+  { id: 'upperflags', nome: 'A Calçada Sagrada', fase: 'upperflags', opcional: true },   // v1.0: portas da sala de brincar
+  { id: 'bicho', nome: 'O Bicho que Não Sabe', fase: 'bicho', opcional: true },
   { id: 'navio', nome: 'Registro 1491', fase: 'navio' },
   { id: 'salabranca', nome: 'A sala branca', fase: 'salabranca' },
   { id: 'avenida', nome: 'A avenida de Naviraí', fase: 'avenida' },
@@ -910,7 +914,7 @@ E.clubexEntrar = (codigo) => {
   load('clubex'); begin(false);
   return true;
 };
-E.clubexFases = () => CAPS.filter(c => c.id === c.fase && c.id !== 'arvore' && capLiberado(c) && FASES[c.fase]).map(c => ({ id: c.id, nome: c.nome }));
+E.clubexFases = () => CAPS.filter(c => c.id === c.fase && c.id !== 'arvore' && !c.opcional && capLiberado(c) && FASES[c.fase]).map(c => ({ id: c.id, nome: c.nome }));
 E.clubexVai = id => {
   const c = CAPS.find(x => x.id === id && x.id === x.fase); if (!c || !capLiberado(c)) return;
   state.flags = { rota: 'noite' };
@@ -1200,6 +1204,8 @@ const HIST = {
   amarelas: [6, 'Sessenta e sete relatos. Todos falam de corredores amarelos, de um zumbido e de um assobio no fim.'],
   sonho: [9, 'Atrás da porta do arco-íris não tinha sala nenhuma. Os relatos chamam isto de os lugares que a fita sonha.'],
   brinquedo: [9, 'Cada porta leva a uma lembrança. Uma delas leva até ele.'],
+  upperflags: [6, 'A Calçada Sagrada. Dizem que os tênis escolhem quem merece pisar nela. Ninguém ousa tocar.'],
+  bicho: [6, 'O arquivo do Bicho que Sabe. Todas as respostas estão aqui. Falta uma pasta.'],
   navio: [12, 'Antes de Naviraí, antes de tudo: o pássaro já mostrava o caminho. O Douradex foi o primeiro a confiar nele.'],
   salabranca: [6, 'Entre um registro e outro, a fita grava esta sala. Ninguém sabe de quem é o computador.'],
   avenida: [13, 'Naviraí, Mato Grosso do Sul. Foi aqui que os relatos começaram. Depois que escurece, nada de área aberta.'],
@@ -1257,7 +1263,7 @@ function load(id) {
   E.falaPara(); cortaVoz(); SOLTOS.forEach(s => { try { s.stop(); } catch (e) {} }); SOLTOS.clear(); MUS.cala.clear();
   E.diario && E.diario.entrouFase(id);   // v2.19: cada lugar novo vira uma página do diário
   if (L && state.started && L.id !== id && !state.clubex) markDone(L.id);
-  if (FASES[id] && ['casa', 'colinas', 'amarelas', 'sonho', 'brinquedo', 'navio', 'salabranca', 'avenida', 'floresta', 'matagale', 'arvore', 'portoes'].includes(id) && !(id === 'casa' && state.flags.final)) E.marcaCap && E.marcaCap(id);
+  if (FASES[id] && ['casa', 'colinas', 'amarelas', 'sonho', 'brinquedo', 'upperflags', 'bicho', 'navio', 'salabranca', 'avenida', 'floresta', 'matagale', 'arvore', 'portoes'].includes(id) && !(id === 'casa' && state.flags.final)) E.marcaCap && E.marcaCap(id);
   if (L) {
     L.exit && L.exit();
     scene.remove(L.group);
