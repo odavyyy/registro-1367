@@ -294,8 +294,8 @@ export function build(E, L) {
     const pt = box(1.5, 2.3, .12, basic({ color: aberta ? 0xffd9a0 : 0x2a1a14 }), dx * r, 1.15, dz * r, { occ: false }); pt.rotation.y = a; const ml = box(.08, 2.3, .16, lam({ color: 0x5a2a1a }), dx * (r - .03), 1.15, dz * (r - .03), { occ: false }); ml.rotation.y = a;
     if (aberta) { const l = E.add(new THREE.PointLight(0xffc080, 14, 8, 1.5)); l.position.set(dx * 18, 2.4, dz * 18); }
     const h = E.hitbox(1.7, 2.3, 1, dx * 19.3, 1.15, dz * 19.3); h.rotation.y = a;
-    E.interact(h, { label: () => S.dlg ? '' : aberta ? '[E] Entrar na pizzaria' : 'Fechada', act: () => { if (!aberta || S.dlg) return; C.mount && C.desmonta && C.desmonta(); E.sfx.creak(); E.goTo('pizzaria'); } });
-    E.interact(E.hitbox(2.4, 2.5, .8, 1, 1.25, IFZ - .3), { label: () => S.dlg ? '' : aberta ? '[E] Entrar no IFMS' : 'Portas fechadas', act: () => { if (!aberta || S.dlg) return; C.mount && C.desmonta && C.desmonta(); E.sfx.creak(); E.goTo('escola'); } }); }
+    E.interact(h, { label: () => S.dlg ? '' : aberta ? '[E] Entrar na pizzaria' : 'Fechada', act: () => { if (!aberta || S.dlg) return; if (C.mount) descer(); E.sfx.creak(); E.goTo('pizzaria'); } });
+    E.interact(E.hitbox(2.4, 2.5, .8, 1, 1.25, IFZ - .3), { label: () => S.dlg ? '' : aberta ? '[E] Entrar no IFMS' : 'Portas fechadas', act: () => { if (!aberta || S.dlg) return; if (C.mount) descer(); E.sfx.creak(); E.goTo('escola'); } }); }
 
   // CATEDRAL (norte): dá pra entrar. Lá dentro, o sacrário. Lugar de respeito: aqui não tem susto, falha de tela nem Passarex.
   { const cw = lam({ color: 0xf6f1e4, side: THREE.DoubleSide }), wood = lam({ color: 0x6a4428 });

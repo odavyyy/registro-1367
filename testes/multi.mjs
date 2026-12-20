@@ -1,0 +1,15 @@
+// Multijogador com dois jogadores (peer falso, sem internet): mesma sala, conversa, movimento, visita a uma fase e saída.
+import { abre } from './apoio.mjs';
+let ruim = 0; const diz = (c, t) => { console.log((c ? 'ok    ' : 'FALHA ') + t); if (!c) ruim++; };
+const META = { zerou: 1, caps: { floresta: 1, portoes: 1 }, tutor: { basico: 1 }, tut: { basico: 1 } };
+const a = await abre({ q: 'fakepeer=1&amigo=AAAA11', meta: META, tela: { width: 800, height: 450 } });
+const pb = await a.ctx.newPage(), errosB = []; pb.on('pageerror', e => errosB.push(e.message)); pb.on('console', m => { if (m.type() === 'error' && !/Failed to load/.test(m.text())) errosB.push(m.text()); });
+await pb.goto(a.srv.url + '?fakepeer=1&amigo=BBBB22'); await pb.waitForFunction(() => window.G && G.L);
+await a.jogo(() => G.E.clubexEntrar()); await a.espera(() => G.L.id === 'clubex' && G.state.started, 25000); await a.page.waitForTimeout(1500);
+await pb.evaluate(() => G.E.clubexEntrar('AAAA11')); await pb.waitForFunction(() => G.L.id === 'clubex' && G.state.started, null, { timeout: 25000 });
+const n = p => p.evaluate(() => G.E.net.players.size);
+await pb.waitForFunction(() => G.E.net.players.size >= 2, null, { timeout: 15000 }).catch(() => {}); await a.page.waitForTimeout(500); diz(await n(a.page) >= 2 && await n(pb) >= 2, `os dois se veem na sala (${await n(a.page)} e ${await n(pb)})`);
+const pos = () => pb.evaluate(() => { const p = [...G.E.net.players.values()].find(p => p.id === "AAAA11") || {}; return { x: p.x ?? (p.pos || {}).x, z: p.z ?? (p.pos || {}).z, n: Object.keys(p).join() }; });
+const p0 = await pos(); await a.page.bringToFront(); await a.page.keyboard.down('KeyW'); await a.page.waitForTimeout(1500); await a.page.keyboard.up('KeyW'); await a.page.waitForTimeout(600); const p1 = await pos(); diz(Math.hypot(p1.x - p0.x, p1.z - p0.z) > .8, 'o movimento de um chega no outro ' + JSON.stringify([p0.x, p0.z, p1.x, p1.z].map(v => v && +v.toFixed(1)))); await a.foto('multi-a'); await a.page.evaluate(() => G.E.clubexVai('floresta')); await a.espera(() => G.L.id === 'floresta', 25000); await a.page.waitForTimeout(1500); await a.foto('multi-passeio'); diz(await pb.evaluate(() => G.E.net.players.size) === 2, 'um foi passear na floresta e a sala continua'); await a.jogo(() => G.E.clubexVai('portoes')); await a.espera(() => G.L.id === 'portoes', 25000); await a.page.waitForTimeout(1200); await a.jogo(() => G.E.goTo('clubex')); await a.espera(() => G.L.id === 'clubex', 25000); await a.page.waitForTimeout(1500); diz(await pb.evaluate(() => G.E.net.players.size) === 2, 'voltou para a praça, ainda ligado'); await pb.screenshot({ path: 'saida/multi-b.png' });
+await pb.close({ runBeforeUnload: true }); await a.page.waitForTimeout(7000); diz(await n(a.page) < 2 && await a.jogo(() => ![...G.E.net.players.values()].some(p => !p.eu && p.id === 'BBBB22')), 'quem sai some da sala (' + await n(a.page) + ')');
+diz(!a.erros.length && !errosB.length, 'sem erros ' + [...a.erros, ...errosB].slice(0, 3).join(' | ')); await a.fecha(); console.log(ruim ? ruim + ' falha(s)' : 'tudo certo'); process.exit(ruim ? 1 : 0);

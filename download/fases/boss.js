@@ -98,7 +98,7 @@ export function lutar(E, opts = {}) {
     const R = RATA ? criaRata({ E, W, H, GY, g, P: () => P, B: () => B, add: f => foes.push(f), fx: f => fx.push(f), say: (t, d) => say(t, d), hurt: () => hurt(), tremer: v => { wob = v; } }) : null;
     function reset() {
       const D = E.dif(), easy = E.difId() === 'pesadelo' ? 0 : Math.min(3, tries);
-      P = { x: 70, y: GY, vx: 0, vy: 0, ground: true, face: 1, hp: (COL ? 7 : 6) + (easy > 0 ? 1 : 0) + (easy > 2 ? 1 : 0) + D.vida, inv: 0, dash: 0, dashCd: 0, fireT: 0, gun: 0, jumps: 0, cards: 0, jumpT: 0, super: 0 };
+      P = { x: 70, y: GY, vx: 0, vy: 0, ground: true, face: 1, hp: E.difId() === 'pesadelo' ? 3 : (COL ? 7 : 6) + (easy > 0 ? 1 : 0) + (easy > 2 ? 1 : 0) + D.vida, inv: 0, dash: 0, dashCd: 0, fireT: 0, gun: 0, jumps: 0, cards: 0, jumpT: 0, super: 0 };
       B = { x: 380, y: GY, hp: (COL ? 230 : 280) * (1 - easy * .15), max: 0, cd: 2.6, atk: null, t: 0, flash: 0, ph: 1, lean: 0, neck: 0, spin: 0, puff: 0, dir: -1, atras: 0, last2: null };   // dir: pra onde ele olha (-1 = esquerda)
       if (RATA) { B.hp = 195 * (1 - easy * .15); R.reset(B); }
       B.hp *= D.chefe; B.max = B.hp;
@@ -413,7 +413,7 @@ export function lutar(E, opts = {}) {
       if (RATA ? R.contato() : Math.abs(P.x - B.x) < (B.spin > .5 ? 34 : naFrente() ? 26 : 40) && P.y > B.y - (B.spin > .5 ? 60 : 150) && P.y - 30 < B.y) hurt();   // quando ele pula por cima, só pega se encostar
       if (B.neck > .3) { const tip = B.x + B.dir * (40 + B.neck * 250), hy = B.atk && B.atk.alto ? GY - 62 : GY - 22; if (Math.min(tip, B.x + B.dir * 30) < P.x && P.x < Math.max(tip, B.x + B.dir * 30) && Math.abs(P.y - 14 - hy) < 16) hurt(); }
       fx = fx.filter(f => (f.t -= dt) > 0);
-      if (B.hp <= 0) { if (RATA) S.flags.lutaRata = { nota: nota(), tempo: Math.round(stats.t), tentativas: tries + 1 }; else if (COL) S.flags.lutaColombo = { nota: nota(), tempo: Math.round(stats.t), tentativas: tries + 1 }; else S.flags.luta = { nota: nota(), tempo: Math.round(stats.t), tentativas: tries + 1 }; !COL && !RATA && E.conquista && (E.conquista('nocaute'), stats.parry >= 5 && E.conquista('parry'), nota() === 'S' && E.conquista('nota_s')); state = 'ganhou'; stT = 0; setTimeout(() => fim(), 8000); /* trava de segurança: sai do NOCAUTE mesmo se o laço parar */ foes = []; items = []; if (RATA) E.gritoOutro(.4); else if (!COL) E.scream(.3); else E.noiseHit(.6, .4, 300); E.sfx.chime(); E.tone(523, .4, .06, 'triangle', null, .4); E.tone(659, .4, .06, 'triangle', null, .6); E.tone(784, .9, .06, 'triangle', null, .8); }
+      if (B.hp <= 0) { E.perigo(null); if (RATA) S.flags.lutaRata = { nota: nota(), tempo: Math.round(stats.t), tentativas: tries + 1 }; else if (COL) S.flags.lutaColombo = { nota: nota(), tempo: Math.round(stats.t), tentativas: tries + 1 }; else S.flags.luta = { nota: nota(), tempo: Math.round(stats.t), tentativas: tries + 1 }; !COL && !RATA && E.conquista && (E.conquista('nocaute'), stats.parry >= 5 && E.conquista('parry'), nota() === 'S' && E.conquista('nota_s')); state = 'ganhou'; stT = 0; setTimeout(() => fim(), 8000); /* trava de segurança: sai do NOCAUTE mesmo se o laço parar */ foes = []; items = []; if (RATA) E.gritoOutro(.4); else if (!COL) E.scream(.3); else E.noiseHit(.6, .4, 300); E.sfx.chime(); E.tone(523, .4, .06, 'triangle', null, .4); E.tone(659, .4, .06, 'triangle', null, .6); E.tone(784, .9, .06, 'triangle', null, .8); }
     }
     function hurt() {
       if (P.inv > 0 || state !== 'luta') return;
@@ -597,7 +597,7 @@ export function lutar(E, opts = {}) {
       const big = (t, y, c = '#ffe9a8', s = 30) => { g.font = `bold ${s}px monospace`; g.fillStyle = '#000'; g.fillText(t, W / 2 + 2, y + 2); g.fillStyle = c; g.fillText(t, W / 2, y); };
       if (state === 'intro') {
         big(RATA ? 'RATABRUMGA' : COL ? 'COLOMBO' : 'PASSAREX', 50, '#ffe9a8', 30); g.font = '11px monospace'; g.fillStyle = '#e8d8c8'; g.fillText(RATA ? 'índole questionável' : COL ? 'o almirante de 1491' : 'o arauto do fiu fiu', W / 2, 66);
-        g.fillStyle = '#000b'; g.fillRect(70, 76, 340, COL ? 166 : RATA ? 152 : 138); g.textAlign = 'left'; g.font = '10px monospace';
+        g.fillStyle = '#000b'; g.fillRect(64, 76, 376, COL ? 166 : RATA ? 152 : 138); g.textAlign = 'left'; g.font = '10px monospace';
         const L2 = touch ? [['JOYSTICK ESQ.', 'andar'], ['JOYSTICK DIR.', 'aponte pra mirar e atirar'], ['PULA', 'pular (2x = pulo duplo)'], ['DASH', 'desvia rápido (fica invencível)'], ['TROCA', 'doce (rápida) ⇄ azeda (forte e curta)'], ['ESPECIAL', 'gasta as cartas rosas']]
           : [['A  D', 'andar'], ['ESPAÇO', 'pular (2x = pulo duplo)'], ['CLIQUE', 'segure pra atirar goiaba'], ['SHIFT', 'desvia rápido (fica invencível)'], ['Q / rodinha', 'doce (rápida) ⇄ azeda (forte e curta)'], ['CLIQUE DIR. / E', 'especial: gasta as cartas rosas']];
         L2.forEach(([k, d], i) => { g.fillStyle = '#ffe9a8'; g.fillText(k, 84, 94 + i * 15); g.fillStyle = '#e8d8c8'; g.fillText(d, 200, 94 + i * 15); });
@@ -607,7 +607,7 @@ export function lutar(E, opts = {}) {
         g.textAlign = 'center';
         if (Math.floor(stT * 2) % 2) big(touch ? 'TOQUE EM PULA PRA LUTAR' : 'APERTE ESPAÇO PRA LUTAR', COL ? 258 : RATA ? 246 : 236, '#ff8f6a', 16);
       }
-      if (state === 'perdeu') { big(RATA ? 'VOCÊ VIROU QUEIJO' : COL ? 'VOCÊ FOI PRO MAR' : 'VOCÊ FOI DE PENAS', 120, '#ff8f6a', 24); g.font = '12px monospace'; g.fillStyle = '#e8d8c8'; g.fillText('tentando de novo (um pouco mais fácil)...', W / 2, 146); }
+      if (state === 'perdeu') { big(RATA ? 'VOCÊ VIROU QUEIJO' : COL ? 'VOCÊ FOI PRO MAR' : 'VOCÊ FOI DE PENAS', 120, '#ff8f6a', 24); g.font = '12px monospace'; g.fillStyle = '#e8d8c8'; g.fillText(morto ? 'a fita não volta desta vez.' : E.difId() === 'pesadelo' ? 'tentando de novo. Ele não facilita.' : 'tentando de novo (um pouco mais fácil)...', W / 2, 146); }
       if (state === 'ganhou' && stT > .4) {
         big('NOCAUTE!', 92, '#ffe9a8', 40);
         if (stT > 1.2) { g.fillStyle = '#000b'; g.fillRect(140, 112, 200, 100); g.font = '12px monospace'; g.fillStyle = '#e8d8c8'; g.textAlign = 'left';

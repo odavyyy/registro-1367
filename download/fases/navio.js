@@ -367,7 +367,7 @@ export function build(E, L) {
         px.visible = false; C.sil = E.add(E.sticker(2.9, { sil: true, eyes: true, s: .16, fog: false })); C.sil.position.set(0, 11.5, -1.5); lant.color.setHex(0xff5030); lant.intensity = 9;
         C.silT = 0; E.whistle(.12, { pan: E.pan(C.sil.position) }); E.later(1.4, () => E.say('(O assobio veio de cima. Do mastro.)', 3.2));
       }));
-      const olhei = () => { if (!C.sil) return false; C.silT += 1 / 60; return C.silT > 2 && E.looking(new THREE.Vector3(0, 12.6, -1.5), .9) || C.silT > 11; };   // espera você olhar (ou uns segundos)
+      const olhei = () => { if (!C.sil) return false; if (!C.sil0) C.sil0 = L.t; C.silT = L.t - C.sil0; return C.silT > 2 && E.looking(new THREE.Vector3(0, 12.6, -1.5), .9) || C.silT > 11; };   // espera você olhar (ou uns segundos)
       E.trigger(() => !S.noteOpen && C.night > .55 && C.cenaFim && olhei(), () => { L.glitchT = 1; E.glitchText('SINAL PERDIDO', .8); E.later(.6, () => E.goTo('salabranca')); });
     });
   }

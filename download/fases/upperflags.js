@@ -6,7 +6,8 @@ export function build(E, L) {
   E.seed(1367);
   const fresh = () => ({ st: 0, obj: {}, mk: 0, prom: 0, acero: '', fungu: 0, intro: 0, egg: 0, vigs: 0, fim: '' });
   let U = S.flags.upper = Object.assign(fresh(), S.flags.upper || {});
-  if (U.st >= 5) U = S.flags.upper = fresh();   // repetindo a fase depois de terminar: recomeça
+  // fechou o jogo nos segundos finais da fase: ela já valeu, segue para a sala das portas
+  if (U.st >= 5) E.later(.8, () => E.goTo('brinquedo'));
   U.obj = U.obj || {};
   const PC = { x: 0, z: -80 }, SHOE = new THREE.Vector3(0, 1.2, -88.4), Z_MURO = -67.5;
   const pp = () => E.player.pos, curPos = () => ({ x: pp().x, z: pp().z, yaw: E.player.yaw });
@@ -210,7 +211,7 @@ export function build(E, L) {
   /* ---------- progresso ---------- */
   const nObj = () => (U.obj.cad ? 1 : 0) + (U.obj.esc ? 1 : 0) + (U.obj.cai ? 1 : 0);
   function setSt(n) { U.st = n; atores(); E.save({ pos: curPos() }); }
-  let busy = false;
+  let busy = false, retomou = !((U.st === 1 && U.obj.cad && U.obj.esc && U.obj.cai) || (U.st === 2 && U.mk >= 6));   // false: o save parou entre duas etapas
   const lock = async fn => { if (busy || S.dlg) return; busy = true; try { await fn(); } catch (e) { console.error('upperflags', e); } finally { busy = false; } };
   async function acha(k) {
     if (U.st < 1 || U.obj[k]) return;
@@ -492,6 +493,8 @@ export function build(E, L) {
     } else if (PX.vis && U.st !== 2) { PX.vis = false; if (!V.on) px.visible = false; }
     LAMPS.forEach(l => { if (!l.on && l.bulb.material.color.getHex() !== 0x3a3340) lampOnLook(l, false); else if (l.on && !l.h.visible) lampOnLook(l, true); });
     for (const o of MK) if (o.fade) { o.fade += dt * 1.3; o.m.material.opacity = Math.max(0, 1 - o.fade); if (o.fade >= 1) { o.fade = 0; o.clean = true; o.m.visible = false; o.on = false; E.unInteract(o.hit); U.mk++; E.toast('Marca limpa<small>' + U.mk + '/6</small>'); E.save({ pos: curPos() }); if (U.mk === 1) E.say('(A marca sai fácil. É isso que me incomoda.)', 4); if (U.mk >= 6) { LAMPS.forEach(l => { l.on = true; }); fimMarcas(); } } }
+    // retomada: o save pode ter parado entre o último item e a conversa que abre a etapa seguinte
+    if (!busy && !S.dlg && !retomou && L.t > 3 && ((U.st === 1 && nObj() >= 3) || (U.st === 2 && U.mk >= 6))) { retomou = true; if (U.st === 1) { setSt(2); mkT = 3; } else fimMarcas(); }
     // gatilhos do caminho
     if (U.st < 3 && p.z < Z_MURO + 1.2 && L.t > (L.muroT || 0)) { L.muroT = L.t + 9; E.say('(Não está certo chegar ao santuário com a calçada ainda suja.)', 3.5); }
     if (U.st === 3 && !U.intro && p.z < -72 && !busy && !S.dlg) lock(falaFungu);

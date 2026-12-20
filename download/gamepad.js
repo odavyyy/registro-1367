@@ -41,7 +41,7 @@ const TECLA_BOTAO = { KeyE: 'A', Enter: 'A', PadVoltar: 'B', KeyH: 'LB', KeyC: '
 const TECLA_DIR = { KeyQ: '↑', KeyT: '←→', Digit1: '↓', Digit2: '↓', Digit3: '↓' };
 const TOKENS = { E: 'KeyE', H: 'KeyH', C: 'KeyC', T: 'KeyT', Q: 'KeyQ', V: 'KeyV', I: 'KeyI', J: 'KeyJ', F: 'KeyF', Tab: 'Tab', Esc: 'Escape' };
 const TELAS = [
-  '#menu', '#pause', '#opts', '#how', '#cred', '#fasesP', '#extrasP', '#end', '#lost',
+  '#fimFerro', '#menu', '#pause', '#opts', '#how', '#cred', '#fasesP', '#extrasP', '#end', '#lost',
   '.cxP', '#cxChat.aberto', '#cxVoto', '#cxRes', '#cxMural', '#criaP', '#conqP', '#radioP:not(.bg)',
   '#invP', '#skinP', '#ctrlEd', '#apP', '#colorir',
 ];
@@ -351,6 +351,7 @@ export function instalarGamepad(E, { state, player, keys, touch, OPT, fechaNota 
 
   /* ================= o laço ================= */
   const ctxDe = () => {
+    if (state.paused && telaTopo()) return 'ui';   // a pausa por cima de uma cena ou luta também se navega pelo controle
     if (state.cine) return 'cena';
     if (visivel($('rolagem'))) return 'creditos';
     if (visivel($('foto'))) return 'foto';

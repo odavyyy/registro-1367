@@ -167,7 +167,7 @@ function livreDeVerdade(E, L, { Q, C, R, livre, S }) {
   const mats = cores.map(c => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }));
   for (let k = 0; k < 8; k++) { const a0 = k / 8 * Math.PI * 2 + Math.PI / 8, a1 = a0 + Math.PI / 4, r = 11.8; for (let i = 0; i < 12; i++) { const t = (i + .5) / 12, x = (Math.sin(a0) * (1 - t) + Math.sin(a1) * t) * r, z = (Math.cos(a0) * (1 - t) + Math.cos(a1) * t) * r, m = E.add(new THREE.Mesh(tri, mats[(k + i) % 5])); m.position.set(x, 4.1 - Math.sin(t * Math.PI) * .7, z); m.rotation.y = (a0 + a1) / 2; } }
   const bal = []; for (let k = 0; k < 14; k++) { const b = E.add(new THREE.Mesh(new THREE.SphereGeometry(.26, 8, 7), mats[k % 5])); b.userData = { x: (Math.random() - .5) * 26, z: (Math.random() - .5) * 26, y: 2 + Math.random() * 9, v: .25 + Math.random() * .3 }; bal.push(b); }
-  const bem = E.saldoMoral().total, bone = Q.mata === 6 && Q.boneRos === 'ficou';
+  const bem = E.saldoMoral().total, bone = E.boneComVoce();
   // [desenho, nome, cor, altura, x, z, falas...] — só entra quem você conheceu, e cada um fala do que você fez
   const G = [
     ['serjao', 'SERJÃO', COR.SERJAO, 1.8, -8, 5.5, 'Espeto de graça pra cidade inteira! Só hoje. Amanhã a regra volta.', Q.mata >= 6 ? 'Você foi me buscar dentro de uma árvore, rapaz. Uma árvore. Isso eu não esqueço.' : 'Eu sonhei com uma árvore. Acordei com cheiro de brasa. Melhor assim.'],

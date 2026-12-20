@@ -28,11 +28,11 @@ export function cenaMatagale(E, M) {
   if (S.clubex || vista(S, 'matagale')) return Promise.resolve();
   const s = M.marca('S'), vila = M.pos(18, 9);
   return E.cena(async c => {
-    c.corta({ x: s.x, y: 1.2, z: s.z + 1 }, { x: s.x, y: 30, z: s.z - 26 });      // começa olhando o céu
+    c.corta({ x: s.x, y: 1.2, z: s.z + 1 }, { x: s.x, y: 6, z: s.z - 26 });      // começa na altura dos olhos, diante das copas
     c.titulo('MATAGALÉ · ACEROLÂNDIA');
     await c.espera(1.4);
-    await c.camera({ x: s.x, y: 7, z: s.z + 4 }, { x: s.x + 3, y: 22, z: s.z - 22 }, 3.6);    // o céu e as copas
-    await c.camera({ x: s.x - 6, y: 20, z: s.z + 8 }, { x: 0, y: 1, z: 0 }, 4.2);   // sobe e mostra o labirinto de mato
+    await c.camera({ x: s.x - 5, y: 8, z: s.z + 2 }, { x: s.x + 1, y: 3, z: s.z - 22 }, 3.2);    // sobe até a linha das copas
+    await c.camera({ x: s.x - 9, y: 20, z: s.z + 4 }, { x: 0, y: 1, z: 0 }, 4.2);   // sobe e mostra o labirinto de mato
     c.titulo('O LABIRINTO DE MATO');
     await c.camera({ x: vila.x - 6, y: 15, z: vila.z + 8 }, { x: vila.x + 12, y: 1, z: vila.z - 4 }, 4);   // rumo ao leste, onde fica a vila
     c.titulo('ACEROLÂNDIA FICA POR LÁ');

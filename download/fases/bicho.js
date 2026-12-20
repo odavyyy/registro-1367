@@ -39,7 +39,8 @@ export function build(E, L) {
   const { lam, basic, box } = E;
   const COR = '#c8a0ff';
   let F = S.flags.bichoF;
-  if (!F || F.fim) F = S.flags.bichoF = { pistas: {}, teoria: null, rota: null, fim: null };   // refazer a fase começa do zero
+  if (F && F.fim) { (S.flags.portas = S.flags.portas || {}).bicho = 1; E.later(.8, () => E.goTo('brinquedo')); }   // fechou o jogo durante o desfecho: a fase já valeu
+  if (!F) F = S.flags.bichoF = { pistas: {}, teoria: null, rota: null, fim: null };
   F.teorias = F.teorias || [];
   const NP = () => Object.keys(F.pistas).length;
   const C = { busy: false, parou: false, u: 0, climax: false, final: false, porta: 0, ponteT: 0, avisou: 0, pxVis: false, pxLook: 0, tick: 0, rustle: 6, mut: 22, bi: 0, falaI: 0 };
@@ -344,7 +345,7 @@ export function build(E, L) {
       ]);
       const i = await E.choice('O que fazer com as teorias do Bicho?', ['Ouvir as teorias dele', 'Investigar sozinho'], 1, 40);
       if (i === 0) {
-        F.rota = 'confiou'; E.decide('bicho_confiou', 2, 'bicho');
+        F.rota = 'confiou';
         await E.conversa([
           ['VOCÊ', 'Pode contar as suas teorias.'],
           ['BICHO QUE SABE', 'Obrigado. Finalmente alguém que confia em quem sabe.', COR],
@@ -361,7 +362,7 @@ export function build(E, L) {
           ['BICHO QUE SABE', 'Se achar alguma coisa, não precisa me contar. Pode me contar. Quer dizer, conta, mas só se quiser.', COR],
         ]);
       }
-      F.intro = true; marco();
+      F.intro = true; if (F.rota === 'confiou') E.decide('bicho_confiou', 2, 'bicho'); marco();
       E.toast('O Bicho que Não Sabe<small>' + 'ache as pistas do arquivo · [H] dica</small>');
     } finally { C.busy = false; C.parou = false; }
   }

@@ -25,6 +25,7 @@ export async function abre(o = {}) {
   await ctx.addInitScript(d => { if (sessionStorage.__ok) return; sessionStorage.__ok = 1;
     localStorage.setItem('registro1367-meta', JSON.stringify(Object.assign({ corpo: 1, tutor: {} }, d.meta)));
     if (d.save) localStorage.setItem('registro1367-save', JSON.stringify(d.save)); if (d.opcoes) localStorage.setItem('registro1367-opcoes', JSON.stringify(d.opcoes)); }, { save: o.save, meta: o.meta || {}, opcoes: o.opcoes });
+  if (o.locale) await ctx.addInitScript(() => { window.__i18nFaltas = new Set(); });
   await page.goto(srv.url + '?' + (o.q || ''), { waitUntil: 'load' });
   await page.waitForFunction(() => window.G && G.L, null, { timeout: 30000 });
   return { page, ctx, nav, srv, erros, jogo: (f, a) => page.evaluate(f, a), espera: (f, ms = 15000, a) => page.waitForFunction(f, a, { timeout: ms }),

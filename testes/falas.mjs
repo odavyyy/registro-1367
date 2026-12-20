@@ -78,6 +78,16 @@ export function levanta() {
       ObjectExpression(n) { const g = k => (n.properties.find(p => p.key && p.key.name === k) || {}).value; if (g('quem') && (g('txt') || g('texto'))) junta(textos(g('quem'), arq), textos(g('txt') || g('texto'), arq), arq, n.loc.start.line); },
     });
   }
+  // vozes com nome fixo (n_..., p_...): em chamadas, tabelas [id, texto] e objetos { id: texto }; mais a narração dos capítulos (HIST)
+  const FIXA = /^(n|p|c|d|t|po|h|m)_[a-z0-9_]+$/, QUEM = { n: 'NARRADOR', p: 'PASSAREX', c: 'COLOMBO', d: 'DOURADEX', t: 'TONHO', po: 'POLICIAL', h: 'HOMEM-DISTINTO', m: 'MAGO' };
+  const fixa = (id, no, arq) => { if (out.has(id) || !no) return; const t = textos(no, arq).filter(t => typeof t === 'string' && t !== FURO && /[a-zà-ú]{2} ?/i.test(t))[0]; if (!t || /^[\w./-]+$/.test(t) && !/[.!?]$/.test(t)) return; const m = /^([A-ZÀ-Ú][A-ZÀ-Ú .-]{2,30}): (.+)$/s.exec(t); out.set(id, { quem: m ? m[1] : QUEM[id.split('_')[0]], txt: m ? m[2] : t, id, tipo: 'voz', arq, linha: no.loc.start.line, dinamica: t.includes('{…}') }); };
+  for (const [arq, m] of Object.entries(mods)) full(m.ast, n => {
+    const id = e => e && e.type === 'Literal' && typeof e.value === 'string' && FIXA.test(e.value) ? e.value : null;
+    if (n.type === 'ArrayExpression' && id(n.elements[0])) fixa(id(n.elements[0]), n.elements[1], arq);
+    if (n.type === 'CallExpression') for (const i of [0, 1]) if (id(n.arguments[i])) fixa(id(n.arguments[i]), n.arguments[i + 1], arq);
+    if (n.type === 'Property' && n.key && FIXA.test(n.key.name || n.key.value || '')) fixa(n.key.name || n.key.value, n.value, arq);
+    if (n.type === 'VariableDeclarator' && n.id.name === 'HIST') for (const p of n.init.properties) fixa('n_cap_' + (p.key.name || p.key.value), p.value.elements[1], arq);
+  });
   // contagens pequenas: grava uma fala para cada número possível
   for (const [k, f] of [...out]) { const alc = /^Já achou \{…\} de cinco/.test(f.txt) ? [1, 2, 3, 4] : /^Ainda faltam \{…\}/.test(f.txt) ? [2, 3] : null; if (!alc) continue; out.delete(k); for (const n of alc) { const txt = f.txt.replace('{…}', n), id = idFala(f.quem + '|' + txt); out.set(id, { ...f, txt, id, dinamica: false }); } }
   // as aulas do IFMS e as falas soltas das tabelas de objetos

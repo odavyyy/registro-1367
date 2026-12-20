@@ -6,7 +6,7 @@ await Promise.all([0, 1, 2].map(async bk => {
   const j = await abre({ q: `cap=amarelas&debug&bk=${bk}`, srv, tela: { width: 960, height: 540 } });
   try {
     await j.comeca(); await j.page.waitForTimeout(1500);
-    const a = await j.jogo(() => ({ sol: G.L.debug.solucao.length, mus: (G.MUS && G.MUS.name) || null, altura: G.L.debug.chaser.children.length }));
+    const a = await j.jogo(() => ({ sol: G.L.debug.solucao.length, mus: (G.E.MUS.name && G.E.MUS.name.name) || null, altura: G.L.debug.chaser.children.length }));
     diz(a.sol > 5, `preset ${bk}: caminho até a saída com ${a.sol} salas`); diz(!a.mus, `preset ${bk}: sem trilha (${a.mus})`);
     await j.foto(`bk${bk}-inicio`);
     for (const t of ['longe', 'segue', 'espia', 'atravessa']) {

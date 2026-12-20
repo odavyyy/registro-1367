@@ -6,7 +6,6 @@ import fs from 'node:fs'; import path from 'node:path';
 import { chromium } from 'playwright-core';
 import { servidor, JOGO, SAIDA } from './apoio.mjs';
 
-const SNIPPET_IMPORT = "\nimport { instalarGamepad } from './gamepad.js';\ninstalarGamepad(E, { state, player, keys, touch, OPT, fechaNota: closeNote });\n";
 const modo = process.argv[2] || 'todos';
 let falhas = 0; const ok = (c, msg, extra = '') => { if (!c) falhas++; console.log((c ? 'ok    ' : 'FALHA ') + msg + (extra ? '  ' + extra : '')); };
 
@@ -25,14 +24,6 @@ const MOCK = () => {
 
 async function abrePad({ srv, nav, q, toque, meta }) {
   const ctx = await nav.newContext({ viewport: { width: 1280, height: 720 }, hasTouch: !!toque, isMobile: !!toque, locale: 'pt-BR', serviceWorkers: 'block' });
-  await ctx.route('**/main.js', async r => {
-    const res = await r.fetch(); let t = await res.text();
-    if (!t.includes('updateTouchUI(); E.ferroTick();')) throw Error('main.js mudou: ajuste o trecho do frame()');
-    t = t.replace('updateTouchUI(); E.ferroTick();', 'updateTouchUI(); E.ferroTick(); E.padTick && E.padTick(dt);') + SNIPPET_IMPORT;
-    await r.fulfill({ response: res, body: t, headers: { ...res.headers(), 'content-type': 'text/javascript' } });
-  });
-  // outros agentes ainda estão criando fases/*.js que o main.js já importa: arquivo que não existe vira um módulo vazio (só no teste)
-  await ctx.route('**/fases/*.js', async r => { const res = await r.fetch(); if (res.status() === 404) await r.fulfill({ status: 200, contentType: 'text/javascript', body: 'export const build = () => {}; export default {};' }); else await r.fulfill({ response: res }); });
   const page = await ctx.newPage(), erros = [];
   page.on('pageerror', e => erros.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|cena Error: boom/.test(m.text())) erros.push('console: ' + m.text()); });
@@ -318,6 +309,24 @@ async function cenarioToque() {
   await j.fecha();
 }
 
+/* ============ pausa no meio da luta e da cena, e a tela final da Alma de Ferro, só com o controle ============ */
+async function cenarioPausa() {
+  console.log('--- pausa em luta/cena e fim da Alma de Ferro ---');
+  const j = await abrePad({ srv, nav, q: 'cap=centro&debug', meta: { zerou: 1, tut: { basico: 1 } } });
+  try {
+    await j.comeca(); await j.pad({ conectado: true }); await j.aperta('A'); await j.esp(300);
+    await j.ev(() => { G.state.cine && G.E.cenaPula && G.E.cenaPula(); }); await j.page.waitForFunction(() => !G.state.cine, null, { timeout: 30000 });
+    const ciclo = async nome => { await j.aperta('START'); await j.esp(500); ok(await j.ev(() => G.state.paused), nome + ': Start pausa'); await j.aperta('DOWN'); await j.aperta('DOWN'); await j.esp(150); ok(await j.ev(() => !!document.querySelector('#pause .padFoco')), nome + ': o direcional marca um item da pausa'); await j.foto('pausa-' + nome); await j.aperta('B'); await j.esp(900); ok(await j.ev(() => !G.state.paused), nome + ': B volta ao jogo'); };
+    await j.ev(() => { window.__c = G.E.cena(async c => { c.corta({ x: 0, y: 3, z: 8 }, { x: 0, y: 1, z: 0 }); await c.espera(12); }); }); await j.esp(500); await ciclo('cena'); await j.ev(() => G.E.cenaPula && G.E.cenaPula()); await j.page.waitForFunction(() => !G.state.cine, null, { timeout: 20000 });
+    await j.ev(() => { G.E.dlgFechar(); G.L.debug.lutar(); }); await j.esp(800); await ciclo('luta');
+  } catch (e) { falhas++; console.log('FALHA exceção', e.message.split('\n')[0]); }
+  ok(j.erros.length === 0, 'sem erros no console (pausa)', j.erros.slice(0, 4).join(' | ')); await j.fecha();
+  const k = await abrePad({ srv, nav, q: 'cap=casa&debug', meta: { zerou: 1, tut: { basico: 1 } } });
+  try { await k.comeca(); await k.pad({ conectado: true }); await k.aperta('A'); await k.ev(() => { G.state.flags.ferro = 1; const r = G.E.derrota('pego', 0); window.__r = r; }); await k.esp(600); const tem = await k.ev(() => !!document.getElementById('fimFerro')); if (tem) { await k.foto('ferro'); for (let i = 0; i < 3 && await k.ev(() => !!document.getElementById('fimFerro')); i++) { await k.aperta('A'); await k.esp(500); } ok(await k.ev(() => !document.getElementById('fimFerro')), 'Alma de Ferro: A volta ao menu'); } else console.log('       (cap= conta como repetição: tela de ferro não aparece aqui, r=' + await k.ev(() => window.__r) + ')'); } catch (e) { falhas++; console.log('FALHA exceção', e.message.split('\n')[0]); }
+  await k.fecha();
+}
+
+if (modo === 'pausa' || modo === 'todos') await cenarioPausa();
 if (modo === 'pc' || modo === 'todos') await cenarioPC();
 if (modo === 'menus' || modo === 'todos') await cenarioMenus();
 if (modo === 'toque' || modo === 'todos') await cenarioToque();

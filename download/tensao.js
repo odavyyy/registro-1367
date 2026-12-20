@@ -17,7 +17,8 @@ export function instalarTensao(E) {
     const p = E.player.pos, y = E.player.yaw, R = E.L.rect;
     for (let i = 0; i < 10; i++) {
       const a = y + (Math.random() - .5) * 1.1, x = p.x - Math.sin(a) * d, z = p.z - Math.cos(a) * d;
-      if (x < R.x0 + .8 || x > R.x1 - .8 || z < R.z0 + .8 || z > R.z1 - .8 || (E.blocked && E.blocked(x, z))) continue;
+      if (!E.L.walkable && (x < R.x0 + .8 || x > R.x1 - .8 || z < R.z0 + .8 || z > R.z1 - .8)) continue;   // fase ao ar livre não tem retângulo
+      if (E.blocked && E.blocked(x, z)) continue;
       const f = vulto(x, z); let visto = 0;
       dura(9, (k, dt) => { v.set(x, f.position.y + 1.4, z); if (E.looking(v, .95)) visto += dt; if (visto > .9) return false; }, () => { f.removeFromParent(); if (visto > .3) { E.whistle(.05, { pan: E.pan(f.position) }); E.L.glitchT = .35; frase && E.say(frase, 2.8); } });
       return true;

@@ -46,7 +46,7 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave }) {
   if (legal) { legal.style.display = 'block'; legal.className = 'sm-leg'; lg.appendChild(legal); }
   if (langs) { langs.style.display = 'flex'; langs.className = 'langs'; lg.appendChild(langs); }
   const arte = document.createElement('div'); arte.className = 'sm-arte'; const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180; arte.appendChild(cv); st.insertBefore(arte, esq);
-  const ver = document.createElement('div'); ver.className = 'sm-ver'; ver.innerHTML = 'ALFA · atualizado quase todo dia<br>github.com/odavyyy/registro-1367'; st.appendChild(ver);
+  const ver = document.createElement('div'); ver.className = 'sm-ver'; ver.innerHTML = 'versão 1.0<br>github.com/odavyyy/registro-1367'; st.appendChild(ver);
 
   let btns = [...esq.querySelectorAll('.sm-lista button')], sel = 0;
   const marca = i => { sel = (i + btns.length) % btns.length; btns.forEach((b, j) => b.classList.toggle('on', j === sel)); };
