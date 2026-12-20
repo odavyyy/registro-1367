@@ -19,7 +19,7 @@ As versões de v1.0 a v2.25 abaixo foram o desenvolvimento, aberto e quase diár
 - **Quatro finais de verdade**: O final agora depende da campanha inteira: o que você decide nas conversas, quantas vezes ele te nota, as pistas, as penas, as promessas e o boné. Cada final tem cena, lugar e música próprios. Dá até para abandonar o Serjão na árvore, e isso não tem volta.
 - **A Calçada Sagrada**: Uma fase nova atrás de uma das oito portas: a Upper Flégui, o Marcão da Calçaria, uma vigília em que desviar o olhar é perigoso, e uma promessa que você pode quebrar.
 - **O Bicho que Não Sabe**: Outra fase nova: o arquivo do Bicho que Sabe tem uma ficha que ele não consegue preencher.
-- **IFMS e Pizzaria do Manuel**: No centro de Naviraí, duas aulas no meio da noite (História com o Prof. Vitor Hugo, Português com o Prof. Édy) e uma pizzaria onde ninguém acerta um nome.
+- **IFMS e Pizzaria do Manuel**: No centro de Naviraí, duas aulas no meio da noite (História com o Prof. Victor Hugo, Português com o Prof. Édy) e uma pizzaria onde ninguém acerta um nome.
 - **Dublagem no jogo inteiro**: Todos os personagens principais falam, com uma voz para cada um. Uma fala nova corta a anterior, a música baixa quando precisa e nada continua tocando na fase seguinte.
 - **Modo Alma de Ferro**: Uma vida só. Qualquer derrota apaga a campanha; conquistas, skins e moedas ficam.
 - **Dificuldade Pesadelo**: Três corações, chefes maiores e nenhuma ajuda depois de perder.
@@ -319,7 +319,7 @@ Feito por **oDavyy** com o **Claude Code** (Anthropic): o Davy dirigia (referên
 
 - Visual PS1 + VHS: render em 320×240, vértices tremendo, névoa e filtro de TV de tubo
 - O Passarex é o desenho 2D original da série, como figurinha dentro do mundo 3D
-- Vozes geradas localmente no VoiceStudio: personagens com voz sintética criada para o jogo, e os professores Vitor Hugo e Édy com a própria voz, autorizada por eles
+- Vozes geradas localmente no VoiceStudio: personagens com voz sintética criada para o jogo, e os professores Victor Hugo e Édy com a própria voz, autorizada por eles
 - Sons sintetizados na hora pelo navegador
 - Dica com um passarinho guia, controles de toque e publicação no itch.io
 

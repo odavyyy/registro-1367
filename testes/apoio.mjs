@@ -22,6 +22,7 @@ export async function abre(o = {}) {
   page.on('response', r => { if (r.status() >= 400) erros.push(r.status() + ' ' + r.url().replace(srv.url, '')); });
   // NUNCA prender o mouse: no Windows, o Chrome dos testes pode mexer no cursor de verdade de quem está usando o PC
   await ctx.addInitScript(() => { Element.prototype.requestPointerLock = () => Promise.resolve(); });
+  if (o.antes) await ctx.addInitScript(o.antes);   // ex.: relógio virtual do gravador
   await ctx.addInitScript(d => { if (sessionStorage.__ok) return; sessionStorage.__ok = 1;
     localStorage.setItem('registro1367-meta', JSON.stringify(Object.assign({ corpo: 1, tutor: {} }, d.meta)));
     if (d.save) localStorage.setItem('registro1367-save', JSON.stringify(d.save)); if (d.opcoes) localStorage.setItem('registro1367-opcoes', JSON.stringify(d.opcoes)); }, { save: o.save, meta: o.meta || {}, opcoes: o.opcoes });

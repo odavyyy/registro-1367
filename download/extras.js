@@ -74,7 +74,7 @@ export function instalar(E) {
     ['calcada', 'Prossegui', 'Proteja a Calçada Sagrada.'],
     ['quenada', 'QUE NADA!', 'Esteja lá quando o Bicho que Sabe não souber.'],
     ['pastel', 'A pontinha do pastel', 'Assista à aula do professor Édy até o fim.'],
-    ['evitor', 'É Vitor!', 'Acerte o nome dele. Uma hora.'],
+    ['evitor', 'É Victor!', 'Acerte o nome dele. Uma hora.'],
   ];
   E.CONQ = CONQ;
   E.conquista = id => {

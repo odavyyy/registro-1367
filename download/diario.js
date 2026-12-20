@@ -97,9 +97,9 @@ export function instalarDiario(E) {
       [() => true, 'O oráculo do Clubex. "Ele sabe demasiado."'],
       [() => porta('bicho'), 'Estive no arquivo dele. Tem uma ficha que ele não consegue preencher. Foi a primeira vez que ouvi ele dizer que não sabia.'],
       [() => bf().contou === 'escondeu', 'Não contei tudo o que achei. Ele percebeu. Ele não sabe o quê.'] ] },
-    { id: 'vitor', tipo: 'pessoa', nome: 'Prof. Vitor Hugo', rabisco: ['gente', '#d8b088', 'barba'], textos: [
+    { id: 'vitor', tipo: 'pessoa', nome: 'Prof. Victor Hugo', rabisco: ['gente', '#d8b088', 'barba'], textos: [
       [() => aula('vitor'), 'Professor de História no IFMS. Ensina 1491 como quem conta fofoca: com data, nome e testemunha.'],
-      [() => pz().everton, 'Encontrei ele na pizzaria. A comanda dizia Everton. É Vitor. É VITOR!'] ] },
+      [() => pz().everton, 'Encontrei ele na pizzaria. A comanda dizia Everton. É Victor. É VICTOR!'] ] },
     { id: 'edy', tipo: 'pessoa', nome: 'Prof. Edy', rabisco: ['gente', '#c8a078', 'bigode'], textos: [
       [() => true, 'Professor de Português no IFMS. Corrige até o assobio: "fiu fiu" é interjeição, e interjeição pede contexto.'] ] },
     { id: 'manuel', tipo: 'pessoa', nome: 'Manuel da Padeira', rabisco: ['gente', '#f0d8b0', 'bigode'], textos: [
@@ -218,7 +218,7 @@ export function instalarDiario(E) {
   const FALANTES = [[/^DONA CIDA/, 'cida'], [/^PASSAREX/, 'passarex'], [/^DOURADEX/, 'douradex'], [/^COLOMBO/, 'colombo'], [/^TONHO/, 'tonho'], [/^HOMEM-DISTINTO/, 'homem'],
     [/^ACEROLIT|^MAGNIFIC|^PORTEIRO|^ZEZÉ|^DONA |^SEU |^DJ |^MC |^MESTRE /, 'acerolito'], [/^EL ROSENGO|^ROSENGO/, 'rosengo'], [/^EL LARENJO|^LARENJO/, 'larenjo'],
     [/^SERJÃO/, 'serjao'], [/^MAGO$/, 'mago'], [/^MACACO/, 'macaco'], [/^PÁSSARO DAS ESFERAS|^PÁSSARO$/, 'esferas'], [/^PÁSSARO COCÔ/, 'coco'],
-    [/^RATABRUMGA/, 'rata'], [/^ORELHA/, 'orelha'], [/^TED$/, 'ted'], [/^PADRE/, 'padre'], [/^BICHO QUE SABE/, 'bicho'], [/^FUNGU|^UPER/, 'fungu'], [/^MARCÃO/, 'marcao'], [/^PROF. VITOR/, 'vitor'], [/^PROF. EDY/, 'edy'], [/^MANUEL DA/, 'manuel'], [/^HOMEM-CEROLITOS|^CEROLITOS MAN|^CEROLINO/, 'cerolitosman']];
+    [/^RATABRUMGA/, 'rata'], [/^ORELHA/, 'orelha'], [/^TED$/, 'ted'], [/^PADRE/, 'padre'], [/^BICHO QUE SABE/, 'bicho'], [/^FUNGU|^UPER/, 'fungu'], [/^MARCÃO/, 'marcao'], [/^PROF. VICTOR/, 'vitor'], [/^PROF. EDY/, 'edy'], [/^MANUEL DA/, 'manuel'], [/^HOMEM-CEROLITOS|^CEROLITOS MAN|^CEROLINO/, 'cerolitosman']];
   const FASES = { casa: 'casa', colinas: 'colinas', amarelas: 'amarelas', sonho: 'sonho', vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', brinquedo: 'brinquedo', navio: 'navio', salabranca: 'salabranca',
     avenida: 'avenida', centro: 'centro', floresta: 'floresta', matagale: 'matagale', arvore: 'arvore', ilha: 'ilha', portoes: 'portoes', clubex: 'clubex', upperflags: 'upperflags', escola: 'escola', pizzaria: 'pizzaria', plantao: 'plantao' };
   const FATOS = [

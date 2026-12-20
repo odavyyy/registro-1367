@@ -1,5 +1,5 @@
 // Pizzaria do Manuel da Padeira (v1.0, opcional): de dia é padaria, de noite é pizzaria. O Manuel conta da avó, da pá e do pássaro na chaminé.
-// Depois da aula de História, o Prof. Vitor Hugo vem buscar a pizza dele. No pedido está escrito Everton.
+// Depois da aula de História, o Prof. Victor Hugo vem buscar a pizza dele. No pedido está escrito Everton.
 import { VH, retratos } from './escola-dados.js';
 export function build(E, L) {
   const { THREE } = E, S = E.state, { lam, basic, box } = E; E.seed(67);
@@ -46,13 +46,13 @@ export function build(E, L) {
   let oc = false; const lock = async f => { if (oc || S.dlg) return; oc = true; try { await f(); } finally { oc = false; } };
 
   async function everton() {
-    await E.conversa([M('Meia calabresa, meia palmito! Professor Everton!'), V('Vitor. É Vitor. Vitor Hugo.')]);
+    await E.conversa([M('Meia calabresa, meia palmito! Professor Everton!'), V('Victor. É Victor. Victor Hugo.')]);
     await E.conversa([M('Pois foi o que eu disse. Everton Hugo.')]); jeito.bravo = 1;
-    await E.conversa([V('É Vitor! Não tem Everton. Nunca teve Everton!', { anim: 'treme' }), M('Calma, professor. Está escrito na comanda: Everton. A comanda não mente.'), V('Quem escreveu a comanda foi o senhor!', { anim: 'treme' })]);
-    const i = await E.choice('Os dois olham pra você.', ['É Vitor, Manuel.', 'Boa noite, professor Everton.'], 0, 20);
-    if (i === 0) { E.decide('pizza_vitor', 1, 'vitor'); await E.conversa([V('Obrigado. Finalmente uma pessoa alfabetizada nesta cidade.'), M('Vitor, pois então. Deixe que eu corrijo a comanda.'), M('Pronto. Everton com V.')]); }
-    else { E.decide('pizza_vitor', -1, 'vitor'); await E.conversa([V('Até você? Eu te dei aula! Vê, i, tê, ó, erre!', { anim: 'treme' }), M('Está a ver? Toda a gente o conhece, senhor Everton.')]); }
-    jeito.bravo = 2; E.noiseHit(.2, .12, 700); await E.conversa([V('É VITOR!', { anim: 'treme', ico: '!' })]); jeito.bravo = 0;
+    await E.conversa([V('É Victor! Não tem Everton. Nunca teve Everton!', { anim: 'treme' }), M('Calma, professor. Está escrito na comanda: Everton. A comanda não mente.'), V('Quem escreveu a comanda foi o senhor!', { anim: 'treme' })]);
+    const i = await E.choice('Os dois olham pra você.', ['É Victor, Manuel.', 'Boa noite, professor Everton.'], 0, 20);
+    if (i === 0) { E.decide('pizza_vitor', 1, 'vitor'); await E.conversa([V('Obrigado. Finalmente uma pessoa alfabetizada nesta cidade.'), M('Victor, pois então. Deixe que eu corrijo a comanda.'), M('Pronto. Everton com V.')]); }
+    else { E.decide('pizza_vitor', -1, 'vitor'); await E.conversa([V('Até você? Eu te dei aula! Vê, i, cê, tê, ó, erre!', { anim: 'treme' }), M('Está a ver? Toda a gente o conhece, senhor Everton.')]); }
+    jeito.bravo = 2; E.noiseHit(.2, .12, 700); await E.conversa([V('É VICTOR!', { anim: 'treme', ico: '!' })]); jeito.bravo = 0;
     P.everton = 1; E.save(); E.conquista('evitor'); E.diario && E.diario.ver('vitor', true);
   }
   async function manuel() {
@@ -82,9 +82,9 @@ export function build(E, L) {
   E.interact(E.hitbox(1.6, 2, 1.6, .2, 1.2, -2.9), { npc: 'manuel', label: () => S.dlg || oc ? '' : '[E] Falar com o Manuel da Padeira', act: () => lock(manuel) });
   if (vit) {
     let n = 0;
-    E.interact(E.hitbox(.9, 1.9, .7, 1.15, 1, -.95), { npc: 'vitor', label: () => S.dlg || oc ? '' : '[E] Falar com o Prof. Vitor Hugo', act: () => lock(async () => {
+    E.interact(E.hitbox(.9, 1.9, .7, 1.15, 1, -.95), { npc: 'vitor', label: () => S.dlg || oc ? '' : '[E] Falar com o Prof. Victor Hugo', act: () => lock(async () => {
       if (!P.oi) return manuel(); if (!P.everton) return everton();
-      const F = ['Eu já estudei impérios que caíram por menos do que isso.', 'A pizza está boa. Isso é o que mais me irrita.', 'É Vitor.']; await E.conversa([V(F[n++ % 3])]);
+      const F = ['Eu já estudei impérios que caíram por menos do que isso.', 'A pizza está boa. Isso é o que mais me irrita.', 'É Victor.']; await E.conversa([V(F[n++ % 3])]);
     }) });
   } else E.interact(E.hitbox(.8, .5, .6, 1.4, 1.25, -2.1), { label: () => S.dlg ? '' : '[E] Comanda no balcão', act: () => E.conversa([['PLACA', 'Pedido 13: meia calabresa, meia palmito. Cliente: Prof. Everton. Vem buscar depois da aula.']]) });
   if (!vit) box(.2, .01, .28, basic({ color: 0xf4efe0 }), 1.4, 1.13, -2.05, { occ: false });
@@ -93,6 +93,6 @@ export function build(E, L) {
   L.ambience = bus => { E.loopNoise('lowpass', 420, 0, .05, bus); E.loopNoise('bandpass', 2600, 4, .006, bus); };
   L.enter = () => { E.later(.8, () => E.say('(Cheiro de pão. Cheiro de pizza. Faz tempo que eu não sentia cheiro de nada.)', 4.5)); };
   L.update = () => { man.userData.anim(L.t); vit && vit.userData.anim(L.t); const k = .8 + Math.sin(L.t * 9) * .12 + Math.sin(L.t * 5.3) * .1; fl.intensity = 12 * k; fogo.scale.y = .9 + k * .25; };
-  L.hint = () => ({ text: vit && !P.everton ? 'O Prof. Vitor Hugo está no balcão, esperando a pizza.' : 'Fale com o Manuel no balcão. A saída é a porta.', target: new THREE.Vector3(.4, 1.3, -2) });
+  L.hint = () => ({ text: vit && !P.everton ? 'O Prof. Victor Hugo está no balcão, esperando a pizza.' : 'Fale com o Manuel no balcão. A saída é a porta.', target: new THREE.Vector3(.4, 1.3, -2) });
   L.debug = { P, everton, manuel, jeito };
 }

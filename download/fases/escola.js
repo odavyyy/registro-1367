@@ -1,4 +1,4 @@
-// IFMS · Campus Naviraí, por dentro (v1.0, opcional). Um corredor à noite e duas salas com aula: História (Prof. Vitor Hugo) e Português (Prof. Edy).
+// IFMS · Campus Naviraí, por dentro (v1.0, opcional). Um corredor à noite e duas salas com aula: História (Prof. Victor Hugo) e Português (Prof. Edy).
 // O que está nos documentos e o que é lenda da fita ficam separados na própria aula: é o assunto dela. Textos em escola-dados.js.
 import { VH, ED, sala, retratos } from './escola-dados.js';
 export function build(E, L) {
@@ -57,8 +57,8 @@ export function build(E, L) {
   if (!naPizzaria) V.vh = prof('drawVitor', PORTA[0] - 1.6);
   V.ed = prof('drawEdy', PORTA[1] - 1.6);
   if (naPizzaria) {
-    salas[0].mostra(['FUI BUSCAR A PIZZA.', 'ASS.: VITOR (VITOR!)']);
-    E.interact(salas[0].quadro, { label: () => S.dlg ? '' : '[E] Ler a lousa', act: () => E.conversa([['PLACA', '“Fui buscar a pizza. Ass.: Vitor.” Alguém escreveu Everton por cima. Alguém riscou com muita força.']]) });
+    salas[0].mostra(['FUI BUSCAR A PIZZA.', 'ASS.: VICTOR (VICTOR!)']);
+    E.interact(salas[0].quadro, { label: () => S.dlg ? '' : '[E] Ler a lousa', act: () => E.conversa([['PLACA', '“Fui buscar a pizza. Ass.: Victor.” Alguém escreveu Everton por cima. Alguém riscou com muita força.']]) });
   }
 
   async function aula(qual) {
@@ -81,13 +81,13 @@ export function build(E, L) {
       if (qual === 'edy') E.conquista('pastel');
       else {
         E.noiseHit(.2, .1, 900); V.vh.visible = false; L.circles = L.circles.filter(o => !(o.x === PORTA[0] - 1.6 && o.z === SZ + 1.5));
-        salas[0].mostra(['FUI BUSCAR A PIZZA.', 'ASS.: VITOR (VITOR!)']); E.toast('Aula encerrada<small>o professor foi buscar uma pizza no centro</small>');
+        salas[0].mostra(['FUI BUSCAR A PIZZA.', 'ASS.: VICTOR (VICTOR!)']); E.toast('Aula encerrada<small>o professor foi buscar uma pizza no centro</small>');
       }
     } finally { V.aula = false; }
   }
   const fala = (c, quem, qual) => E.interact(E.hitbox(1.2, 2, 1.2, c - 1.6, 1, SZ + 1.5), { npc: qual,
     label: () => S.dlg || S.cine || V.aula || (qual === 'vitor' && A.vitor) ? '' : A[qual] ? `[E] Falar com o ${quem}` : `[E] Assistir à aula (${quem})`, act: () => { if (!(qual === 'vitor' && A.vitor)) aula(qual); } });
-  if (!naPizzaria) fala(PORTA[0], 'Prof. Vitor Hugo', 'vitor');
+  if (!naPizzaria) fala(PORTA[0], 'Prof. Victor Hugo', 'vitor');
   fala(PORTA[1], 'Prof. Edy', 'edy');
   L.ambience = bus => { E.loopNoise('lowpass', 260, 0, .03, bus); const ac = E.ac(), o = ac.createOscillator(); o.frequency.value = 120; o.connect(E.gain(.006, bus)); o.start(); };
   L.enter = () => { E.later(1, () => E.say('(Meia-noite, e tem aula. Claro que tem aula.)', 4)); E.later(5, () => E.toast('IFMS Naviraí<small>duas salas acesas · opcional</small>')); };

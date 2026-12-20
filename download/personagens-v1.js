@@ -2,7 +2,7 @@
 // Os professores são caricaturas simples: óculos, colete, gravata. Nada de foto nem de semelhança detalhada.
 const pernasV1 = (g, c, b) => { [-1, 1].forEach(s => limb(g, [[s * 34, -250], [s * 38, -130], [s * 36, -18]], c, 32)); [-1, 1].forEach(s => shape(g, bean(s * 44, -12, 40, 17, 2, 2), b, 10)); };
 const oculosV1 = (g, hx, hy, look) => { [-1, 1].forEach(s => { path(g, ell(hx + s * 28 + look, hy + 4, 25, 24)); g.lineWidth = 7; g.strokeStyle = INK; g.stroke(); }); stroke(g, [[hx - 4 + look, hy + 2], [hx + 4 + look, hy + 2]], 6); };
-// ---------- PROF. VITOR HUGO (História): colete, camisa clara, um livro debaixo do braço ----------
+// ---------- PROF. VICTOR HUGO (História): colete, camisa clara, um livro debaixo do braço ----------
 function drawVitor(g, t, o = {}) {
   const br = Math.sin(t * 1.8) * 4, bravo = o.bravo || 0, u = cyc(t, 3.4), ap = pulse(u, .2, .75);
   contact(g, 104); pernasV1(g, '#3a4258', '#2e2420');

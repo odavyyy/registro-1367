@@ -179,7 +179,7 @@ function livreDeVerdade(E, L, { Q, C, R, livre, S }) {
     P.upperflags && ['uperFleguis', 'MARCÃO DA CALÇARIA', COR.MARCAO, 1.85, -10.5, -3, rel('upper') > 0 ? 'A Calçada Sagrada chegou até aqui. Limpa. Eu conferi pedra por pedra. Prossegui, meu descendente.' : 'A calçada perdoa. Os tênis, não sei. Pise devagar hoje.'],
     P.bicho && ['bicho', 'BICHO QUE SABE', COR.BQ, 1.8, -7.5, -7, rel('bicho') > 0 ? 'Perguntaram o que vem agora. Eu respondi: não sei. E a pessoa me agradeceu. QUE NADA, eu quase chorei.' : 'Eu sei exatamente o que vem agora. QUE NADA. Não sei. Você já tinha percebido, né?'],
     ['larenjo', 'EL LARENJO', COR.LJ, 1.75, 3, 11.5, '¡EL LARENJO! É festa? É festa! El Larenjo já estava de chapéu!'],
-    aulas.vitor && ['fig:drawVitor', 'PROF. VITOR HUGO', COR.VH, 1.84, 12.5, 6, rel('vitor') >= 0 ? 'Vinte e cinco de outubro de 1997. Anote a data. Desta vez eu estava presente.' : 'Um menino me entrevistou sobre a fita. Assinou a matéria como Professor Everton. É VITOR!'],
+    aulas.vitor && ['fig:drawVitor', 'PROF. VICTOR HUGO', COR.VH, 1.84, 12.5, 6, rel('vitor') >= 0 ? 'Vinte e cinco de outubro de 1997. Anote a data. Desta vez eu estava presente.' : 'Um menino me entrevistou sobre a fita. Assinou a matéria como Professor Everton. É VICTOR!'],
     aulas.edy && ['fig:drawEdy', 'PROF. EDY', COR.ED, 1.86, 13.5, 8, 'Comprei um pastel agora há pouco. Estava inteiro. Inteiro! Ele devolveu as pontinhas.'],
     piz.oi && ['fig:drawManuel', 'MANUEL DA PADEIRA', COR.MN, 1.8, 10, 11, 'Pão quente para toda a gente! E deixei uma côdea na chaminé. Nunca se sabe, não é verdade?'],
   ].filter(Boolean);

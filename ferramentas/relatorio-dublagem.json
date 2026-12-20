@@ -71,24 +71,6 @@
   "ouviu": "A palavra continuou sendo uma palavra. O arquivo, pela primeira vez, ficou em silêncio.",
   "tent": 1
  },
- "f_f01851a7": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "drawEdy",
-  "s": 0.75,
-  "d": 1.2,
-  "rit": 5.8,
-  "ouviu": "Draw Edge",
-  "tent": 1
- },
- "f_34551d02": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "PROF. EDY",
-  "s": 0.455,
-  "d": 1.22,
-  "rit": 5.8,
-  "ouviu": "Professor Ed.",
-  "tent": 1
- },
  "f_f8ae2796": {
   "quem": "PROF. EDY",
   "txt": "Comprei um pastel agora há pouco. Estava inteiro. Inteiro! Ele devolveu as pontinhas.",
@@ -1997,24 +1979,6 @@
   "ouviu": "É o Larenjo! É festa! É festa! É o Larenjo! Já estava de chapéu!",
   "tent": 1
  },
- "f_38af50da": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "Vinte e cinco de outubro de 1997. Anote a data. Desta vez eu estava presente.",
-  "s": 1,
-  "d": 7.56,
-  "rit": 10.8,
-  "ouviu": "25 de outubro de 1997. Anote a data. Desta vez eu estava presente.",
-  "tent": 1
- },
- "f_ab56a9fd": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "Um menino me entrevistou sobre a fita. Assinou a matéria como Professor Everton. É VITOR!",
-  "s": 0.972,
-  "d": 6.74,
-  "rit": 10.7,
-  "ouviu": "O menino me entrevistou sobre a fita, assinou a matéria como professor Everton, é Vitor.",
-  "tent": 1
- },
  "f_798e94ca": {
   "quem": "ACEROLITO",
   "txt": "Que isso? Não, sério. O que era isso?",
@@ -2654,15 +2618,6 @@
   "ouviu": "Que isso?",
   "tent": 1
  },
- "f_7e08c7bb": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "Vitor. É Vitor. Vitor Hugo.",
-  "s": 1,
-  "d": 2.07,
-  "rit": 9.7,
-  "ouviu": "Vitor é Vitor. Vitor Hugo.",
-  "tent": 1
- },
  "f_ed60c31f": {
   "quem": "MANUEL DA PADEIRA",
   "txt": "Pois foi o que eu disse. Everton Hugo.",
@@ -2670,15 +2625,6 @@
   "d": 1.95,
   "rit": 14.9,
   "ouviu": "Pois foi o que eu disse. Everton Hugo.",
-  "tent": 1
- },
- "f_3f915685": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "É Vitor! Não tem Everton. Nunca teve Everton!",
-  "s": 1,
-  "d": 3.41,
-  "rit": 10.3,
-  "ouviu": "É Vitor, não tem Everton, nunca teve Everton.",
   "tent": 1
  },
  "f_0804e49d": {
@@ -2690,33 +2636,6 @@
   "ouviu": "Calma, professor. Está escrito na comanda. Everton, a comanda não mente.",
   "tent": 1
  },
- "f_24dbba5e": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "Quem escreveu a comanda foi o senhor!",
-  "s": 1,
-  "d": 2.46,
-  "rit": 12.2,
-  "ouviu": "Quem escreveu a comanda foi o senhor.",
-  "tent": 1
- },
- "f_266ee170": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "Obrigado. Finalmente uma pessoa alfabetizada nesta cidade.",
-  "s": 1,
-  "d": 4.59,
-  "rit": 10.9,
-  "ouviu": "Obrigado. Finalmente uma pessoa alfabetizada nesta cidade.",
-  "tent": 1
- },
- "f_d8b8c4ca": {
-  "quem": "MANUEL DA PADEIRA",
-  "txt": "Vitor, pois então. Deixe que eu corrijo a comanda.",
-  "s": 0.974,
-  "d": 2.63,
-  "rit": 14.8,
-  "ouviu": "Vítor, pois então, deixe que eu corrija a comanda.",
-  "tent": 1
- },
  "f_784826d6": {
   "quem": "MANUEL DA PADEIRA",
   "txt": "Pronto. Everton com V.",
@@ -2726,15 +2645,6 @@
   "ouviu": "Pronto, Everton com V.",
   "tent": 1
  },
- "f_eacf3724": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "Até você? Eu te dei aula! Vê, i, tê, ó, erre!",
-  "s": 0.821,
-  "d": 3.03,
-  "rit": 9.2,
-  "ouviu": "Até você, eu te dei aula, V-I-T-O-R.",
-  "tent": 1
- },
  "f_dd931dee": {
   "quem": "MANUEL DA PADEIRA",
   "txt": "Está a ver? Toda a gente o conhece, senhor Everton.",
@@ -2742,15 +2652,6 @@
   "d": 2.69,
   "rit": 14.5,
   "ouviu": "Está a ver? Toda a gente o conhece, Sr. Everton.",
-  "tent": 1
- },
- "f_5d71e1c1": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "É VITOR!",
-  "s": 1,
-  "d": 1.41,
-  "rit": 4.2,
-  "ouviu": "É Vitor.",
   "tent": 1
  },
  "f_612ab096": {
@@ -2823,33 +2724,6 @@
   "d": 3,
   "rit": 14.4,
   "ouviu": "Boa noite e fecha a porta. O frio entra e o outro também.",
-  "tent": 1
- },
- "f_7a523e04": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "Eu já estudei impérios que caíram por menos do que isso.",
-  "s": 1,
-  "d": 3.75,
-  "rit": 12,
-  "ouviu": "Eu já estudei impérios que caíram por menos do que isso.",
-  "tent": 1
- },
- "f_9acd4fe3": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "A pizza está boa. Isso é o que mais me irrita.",
-  "s": 0.912,
-  "d": 3.4,
-  "rit": 10,
-  "ouviu": "A pizza tá boa, e isso é o que mais me irrita.",
-  "tent": 1
- },
- "f_5b60c10e": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "É Vitor.",
-  "s": 1,
-  "d": 1.44,
-  "rit": 4.2,
-  "ouviu": "É Vitor.",
   "tent": 1
  },
  "f_08ecf221": {
@@ -5363,132 +5237,6 @@
   "ouviu": "Já achou quatro de cinco. O brejo fica para o sul da vila depois da passagem.",
   "tent": 1
  },
- "f_67ffb93d": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "Boa noite, turma. Sentem. Hoje é a aula que a direção pediu para eu não dar. Por isso eu preparei com carinho.",
-  "s": 0.988,
-  "d": 7.95,
-  "rit": 10.6,
-  "ouviu": "Boa noite, turma. Sentem. Hoje é a aula que a direção pediu pra eu não dar. Por isso eu preparei com carinho.",
-  "tent": 1
- },
- "f_fa39240f": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "Primeiro, o que os documentos provam. Em 1491, Colombo ainda estava na Espanha, tentando convencer os reis Isabel e Fernando a pagar a viagem.",
-  "s": 1,
-  "d": 12.95,
-  "rit": 10.5,
-  "ouviu": "Primeiro, o que os documentos provam. Em 1491, Colombo ainda estava na Espanha tentando convencer os reis Isabel e Fernando a pagar a viagem.",
-  "tent": 1
- },
- "f_2b223c42": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "O acordo só saiu em abril de 1492. No dia três de agosto ele partiu de Palos com três navios: a Niña, a Pinta e a Santa María.",
-  "s": 0.992,
-  "d": 11.16,
-  "rit": 10.7,
-  "ouviu": "O acordo só saiu em abril de 1492, no dia 3 de agosto ele partiu de Palos com três navios, a Ninha, a Pinta e a Santa Maria.",
-  "tent": 1
- },
- "f_34279a61": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "No dia doze de outubro, Rodrigo de Triana, um marinheiro da Pinta, gritou que via terra. Era uma ilha das Bahamas. Colombo achou que tinha chegado às Índias.",
-  "s": 0.976,
-  "d": 11.91,
-  "rit": 10.4,
-  "ouviu": "No dia 12 de outubro, Rodrigo de Triano, marinheiro da Pinta, gritou que via terra, era uma ilha das Bahamas, Colombo achou que tinha chegado às Índias.",
-  "tent": 1
- },
- "f_a40b3de0": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "E ninguém descobriu nada. Milhões de pessoas já viviam neste continente, havia milhares de anos. Para elas, aquele outubro foi o começo de uma invasão. Isso é História. Anotem.",
-  "s": 1,
-  "d": 13.47,
-  "rit": 10.5,
-  "ouviu": "E ninguém descobriu nada. Milhões de pessoas já viviam neste continente, havia milhares de anos. Para elas, aquele outubro foi o começo de uma invasão. Isso é história. Anotem.",
-  "tent": 1
- },
- "f_16d086c6": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "Agora, a outra parte. Fechem o livro.",
-  "s": 1,
-  "d": 2.84,
-  "rit": 9.9,
-  "ouviu": "Agora a outra parte, fechem o livro.",
-  "tent": 1
- },
- "f_0668dddf": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "No acervo do instituto existe uma fita. Nela, um navio cruza o Atlântico em 1491, um ano antes. Na proa, um sujeito dourado. No mastro, um pássaro com rosto de gente, assobiando para o lado certo.",
-  "s": 0.994,
-  "d": 16.72,
-  "rit": 10.4,
-  "ouviu": "No acervo do Instituto existe uma fita. Nela, um navio cruza o Atlântico em 1491, um ano antes. Na proa, um sujeito dourado. No mastro, um pássaro com o rosto de gente, assobiando para o lado certo.",
-  "tent": 1
- },
- "f_28215d92": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "Nenhum documento confirma isso. Nenhum. É lenda, e lenda a gente estuda como lenda: quem conta, por que conta, e o que ela tenta esconder.",
-  "s": 1,
-  "d": 10.07,
-  "rit": 10.6,
-  "ouviu": "Nenhum documento confirma isso. Nenhum. É lenda, e lenda a gente estuda como lenda. Quem conta, por que conta e o que ela tenta esconder.",
-  "tent": 1
- },
- "f_56c6e184": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "Boa. Se o pássaro guiou o navio, então ele não começou como monstro. Guarde essa dúvida. Ela vale nota.",
-  "s": 1,
-  "d": 7.5,
-  "rit": 10.7,
-  "ouviu": "Boa! Se o pássaro guiou o navio, então ele não começou como monstro. Guarde essa dúvida. Ela vale nota.",
-  "tent": 1
- },
- "f_296b3db3": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "Exato. Na lenda, o bando inteiro é apagado da história. E quem é apagado costuma voltar com raiva.",
-  "s": 1,
-  "d": 7.21,
-  "rit": 10.7,
-  "ouviu": "Exato, na lenda o bando inteiro é apagado da história, e quem é apagado costuma voltar com raiva.",
-  "tent": 1
- },
- "f_be88332f": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "Resposta honesta. Um historiador que nunca diz não sei está inventando.",
-  "s": 0.966,
-  "d": 4.79,
-  "rit": 12.3,
-  "ouviu": "Resposta honesta, um historiador que nunca diz não sei tá inventando.",
-  "tent": 1
- },
- "f_599559d3": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "Eu não posso dizer que a fita é verdadeira. Só posso dizer que, toda vez que eu rebobino, o pássaro está olhando para mim.",
-  "s": 1,
-  "d": 9.03,
-  "rit": 10.5,
-  "ouviu": "Eu não posso dizer que a fita é verdadeira, só posso dizer que toda vez que eu rebobino, o pássaro está olhando para mim.",
-  "tent": 1
- },
- "f_e83c9e75": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "Estão dispensados. Eu vou buscar uma pizza no centro. E desta vez com o meu nome certo no pedido.",
-  "s": 1,
-  "d": 7.23,
-  "rit": 10.5,
-  "ouviu": "Estão dispensados, eu vou buscar uma pizza no centro, e desta vez com o meu nome certo no pedido.",
-  "tent": 1
- },
- "f_8e8895c7": {
-  "quem": "PROF. VITOR HUGO",
-  "txt": "Vitor.",
-  "s": 1,
-  "d": 1.06,
-  "rit": 4.7,
-  "ouviu": "Vitor",
-  "tent": 1
- },
  "f_28513644": {
   "quem": "PROF. EDY",
   "txt": "Vocês já receberam um pastel perfeito? Dourado, estufado, completo? Não receberam. Faltava uma pontinha. Sempre falta uma pontinha.",
@@ -5677,5 +5425,239 @@
   "rit": 5.2,
   "ouviu": "Uhum. Zzzz, não. O assobio, não.",
   "tent": 4
+ },
+ "f_bb2ee439": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "Vinte e cinco de outubro de 1997. Anote a data. Desta vez eu estava presente.",
+  "s": 1,
+  "d": 7.56,
+  "rit": 10.8,
+  "ouviu": "25 de outubro de 1997. Anote a data. Desta vez eu estava presente.",
+  "tent": 1
+ },
+ "f_8f3b4cbd": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "Quem escreveu a comanda foi o senhor!",
+  "s": 1,
+  "d": 2.46,
+  "rit": 12.2,
+  "ouviu": "Quem escreveu a comanda foi o senhor.",
+  "tent": 1
+ },
+ "f_e96f23b3": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "Obrigado. Finalmente uma pessoa alfabetizada nesta cidade.",
+  "s": 1,
+  "d": 4.59,
+  "rit": 10.9,
+  "ouviu": "Obrigado. Finalmente uma pessoa alfabetizada nesta cidade.",
+  "tent": 1
+ },
+ "f_abea0a87": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "Eu já estudei impérios que caíram por menos do que isso.",
+  "s": 1,
+  "d": 3.75,
+  "rit": 12,
+  "ouviu": "Eu já estudei impérios que caíram por menos do que isso.",
+  "tent": 1
+ },
+ "f_16b324a0": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "A pizza está boa. Isso é o que mais me irrita.",
+  "s": 0.912,
+  "d": 3.4,
+  "rit": 10,
+  "ouviu": "A pizza tá boa, e isso é o que mais me irrita.",
+  "tent": 1
+ },
+ "f_8b75b3be": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "Boa noite, turma. Sentem. Hoje é a aula que a direção pediu para eu não dar. Por isso eu preparei com carinho.",
+  "s": 0.988,
+  "d": 7.95,
+  "rit": 10.6,
+  "ouviu": "Boa noite, turma. Sentem. Hoje é a aula que a direção pediu pra eu não dar. Por isso eu preparei com carinho.",
+  "tent": 1
+ },
+ "f_480c4ecc": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "Primeiro, o que os documentos provam. Em 1491, Colombo ainda estava na Espanha, tentando convencer os reis Isabel e Fernando a pagar a viagem.",
+  "s": 1,
+  "d": 12.95,
+  "rit": 10.5,
+  "ouviu": "Primeiro, o que os documentos provam. Em 1491, Colombo ainda estava na Espanha tentando convencer os reis Isabel e Fernando a pagar a viagem.",
+  "tent": 1
+ },
+ "f_736a2ac1": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "O acordo só saiu em abril de 1492. No dia três de agosto ele partiu de Palos com três navios: a Niña, a Pinta e a Santa María.",
+  "s": 0.992,
+  "d": 11.16,
+  "rit": 10.7,
+  "ouviu": "O acordo só saiu em abril de 1492, no dia 3 de agosto ele partiu de Palos com três navios, a Ninha, a Pinta e a Santa Maria.",
+  "tent": 1
+ },
+ "f_79155bc2": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "No dia doze de outubro, Rodrigo de Triana, um marinheiro da Pinta, gritou que via terra. Era uma ilha das Bahamas. Colombo achou que tinha chegado às Índias.",
+  "s": 0.976,
+  "d": 11.91,
+  "rit": 10.4,
+  "ouviu": "No dia 12 de outubro, Rodrigo de Triano, marinheiro da Pinta, gritou que via terra, era uma ilha das Bahamas, Colombo achou que tinha chegado às Índias.",
+  "tent": 1
+ },
+ "f_9f6fbee3": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "E ninguém descobriu nada. Milhões de pessoas já viviam neste continente, havia milhares de anos. Para elas, aquele outubro foi o começo de uma invasão. Isso é História. Anotem.",
+  "s": 1,
+  "d": 13.47,
+  "rit": 10.5,
+  "ouviu": "E ninguém descobriu nada. Milhões de pessoas já viviam neste continente, havia milhares de anos. Para elas, aquele outubro foi o começo de uma invasão. Isso é história. Anotem.",
+  "tent": 1
+ },
+ "f_7350a9a5": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "Agora, a outra parte. Fechem o livro.",
+  "s": 1,
+  "d": 2.84,
+  "rit": 9.9,
+  "ouviu": "Agora a outra parte, fechem o livro.",
+  "tent": 1
+ },
+ "f_0012745c": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "No acervo do instituto existe uma fita. Nela, um navio cruza o Atlântico em 1491, um ano antes. Na proa, um sujeito dourado. No mastro, um pássaro com rosto de gente, assobiando para o lado certo.",
+  "s": 0.994,
+  "d": 16.72,
+  "rit": 10.4,
+  "ouviu": "No acervo do Instituto existe uma fita. Nela, um navio cruza o Atlântico em 1491, um ano antes. Na proa, um sujeito dourado. No mastro, um pássaro com o rosto de gente, assobiando para o lado certo.",
+  "tent": 1
+ },
+ "f_ee34ba91": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "Nenhum documento confirma isso. Nenhum. É lenda, e lenda a gente estuda como lenda: quem conta, por que conta, e o que ela tenta esconder.",
+  "s": 1,
+  "d": 10.07,
+  "rit": 10.6,
+  "ouviu": "Nenhum documento confirma isso. Nenhum. É lenda, e lenda a gente estuda como lenda. Quem conta, por que conta e o que ela tenta esconder.",
+  "tent": 1
+ },
+ "f_04cbc227": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "Boa. Se o pássaro guiou o navio, então ele não começou como monstro. Guarde essa dúvida. Ela vale nota.",
+  "s": 1,
+  "d": 7.5,
+  "rit": 10.7,
+  "ouviu": "Boa! Se o pássaro guiou o navio, então ele não começou como monstro. Guarde essa dúvida. Ela vale nota.",
+  "tent": 1
+ },
+ "f_afc2e8b0": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "Exato. Na lenda, o bando inteiro é apagado da história. E quem é apagado costuma voltar com raiva.",
+  "s": 1,
+  "d": 7.21,
+  "rit": 10.7,
+  "ouviu": "Exato, na lenda o bando inteiro é apagado da história, e quem é apagado costuma voltar com raiva.",
+  "tent": 1
+ },
+ "f_75d965cc": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "Resposta honesta. Um historiador que nunca diz não sei está inventando.",
+  "s": 0.966,
+  "d": 4.79,
+  "rit": 12.3,
+  "ouviu": "Resposta honesta, um historiador que nunca diz não sei tá inventando.",
+  "tent": 1
+ },
+ "f_b6ae5fd0": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "Eu não posso dizer que a fita é verdadeira. Só posso dizer que, toda vez que eu rebobino, o pássaro está olhando para mim.",
+  "s": 1,
+  "d": 9.03,
+  "rit": 10.5,
+  "ouviu": "Eu não posso dizer que a fita é verdadeira, só posso dizer que toda vez que eu rebobino, o pássaro está olhando para mim.",
+  "tent": 1
+ },
+ "f_e236aad6": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "Estão dispensados. Eu vou buscar uma pizza no centro. E desta vez com o meu nome certo no pedido.",
+  "s": 1,
+  "d": 7.23,
+  "rit": 10.5,
+  "ouviu": "Estão dispensados, eu vou buscar uma pizza no centro, e desta vez com o meu nome certo no pedido.",
+  "tent": 1
+ },
+ "f_4c277edd": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "Um menino me entrevistou sobre a fita. Assinou a matéria como Professor Everton. É VICTOR!",
+  "s": 1,
+  "d": 6.84,
+  "rit": 10.7,
+  "ouviu": "Um menino me entrevistou sobre a fita, assinou a matéria como professor Everton, é Victor.",
+  "tent": 1
+ },
+ "f_30ee7bfb": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "Victor. É Victor. Victor Hugo.",
+  "s": 1,
+  "d": 2.32,
+  "rit": 9.9,
+  "ouviu": "Victor, é Victor, Victor Hugo.",
+  "tent": 1
+ },
+ "f_a9165fe5": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "É Victor! Não tem Everton. Nunca teve Everton!",
+  "s": 1,
+  "d": 3.58,
+  "rit": 10.1,
+  "ouviu": "É Victor. Não tem Everton. Nunca teve Everton.",
+  "tent": 1
+ },
+ "f_63649089": {
+  "quem": "MANUEL DA PADEIRA",
+  "txt": "Victor, pois então. Deixe que eu corrijo a comanda.",
+  "s": 0.975,
+  "d": 2.72,
+  "rit": 14.7,
+  "ouviu": "Victor, pois então, deixe que eu corrija a comanda.",
+  "tent": 1
+ },
+ "f_08ee37a2": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "Até você? Eu te dei aula! Vê, i, cê, tê, ó, erre!",
+  "s": 0.8,
+  "d": 3.24,
+  "rit": 9.3,
+  "ouviu": "Até você. Eu te dei aula. V-I-C-T-O-R.",
+  "tent": 1
+ },
+ "f_e8fe10c1": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "É VICTOR!",
+  "s": 1,
+  "d": 1.43,
+  "rit": 4.9,
+  "ouviu": "É Victor.",
+  "tent": 1
+ },
+ "f_a0abec2e": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "É Victor.",
+  "s": 1,
+  "d": 1.47,
+  "rit": 4.8,
+  "ouviu": "É Victor.",
+  "tent": 1
+ },
+ "f_35b75cc7": {
+  "quem": "PROF. VICTOR HUGO",
+  "txt": "Victor.",
+  "s": 1,
+  "d": 0.96,
+  "rit": 6.2,
+  "ouviu": "Victor.",
+  "tent": 1
  }
 }

@@ -22,13 +22,14 @@ export const SECOES = [
     ['Site e hospedagem', 'Davy'],
     ['Iniciativa, investimento e marketing', 'Davy'],
     ['Vozes', 'Sintéticas, geradas localmente no VoiceStudio'],
-    ['Voz do Prof. Vitor Hugo e do Prof. Édy', 'A deles mesmos, com autorização'],
+    ['Voz do Prof. Victor Hugo e do Prof. Édy', 'A deles mesmos, com autorização'],
     ['Agradecimento', 'Ao Claude', null, null],
   ]],
   ['AGRADECIMENTOS ESPECIAIS', [
     ['Guilherme (Rosinha) e Kaiky', 'Pela bênção para adicionar o Ted', 'ted', 'Valeu, Rosinha! Valeu, Kaiky!'],
     ['Eduardo Yamanaka', 'Primeiro speedrunner do jogo', 'acerolito', 'Ele passou correndo!', 'corre'],
     ['Luís Eduardo', 'Por ceder seu rosto para o Passarex e o Douradex', 'passarex douradex', 'Belo rosto. | Confia, belo mesmo.'],
+    ['Prof. Victor Hugo e Prof. Édy', 'Por não processarem a gente por usar a voz deles e, de quebra, por às vezes transmitirem seus conhecimentos aos Bacanos durante as aulas', 'profVictor profEdy', 'É Victor! | Próxima pergunta.'],
   ]],
 ];
 
@@ -111,6 +112,7 @@ export function abrirCreditos(E, { aoMenu, aoResultado } = {}) {
     const n = c.dataset.n, g = c.getContext('2d');
     const poe = (src, asp) => { const h = Math.min(c.height, c.width / asp), w = h * asp; g.clearRect(0, 0, c.width, c.height); g.drawImage(src, (c.width - w) / 2, c.height - h, w, h); };
     if (n === 'bibilulu') return poe(bolha(), 1);
+    if (n === 'profVictor' || n === 'profEdy') { const b = document.createElement('canvas'); b.width = 240; b.height = 330; const q = b.getContext('2d'); q.translate(120, 316); q.scale(.42, .42); window[n === 'profEdy' ? 'drawEdy' : 'drawVitor'](q, 1.5, {}); return poe(b, 240 / 330); }
     const ci = imagens[n] || (imagens[n] = E.clubImg(n)); ci.ready.then(r => poe(r.img, r.aspect));
   }
   ov.querySelectorAll('canvas.boneco').forEach(pinta);
@@ -136,7 +138,7 @@ export function abrirCreditos(E, { aoMenu, aoResultado } = {}) {
   function acaba() {
     if (fim) return; fim = true; cancelAnimationFrame(raf);
     ov.querySelectorAll('.fita,.dica,.pula,.solto').forEach(e => e.remove()); ov.style.cursor = 'default';
-    const turma = ['rosengo', 'acerolito', 'homemDistinto', 'ratabrumga', 'passarex', 'mago', 'macaco', 'passaroEsferas', 'orelha', 'uperFleguis', 'douradex', 'bibilulu', 'bicho', 'ted', 'serjao'];
+    const turma = ['rosengo', 'acerolito', 'homemDistinto', 'ratabrumga', 'passarex', 'mago', 'macaco', 'passaroEsferas', 'orelha', 'uperFleguis', 'douradex', 'bibilulu', 'bicho', 'ted', 'serjao', 'profVictor', 'profEdy'];
     const d = document.createElement('div'); d.className = 'final';
     d.innerHTML = `<h1>FIM</h1><div class="turma">${arte(turma.join(' '))}</div><p>OBRIGADO POR JOGAR!</p><p style="color:#c8c0e0">fiu fiu.</p><p style="font-size:19px;color:#aaa395">curtiu? ajude o projeto: <a class="apoioLink" style="color:#ffd94a" href="https://tipa.ai/oDavyy" target="_blank" rel="noopener">tipa.ai/oDavyy</a></p><button data-a="menu">VOLTAR AO MENU</button>${aoResultado ? '<button class="sec" data-a="res">ver o resultado do meu final</button>' : ''}`;
     ov.appendChild(d); d.querySelectorAll('canvas').forEach(pinta);

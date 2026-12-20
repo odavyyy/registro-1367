@@ -9,7 +9,7 @@ export const ELENCO = {
   'PÁSSARO DAS ESFERAS': { ref: ['f_1e41fced'] }, 'PÁSSARO COCÔ': { ref: ['f_4b02063c'] }, 'HOMEM-DISTINTO': { ref: ['f_02db315b'] },
   'PADRE': { ref: ['f_a522f8ae', 'f_d3703638'] }, 'COLOMBO': { ref: ['f_e629e413'] }, 'TONHO': { ref: ['f_da28cc20', 't_terra'] }, 'DOURADEX': { ref: ['d_direita', 'd_eu_falei'] },
   'RATABRUMGA': { ref: ['f_f60b1c60', 'f_ce65253a'] }, 'ACEROLITO ANCIÃO': { ref: ['f_6236717b'] }, 'ACEROLITO VIGIA': { ref: ['f_24872086'] }, 'ACEROLITO PESCADOR': { ref: ['f_d409f895'] },
-  'PROF. VITOR HUGO': { perfil: '32c8d238' }, 'PROF. EDY': { perfil: '7139dff6' },
+  'PROF. VICTOR HUGO': { perfil: '32c8d238' }, 'PROF. EDY': { perfil: '7139dff6' },
   'BICHO QUE SABE': { cria: 'male, middle-aged, low pitch', seed: 41, amostra: 'Eu sei muito. Eu sei demasiado. Consultei os autos, e os autos me consultaram de volta.' },
   'EL LARENJO': { cria: 'male, young adult, high pitch', seed: 52, amostra: 'El Larenjo é primo do El Rosengo. Primo favorito, segundo El Larenjo. É festa!' },
   'MARCÃO DA CALÇARIA': { cria: 'male, elderly, very low pitch', seed: 63, vel: .92, amostra: 'Esta calçada é mais velha do que a rua. Prossegui, meus descendentes, com os pés limpos.' },

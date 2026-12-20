@@ -51,7 +51,7 @@ export function levanta() {
   }
   const cor = n => n && ((n.type === 'Literal' && /^#/.test(n.value)) || n.type === 'Identifier' || n.type === 'MemberExpression');
   for (const [arq, m] of Object.entries(mods)) {
-    // funções curtas que montam uma linha: const V = t => ['PROF. VITOR HUGO', t, COR]
+    // funções curtas que montam uma linha: const V = t => ['PROF. VICTOR HUGO', t, COR]
     const ajud = new Map();
     for (const [nome, vs] of m.nomes) for (const f of vs) { if (!/Function/.test(f.type) || !f.params) continue; let corpo = f.body; if (corpo.type === 'BlockStatement') { const r = corpo.body.find(s => s.type === 'ReturnStatement'); corpo = r && r.argument; } const ps = f.params.map(p => p.type === 'AssignmentPattern' ? p.left.name : p.name); if (corpo && corpo.type === 'ArrayExpression' && corpo.elements.length >= 2 && corpo.elements[1] && corpo.elements[1].type === 'Identifier' && ps.includes(corpo.elements[1].name)) ajud.set(nome, { corpo, ps }); }
     const vistos = new Set();

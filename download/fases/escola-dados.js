@@ -1,5 +1,5 @@
 // As duas aulas do IFMS: textos, lousas e o cenário de uma sala. (Os textos são dublados: mudou aqui, gere a voz de novo.)
-export const VH = { quem: 'PROF. VITOR HUGO', cor: '#a8d890', titulo: 'HISTÓRIA · SALA 4', lousa: ['HISTÓRIA', '1491 / 1492'],
+export const VH = { quem: 'PROF. VICTOR HUGO', cor: '#a8d890', titulo: 'HISTÓRIA · SALA 4', lousa: ['HISTÓRIA', '1491 / 1492'],
   aula: [
     { t: 'Boa noite, turma. Sentem. Hoje é a aula que a direção pediu para eu não dar. Por isso eu preparei com carinho.' },
     { t: 'Primeiro, o que os documentos provam. Em 1491, Colombo ainda estava na Espanha, tentando convencer os reis Isabel e Fernando a pagar a viagem.', lousa: ['O QUE SE SABE', '1491: ESPANHA'] },
@@ -15,7 +15,7 @@ export const VH = { quem: 'PROF. VITOR HUGO', cor: '#a8d890', titulo: 'HISTÓRIA
     ['Que alguém levou a fama no lugar dele.', 'Exato. Na lenda, o bando inteiro é apagado da história. E quem é apagado costuma voltar com raiva.'],
     ['Não sei, professor.', 'Resposta honesta. Um historiador que nunca diz não sei está inventando.']],
   fim: ['Eu não posso dizer que a fita é verdadeira. Só posso dizer que, toda vez que eu rebobino, o pássaro está olhando para mim.', 'Estão dispensados. Eu vou buscar uma pizza no centro. E desta vez com o meu nome certo no pedido.'],
-  depois: ['Vitor.'] };
+  depois: ['Victor.'] };
 export const ED = { quem: 'PROF. EDY', cor: '#9fc4f0', titulo: 'PORTUGUÊS · SALA 5', lousa: ['PORTUGUÊS', 'TEMA LIVRE'],
   aula: [
     { t: 'Silêncio, por gentileza. Hoje a oração subordinada vai esperar. O assunto é de segurança nacional: a pontinha do pastel.', lousa: ['A PONTINHA', 'DO PASTEL'] },
@@ -35,7 +35,7 @@ export const ED = { quem: 'PROF. EDY', cor: '#9fc4f0', titulo: 'PORTUGUÊS · SA
   depois: ['Se o recheio vazou, não foi acidente. Foi confissão.', 'Trinta linhas. Com margem. A margem também anda sumindo.'] };
 
 export function retratos(E) {   // os rostos das conversas
-  for (const [fn, quem, cor] of [['drawVitor', 'PROF. VITOR HUGO', VH.cor], ['drawEdy', 'PROF. EDY', ED.cor], ['drawManuel', 'MANUEL DA PADEIRA', '#f0c890']]) {
+  for (const [fn, quem, cor] of [['drawVitor', 'PROF. VICTOR HUGO', VH.cor], ['drawEdy', 'PROF. EDY', ED.cor], ['drawManuel', 'MANUEL DA PADEIRA', '#f0c890']]) {
     const c = document.createElement('canvas'); c.width = 240; c.height = 330; const g = c.getContext('2d'); g.translate(120, 316); g.scale(.42, .42); window[fn](g, 1.5, {});
     E.retrato.registra(quem, c, { cor, recorte: { cx: .5, topo: 0, lado: .8 } });
   }
