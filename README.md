@@ -10,11 +10,26 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> 🚧 **O jogo está em ALFA** e recebe atualização quase todo dia. Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** que a gente corrige o mais rápido possível.
->
-> 🎯 A mais nova: a **v2.19** trouxe o diário no inventário, o final alternativo, 3 versões das Backrooms e o Homem-Cerolitos. Antes, a **v2.18** trouxe Acerolândia (a vila dos Acerolitos, com a casa do El Rosengo e o primo El Larenjo), a cutscene do sequestro do Serjão, a árvore refeita com o arco e o boné, uma caixa de diálogo com retratos e NPCs conversando no passeio com amigos. Antes, a **v2.17** trouxe o modo **Atire no Passarex** (ondas em equipe no Clubex), corrigiu a queda de conexão ao voltar pro Clubex, o dano da Batalha de Goiabas e a colisão do parkour, e deixou todos os menus com a cara da tela inicial. Antes, a **v2.16** refez o menu principal e o Clubex. Antes, a **v2.15** juntou as 3 fases de sonho em uma só, bem mais curta. Antes, a **v2.14** trouxe o **Clubex**, o pós-game **multiplayer** com parkour, minigames, batalha de goiabas, sinuca, emotes e chat. Veja a lista em [Atualizações](#atualizações).
+> ✅ **Versão 1.0.0: o lançamento oficial.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.0.0 · O lançamento oficial (dezembro de 2026)
+As versões de v1.0 a v2.25 abaixo foram o desenvolvimento, aberto e quase diário. Esta é a primeira versão completa.
+- **Quatro finais de verdade**: O final agora depende da campanha inteira: o que você decide nas conversas, quantas vezes ele te nota, as pistas, as penas, as promessas e o boné. Cada final tem cena, lugar e música próprios. Dá até para abandonar o Serjão na árvore, e isso não tem volta.
+- **A Calçada Sagrada**: Uma fase nova atrás de uma das oito portas: a Upper Flégui, o Marcão da Calçaria, uma vigília em que desviar o olhar é perigoso, e uma promessa que você pode quebrar.
+- **O Bicho que Não Sabe**: Outra fase nova: o arquivo do Bicho que Sabe tem uma ficha que ele não consegue preencher.
+- **IFMS e Pizzaria do Manuel**: No centro de Naviraí, duas aulas no meio da noite (História com o Prof. Vitor Hugo, Português com o Prof. Édy) e uma pizzaria onde ninguém acerta um nome.
+- **Dublagem no jogo inteiro**: Todos os personagens principais falam, com uma voz para cada um. Uma fala nova corta a anterior, a música baixa quando precisa e nada continua tocando na fase seguinte.
+- **Modo Alma de Ferro**: Uma vida só. Qualquer derrota apaga a campanha; conquistas, skins e moedas ficam.
+- **Dificuldade Pesadelo**: Três corações, chefes maiores e nenhuma ajuda depois de perder.
+- **Controle de videogame**: Xbox, PlayStation e genéricos no padrão do navegador: menus, jogo, luta, Plantão e cutscenes. Os avisos na tela trocam para o botão certo.
+- **Primeiras fases mais tensas**: Passos, portas, luzes e vultos que mudam a cada partida, sem virar susto repetido.
+- **Diário com 62 páginas**: Personagens, lugares e acontecimentos. O texto muda com o que você fez.
+- **O boné do Rosengo**: Na mão ou na cabeça, em 3D, com tudo o que muda quando você veste. No fim, devolver ou ficar com ele é escolha sua.
+- **Pássaro de companhia**: 12 plumagens, liberadas por conquistas.
+- **Celular**: Inventário que cabe na tela, botão de segurar para comer e montarias mais fáceis de usar.
+- **Também mudou**: Plantão Clubex refeito, floresta mais densa, portas da vila corrigidas, Passarex no mastro em 1491, música própria no leme, cutscenes puláveis em qualquer aparelho e inglês para as novidades.
 
 ### v2.21 · Correções da v2.19, trilhas novas e a outra Naviraí livre (11/12/2026)
 - **Diário e inventário**: depois de visitar o diário o inventário não abria mais (a caixa de itens perdia a classe). Corrigido. Clicar num personagem abre a página dele (desenho e o que você já descobriu) e dá pra navegar com ANTERIOR / PRÓXIMA / VOLTAR.
@@ -297,19 +312,19 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 - PC e celular · save automático
 
 ## O que é
-Um protótipo de jogo do **Arquivo Passarex**, inspirado na lore d'**Os Bacanos**. Você assiste a uma fita do "Canal dos Passarinhos" e é puxado para dentro dela: colinas de sonho com uma casinha rosa, salas amarelas no estilo backrooms, uma sala de brincar com oito portas e a avenida de Naviraí, com uma escola e uma folhinha para pintar. São 10 a 15 minutos, com escolhas, pistas, uma fuga e alguns sustos. Funciona no PC e no celular.
+Um jogo do **Arquivo Passarex**, inspirado na lore d'**Os Bacanos**. Você assiste a uma fita do "Canal dos Passarinhos" e é puxado para dentro dela: colinas de sonho com uma casinha rosa, salas amarelas no estilo backrooms, uma sala de brincar com oito portas e a avenida de Naviraí, com uma escola e uma folhinha para pintar. A campanha tem mais de vinte lugares, com escolhas, pistas, uma fuga e alguns sustos. Funciona no PC e no celular.
 
 ## Como a gente fez
 Feito por **oDavyy** com o **Claude Code** (Anthropic): o Davy dirigia (referências, clima, feedback) e o Claude planejava, programava, testava e ajustava. Este repositório tem **só a página de bastidores**. O código do jogo não é publicado.
 
 - Visual PS1 + VHS: render em 320×240, vértices tremendo, névoa e filtro de TV de tubo
 - O Passarex é o desenho 2D original da série, como figurinha dentro do mundo 3D
-- Vozes geradas localmente no VoiceStudio (Passarex de criança com rádio e falhas, e um narrador de arquivo)
+- Vozes geradas localmente no VoiceStudio: personagens com voz sintética criada para o jogo, e os professores Vitor Hugo e Édy com a própria voz, autorizada por eles
 - Sons sintetizados na hora pelo navegador
 - Dica com um passarinho guia, controles de toque e publicação no itch.io
 
 ## Finais possíveis
-Um contador escondido, **"ele te notou"**, junto com as 3 pistas e as 3 penas que você acha, decide como a fita termina.
+São **quatro finais**. Nenhuma resposta decide sozinha: contam as decisões nas conversas, quantas vezes ele te notou, as pistas, as penas e as promessas que você cumpriu ou não.
 
 <details>
 <summary><b>Ver os finais (spoiler)</b></summary>
@@ -319,11 +334,40 @@ Um contador escondido, **"ele te notou"**, junto com as 3 pistas e as 3 penas qu
 - Na avenida, um orelhão toca. A folhinha de colorir está na escola. **Pintar os olhos dele conta como ele te notar.**
 - Pistas: o recorte de jornal na gaveta, a página do diário no navio e a folhinha da escola. Penas: nas salas amarelas.
 
-**Os três finais:**
-- **A · Fita ejetada:** o mais comum. Você acorda no sofá, a fita sai sozinha e, lá longe, um "fiu fiu".
-- **B · Conexão perdida:** ele te notou 3 vezes ou mais. A luz apaga e ele aparece na sua frente, dentro de casa.
-- **C · Registro 1368 (secreto):** as 3 pistas, as 3 penas e no máximo 1 vez notado. A câmera agora está do lado de fora da sua janela.
+**Os quatro finais:**
+- **A · Fita ejetada:** saldo bom (3 ou mais). Você ejeta a fita, e todo mundo que estava nela sai junto.
+- **B · Conexão perdida:** saldo ruim (−3 ou menos), ou você abandonou o Serjão na árvore.
+- **C · Registro 1368:** saldo no meio. Ou o caminho secreto: as 3 pistas, as 3 penas e no máximo 1 vez notado.
+- **D · Ele Nunca Foi Mau (secreto):** volte a 1491 e não deixe ninguém machucar o bando.
+
+**O que pesa:** cada decisão de conversa vale de −3 a +3 (o conjunto tem teto de 6); ser notado mais de uma vez tira 1,5 por vez; não devolver o boné ou quebrar a promessa da Dona Cida tira 2; morrer mais de 15 vezes na árvore tira 3; todas as pistas ou todas as penas somam 1.
 </details>
+
+## Controles
+
+| Ação | Teclado e mouse | Controle (Xbox / PlayStation) | Celular |
+|---|---|---|---|
+| Andar | W A S D | analógico esquerdo | joystick à esquerda |
+| Olhar | mouse | analógico direito | arrastar à direita |
+| Interagir, passar fala | E ou clique | A / ✕ | botão da mão |
+| Correr | Shift | LT / L2 (segurar) ou apertar o analógico esquerdo | botão de correr |
+| Comer o que está na mão | segurar F ou o botão do mouse | X / □ (segurar) | segurar o botão do item |
+| Vestir ou tirar o boné | Q | direcional para cima | botão do boné |
+| Dica | H | LB / L1 | botão da lâmpada |
+| Pular cutscene | X ou segurar no botão PULAR | segurar B / ○ | segurar PULAR |
+| Pausa | P ou Esc | Start / Options | ❚❚ |
+
+A lista completa, já com os botões do aparelho que você está usando, fica em **COMO JOGAR**, no menu.
+
+## Rodar no seu computador
+
+O jogo é estático (pasta `download/`), sem instalação nem compilação. Ele só precisa ser aberto por um servidor, não por duplo clique:
+
+```
+npx http-server download -p 8080
+```
+
+Depois abra http://localhost:8080. Para os testes e a dublagem, veja as seções 9 e 10 de [ARQUITETURA.md](ARQUITETURA.md).
 
 ## Save
 O jogo salva sozinho a cada lugar novo, pista e pena. Dá para **continuar** de onde parou, e se ele te pegar na fuga você volta do ponto onde ela começou. O save fica só no navegador de quem joga.

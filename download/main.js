@@ -1340,7 +1340,7 @@ E.goTo = id => {
     const segue = CAP0 && ((CAP0.id === 'floresta' && id === 'centro' && (Q.st || 0) < 2) || (CAP0.id === 'floresta' && id === 'floresta') || (['matagale', 'arvore'].includes(CAP0.id) && ['matagale', 'arvore'].includes(id)) || (id === L.id && !(CAP0.id === 'luta' && Q.st >= 3)) || (CAP0.id === 'apoc' && ['floresta', 'centro', 'ilha'].includes(id)) || (CAP0.id === 'ilha' && id === 'portoes'));
     if (!segue && (id !== L.id || CAP0)) { fimRepeticao(); return; }
   }
-  if (state.trans) return;
+  if (state.trans) { if (state.trans.swapped && L) E.later(.4, () => E.goTo(id)); return; }   // a tela ainda está abrindo: espera e vai (antes o pedido se perdia)
   state.trans = { id, t: 0, swapped: false };
   E.noiseHit(1.4, .3, 3000, master, 'highpass');
 };
@@ -1456,7 +1456,7 @@ requestAnimationFrame(frame);
 if (DEBUG) $('debug').classList.remove('hidden');
 // atalhos para testes
 window.G = {
-  E, state, player, load, get L() { return L; },
+  E, renderer, state, player, load, get L() { return L; },
   // avança o jogo sem depender do requestAnimationFrame (painel escondido)
   step(n = 1, dt = 1 / 30) {
     for (let i = 0; i < n; i++) if (rodaMundo()) update(dt, state.paused);

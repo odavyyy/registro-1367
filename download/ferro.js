@@ -30,7 +30,7 @@ export function instalarFerro(E, { state, repetindo, apagaSave, voltarMenu }) {
     const t = state.flags.t || 0;
     tela.innerHTML = `<h1>■ A FITA ACABOU</h1><p>${MOTIVO[motivo] || MOTIVO.pego}</p><p>Na Alma de Ferro não existe rebobinar.</p>
       <p class="dim">Tempo de campanha: ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')} · Tentativas perdidas: ${E.META.ferroQuedas || 1}</p>
-      <p class="dim">Suas conquistas, skins e moedas continuam guardadas.</p><button type="button" data-fim="1">⌂ VOLTAR AO MENU</button>`;
+      <p class="dim">Suas conquistas, skins e moedas continuam guardadas.</p><button type="button" data-fim="1" style="margin-top:14px;font:26px VT323,monospace;letter-spacing:.08em;color:#241a12;background:#ffe9a8;border:0;border-radius:6px;padding:8px 22px;cursor:pointer">⌂ VOLTAR AO MENU</button>`;
     document.body.appendChild(tela);
     const volta = () => { if (tela) { tela.remove(); tela = null; } voltarMenu(); };
     tela.querySelector('button').addEventListener('click', e => { e.stopPropagation(); volta(); }); tela.querySelector('button').focus();

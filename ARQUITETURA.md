@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **v2.25** (15/12/2026).
+> Última revisão: **1.0.0** (dezembro de 2026).
 
 ## 1. Visão geral
 
@@ -41,6 +41,16 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 | `fases/interiores.js` (v2.18) | Salas internas + portas com teleporte (casas que dá pra entrar) e móveis prontos |
 | `fases/arvore-extra.js` (v2.18) | Visual novo da árvore, ocos do Passarex, arco/alvo e marcas do boné |
 | `fases/clubex.js` | O hub multiplayer (praça do Clubex, minigames, Arquivo); exporta `mostraVolta` |
+| `escolhas.js` (1.0) | Decisões e finais: `E.decide`, `E.quebra`, `E.calculaFinal`; `avalia` e `decideFinal` são puras (testadas em `testes/regras.mjs`) |
+| `fim.js` (1.0) | O encerramento comum aos quatro finais: registra, apaga o save, créditos e resultado |
+| `ferro.js` (1.0) | Alma de Ferro: `E.ferro`, `E.derrota`, `E.perigo` |
+| `gamepad.js` (1.0) | Controles Xbox, PlayStation e genéricos; `E.padTick`, `E.padRotulo` |
+| `tensao.js` (1.0) | Acontecimentos discretos das primeiras fases, sorteados a cada partida |
+| `mao.js` (1.0) | O que está na mão: espeto (segurar para comer) e o boné do Rosengo |
+| `passaro.js` (1.0) | As 12 plumagens do pássaro de companhia |
+| `fases/upperflags.js`, `fases/bicho.js` (1.0) | A Calçada Sagrada e o arquivo do Bicho que Sabe (portas da sala de brincar) |
+| `fases/escola.js`, `escola-dados.js`, `pizzaria.js` (1.0) | IFMS e Pizzaria do Manuel (opcionais, pelo centro) |
+| `fases/finais.js`, `fita.js`, `arquivo.js` (1.0) | Casa e cidade dos finais A e B, a fita em chamas (B) e o arquivo 1368 (C) |
 | `natal.js` | Decoração de Natal automática em todas as fases (gorros, árvores, neve) |
 | `i18n.js`, `i18n-en.js` | Tradução PT→EN por dicionário (texto em português é a chave) |
 | `sw.js` | Cache offline (lista de arquivos; troque o nome do `CACHE` a cada versão) |
@@ -146,10 +156,32 @@ Repetição de capítulo e passeio do Clubex rodam com `REPLAY = true`: `E.save(
 
 ## 9. Testes
 
-Não há suíte automática no repositório. O que foi usado na v2.18 (Playwright + Chrome headless, fora do repositório):
+A suíte fica em `testes/` (`npm install` lá dentro; usa o Chrome instalado, sem janela). Cada arquivo roda sozinho com `node nome.mjs`:
+- `fases.mjs` abre todas as fases (`TOQUE=1` como celular, `EN=1` em inglês); `memoria.mjs` passa por elas duas vezes e compara memória e quadros;
+- `regras.mjs` confere a regra dos finais; `novas.mjs` e `finald.mjs` jogam os quatro finais; `abandono.mjs` o abandono do Serjão;
+- `ferro.mjs` (Alma de Ferro e Pesadelo), `retoma.mjs` (saves parados no pior momento), `sistemas.mjs` (boné, espeto, inventário, pássaro, montaria), `gamepad.mjs` (controle **simulado**), `multi.mjs` (dois jogadores);
+- `upperflags.mjs`, `bicho.mjs`, `vila.mjs`, `plantao.mjs`, `backrooms.mjs`, `navio.mjs`, `tensao.mjs`: uma fase cada;
+- `auditoria-audio.mjs` (toda fala tem voz ou motivo anotado), `falas.mjs` (lê as falas do código) e `ingles.mjs` (o que falta traduzir).
+
+Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock). Outras formas de testar à mão:
 - abrir cada capítulo com `?cap=<id>&debug` e conferir erros no console;
 - `window.G` (exposto pelo `main.js`) dá acesso a `G.E`, `G.L`, `G.state`, `G.player` pra posicionar o jogador e chamar interações;
 - multiplayer sem internet: duas abas com `?fakepeer=1&amigo=CODIGO1` e `?fakepeer=1&amigo=CODIGO2`, a segunda entrando na sala da primeira.
+
+## 10. Dublagem
+
+- Toda fala de diálogo tem um id calculado do texto: `E.idFala('QUEM|texto')` → `audio/voz/f_xxxxxxxx.mp3`, com a duração em `duracoes.json`. **Mudou uma vírgula da fala, muda o id**: grave de novo. Vozes com nome fixo (`n_`, `p_`...) são chamadas por `E.voice`.
+- `ferramentas/elenco.mjs` diz de onde vem a voz de cada personagem e o que fica sem voz de propósito. `ferramentas/dublagem.mjs` grava pelo VoiceStudio (API local), iguala o volume, transcreve o resultado e refaz o que não bate.
+- Fluxo para uma fala nova: escreva no jogo → `node testes/auditoria-audio.mjs` → `node ferramentas/dublagem.mjs gera` → `node ferramentas/montar-sw.mjs`.
+- Só os professores usam voz clonada, com autorização deles. Nunca clone outra pessoa sem autorização.
+- Na memória ficam as vozes de nome fixo e as 24 últimas falas (cache em `vozDe`, no `main.js`).
+
+## 11. Publicar uma versão
+
+1. Troque `VERSAO` (main.js) e o texto de versão em `soma.js` e `index.html`.
+2. `node ferramentas/montar-sw.mjs <versão>` refaz a lista e o nome do cache.
+3. Rode `testes/` e atualize o log em `README.md` e `index.html`.
+4. A publicação é o push na `main` (GitHub Pages). Para o itch.io, compacte o conteúdo de `download/`: todos os caminhos são relativos.
 
 ## v2.19 · Notas rápidas
 - **Final alternativo**: `ilha.js final()` grava `S.flags.centro = {st:4, alt:1, mata:6}` e vai pro `centro`; `centro.js` usa `ALT = !!Q.alt` (`APOC` fica falso) e chama `aplicaRealidade` no fim do build. A passagem do centro leva ao `portoes`. Capítulo `volta` em `CAPS`.

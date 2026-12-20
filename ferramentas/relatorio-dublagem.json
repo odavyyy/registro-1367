@@ -3445,5 +3445,1337 @@
   "rit": 10.8,
   "ouviu": "Ei, você tem cara de quem sabe de um passarinho. A sobiava tinha cara de gente. Era tão bonzinho.",
   "tent": 1
+ },
+ "f_77d334a2": {
+  "quem": "EL ROSENGO",
+  "txt": "Todo mundo diz que nunca existiu. Mas El Rosengo lembra do assobio. Fiu fiu. Parecia um oi.",
+  "s": 0.972,
+  "d": 6.58,
+  "rit": 10.8,
+  "ouviu": "todo mundo diz que nunca existiu mas el rosengo lembra do assobio fio fio parecia um oi",
+  "tent": 1
+ },
+ "f_d786182d": {
+  "quem": "EL ROSENGO",
+  "txt": "El Rosengo guarda um palito. Número sessenta e oito. Do Serjão que nunca foi levado por ninguém.",
+  "s": 1,
+  "d": 7.04,
+  "rit": 10.9,
+  "ouviu": "El Rosengo guarda um palito, número 68, do serjão que nunca foi levado por ninguém.",
+  "tent": 1
+ },
+ "f_9badd05f": {
+  "quem": "EL ROSENGO",
+  "txt": "O palito existe. O sequestro não existe. Explica isso, forasteiro.",
+  "s": 1,
+  "d": 4.94,
+  "rit": 10.7,
+  "ouviu": "— O palito existe. O sequestro não existe. Explica isso, forasteiro.",
+  "tent": 1
+ },
+ "f_0e31f423": {
+  "quem": "EL ROSENGO",
+  "txt": "Se você vir o passarinho, diga que El Rosengo guardou o lugar dele no coreto.",
+  "s": 1,
+  "d": 5.58,
+  "rit": 10.9,
+  "ouviu": "Se você vir o passarinho, diga que El Rosengo guardou o lugar dele no coreto.",
+  "tent": 1
+ },
+ "f_6a4886a6": {
+  "quem": "EL ROSENGO",
+  "txt": "Digo. Prometo.",
+  "s": 1,
+  "d": 1.76,
+  "rit": 6.3,
+  "ouviu": "Digo, prometo.",
+  "tent": 1
+ },
+ "f_a947774a": {
+  "quem": "ACEROLITO",
+  "txt": "Que isso? Gente nova na praça.",
+  "s": 1,
+  "d": 1.92,
+  "rit": 11.9,
+  "ouviu": "Que isso? Gente nova na praça!",
+  "tent": 1
+ },
+ "f_b535931c": {
+  "quem": "ACEROLITO",
+  "txt": "...espera. Eu tive uma lembrança. Uma árvore morta. Uma corrida. Alguém me carregava. Alguém que assobiava?",
+  "s": 1,
+  "d": 6.3,
+  "rit": 13.2,
+  "ouviu": "Espera, eu tive uma lembrança, uma árvore morta, uma corrida, alguém me carregava, alguém que assobiava.",
+  "tent": 1
+ },
+ "f_a887b699": {
+  "quem": "ACEROLITO",
+  "txt": "Que isso? Esqueci. Tava com fome. Era fome, né?",
+  "s": 1,
+  "d": 2.82,
+  "rit": 12.1,
+  "ouviu": "Que isso? Esqueci. Tava com fome. Era fome, né?",
+  "tent": 1
+ },
+ "f_a335b4a9": {
+  "quem": "ACEROLITO",
+  "txt": "Oi! Você é de Matagalé? Eu sou de lá. Quer dizer... acho que eu sou. Eu acho.",
+  "s": 1,
+  "d": 4.35,
+  "rit": 12.2,
+  "ouviu": "Oi? Você é de Matagalé? Eu sou de lá. Quer dizer, acho que eu sou. Eu acho.",
+  "tent": 1
+ },
+ "f_fadb0734": {
+  "quem": "ACEROLITO",
+  "txt": "Eu sonhei que a gente tinha medo de uma sombra no alto da catedral. Que bobo. Aquilo é uma estátua, né?",
+  "s": 1,
+  "d": 5.98,
+  "rit": 13.2,
+  "ouviu": "Eu sonhei que a gente tinha medo de uma sombra no alto da catedral. Que bobo! Aquilo é uma estátua, né?",
+  "tent": 1
+ },
+ "f_7d7e2c4a": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de tudo. Do pássaro, da praça em chamas, do mar de 1491. Você voltou no tempo e consertou o que o Colombo estragou.",
+  "s": 1,
+  "d": 9.84,
+  "rit": 12,
+  "ouviu": "Eu lembro de tudo. Do pássaro, da praça em chamas, do mar de 1491. Você voltou no tempo e consertou o que o Colombo estragou.",
+  "tent": 1
+ },
+ "f_11c5341d": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Mas a realidade se reescreveu. Quase ninguém mais lembra do Passarex como ele era. O Rosengo lembra, como uma criatura boa. Uns Acerolitos têm lampejos, mas não conseguem segurar.",
+  "s": 1,
+  "d": 11.66,
+  "rit": 12.4,
+  "ouviu": "Mas a realidade se reescreveu. Quase ninguém mais lembra do Passarex como ele era. O Rosengo lembra, como uma criatura boa. Uns acerolitos têm lampejos, mas não conseguem segurar.",
+  "tent": 1
+ },
+ "f_80e5fc23": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de tudo. Alguém precisa lembrar.",
+  "s": 1,
+  "d": 2.85,
+  "rit": 11.9,
+  "ouviu": "Eu lembro de tudo. Alguém precisa lembrar.",
+  "tent": 1
+ },
+ "f_92d9152c": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "A fita acabou, mas você ainda não. Os Portões do Clubex abrem aqui, no centro da praça, onde tudo começou.",
+  "s": 0.988,
+  "d": 6.94,
+  "rit": 11.8,
+  "ouviu": "A fita acabou, mas você ainda não. Os portões do Klubex abrem aqui, no centro da praça, onde tudo começou.",
+  "tent": 1
+ },
+ "f_2b3a3bb1": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Entre quando estiver pronto. Eu já sei que você vai.",
+  "s": 1,
+  "d": 3.45,
+  "rit": 11.9,
+  "ouviu": "Entre quando estiver pronto. Eu já sei que você vai.",
+  "tent": 1
+ },
+ "f_27163247": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "A passagem fica aberta. Eu já sei que você vai entrar.",
+  "s": 1,
+  "d": 3.43,
+  "rit": 12.2,
+  "ouviu": "A passagem fica aberta. Eu já sei que você vai entrar.",
+  "tent": 1
+ },
+ "f_d016db08": {
+  "quem": "SERJÃO",
+  "txt": "Voltou! Vai querer o quê? É só pedir.",
+  "s": 1,
+  "d": 2.5,
+  "rit": 10.8,
+  "ouviu": "Voltou! Vai querer o que? É só pedir!",
+  "tent": 1
+ },
+ "f_0d450bfe": {
+  "quem": "SERJÃO",
+  "txt": "Tranquilo. Sem pedido, sem espeto. É a regra.",
+  "s": 1,
+  "d": 2.65,
+  "rit": 12.9,
+  "ouviu": "Tranquilo, sem pedido, sem espeto, é a regra.",
+  "tent": 1
+ },
+ "f_a2bda5a1": {
+  "quem": "SERJÃO",
+  "txt": "Esse aí é pra vida toda. Cuida bem dele.",
+  "s": 1,
+  "d": 2.4,
+  "rit": 12.5,
+  "ouviu": "Esse aí é pra vida toda. Cuida bem dele.",
+  "tent": 1
+ },
+ "f_45614b78": {
+  "quem": "SERJÃO",
+  "txt": "O ESPETÃO é 5 moedas, parceiro. Junta mais umas aí pela cidade e volta.",
+  "s": 1,
+  "d": 4.73,
+  "rit": 12.5,
+  "ouviu": "— O espetão é cinco moedas, parceiro. Junta mais umas aí pela cidade e volta.",
+  "tent": 1
+ },
+ "f_88b6a39c": {
+  "quem": "SERJÃO",
+  "txt": "O ESPETÃO! Ninguém pede o ESPETÃO! Hoje é dia!",
+  "s": 1,
+  "d": 2.97,
+  "rit": 11.8,
+  "ouviu": "O espetão. Ninguém pede o espetão. Hoje é dia.",
+  "tent": 1
+ },
+ "f_300c9dc6": {
+  "quem": "SERJÃO",
+  "txt": "Toma. Um metro de espeto. Carrega com orgulho.",
+  "s": 1,
+  "d": 2.82,
+  "rit": 12.8,
+  "ouviu": "Toma, um metro de espeto. Carrega com orgulho.",
+  "tent": 1
+ },
+ "f_fc10e058": {
+  "quem": "MARCÃO DA CALÇARIA",
+  "txt": "Palavra de descendente pesa mais que concreto. Prossegui, meus descendentes.",
+  "s": 1,
+  "d": 5.24,
+  "rit": 12.2,
+  "ouviu": "Palavra de descendente pesa mais que concreto. Prossegui meus descendentes.",
+  "tent": 1
+ },
+ "f_fdaac35f": {
+  "quem": "MARCÃO DA CALÇARIA",
+  "txt": "Honesto. Isso eu respeito. Mas vou observar.",
+  "s": 1,
+  "d": 3.01,
+  "rit": 11.6,
+  "ouviu": "honesto isso eu respeito mas vou observar",
+  "tent": 1
+ },
+ "f_bbd489b9": {
+  "quem": "MARCÃO DA CALÇARIA",
+  "txt": "Pare, caminhante. Os pés primeiro: estão limpos? Ótimo. A calçada agradece.",
+  "s": 0.881,
+  "d": 5,
+  "rit": 11.8,
+  "ouviu": "— Pare, caminhante! Os pés que estão limpos? Ótimo! A calçada agradece.",
+  "tent": 1
+ },
+ "f_9b571c44": {
+  "quem": "MARCÃO DA CALÇARIA",
+  "txt": "Eu sou o Marcão da Calçaria. Ancestral dos descendentes, guardião desta calçada e porteiro de ninguém.",
+  "s": 1,
+  "d": 6.88,
+  "rit": 12.2,
+  "ouviu": "eu sou o marcão da calçaria ancestral dos descendentes guardião desta calçada e porteiro de ninguém",
+  "tent": 1
+ },
+ "f_41e8e59f": {
+  "quem": "MARCÃO DA CALÇARIA",
+  "txt": "No fim dela repousam as uper fléguis. Tênis sagrados. Ninguém ousa tocar.",
+  "s": 0.967,
+  "d": 4.87,
+  "rit": 12.1,
+  "ouviu": "No fim dela repousam as superflegues, tênis sagrados. Ninguém ousa tocar.",
+  "tent": 1
+ },
+ "f_9936d03c": {
+  "quem": "MARCÃO DA CALÇARIA",
+  "txt": "Foram feitos para quem atravessou sem olhar para trás, na noite do primeiro assobio.",
+  "s": 1,
+  "d": 5.56,
+  "rit": 12.4,
+  "ouviu": "foram feitos para quem atravessou sem olhar para trás na noite do primeiro assobio",
+  "tent": 1
+ },
+ "f_34798691": {
+  "quem": "MARCÃO DA CALÇARIA",
+  "txt": "Dessas perguntas a calçada responde sozinha. Mais tarde.",
+  "s": 1,
+  "d": 3.83,
+  "rit": 12.3,
+  "ouviu": "Dessas perguntas, a calçada responde sozinha. Mais tarde.",
+  "tent": 1
+ },
+ "f_83be217e": {
+  "quem": "MARCÃO DA CALÇARIA",
+  "txt": "Há três objetos de cuidado espalhados pelo campo: um cadarço abençoado, uma escova de cerdas e a caixa original. Traga-os.",
+  "s": 1,
+  "d": 8.18,
+  "rit": 12,
+  "ouviu": "Há três objetos de cuidado espalhados pelo campo. Um cadarço abençoado, uma escova de cerdas e a caixa original. Traga-os.",
+  "tent": 1
+ },
+ "f_8270a720": {
+  "quem": "MARCÃO DA CALÇARIA",
+  "txt": "E há marcas. Garras. Alguém passa por aqui sem fazer barulho, mas fazendo marca.",
+  "s": 1,
+  "d": 5.26,
+  "rit": 12,
+  "ouviu": "E há marcas, garras. Alguém passa por aqui sem fazer barulho, mas fazendo marca.",
+  "tent": 1
+ },
+ "f_c6775713": {
+  "quem": "MARCÃO DA CALÇARIA",
+  "txt": "Cadarço, escova, caixa. A calçada não se limpa sozinha, e eu não saio daqui.",
+  "s": 1,
+  "d": 4.98,
+  "rit": 11.6,
+  "ouviu": "Cadarço, escova, caixa... A calçada não se limpa sozinha e eu não saio daqui.",
+  "tent": 1
+ },
+ "f_b0dfc974": {
+  "quem": "MARCÃO DA CALÇARIA",
+  "txt": "As marcas, caminhante. Só a escova resolve. Esfregue com respeito.",
+  "s": 0.964,
+  "d": 4.39,
+  "rit": 12.1,
+  "ouviu": "As marcas, caminhante, só a escova as resolve. Esfregue com respeito.",
+  "tent": 1
+ },
+ "f_a163b1d4": {
+  "quem": "MARCÃO DA CALÇARIA",
+  "txt": "E não corra atrás de quem assobia. Ele é feito para você correr.",
+  "s": 1,
+  "d": 4.22,
+  "rit": 11.9,
+  "ouviu": "E não corra atrás de quem assobia. Ele é feito para você correr.",
+  "tent": 1
+ },
+ "f_89e67476": {
+  "quem": "MARCÃO DA CALÇARIA",
+  "txt": "A calçada está limpa. Vá ao santuário. A vigília é curta, mas o olhar é longo.",
+  "s": 1,
+  "d": 5.11,
+  "rit": 11.5,
+  "ouviu": "A calçada está limpa. Vá ao santuário. A vigília é curta, mas o olhar é longo.",
+  "tent": 1
+ },
+ "f_73fe8420": {
+  "quem": "MARCÃO DA CALÇARIA",
+  "txt": "Eu nunca olho para os tênis. É o que mantém a calçada limpa. Decida, descendente.",
+  "s": 0.984,
+  "d": 5.27,
+  "rit": 11.9,
+  "ouviu": "Eu nunca olho para os tênis. É o que mantém a calçada limpa, descida, descendente.",
+  "tent": 1
+ },
+ "f_27c19c2b": {
+  "quem": "ACEROLITO DESCALÇO",
+  "txt": "Que isso? Uma calçada tão limpa que eu nem ousei pisar. Fiquei aqui na grama, descalço.",
+  "s": 0.985,
+  "d": 5.32,
+  "rit": 12.8,
+  "ouviu": "Que isso? Uma calçada tão limpa que eu nem usei pisar. Fiquei aqui na grama, descalço.",
+  "tent": 1
+ },
+ "f_f2be5bb4": {
+  "quem": "ACEROLITO DESCALÇO",
+  "txt": "Meu par foi embora sozinho. Andou, andou e sumiu pelo campo. Tênis tem dessas.",
+  "s": 0.984,
+  "d": 4.79,
+  "rit": 12.7,
+  "ouviu": "Meu pai foi embora sozinho. Andou, andou e sumiu pelo campo. Tênis tem dessas.",
+  "tent": 1
+ },
+ "f_08eeae0e": {
+  "quem": "ACEROLITO DESCALÇO",
+  "txt": "Lá no fim tem um par brilhando. Eu só queria encostar. Um dedinho. Só pra saber se é macio.",
+  "s": 0.971,
+  "d": 5.51,
+  "rit": 12.5,
+  "ouviu": "No fim tem um par brilhando. Eu só queria encostar um dedinho, só pra saber se é macio.",
+  "tent": 1
+ },
+ "f_287ba247": {
+  "quem": "ACEROLITO DESCALÇO",
+  "txt": "O senhor de barba disse que ninguém ousa. Eu sou ninguém. Então eu posso, né?",
+  "s": 1,
+  "d": 4.69,
+  "rit": 12.6,
+  "ouviu": "O senhor de barba disse que ninguém ousa. Eu sou ninguém. Então eu posso, né?",
+  "tent": 1
+ },
+ "f_cf9a8b42": {
+  "quem": "ACEROLITO DESCALÇO",
+  "txt": "Que isso? É um par! Pra mim? Ele é meio murcho. Eu amei.",
+  "s": 0.949,
+  "d": 3.27,
+  "rit": 11.9,
+  "ouviu": "É isso. É um par pra mim. Ele é meio murcho, eu amei.",
+  "tent": 1
+ },
+ "f_4eb6bd55": {
+  "quem": "ACEROLITO DESCALÇO",
+  "txt": "Vou andar atrás de você, bem longe, bem na grama. Obrigado!",
+  "s": 1,
+  "d": 3.66,
+  "rit": 12.3,
+  "ouviu": "Vou andar atrás de você, bem longe, bem na grama. Obrigado!",
+  "tent": 1
+ },
+ "f_9796e483": {
+  "quem": "ACEROLITO DESCALÇO",
+  "txt": "Que isso? Tá bom. Eu vou. Mas descalço eu volto.",
+  "s": 0.943,
+  "d": 2.77,
+  "rit": 12.6,
+  "ouviu": "É isso. Tá bom. Eu vou. Mas descalço eu volto.",
+  "tent": 1
+ },
+ "f_a59cb5c0": {
+  "quem": "ACEROLITO DESCALÇO",
+  "txt": "Que isso?! Maravilha! Corro na frente. Eu aviso se for macio.",
+  "s": 1,
+  "d": 3.72,
+  "rit": 12.4,
+  "ouviu": "Que isso? Maravilha! Corro na frente, eu aviso se for macio.",
+  "tent": 1
+ },
+ "f_e9c5a6e3": {
+  "quem": "ACEROLITO DESCALÇO",
+  "txt": "Que isso? Meus pés estão vestidos! De longe os tênis brilham mais bonito. Os meus são murchos, mas são meus.",
+  "s": 0.976,
+  "d": 6.63,
+  "rit": 12.7,
+  "ouviu": "É isso, meus pés estão vestidos. De longe os tênis brilham mais bonito. Os meus são murchos, mas são meus.",
+  "tent": 2
+ },
+ "f_98e3614e": {
+  "quem": "ACEROLITO DESCALÇO",
+  "txt": "Estou na frente. Não conta pra Ela.",
+  "s": 0.815,
+  "d": 2.22,
+  "rit": 12.1,
+  "ouviu": "na frente. Não conta pra ela.",
+  "tent": 1
+ },
+ "f_36d89b39": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "Ainda tem calçada suja lá atrás. Volte quando estiver limpa. Eu sou orgulhosa, não louca.",
+  "s": 0.93,
+  "d": 4.71,
+  "rit": 15.1,
+  "ouviu": "tem calçada suja lá atrás. Volte quando estiver limpa. Eu sou orgulhosa, não louca.",
+  "tent": 1
+ },
+ "f_316013ff": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "PARE. Não chegue mais perto sem se apresentar. Eu sou Fungurururururusususuup, a Upper Flégui. Guardiã. Dona. Conhecida.",
+  "s": 0.933,
+  "d": 6.47,
+  "rit": 13.7,
+  "ouviu": "Não chegue mais perto sem se apresentar Eu sou Fungururu Sussuupa Uperfleg Guardiã, dona, conhecida",
+  "tent": 1
+ },
+ "f_05197c95": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "Fungurururururusususuup. Três vezes seguidas e eu viro lenda. Mas ninguém tem coragem.",
+  "s": 0.985,
+  "d": 4.59,
+  "rit": 14.2,
+  "ouviu": "Fungururussussuup, três vezes seguidas e eu viro lenda. Mas ninguém tem coragem.",
+  "tent": 2
+ },
+ "f_db15b96a": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "Estes tênis são meus. Quer dizer: são de quem atravessou sem olhar para trás. Quer dizer: são meus.",
+  "s": 1,
+  "d": 5.5,
+  "rit": 14,
+  "ouviu": "Estes tênis são meus. Quer dizer, são de quem atravessou sem olhar para trás. Quer dizer, são meus.",
+  "tent": 1
+ },
+ "f_dce112b8": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "O Assobiador vem de noite. Ele se alimenta de susto e de atenção. Dê a atenção certa e ele passa fome.",
+  "s": 0.975,
+  "d": 5.41,
+  "rit": 14.6,
+  "ouviu": "O assobiador vem de noite. Ele se alimenta de susto e de atenção. De atenção certa, ele passa fome.",
+  "tent": 1
+ },
+ "f_b9e7aa40": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "A regra é simples. Quatro luzes: os tênis, uma lâmpada de cada lado e uma na entrada, atrás de você. Uma delas brilha mais forte, de cada vez. Olhe para ela.",
+  "s": 1,
+  "d": 8.53,
+  "rit": 13.9,
+  "ouviu": "A regra é simples. Quatro luzes, os tênis, uma lâmpada de cada lado e uma na entrada, atrás de você. Uma delas brilha mais forte de cada vez. Olhe para ela.",
+  "tent": 1
+ },
+ "f_610cebab": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "Se você olhar para outro lado, ele chega mais perto. Se olhar para a luz certa, ele recua. Se ele chegar até você... bem. Eu não olhei.",
+  "s": 0.98,
+  "d": 7.32,
+  "rit": 13.7,
+  "ouviu": "Se você olhar para o outro lado, ele chega mais perto. Se olhar para a luz certa, ele recua. Se ele chega até você, bem. Eu não olhei.",
+  "tent": 1
+ },
+ "f_c051ff91": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "Valendo. Olhe para a luz que brilha mais forte. Eu vou fingir que não tenho medo.",
+  "s": 1,
+  "d": 4.45,
+  "rit": 14.2,
+  "ouviu": "—Valendo! Olhe para a luz que brilha mais forte. Eu vou fingir que não tenho medo.",
+  "tent": 1
+ },
+ "f_8c1d8648": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "Foram costurados na noite do primeiro assobio. Uma noite inteira de caminhada sem olhar para trás. Eu só segurei.",
+  "s": 1,
+  "d": 6.2,
+  "rit": 14.8,
+  "ouviu": "Foram costurados na noite do primeiro assobio, uma noite inteira de caminhada, sem olhar para trás. Eu só segurei.",
+  "tent": 4
+ },
+ "f_5c623e13": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "Ele não consegue andar sem deixar marca. Inveja quem passa e não deixa rastro. Cada marca dele é um recado: eu estive aqui.",
+  "s": 1,
+  "d": 6.72,
+  "rit": 14.4,
+  "ouviu": "Ele não consegue andar sem deixar marca. Inveja quem passa e não deixa rastro. Cada marca dele é um recado. Eu estive aqui.",
+  "tent": 1
+ },
+ "f_a011399e": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "Ninguém responde. Por isso ele volta.",
+  "s": 1,
+  "d": 2.01,
+  "rit": 14.9,
+  "ouviu": "Ninguém responde, por isso ele volta.",
+  "tent": 3
+ },
+ "f_10aa1c16": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "Por que o Assobiador quer os tênis?",
+  "s": 0.903,
+  "d": 1.64,
+  "rit": 17,
+  "ouviu": "Por que que o assobiador quer os tênis?",
+  "tent": 1
+ },
+ "f_9ce786ad": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "Já ouvi o suficiente por hoje. Eu me emocionei. Meu nariz está em recuperação.",
+  "s": 1,
+  "d": 3.85,
+  "rit": 16.1,
+  "ouviu": "— Já ouvi o suficiente por hoje. Eu me emocionei. Meu nariz está em recuperação.",
+  "tent": 1
+ },
+ "f_6ae8e717": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "Uma. Eu gostei. Continue.",
+  "s": 1,
+  "d": 1.73,
+  "rit": 11,
+  "ouviu": "Uma, eu gostei. Continue.",
+  "tent": 1
+ },
+ "f_b690fa87": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "Duas. Meu nariz coçou. Isso nunca falha. Mais uma, se for capaz.",
+  "s": 1,
+  "d": 3.59,
+  "rit": 13.4,
+  "ouviu": "— Duas. Meu nariz coçou. Isso nunca falha. Mais uma, se for capaz.",
+  "tent": 1
+ },
+ "f_c1f799b9": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "TRÊS! ELE DISSE TRÊS! Eu viro lenda! Chovam caixas!",
+  "s": 1,
+  "d": 2.96,
+  "rit": 13.2,
+  "ouviu": "Três! Ele disse três! Eu viro lenda! Chovam caixas!",
+  "tent": 1
+ },
+ "f_3a89f820": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "Foi sem querer querendo. Não conta pra ninguém. Conta pra todo mundo.",
+  "s": 1,
+  "d": 3.69,
+  "rit": 14.9,
+  "ouviu": "Foi sem querer querendo. Não conta pra ninguém. Conta pra todo mundo.",
+  "tent": 1
+ },
+ "f_d9c76660": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "Ele... foi? Foi! Eu sabia. Eu nunca duvidei. Duvidei dois por cento.",
+  "s": 1,
+  "d": 3.63,
+  "rit": 13.5,
+  "ouviu": "Ele foi? Foi! Eu sabia, eu nunca duvidei. Duvidei 2%.",
+  "tent": 1
+ },
+ "f_d00f6e64": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "Agora me deixe descansar os olhos um minutinho. UM. Se alguém encostar nos tênis, eu sinto. Eu sinto tudo. (bocejo)",
+  "s": 1,
+  "d": 5.93,
+  "rit": 14,
+  "ouviu": "Agora me deixe descansar os olhos um minutinho. 1. Se alguém encostar nos tênis, eu sinto. Eu sinto tudo.",
+  "tent": 1
+ },
+ "f_c4f1a6a7": {
+  "quem": "ACEROLITO DESCALÇO",
+  "txt": "Que isso?! É macio! É macio demais!",
+  "s": 1,
+  "d": 2.1,
+  "rit": 11.9,
+  "ouviu": "Que isso? É macio, é macio demais!",
+  "tent": 1
+ },
+ "f_b14db1f4": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "Hm? Eu estava só descansando os olhos. Os tênis... estão na caixa?",
+  "s": 0.959,
+  "d": 3.76,
+  "rit": 13,
+  "ouviu": "Eu estava só descansando os olhos. Os tênis estão na caixa.",
+  "tent": 1
+ },
+ "f_05547f6e": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "Você devolveu. Nunca ninguém devolveu. Meu nariz está arrepiado de orgulho. E de ciúme, um pouquinho.",
+  "s": 1,
+  "d": 5.62,
+  "rit": 14.4,
+  "ouviu": "Você devolveu? Nunca ninguém devolveu. Meu nariz está arrepiado de orgulho e de ciúme um pouquinho.",
+  "tent": 2
+ },
+ "f_2a9eebe4": {
+  "quem": "ACEROLITO DESCALÇO",
+  "txt": "Que isso? De longe eles brilham mais bonito. Os meus são murchos, mas são meus.",
+  "s": 1,
+  "d": 4.88,
+  "rit": 12.5,
+  "ouviu": "Que isso? De longe eles brilham mais bonito. Os meus são murchos, mas são meus.",
+  "tent": 1
+ },
+ "f_5eaff900": {
+  "quem": "MARCÃO DA CALÇARIA",
+  "txt": "Palavra cumprida. Isso pesa mais que concreto. Prossegui, meus descendentes.",
+  "s": 1,
+  "d": 5.29,
+  "rit": 11.9,
+  "ouviu": "Palavra cumprida, isso pesa mais que concreto, prossegui meus descendentes.",
+  "tent": 1
+ },
+ "f_5ea05981": {
+  "quem": "MARCÃO DA CALÇARIA",
+  "txt": "Não jurou e cumpriu. A calçada anota quem jura e quem faz. Gosta mais de quem faz.",
+  "s": 1,
+  "d": 5.38,
+  "rit": 11.7,
+  "ouviu": "Não jurou e cumpriu. A calçada anota quem jura e quem faz. Gosta mais de quem faz.",
+  "tent": 1
+ },
+ "n_upperflags_fim_a": {
+  "quem": "NARRADOR",
+  "txt": "A calçada ficou limpa. Os tênis voltaram a dormir.",
+  "s": 1,
+  "d": 2.86,
+  "rit": 14,
+  "ouviu": "A calçada ficou limpa. Os tênis voltaram a dormir.",
+  "tent": 1
+ },
+ "f_88b99da9": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "O QUÊ?! Eu fechei o olho UM instante! Eu sou orgulhosa, ciumenta e agora estou furiosa!",
+  "s": 0.94,
+  "d": 5.02,
+  "rit": 13.3,
+  "ouviu": "Eu fechei o olho um instante. Eu sou orgulhosa, ciumenta e agora estou furiosa.",
+  "tent": 1
+ },
+ "f_3643dc93": {
+  "quem": "FUNGURURURURURUSUSUSUUP",
+  "txt": "Você tocou! Os meus tênis têm a sua marca agora. A calçada inteira vai saber.",
+  "s": 1,
+  "d": 4.12,
+  "rit": 14.6,
+  "ouviu": "— Você tocou! Os meus tênis têm a sua marca agora. A calçada inteira vai saber.",
+  "tent": 1
+ },
+ "f_7bfe4978": {
+  "quem": "MARCÃO DA CALÇARIA",
+  "txt": "Você prometeu. A palavra de um descendente é concreto fresco: depois que seca, fica. Eu não vou esquecer.",
+  "s": 1,
+  "d": 6.93,
+  "rit": 12,
+  "ouviu": "Você prometeu. A palavra de um descendente é concreto fresco. Depois que seca, fica. Eu não vou esquecer.",
+  "tent": 1
+ },
+ "f_81735982": {
+  "quem": "MARCÃO DA CALÇARIA",
+  "txt": "Não prometeu, é verdade. Mas a calçada é mais velha que as promessas.",
+  "s": 1,
+  "d": 4.54,
+  "rit": 11.9,
+  "ouviu": "Não prometeu, é verdade, mas a calçada é mais velha que as promessas.",
+  "tent": 1
+ },
+ "n_upperflags_fim_b": {
+  "quem": "NARRADOR",
+  "txt": "A calçada continua branca. Mas agora tem uma marca que ninguém pediu.",
+  "s": 1,
+  "d": 3.95,
+  "rit": 14.2,
+  "ouviu": "A calçada continua branca, mas agora tem uma marca que ninguém pediu.",
+  "tent": 1
+ },
+ "n_upperflags_inicio": {
+  "quem": "NARRADOR",
+  "txt": "Uma calçada branca no meio do campo. Ninguém caminha nela, e ela continua limpa.",
+  "s": 1,
+  "d": 4.55,
+  "rit": 14.1,
+  "ouviu": "Uma calçada branca no meio do campo. Ninguém caminha nela e ela continua limpa.",
+  "tent": 1
+ },
+ "f_21b21034": {
+  "quem": "EL LARENJO",
+  "txt": "Ele nunca deixou El Larenjo nem encostar. El Larenjo encostou uma vez. Com o cotovelo. Foi o melhor dia.",
+  "s": 0.963,
+  "d": 6.29,
+  "rit": 13,
+  "ouviu": "Ele nunca deixou a larenjo nem encostar. É o larenjo encostou uma vez, com o cotovelo. Foi o melhor dia.",
+  "tent": 1
+ },
+ "f_f1f662ce": {
+  "quem": "EL LARENJO",
+  "txt": "El Larenjo estava na primeira fila. Com o chapéu. Todo mundo achou que era aniversário de alguém.",
+  "s": 1,
+  "d": 5.83,
+  "rit": 13.4,
+  "ouviu": "El Larenjo estava na primeira fila, com o chapéu. Todo mundo achou que era aniversário de alguém.",
+  "tent": 1
+ },
+ "f_61aaeae7": {
+  "quem": "EL LARENJO",
+  "txt": "El Larenjo que tirou. Saiu tremida porque El Larenjo também chorou.",
+  "s": 0.964,
+  "d": 4.19,
+  "rit": 13.1,
+  "ouviu": "É o Larenjo que tirou. Saiu tremida porque é o Larenjo também chorou.",
+  "tent": 1
+ },
+ "f_ab00621a": {
+  "quem": "EL LARENJO",
+  "txt": "Nada mal! Falta aura. Mas falta pouca.",
+  "s": 1,
+  "d": 2.3,
+  "rit": 12.6,
+  "ouviu": "Nada mal, falta aura, mas falta pouca.",
+  "tent": 1
+ },
+ "f_636e2e6b": {
+  "quem": "EL LARENJO",
+  "txt": "Melhorou!",
+  "s": 1,
+  "d": 1.26,
+  "rit": 6.3,
+  "ouviu": "Melhorou!",
+  "tent": 1
+ },
+ "f_4289206d": {
+  "quem": "EL LARENJO",
+  "txt": "Agora sim. Agora tem aura.",
+  "s": 1,
+  "d": 1.87,
+  "rit": 10.7,
+  "ouviu": "Agora sim! Agora tem aura!",
+  "tent": 1
+ },
+ "f_85c9aa12": {
+  "quem": "EL LARENJO",
+  "txt": "Calma, o vizinho vai reclamar.",
+  "s": 1,
+  "d": 1.89,
+  "rit": 12.7,
+  "ouviu": "Calma, o vizinho vai reclamar.",
+  "tent": 1
+ },
+ "f_70e91539": {
+  "quem": "EL LARENJO",
+  "txt": "¡EL LARENJO!",
+  "s": 0.889,
+  "d": 1.41,
+  "rit": 6.4,
+  "ouviu": "É o Larenjo!",
+  "tent": 1
+ },
+ "f_1e69c48c": {
+  "quem": "EL LARENJO",
+  "txt": "Primo! El Larenjo é primo do El Rosengo. Primo de primeiro grau. Primo favorito, segundo El Larenjo.",
+  "s": 1,
+  "d": 5.96,
+  "rit": 13.3,
+  "ouviu": "Primo! El Larenjo é primo do El Rosengo. Primo de primeiro grau. Primo favorito segundo El Larenjo.",
+  "tent": 1
+ },
+ "f_611ab0a6": {
+  "quem": "EL LARENJO",
+  "txt": "O Rosengo fica lá no recanto escondido, vigiando o mato. Aqui é a casa de verdade. El Larenjo cuida enquanto ele não vem.",
+  "s": 0.979,
+  "d": 7.25,
+  "rit": 13.1,
+  "ouviu": "O Rosengo fica lá no recanto escondido, vigiando o mato. Aqui é a casa de verdade. É o Laranjo, cuida enquanto ele não vem.",
+  "tent": 1
+ },
+ "f_7151c067": {
+  "quem": "EL LARENJO",
+  "txt": "Espera... esse é O BONÉ? Ele te emprestou O BONÉ? Nem pro primo ele empresta! Cuida bem, hein.",
+  "s": 1,
+  "d": 5.46,
+  "rit": 12.6,
+  "ouviu": "Espera, esse é o boné? Ele te emprestou o boné, nem pro primo ele empresta! Cuida bem, hein?",
+  "tent": 1
+ },
+ "f_6d298e62": {
+  "quem": "EL LARENJO",
+  "txt": "E o Serjão voltou! O Rosengo chorou de olho fechado. El Larenjo viu tudo.",
+  "s": 0.982,
+  "d": 4.45,
+  "rit": 12.8,
+  "ouviu": "E o Serjão voltou. O Rosengo chorou de olho fechado. É o Larenjo, viu tudo.",
+  "tent": 1
+ },
+ "f_5cbb5d29": {
+  "quem": "EL LARENJO",
+  "txt": "Presente do Rosengo! Ele chegou com o chapéu nas duas mãos, todo sério, e falou: “El Rosengo.”",
+  "s": 0.986,
+  "d": 5.43,
+  "rit": 13.1,
+  "ouviu": "Presente do Rosengo! Ele chegou com o chapéu nas duas mãos, todo sério e falou, é o Rosengo!",
+  "tent": 1
+ },
+ "f_12cf413a": {
+  "quem": "EL LARENJO",
+  "txt": "El Larenjo entendeu tudo. Desde aquele dia, nunca mais tirou. Nem pra dormir. Nem pra tomar banho. Principalmente pra tomar banho.",
+  "s": 0.981,
+  "d": 8.06,
+  "rit": 12.9,
+  "ouviu": "É o Laranjo entendeu tudo. Desde aquele dia, nunca mais tirou. Nem pra dormir, nem pra tomar banho. Principalmente pra tomar banho.",
+  "tent": 1
+ },
+ "f_f8381ee8": {
+  "quem": "EL LARENJO",
+  "txt": "Foi... hum. Numa festa. Ou depois de uma festa. Ou foi o chapéu que trouxe a festa?",
+  "s": 1,
+  "d": 4.85,
+  "rit": 12.4,
+  "ouviu": "Foi, hum, numa festa, ou depois de uma festa, ou foi o chapéu que trouxe a festa.",
+  "tent": 1
+ },
+ "f_25b2535b": {
+  "quem": "EL LARENJO",
+  "txt": "Faz tanto tempo que El Larenjo nem lembra quando foi. Só lembra que o elástico aperta. Mas é um aperto de carinho.",
+  "s": 0.967,
+  "d": 6.9,
+  "rit": 13,
+  "ouviu": "Faz tanto tempo que a Laranjo nem lembra quando foi. Só lembra que o elástico aperta. Mas é um aperto de carinho.",
+  "tent": 1
+ },
+ "f_20f07164": {
+  "quem": "EL LARENJO",
+  "txt": "As asas El Larenjo já tinha. O chapéu é que completou o visual. Asa sem chapéu é só pássaro. Asa com chapéu é festa.",
+  "s": 0.978,
+  "d": 6.98,
+  "rit": 12.7,
+  "ouviu": "As asas é o laranjo já tinha, o chapéu é que completou o visual, asa sem chapéu é só pássaro, asa com chapéu é festa.",
+  "tent": 1
+ },
+ "f_def35221": {
+  "quem": "EL LARENJO",
+  "txt": "Mas não conta pro Passarex. Ele acha que todo mundo que tem asa é concorrente.",
+  "s": 0.969,
+  "d": 4.79,
+  "rit": 12.9,
+  "ouviu": "Mas não conta para o Passarex. Ele acha que todo mundo que tem asa é concorrente.",
+  "tent": 1
+ },
+ "f_d3f0721d": {
+  "quem": "EL LARENJO",
+  "txt": "Quer saber um segredo de família?",
+  "s": 1,
+  "d": 1.86,
+  "rit": 14.5,
+  "ouviu": "Quer saber um segredo de família?",
+  "tent": 1
+ },
+ "f_d4cd88f4": {
+  "quem": "EL LARENJO",
+  "txt": "O Rosengo só fala “El Rosengo” porque El Larenjo falou “El Larenjo” primeiro. Primo mais velho escolhe primeiro. Por quatro minutos.",
+  "s": 0.943,
+  "d": 7.54,
+  "rit": 13.9,
+  "ouviu": "O Rosengo só fala é o Rosengo porque o Laranjo falou é Laranjo primeiro. Primo mais velho escolhe primeiro. Por quatro minutos.",
+  "tent": 1
+ },
+ "f_1ef08414": {
+  "quem": "EL LARENJO",
+  "txt": "Ele ficou um ano sem falar comigo. Quer dizer... falando só “El Rosengo”. Que é o que ele fala sempre. Então ninguém percebeu.",
+  "s": 0.979,
+  "d": 7.37,
+  "rit": 12.9,
+  "ouviu": "Ele ficou um ano sem falar comigo, quer dizer, falando só ao Rosengo, que é o que ele fala sempre. Então ninguém percebeu.",
+  "tent": 1
+ },
+ "f_a7fc5294": {
+  "quem": "EL LARENJO",
+  "txt": "El Larenjo e El Rosengo dividiam o mesmo berço. Um rosa, um laranja. Parecia salada de fruta.",
+  "s": 1,
+  "d": 5.73,
+  "rit": 12.8,
+  "ouviu": "El Larenjo e El Rosengo dividiam o mesmo berço, um rosa, um laranja, parecia salada de fruta",
+  "tent": 1
+ },
+ "f_c4fc89c2": {
+  "quem": "EL LARENJO",
+  "txt": "Se encontrar o Rosengo, fala que o chapéu continua firme. Ele vai entender.",
+  "s": 1,
+  "d": 4.59,
+  "rit": 13.1,
+  "ouviu": "Se encontrar o Rosengo, fala que o chapéu continua firme. Ele vai entender.",
+  "tent": 1
+ },
+ "f_2a7d1d2c": {
+  "quem": "EL LARENJO",
+  "txt": "El Larenjo tentou tirar o chapéu uma vez. O chapéu não deixou.",
+  "s": 0.939,
+  "d": 3.81,
+  "rit": 12.9,
+  "ouviu": "O Laranjo tentou tirar o chapéu uma vez, o chapéu não deixou.",
+  "tent": 1
+ },
+ "f_74ac2d34": {
+  "quem": "EL LARENJO",
+  "txt": "Acerolândia tem muita aura. Mas laranja é a cor da aura que sobra.",
+  "s": 1,
+  "d": 4.07,
+  "rit": 12.8,
+  "ouviu": "A cerolândia tem muita aura, mas laranja é a cor da aura que sobra.",
+  "tent": 1
+ },
+ "f_74728149": {
+  "quem": "EL LARENJO",
+  "txt": "El Larenjo viu o Homem-Distinto uma vez, de longe. Ele olhou pro chapéu de festa e acenou com a cabeça. El Larenjo nunca mais lavou aquele lado.",
+  "s": 0.983,
+  "d": 8.83,
+  "rit": 12.8,
+  "ouviu": "El Larenjo viu o homem distinto uma vez, de longe. Ele olhou para o chapéu de festa e acenou com a cabeça. El Larenjo nunca mais lavou aquele lado.",
+  "tent": 1
+ },
+ "f_15020aca": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "O bolo dourado ficou na sua mochila, viu? Não divide com o Passarex.",
+  "s": 1,
+  "d": 4.11,
+  "rit": 12.9,
+  "ouviu": "O bolo dourado ficou na sua mochila, viu? Não divide com o Passarex!",
+  "tent": 1
+ },
+ "f_b8c8b412": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "Quer outra receita? Só se pedir. Igual o Serjão.",
+  "s": 1,
+  "d": 2.84,
+  "rit": 13,
+  "ouviu": "Quer outra receita? Só se pedir! Igual o Serjão!",
+  "tent": 1
+ },
+ "f_15b8f2a9": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "Que isso? Já tá com fome de novo?",
+  "s": 1,
+  "d": 1.99,
+  "rit": 12,
+  "ouviu": "Que isso? Já tá com fome de novo?",
+  "tent": 1
+ },
+ "f_12f49d5f": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "Uma vez mandei um bolo pros portões do Clubex. O Homem-Distinto comeu em silêncio e devolveu o prato lavado. Tá emoldurado.",
+  "s": 1,
+  "d": 7.38,
+  "rit": 13.4,
+  "ouviu": "Uma vez mandei um bolo pros portões do Clubex, o homem distinto comeu em silêncio e devolveu o prato lavado. Tá emoldurado!",
+  "tent": 1
+ },
+ "f_7f18044f": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "Que isso? Visita! Entra, entra. Limpa o pé. O outro também.",
+  "s": 1,
+  "d": 3.34,
+  "rit": 12.9,
+  "ouviu": "Que isso? Visita! Entra, entra! Limpa o pé! O outro também!",
+  "tent": 1
+ },
+ "f_c5191c74": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "Eu sou a Dona Acerolinda. Faço o bolo de acerola mais distinto de Acerolândia. É um dos quatro requisitos, sabia? Ser distinto.",
+  "s": 0.99,
+  "d": 7.76,
+  "rit": 13,
+  "ouviu": "Eu sou a Dona Cerolinda. Faço o bolo de acerola mais distinto de Acerolândia. É um dos quatro requisitos, sabia? Ser distinto.",
+  "tent": 1
+ },
+ "f_49da4f02": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "Mas o bolo dourado, o especial, precisa de cinco acerolas douradas. E as minhas pernas não vão mais até o brejo.",
+  "s": 0.989,
+  "d": 6.68,
+  "rit": 13.2,
+  "ouviu": "Mas o bolo dourado especial precisa de cinco acerolas douradas e as minhas pernas não vão mais até o brejo.",
+  "tent": 1
+ },
+ "f_f04b64b8": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "Elas brilham no escuro. Tem no brejo, na horta, numa toca, numa ilha... e uma sempre fica perto do mirante.",
+  "s": 1,
+  "d": 6.28,
+  "rit": 12.7,
+  "ouviu": "Elas brilham no escuro. Tem no brejo, na horta, numa toca, numa ilha, e uma sempre fica perto do mirante.",
+  "tent": 1
+ },
+ "f_e7ebd356": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "Maneiro. Tem aura também. Pouca, mas tem.",
+  "s": 1,
+  "d": 2.31,
+  "rit": 13.4,
+  "ouviu": "Maneiro! Tem aura também. Pouca, mas tem.",
+  "tent": 1
+ },
+ "f_b3ea0995": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "Já achou 0 de cinco. Tá quase! A mais difícil é a da ilha: só as pedras com flor aguentam.",
+  "s": 1,
+  "d": 5.19,
+  "rit": 13.5,
+  "ouviu": "Já achou zero de cinco. Tá quase, a mais difícil é a da ilha. Só as pedras com flor aguentam.",
+  "tent": 1
+ },
+ "f_da57d69b": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "Já achou 0 de cinco. O brejo fica pro sul da vila, depois da passagem.",
+  "s": 0.966,
+  "d": 4.22,
+  "rit": 13.3,
+  "ouviu": "Já achou zero de cinco. O brejo fica para o sul da vila, depois da passagem.",
+  "tent": 1
+ },
+ "f_7f73322a": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "As cinco! Douradinhas! Agora sai da frente que a avó vai trabalhar.",
+  "s": 1,
+  "d": 3.9,
+  "rit": 13.6,
+  "ouviu": "Às cinco. Douradinhas! Agora sai da frente que a avó vai trabalhar.",
+  "tent": 1
+ },
+ "f_a0bbcd59": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "Bolo de Acerola Dourada. Pra quem é maneiro, tem aura, é distinto e espirituoso. Ou pelo menos tenta.",
+  "s": 1,
+  "d": 6.05,
+  "rit": 13.1,
+  "ouviu": "Bolo de acerola dourada. Pra quem é maneiro, tem aura, é distinto e espirituoso. Ou pelo menos tenta.",
+  "tent": 1
+ },
+ "f_7fd1039f": {
+  "quem": "SEU CEROLDO",
+  "txt": "A aura do TED ninguém mede. Eu sigo tentando. É o que um colecionador faz.",
+  "s": 1,
+  "d": 4.44,
+  "rit": 12.8,
+  "ouviu": "A aura do TED ninguém mede. Eu sigo tentando. É o que um colecionador faz.",
+  "tent": 1
+ },
+ "f_a4796489": {
+  "quem": "SEU CEROLDO",
+  "txt": "Aura é igual farofa: quem tem, espalha.",
+  "s": 1,
+  "d": 2.38,
+  "rit": 12.6,
+  "ouviu": "Aura é igual farofa, quem tem, espalha.",
+  "tent": 1
+ },
+ "f_62d52d32": {
+  "quem": "SEU CEROLDO",
+  "txt": "Já quebrou o medidor de hoje? Não? Tá devendo.",
+  "s": 1,
+  "d": 2.79,
+  "rit": 12.5,
+  "ouviu": "Já quebrou o medidor de hoje, não? Tá devendo.",
+  "tent": 1
+ },
+ "f_99dff62f": {
+  "quem": "SEU CEROLDO",
+  "txt": "O Passarex? Aura negativa. O ponteiro anda pra trás.",
+  "s": 0.976,
+  "d": 3.25,
+  "rit": 12.6,
+  "ouviu": "O Passarex, aura negativa. O Ponteiro anda para trás.",
+  "tent": 1
+ },
+ "f_7324f794": {
+  "quem": "SEU CEROLDO",
+  "txt": "Já tentei medir a aura do Homem-Distinto. O ponteiro não mexeu. Ele só olhou pra mim, e o medidor pediu desculpas.",
+  "s": 0.989,
+  "d": 6.8,
+  "rit": 13.1,
+  "ouviu": "— Já tentei medir a aura do homem distinto. O ponteiro não mexeu. Ele só olhou para mim e o medidor pediu desculpas.",
+  "tent": 1
+ },
+ "f_16710664": {
+  "quem": "SEU CEROLDO",
+  "txt": "Que isso? Cuidado com a parede! Cada medidor ali é uma memória.",
+  "s": 1,
+  "d": 3.74,
+  "rit": 13.1,
+  "ouviu": "Que isso? Cuidado com a parede. Cada medidor ali é uma memória.",
+  "tent": 1
+ },
+ "f_488cfecb": {
+  "quem": "SEU CEROLDO",
+  "txt": "Seu Ceroldo, colecionador de medidores de aura. Aura é um dos quatro requisitos de um Acerolito. Tem que ter. Medir é outra história.",
+  "s": 1,
+  "d": 8.03,
+  "rit": 13.2,
+  "ouviu": "Seu Ceroldo, colecionador de medidores de aura. Aura é um dos quatro requisitos de um acerolito. Tem que ter. Medir é outra história.",
+  "tent": 1
+ },
+ "f_16f5b241": {
+  "quem": "SEU CEROLDO",
+  "txt": "O último que sobrou inteiro tá na mesa. Quer medir a sua? Só aperta o botão.",
+  "s": 0.967,
+  "d": 4.37,
+  "rit": 13.3,
+  "ouviu": "O último que sobrou inteiro está na mesa. Quer medir a sua? Só aperta o botão.",
+  "tent": 1
+ },
+ "f_c9b5dd79": {
+  "quem": "SEU CEROLDO",
+  "txt": "VOCÊ MONTOU NO TED. Dá pra sentir de longe! A aura dele grudou em você!",
+  "s": 1,
+  "d": 4.23,
+  "rit": 12.8,
+  "ouviu": "— Você montou no TED. Dá pra sentir de longe. A aura dele grudou em você.",
+  "tent": 1
+ },
+ "f_5c854ee2": {
+  "quem": "SEU CEROLDO",
+  "txt": "...vou etiquetar esse aqui também. “TED, por tabela.”",
+  "s": 1,
+  "d": 2.9,
+  "rit": 13.1,
+  "ouviu": "Vou etiquetar esse aqui também, TED, por tabela.",
+  "tent": 1
+ },
+ "f_51666d9e": {
+  "quem": "SEU CEROLDO",
+  "txt": "...Ninguém nunca deu 67. Fica entre nós.",
+  "s": 1,
+  "d": 3.11,
+  "rit": 12.9,
+  "ouviu": "Ninguém nunca deu 67. Fica entre nós.",
+  "tent": 1
+ },
+ "f_7f9fc400": {
+  "quem": "MC ACEROLETE",
+  "txt": "Ninguém pode ouvir isso antes do lançamento! Esquece. Esquece agora.",
+  "s": 1,
+  "d": 4.16,
+  "rit": 13.5,
+  "ouviu": "Ninguém pode ouvir isso antes do lançamento. Esquece. Esquece agora.",
+  "tent": 1
+ },
+ "f_8062b3fa": {
+  "quem": "DJ CEROLITO",
+  "txt": "Lá no brejo tem umas pedras que cantam. Elas gostam da nossa batida.",
+  "s": 1,
+  "d": 3.92,
+  "rit": 13.8,
+  "ouviu": "Lá no brejo tem umas pedras que cantam. Elas gostam da nossa batida.",
+  "tent": 1
+ },
+ "f_568129bb": {
+  "quem": "DJ CEROLITO",
+  "txt": "Quer tocar de novo? Os tambores tão aí.",
+  "s": 0.938,
+  "d": 2.28,
+  "rit": 13.2,
+  "ouviu": "Quer tocar de novo? Os tambores estão aí.",
+  "tent": 1
+ },
+ "f_33df601f": {
+  "quem": "DJ CEROLITO",
+  "txt": "A banda do Rosengo usa a nossa batida no coreto. Sem pagar.",
+  "s": 1,
+  "d": 3.31,
+  "rit": 13.9,
+  "ouviu": "A banda do Rosengo usa a nossa batida no coreto, sem pagar.",
+  "tent": 1
+ },
+ "f_26ef826e": {
+  "quem": "DJ CEROLITO",
+  "txt": "A gente tocou pro Homem-Distinto uma vez. Ele não bateu palma. Falou “eu sei”. Foi o melhor elogio da nossa carreira.",
+  "s": 1,
+  "d": 6.28,
+  "rit": 14.3,
+  "ouviu": "A gente tocou pro homem distinto uma vez, ele não bateu palma, falou eu sei. Foi o melhor elogio da nossa carreira.",
+  "tent": 1
+ },
+ "f_260b49a2": {
+  "quem": "MC ACEROLETE",
+  "txt": "Que isso? Que isso! Que isso.",
+  "s": 1,
+  "d": 1.87,
+  "rit": 11.2,
+  "ouviu": "Que isso? Que isso? Que isso?",
+  "tent": 1
+ },
+ "f_a6708e73": {
+  "quem": "DJ CEROLITO",
+  "txt": "Que isso? Visita no estúdio! Eu sou o DJ Cerolito.",
+  "s": 0.976,
+  "d": 3.05,
+  "rit": 13.8,
+  "ouviu": "Que isso? Visita no estúdio. Eu sou o DJ Serolito.",
+  "tent": 1
+ },
+ "f_7d3c88bb": {
+  "quem": "MC ACEROLETE",
+  "txt": "E eu sou a MC Acerolete. Gêmeos. Ela é a mais espirituosa. Eu sou a mais espirituosa também.",
+  "s": 1,
+  "d": 5.52,
+  "rit": 13.4,
+  "ouviu": "E eu sou a MC Acerolete. Gêmeos, ela é a mais espirituosa, eu sou a mais espirituosa também.",
+  "tent": 2
+ },
+ "f_bdb75fe7": {
+  "quem": "DJ CEROLITO",
+  "txt": "A gente fez a batida dos Acerolitos. Quem aprende, ganha aura. Dizem até que as pedras do brejo cantam junto.",
+  "s": 1,
+  "d": 6.11,
+  "rit": 14.1,
+  "ouviu": "A gente fez a batida dos acerolitos. Quem aprende ganha aura. Dizem até que as pedras do brejo cantam junto.",
+  "tent": 1
+ },
+ "f_944fd775": {
+  "quem": "MC ACEROLETE",
+  "txt": "A gente toca, você repete nos tambores. Pronto?",
+  "s": 1,
+  "d": 2.83,
+  "rit": 13.1,
+  "ouviu": "A gente toca, você repete nos tambores. Pronto?",
+  "tent": 1
+ },
+ "f_1226b0dc": {
+  "quem": "DJ CEROLITO",
+  "txt": "E eu sou a MC Acerolete. Gêmeos. Ela é a mais espirituosa. Eu sou a mais espirituosa também.",
+  "s": 1,
+  "d": 5.38,
+  "rit": 13.8,
+  "ouviu": "E eu sou a MC Acerolete, gêmeos, ela é a mais espirituosa, eu sou a mais espirituosa também.",
+  "tent": 1
+ },
+ "f_0386cdc8": {
+  "quem": "MC ACEROLETE",
+  "txt": "Que isso? Errou! Fala com a gente pra tentar de novo.",
+  "s": 1,
+  "d": 2.63,
+  "rit": 15.2,
+  "ouviu": "Que isso, errou? Fala com a gente pra tentar de novo.",
+  "tent": 1
+ },
+ "f_61781986": {
+  "quem": "DJ CEROLITO",
+  "txt": "ISSO! A batida inteira! Agora você tem aura de estúdio.",
+  "s": 1,
+  "d": 3.23,
+  "rit": 13.3,
+  "ouviu": "Isso, a batida inteira. Agora você tem aura de estúdio.",
+  "tent": 1
+ },
+ "f_466f5f0b": {
+  "quem": "MC ACEROLETE",
+  "txt": "Vermelho, verde, amarelo, azul, verde. Não esquece. As pedras do brejo não perdoam.",
+  "s": 1,
+  "d": 4.85,
+  "rit": 13.2,
+  "ouviu": "Vermelho, verde, amarelo, azul, verde, não esquece, as pedras do brejo não perdoam.",
+  "tent": 1
+ },
+ "f_28ea9ca5": {
+  "quem": "MC ACEROLETE",
+  "txt": "Sua vez! Bate nos tambores.",
+  "s": 1,
+  "d": 1.83,
+  "rit": 11.5,
+  "ouviu": "Sua vez bate nos tambores.",
+  "tent": 1
+ },
+ "f_62917f87": {
+  "quem": "MESTRE ACEROLIUS",
+  "txt": "Ele cumpriu os quatro requisitos antes de existir prova. Eu só escrevi o que ele fez, num quadro.",
+  "s": 1,
+  "d": 6.17,
+  "rit": 12.5,
+  "ouviu": "Ele cumpriu os quatro requisitos antes de existir prova. Eu só escrevi o que ele fez, num quadro.",
+  "tent": 1
+ },
+ "f_90221a30": {
+  "quem": "MESTRE ACEROLIUS",
+  "txt": "Chegou primeiro aos portões do Clubex. Hoje guarda eles. Quando passa por aqui, eu largo o giz e me ajoelho. Giz cai. Respeito não.",
+  "s": 0.98,
+  "d": 8.34,
+  "rit": 12.2,
+  "ouviu": "Chegou primeiro aos portões do Clubex. Hoje guarda eles. Quando passa por aqui, eu largo o giz e me ajoelho. Diz Kai, respeito não.",
+  "tent": 1
+ },
+ "f_0dc57c09": {
+  "quem": "MESTRE ACEROLIUS",
+  "txt": "Se quiser ler o caminho dele, procure os quatro marcos de pedra pela vila. E a cartola, no altar da praça.",
+  "s": 1,
+  "d": 6.72,
+  "rit": 12.2,
+  "ouviu": "Se quiser ler o caminho dele, procure os quatro marcos de pedra pela vila e a cartola no altar da praça.",
+  "tent": 1
+ },
+ "f_1ac8350d": {
+  "quem": "MESTRE ACEROLIUS",
+  "txt": "Acerolito honorário não para de estudar. Mas pode tirar uma soneca.",
+  "s": 0.982,
+  "d": 4.52,
+  "rit": 12.2,
+  "ouviu": "A Serolito Honorário não para de estudar, mas pode tirar uma soneca.",
+  "tent": 1
+ },
+ "f_dad4429d": {
+  "quem": "MESTRE ACEROLIUS",
+  "txt": "O quinto requisito? Quem sabe, sabe. Quem não sabe... também não sei.",
+  "s": 1,
+  "d": 4.38,
+  "rit": 11.6,
+  "ouviu": "O quinto requisito, quem sabe, sabe. Quem não sabe, também não sei.",
+  "tent": 1
  }
 }

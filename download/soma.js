@@ -29,6 +29,8 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave }) {
   #start.soma .sm-ver{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));z-index:3;font-family:'VT323',monospace;color:#6f6890;font-size:clamp(13px,2.4vmin,18px);text-align:right}
   @media (max-aspect-ratio:1/1){#start.soma{grid-template-columns:1fr}#start.soma .sm-esq{justify-content:flex-end;background:linear-gradient(0deg,rgba(5,3,12,.96) 55%,rgba(5,3,12,0))}#start.soma .sm-lista button{width:100%}}
   @media (max-height:430px){#start.soma .sm-rod .sm-av{display:none}}
+  /* v1.0: com CONTINUAR na lista o menu passava do fim da tela em 720p e 768p: linhas mais juntas e, se ainda faltar altura, rola */
+  @media (min-aspect-ratio:1/1) and (min-height:501px){#start.soma .sm-esq{justify-content:safe center;gap:1.5vmin;overflow-y:auto;scrollbar-width:none;padding-top:3vmin;padding-bottom:2vmin}#start.soma .sm-tit{white-space:nowrap;font-size:clamp(34px,min(9vmin,5.2vw),84px)}#start.soma .sm-lista button{font-size:clamp(20px,4vmin,36px);line-height:1.05;padding:.3em .9em;white-space:nowrap}}
   @media (max-height:500px){#start.soma .sm-esq{justify-content:flex-start;overflow-y:auto;scrollbar-width:none;padding-top:max(10px,env(safe-area-inset-top));gap:1.4vmin}#start.soma .sm-tit{font-size:clamp(28px,11vmin,52px)}#start.soma .sm-lista button{font-size:clamp(18px,6vmin,26px);padding:.3em .8em}#start.soma .sm-rod .langs{margin-top:.3em}}
   @media (max-aspect-ratio:1/1) and (max-height:760px){#start.soma .sm-esq{overflow-y:auto;scrollbar-width:none;justify-content:flex-start;padding-top:30vh}}
   `; document.head.appendChild(css);

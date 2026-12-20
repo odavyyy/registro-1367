@@ -1007,7 +1007,7 @@ window.I18N_EN = {
 "CAPÍTULOS": "CHAPTERS",
 "volte pra qualquer parte e pegue o que faltou": "go back to any part and grab what you missed",
 "conquistas · skins · rádio · créditos": "achievements · skins · radio · credits",
-"🚧 versão alfa: atualização quase todo dia · achou bug?": "🚧 alpha version: updates almost every day · found a bug?",
+"Versão #.#.# · achou bug?": "Version #.#.# · found a bug?",
 "relate aqui": "report it here",
 "🏆 CONQUISTAS": "🏆 ACHIEVEMENTS",
 "♪ RÁDIO CLUBEX FM": "♪ CLUBEX FM RADIO",
