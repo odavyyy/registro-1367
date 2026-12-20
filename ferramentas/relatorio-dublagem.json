@@ -372,8 +372,8 @@
   "quem": "PESCADOR DO BREJO",
   "txt": "Shhh. Sapo tem ouvido.",
   "s": 0.765,
-  "d": 1.97,
-  "rit": 8.6,
+  "d": 1.96,
+  "rit": 8.7,
   "ouviu": "Xã! Sapo tem ouvido.",
   "tent": 1
  },
@@ -1128,9 +1128,9 @@
   "quem": "BICHO QUE SABE",
   "txt": "Ah. Ah, é? É?",
   "s": 0.667,
-  "d": 1.34,
+  "d": 1.33,
   "rit": 4.5,
-  "ouviu": "Ah, é? É.",
+  "ouviu": "Ah, é? É?",
   "tent": 1
  },
  "f_2e420309": {
@@ -2468,11 +2468,11 @@
  "f_aa96b0ea": {
   "quem": "ACEROLITINHO",
   "txt": "Que isso?",
-  "s": 0.7,
-  "d": 1.37,
-  "rit": 5.1,
-  "ouviu": "Que? Que isso?",
-  "tent": 1
+  "s": 0.875,
+  "d": 1.41,
+  "rit": 5,
+  "ouviu": "É. Que isso?",
+  "tent": 2
  },
  "f_ce0ae75d": {
   "quem": "ACEROLITINHO",
@@ -4776,6 +4776,897 @@
   "d": 4.38,
   "rit": 11.6,
   "ouviu": "O quinto requisito, quem sabe, sabe. Quem não sabe, também não sei.",
+  "tent": 1
+ },
+ "f_c688660f": {
+  "quem": "MESTRE ACEROLIUS",
+  "txt": "Maneiro, aura, distinto, espirituoso. Repete comigo. Agora de trás pra frente.",
+  "s": 0.984,
+  "d": 5.16,
+  "rit": 12,
+  "ouviu": "Maneiro, aura, distinto, espirituoso. Repete comigo, agora de trás para frente.",
+  "tent": 1
+ },
+ "f_48f73006": {
+  "quem": "MESTRE ACEROLIUS",
+  "txt": "Hm. Um aluno. Sente-se. Não nessa cadeira, essa é do primeiro Acerolito.",
+  "s": 0.947,
+  "d": 4.53,
+  "rit": 12.1,
+  "ouviu": "Agam, um aluno, sente-se. Não nessa cadeira, essa é do primeiro acerolito.",
+  "tent": 1
+ },
+ "f_f8e1bda1": {
+  "quem": "MESTRE ACEROLIUS",
+  "txt": "Todo Acerolito cumpre quatro requisitos. Quem acertar a prova ganha a carteirinha de Acerolito honorário.",
+  "s": 1,
+  "d": 6.88,
+  "rit": 12.9,
+  "ouviu": "Todo acerolito cumpre quatro requisitos. Quem acertar a prova ganha a carteirinha de acerolito honorário.",
+  "tent": 1
+ },
+ "f_8ecaf045": {
+  "quem": "MESTRE ACEROLIUS",
+  "txt": "O silêncio é espirituoso. Mas não é resposta. Volte quando quiser.",
+  "s": 1,
+  "d": 4.32,
+  "rit": 12.3,
+  "ouviu": "O silêncio é espirituoso, mas não é resposta. Volte quando quiser.",
+  "tent": 1
+ },
+ "f_a707e4f1": {
+  "quem": "MESTRE ACEROLIUS",
+  "txt": "Hm. Não. Estude mais e volte. O quadro na parede não está ali de enfeite.",
+  "s": 0.982,
+  "d": 4.58,
+  "rit": 12,
+  "ouviu": "1. Não, estude mais e volte. O quadro na parede não está ali de enfeite.",
+  "tent": 1
+ },
+ "f_314c4ce0": {
+  "quem": "MESTRE ACEROLIUS",
+  "txt": "Três de três. Maneiro. Aqui está: a carteirinha de Acerolito honorário.",
+  "s": 1,
+  "d": 4.67,
+  "rit": 12.2,
+  "ouviu": "3 de 3. Maneiro! Aqui está a carteirinha de acerolito honorário.",
+  "tent": 1
+ },
+ "f_165a5290": {
+  "quem": "MESTRE ACEROLIUS",
+  "txt": "Coloca de volta. Com cuidado. Isso não cai na prova.",
+  "s": 1,
+  "d": 3.41,
+  "rit": 11.7,
+  "ouviu": "Coloca de volta, com cuidado, isso não cai na prova.",
+  "tent": 1
+ },
+ "f_e2b5d202": {
+  "quem": "CEROLINO",
+  "txt": "Olha... eu não sei o que você viu naquele baú. Mas se viu, fica entre nós. Tá? A cidade precisa dele. E o Clubex também.",
+  "s": 1,
+  "d": 7.04,
+  "rit": 12.3,
+  "ouviu": "Olha, eu não sei o que você viu naquele baú, mas se viu, fica entre nós, tá? A cidade precisa dele, e o Clubex também.",
+  "tent": 1
+ },
+ "f_72f27e4e": {
+  "quem": "CEROLINO",
+  "txt": "Ah! Visita! Cuidado com o bonequinho, é edição limitada. Foram três meses de mesada.",
+  "s": 1,
+  "d": 5.17,
+  "rit": 12.8,
+  "ouviu": "Ah, visita! Cuidado com o bonequinho, é edição limitada. Foram três meses de mesada.",
+  "tent": 1
+ },
+ "f_5452588a": {
+  "quem": "CEROLINO",
+  "txt": "Eu sou o Cerolino. Fotógrafo freelancer, estudante de ciências e colecionador de quadrinhos. Sempre atrasado, sempre sem grana, sempre com sono.",
+  "s": 1,
+  "d": 9.13,
+  "rit": 12.9,
+  "ouviu": "Eu sou o Cerolino, fotógrafo freelancer, estudante de ciências e colecionador de quadrinhos. Sempre atrasado, sempre sem grana, sempre com sono.",
+  "tent": 1
+ },
+ "f_7b5d233a": {
+  "quem": "CEROLINO",
+  "txt": "Eu?! Que isso! Ele é mais alto. E mais descolado. E eu nem... ah.",
+  "s": 1,
+  "d": 3.71,
+  "rit": 11.6,
+  "ouviu": "Eu? Que isso, ele é mais alto e mais descolado e eu nem... Ah!",
+  "tent": 1
+ },
+ "f_59e471be": {
+  "quem": "CEROLINO",
+  "txt": "Eu só tiro foto dele. Sempre de longe, sempre borrada. Pergunta pro jornal.",
+  "s": 1,
+  "d": 4.65,
+  "rit": 12.7,
+  "ouviu": "Eu só tiro foto dele, sempre de longe, sempre borrada. Pergunta pro jornal.",
+  "tent": 1
+ },
+ "f_c93a9f1e": {
+  "quem": "CEROLINO",
+  "txt": "E olha que coincidência: ele e eu nunca estamos no mesmo lugar ao mesmo tempo. Que azar o meu.",
+  "s": 1,
+  "d": 5.55,
+  "rit": 13.2,
+  "ouviu": "E olha que coincidência, ele e eu nunca estamos no mesmo lugar ao mesmo tempo, que azar o meu.",
+  "tent": 1
+ },
+ "f_658fc72d": {
+  "quem": "CEROLINO",
+  "txt": "Os do Homem-Cerolitos, claro! Número 1: ele ganha poderes depois de ser picado por uma acerola radioativa.",
+  "s": 0.988,
+  "d": 6.63,
+  "rit": 13,
+  "ouviu": "Os do homem cerolitos, claro. Número 1. Ele ganha poderes depois de ser picado por uma cerola radioativa.",
+  "tent": 1
+ },
+ "f_81fefc18": {
+  "quem": "CEROLINO",
+  "txt": "Detalhe que o desenhista errou: acerola não pica. Eu avisei na carta de leitor. Dez cartas.",
+  "s": 1,
+  "d": 5.63,
+  "rit": 12.8,
+  "ouviu": "Detalhe que o desenhista errou. A cerola não pica. Eu avisei na carta de leitor. 10 cartas.",
+  "tent": 1
+ },
+ "f_26a0722c": {
+  "quem": "CEROLINO",
+  "txt": "E o número 67 é raro, sabia? Só existe um. Tá comigo. Não, você não pode folhear.",
+  "s": 1,
+  "d": 5.64,
+  "rit": 12.4,
+  "ouviu": "E o número 67 é raro, sabia? Só existe um. Tá comigo. Não, você não pode folhear.",
+  "tent": 1
+ },
+ "f_e8f935ed": {
+  "quem": "CEROLINO",
+  "txt": "Oi! Se for passar, fecha a porta. A teia... digo, a corrente de ar bagunça meus papéis.",
+  "s": 1,
+  "d": 5.15,
+  "rit": 12.2,
+  "ouviu": "Oi! Se for passar, fecha a porta. Até ia digo, a corrente de ar bagunça meus papéis.",
+  "tent": 1
+ },
+ "f_e1ad5d0e": {
+  "quem": "CEROLINO",
+  "txt": "Isso é do figurino de um amigo. Eu só guardo. Cosplay! É cosplay. Ele me empresta o espaço.",
+  "s": 1,
+  "d": 5.5,
+  "rit": 12.5,
+  "ouviu": "Isso é do figurino de um amigo. Eu só guardo. Cosplay. É cosplay. Ele me empresta o espaço.",
+  "tent": 1
+ },
+ "f_c5d05ab1": {
+  "quem": "HOMEM-CEROLITOS",
+  "txt": "Boa noite, cidadão! Seu amigo e vizinho Homem-Cerolitos, à disposição. Grandes poderes trazem grandes... acerolas.",
+  "s": 1,
+  "d": 7.19,
+  "rit": 12.7,
+  "ouviu": "Boa noite, cidadão, seu amigo e vizinho homem cerolitos à disposição. Grandes poderes trazem grandes acerolas.",
+  "tent": 1
+ },
+ "f_12ab9e70": {
+  "quem": "HOMEM-CEROLITOS",
+  "txt": "A ronda de hoje: um gato no telhado, a RataBrumga solta e o Clubex quase trancado. Normal. Eu fico de vigia nos portões toda noite. O Homem-Distinto não dorme, mas ajuda.",
+  "s": 0.992,
+  "d": 10.35,
+  "rit": 12.8,
+  "ouviu": "A ronda de hoje, um gato no telhado, a rata brunga solta e o clubex quase trancado. Normal. Eu fico de vigia nos portões toda noite. O homem distinto não dorme, mas ajuda.",
+  "tent": 1
+ },
+ "f_12cbaab4": {
+  "quem": "HOMEM-CEROLITOS",
+  "txt": "Identidade secreta? Que isso! Eu nasci assim: com máscara. Pergunta pra qualquer Acerolito.",
+  "s": 1,
+  "d": 5.79,
+  "rit": 12.8,
+  "ouviu": "Identidade secreta. Que isso? Eu nasci assim com máscara. Pergunta pra qualquer acerolito.",
+  "tent": 1
+ },
+ "f_b4df7bef": {
+  "quem": "HOMEM-CEROLITOS",
+  "txt": "Eu sei. É a melhor parte. Ah, e se um deles te perguntar do Cerolino: nunca ouvi falar. Nunca estive no mesmo lugar que ele.",
+  "s": 1,
+  "d": 7.38,
+  "rit": 12.7,
+  "ouviu": "Eu sei, é a melhor parte. Ah, e se um deles te perguntar do Cerolino, nunca ouvi falar. Nunca estive no mesmo lugar que ele.",
+  "tent": 1
+ },
+ "f_7d75cbe2": {
+  "quem": "HOMEM-CEROLITOS",
+  "txt": "O segredo de um herói é ter um dia de folga. O meu é quando o jornal paga a foto. Ou seja: nunca.",
+  "s": 0.986,
+  "d": 5.67,
+  "rit": 12.5,
+  "ouviu": "O segredo de um herói é ter um dia de folga. O meu é quando o jornal paga foto. Ou seja, nunca.",
+  "tent": 1
+ },
+ "f_5dbe8351": {
+  "quem": "ACEROLITO DETETIVE",
+  "txt": "Psiu! Tô investigando. Quem é o Homem-Cerolitos de verdade? Faz quatro meses que a vila inteira tenta descobrir.",
+  "s": 0.978,
+  "d": 7,
+  "rit": 12.9,
+  "ouviu": "Psyu? Tô investigando. Quem é o Homem Serolitos de verdade? Faz quatro meses que a vila inteira tenta descobrir.",
+  "tent": 1
+ },
+ "f_3aeca941": {
+  "quem": "ACEROLITO DETETIVE",
+  "txt": "Lista de suspeitos: o Seu Ceroldo (muito baixo). O Mestre Acerolius (muito velho). A Dona Acerolinda (diz que não, mas quem sabe).",
+  "s": 0.966,
+  "d": 4.7,
+  "rit": 12.3,
+  "ouviu": "Lista de suspeitos, o seu Seroldo, o mestre Acerólios, a dona Acerolinda.",
+  "tent": 1
+ },
+ "f_3d1e30f3": {
+  "quem": "ACEROLITO DETETIVE",
+  "txt": "Ele salvou a padaria, o gato do Seu Ceroldo e uma fila inteira do Clubex. E nunca deixa uma digital. Só teia.",
+  "s": 0.988,
+  "d": 6.67,
+  "rit": 12.6,
+  "ouviu": "Ele salvou a padaria, o gato do seu seroldo e uma fila inteira do Clubex, e nunca deixa uma digital, só teia.",
+  "tent": 1
+ },
+ "f_bc93800d": {
+  "quem": "ACEROLITO DETETIVE",
+  "txt": "Uma pista: ele sempre aparece quando o Cerolino tá atrasado pra alguma coisa. Coincidência, né? Já descartei o Cerolino. Ele é nerd demais.",
+  "s": 1,
+  "d": 8.91,
+  "rit": 12.5,
+  "ouviu": "Uma pista. Ele sempre aparece quando o Cerolino tá atrasado pra alguma coisa. Coincidência, né? Já descartei o Cerolino. Ele é nerd demais.",
+  "tent": 1
+ },
+ "f_80831aa5": {
+  "quem": "ACEROLITO DETETIVE",
+  "txt": "Se você descobrir, me conta! Eu só quero saber. Não vou contar pra ninguém. (Vou contar pra vila inteira.)",
+  "s": 1,
+  "d": 4.53,
+  "rit": 12.8,
+  "ouviu": "Se você descobrir, me conta. Eu só quero saber, não vou contar pra ninguém.",
+  "tent": 1
+ },
+ "f_baf9bc63": {
+  "quem": "ACEROLITO DETETIVE",
+  "txt": "Tem um mistério maior que o Homem-Cerolitos: o Homem-Distinto. Primeiro Acerolito nos portões do Clubex. Eu perguntei como ele chegou.",
+  "s": 1,
+  "d": 8.67,
+  "rit": 12.6,
+  "ouviu": "Tem um mistério maior que o homem Cerolitos, o homem distinto. Primeiro a Cerolito nos portões do Clubex, eu perguntei como ele chegou.",
+  "tent": 1
+ },
+ "f_39c961ed": {
+  "quem": "ACEROLITO DETETIVE",
+  "txt": "Ele respondeu: “eu já sabia”. Passei três dias anotando isso. Ainda não entendi o que eu anotei.",
+  "s": 1,
+  "d": 5.93,
+  "rit": 12.5,
+  "ouviu": "Ele respondeu, eu já sabia. Passei três dias anotando isso. Ainda não entendi o que eu anotei.",
+  "tent": 1
+ },
+ "f_7de50d0b": {
+  "quem": "PORTEIRO ACEROLITO",
+  "txt": "Aura confirmada. Pode circular.",
+  "s": 1,
+  "d": 2.07,
+  "rit": 12.6,
+  "ouviu": "Aura confirmada, pode circular.",
+  "tent": 1
+ },
+ "f_8d1ebfdb": {
+  "quem": "PORTEIRO ACEROLITO",
+  "txt": "Se vir um pássaro de rosto de gente, não deixa entrar. Ele não tem aura. Tem susto.",
+  "s": 0.984,
+  "d": 5,
+  "rit": 12.6,
+  "ouviu": "Se vir um pássaro de rosto de gente, não deixe entrar, ele não tem aura, tem susto.",
+  "tent": 1
+ },
+ "f_ce3d7bdb": {
+  "quem": "PORTEIRO ACEROLITO",
+  "txt": "O brejo é pro sul. Cuidado com as pedras sem flor.",
+  "s": 1,
+  "d": 2.99,
+  "rit": 12.7,
+  "ouviu": "O brejo é pro sul, cuidado com as pedras sem flor.",
+  "tent": 1
+ },
+ "f_a497938a": {
+  "quem": "PORTEIRO ACEROLITO",
+  "txt": "Vê o altar da cartola, ali na praça? Quando o Homem-Distinto passa, eu me ajoelho. Todo mundo se ajoelha. É o único dia em que o chão da vila é varrido.",
+  "s": 1,
+  "d": 9.01,
+  "rit": 12.8,
+  "ouviu": "Vê o altar da cartola ali na praça? Quando o homem distinto passa, eu me ajoelho. Todo mundo se ajoelha. É o único dia em que o chão da vila é varrido.",
+  "tent": 1
+ },
+ "f_3f4fdddf": {
+  "quem": "PORTEIRO ACEROLITO",
+  "txt": "O Homem-Distinto foi o primeiro Acerolito a chegar nos portões do Clubex. Eu ainda tô tentando chegar na esquina.",
+  "s": 1,
+  "d": 6.46,
+  "rit": 14.2,
+  "ouviu": "O homem distinto foi o primeiro acerolito a chegar nos portões do Clubex. Eu ainda tô tentando chegar na esquina.",
+  "tent": 1
+ },
+ "f_a5b2628a": {
+  "quem": "PORTEIRO ACEROLITO",
+  "txt": "Alto lá! A placa é clara: só entra quem tem aura.",
+  "s": 1,
+  "d": 2.85,
+  "rit": 12.6,
+  "ouviu": "Alto lá, a placa é clara, só entra quem tem aura.",
+  "tent": 1
+ },
+ "f_bfd6d60f": {
+  "quem": "PORTEIRO ACEROLITO",
+  "txt": "...Você perguntou com educação. Isso é distinto. Distinto conta como aura. Pode passar.",
+  "s": 1,
+  "d": 5.26,
+  "rit": 12.9,
+  "ouviu": "Você perguntou com educação. Isso é distinto. Distinto conta como aura. Pode passar.",
+  "tent": 1
+ },
+ "f_789a3ea4": {
+  "quem": "PORTEIRO ACEROLITO",
+  "txt": "Bem-vindo a Acerolândia, a vila dos Acerolitos. As casas estão abertas. Menos a do Rosengo. Quer dizer, essa também. Ele nunca tranca.",
+  "s": 1,
+  "d": 8.19,
+  "rit": 12.8,
+  "ouviu": "Bem-vindo à Acerolândia, a vila dos acerolitos, as casas estão abertas, menos a do Rosengo, quer dizer, essa também, ele nunca tranca.",
+  "tent": 1
+ },
+ "f_0acbc91a": {
+  "quem": "PORTEIRO ACEROLITO",
+  "txt": "E como você sabe se eu tenho?",
+  "s": 1,
+  "d": 1.71,
+  "rit": 12.9,
+  "ouviu": "E como você sabe se eu tenho?",
+  "tent": 1
+ },
+ "f_96ffcc2f": {
+  "quem": "ZEZÉ",
+  "txt": "De novo? Amanhã! Hoje cansei.",
+  "s": 1,
+  "d": 1.91,
+  "rit": 11.5,
+  "ouviu": "De novo amanhã? Hoje cansei.",
+  "tent": 1
+ },
+ "f_4b7a5e19": {
+  "quem": "ZEZÉ",
+  "txt": "Você é o mais rápido de Acerolândia. Depois do TED.",
+  "s": 1,
+  "d": 3.01,
+  "rit": 13.3,
+  "ouviu": "Você é o mais rápido de Acerolândia, depois do Ted.",
+  "tent": 1
+ },
+ "f_d42a1c5b": {
+  "quem": "ZEZÉ",
+  "txt": "Que isso? Você de novo?",
+  "s": 1,
+  "d": 1.48,
+  "rit": 11.5,
+  "ouviu": "Que isso, você de novo?",
+  "tent": 1
+ },
+ "f_d8cabff1": {
+  "quem": "ZEZÉ",
+  "txt": "Quando o Homem-Distinto passa, eu fico quietinho de joelho no chão. É o único jogo em que eu não corro!",
+  "s": 1,
+  "d": 5.65,
+  "rit": 14.2,
+  "ouviu": "Quando o Homem Distinto passa, eu fico quietinho de joelho no chão. É o único jogo em que eu não corro!",
+  "tent": 1
+ },
+ "f_d8d32fe2": {
+  "quem": "ZEZÉ",
+  "txt": "Que isso? Gente grande! Brinca de pega-pega? Você pega eu três vezes e ganha uma figurinha!",
+  "s": 1,
+  "d": 4.99,
+  "rit": 14.2,
+  "ouviu": "Que isso, gente grande, brinca de pega-pega? Você pega eu três vezes e ganha uma figurinha.",
+  "tent": 1
+ },
+ "f_cfdc777d": {
+  "quem": "ZEZÉ",
+  "txt": "Ah não! Você me pegou três vezes! Toma, a figurinha mais rara: o Passarex de óculos escuros.",
+  "s": 0.972,
+  "d": 5.31,
+  "rit": 13.4,
+  "ouviu": "Não, você me pegou três vezes. Toma a figurinha mais rara, o Passarex de óculos escuros.",
+  "tent": 2
+ },
+ "f_b6af2014": {
+  "quem": "ZEZÉ",
+  "txt": "Que isso?! Uma!",
+  "s": 0.833,
+  "d": 1.51,
+  "rit": 6.6,
+  "ouviu": "O que é isso? Uma...",
+  "tent": 1
+ },
+ "f_cd0bed4b": {
+  "quem": "ZEZÉ",
+  "txt": "Duas! Tá ficando bom!",
+  "s": 1,
+  "d": 1.52,
+  "rit": 10.5,
+  "ouviu": "Duas? Tá ficando bom.",
+  "tent": 1
+ },
+ "f_b15c6747": {
+  "quem": "ACEROLITO DA PRAÇA",
+  "txt": "Guardião dos portões. Primeiro de nós.",
+  "s": 1,
+  "d": 2.48,
+  "rit": 12.5,
+  "ouviu": "Guardião dos Portões, primeiro de nós.",
+  "tent": 1
+ },
+ "f_d89241e2": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Levantem.",
+  "s": 0.889,
+  "d": 0.8,
+  "rit": 10,
+  "ouviu": "Levante-me.",
+  "tent": 1
+ },
+ "f_dc664f49": {
+  "quem": "PESCADOR DO BREJO",
+  "txt": "Meu irmão pesca no riacho. Eu pesco aqui. A gente não se fala desde a briga do anzol.",
+  "s": 1,
+  "d": 5.25,
+  "rit": 12.4,
+  "ouviu": "meu irmão pesca no riacho eu pesco aqui a gente não se fala desde a briga do anzol",
+  "tent": 1
+ },
+ "f_99fbc23e": {
+  "quem": "PESCADOR DO BREJO",
+  "txt": "As pedras sem flor eram do meu avô. Ele pisava em todas. Ele nadava bem.",
+  "s": 1,
+  "d": 4.58,
+  "rit": 12,
+  "ouviu": "As pedras sem flor eram do meu avô, ele pisava em todas, ele nadava bem.",
+  "tent": 1
+ },
+ "f_c8ad240e": {
+  "quem": "PESCADOR DO BREJO",
+  "txt": "Dizem que o primeiro Acerolito atravessou o brejo sem molhar o sapato. Meu avô jurou que viu. Meu avô jurava muita coisa.",
+  "s": 0.99,
+  "d": 7.86,
+  "rit": 12.3,
+  "ouviu": "Dizem que o primeiro acerolito atravessou o brejo sem molhar o sapato. Meu avô jurou o que viu. Meu avô jurava muita coisa.",
+  "tent": 1
+ },
+ "f_5ffcb2a1": {
+  "quem": "PESCADOR DO BREJO",
+  "txt": "Shhh. Peixe do brejo é mais desconfiado que peixe do riacho.",
+  "s": 0.917,
+  "d": 3.96,
+  "rit": 12.1,
+  "ouviu": "Peixe do brejo é mais desconfiado que peixe do riacho.",
+  "tent": 1
+ },
+ "f_7b2e0a1d": {
+  "quem": "PESCADOR DO BREJO",
+  "txt": "Tá vendo as pedras no lago? Só aguentam as que têm florzinha rosa. As outras afundam. Dizem que é pra ninguém chegar fácil na ilha.",
+  "s": 0.972,
+  "d": 8.13,
+  "rit": 12.7,
+  "ouviu": "— Está vendo as pedras no lago? Só aguentam as que têm florzinha rosa. As outras afundam. Dizem que é para ninguém chegar fácil na ilha.",
+  "tent": 1
+ },
+ "f_06c018c1": {
+  "quem": "PESCADOR DO BREJO",
+  "txt": "E lá no fundo, no leste, tem umas pedras que cantam. Ninguém sabe a música. Os gêmeos da vila dizem que sabem. Os gêmeos dizem muita coisa.",
+  "s": 1,
+  "d": 8.97,
+  "rit": 11.9,
+  "ouviu": "E lá no fundo, no leste, tem umas pedras que cantam. Ninguém sabe a música. Os gêmeos da vila dizem que sabem. Os gêmeos dizem muita coisa.",
+  "tent": 1
+ },
+ "f_34211e40": {
+  "quem": "PÁSSARO DAS ESFERAS",
+  "txt": "Ainda faltam 2. As luzes gostam de se esconder perto da beirada.",
+  "s": 1,
+  "d": 3.81,
+  "rit": 14.2,
+  "ouviu": "Ainda faltam dois. As luzes gostam de se esconder perto da beirada.",
+  "tent": 1
+ },
+ "f_e69ecf81": {
+  "quem": "PÁSSARO DAS ESFERAS",
+  "txt": "Ainda faltam 3. As luzes gostam de se esconder perto da beirada.",
+  "s": 1,
+  "d": 3.81,
+  "rit": 14.2,
+  "ouviu": "Ainda faltam três. As luzes gostam de se esconder perto da beirada.",
+  "tent": 1
+ },
+ "f_518be654": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "Já achou 1 de cinco. Tá quase! A mais difícil é a da ilha: só as pedras com flor aguentam.",
+  "s": 1,
+  "d": 5.27,
+  "rit": 13.1,
+  "ouviu": "Já achou uma de cinco? Tá quase! A mais difícil é a da ilha. Só as pedras com flor aguentam.",
+  "tent": 1
+ },
+ "f_c67c9b17": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "Já achou 2 de cinco. Tá quase! A mais difícil é a da ilha: só as pedras com flor aguentam.",
+  "s": 1,
+  "d": 5.24,
+  "rit": 13.4,
+  "ouviu": "Já achou duas de cinco. Tá quase, a mais difícil é a da ilha. Só as pedras com flor aguentam.",
+  "tent": 1
+ },
+ "f_a9a139d6": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "Já achou 3 de cinco. Tá quase! A mais difícil é a da ilha: só as pedras com flor aguentam.",
+  "s": 1,
+  "d": 5.18,
+  "rit": 13.5,
+  "ouviu": "Já achou três de cinco. Tá quase, a mais difícil é a da ilha. Só as pedras com flor aguentam.",
+  "tent": 1
+ },
+ "f_53f1c391": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "Já achou 4 de cinco. Tá quase! A mais difícil é a da ilha: só as pedras com flor aguentam.",
+  "s": 1,
+  "d": 5.47,
+  "rit": 13.2,
+  "ouviu": "Já achou quatro de cinco? Tá quase! A mais difícil é a da ilha. Só as pedras com flor aguentam.",
+  "tent": 1
+ },
+ "f_0aec581a": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "Já achou 1 de cinco. O brejo fica pro sul da vila, depois da passagem.",
+  "s": 1,
+  "d": 4.25,
+  "rit": 12.9,
+  "ouviu": "Já achou uma de cinco. O brejo fica pro sul da vila, depois da passagem.",
+  "tent": 1
+ },
+ "f_e4073499": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "Já achou 2 de cinco. O brejo fica pro sul da vila, depois da passagem.",
+  "s": 1,
+  "d": 4.29,
+  "rit": 13,
+  "ouviu": "Já achou duas de cinco. O brejo fica pro sul da vila, depois da passagem.",
+  "tent": 1
+ },
+ "f_135e7418": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "Já achou 3 de cinco. O brejo fica pro sul da vila, depois da passagem.",
+  "s": 0.966,
+  "d": 4.27,
+  "rit": 13.1,
+  "ouviu": "Já achou três de cinco. O brejo fica para o sul da vila, depois da passagem.",
+  "tent": 1
+ },
+ "f_535d799f": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "Já achou 4 de cinco. O brejo fica pro sul da vila, depois da passagem.",
+  "s": 0.967,
+  "d": 4.42,
+  "rit": 13.1,
+  "ouviu": "Já achou quatro de cinco. O brejo fica para o sul da vila depois da passagem.",
+  "tent": 1
+ },
+ "f_67ffb93d": {
+  "quem": "PROF. VITOR HUGO",
+  "txt": "Boa noite, turma. Sentem. Hoje é a aula que a direção pediu para eu não dar. Por isso eu preparei com carinho.",
+  "s": 0.988,
+  "d": 7.95,
+  "rit": 10.6,
+  "ouviu": "Boa noite, turma. Sentem. Hoje é a aula que a direção pediu pra eu não dar. Por isso eu preparei com carinho.",
+  "tent": 1
+ },
+ "f_fa39240f": {
+  "quem": "PROF. VITOR HUGO",
+  "txt": "Primeiro, o que os documentos provam. Em 1491, Colombo ainda estava na Espanha, tentando convencer os reis Isabel e Fernando a pagar a viagem.",
+  "s": 1,
+  "d": 12.95,
+  "rit": 10.5,
+  "ouviu": "Primeiro, o que os documentos provam. Em 1491, Colombo ainda estava na Espanha tentando convencer os reis Isabel e Fernando a pagar a viagem.",
+  "tent": 1
+ },
+ "f_2b223c42": {
+  "quem": "PROF. VITOR HUGO",
+  "txt": "O acordo só saiu em abril de 1492. No dia três de agosto ele partiu de Palos com três navios: a Niña, a Pinta e a Santa María.",
+  "s": 0.992,
+  "d": 11.16,
+  "rit": 10.7,
+  "ouviu": "O acordo só saiu em abril de 1492, no dia 3 de agosto ele partiu de Palos com três navios, a Ninha, a Pinta e a Santa Maria.",
+  "tent": 1
+ },
+ "f_34279a61": {
+  "quem": "PROF. VITOR HUGO",
+  "txt": "No dia doze de outubro, Rodrigo de Triana, um marinheiro da Pinta, gritou que via terra. Era uma ilha das Bahamas. Colombo achou que tinha chegado às Índias.",
+  "s": 0.976,
+  "d": 11.91,
+  "rit": 10.4,
+  "ouviu": "No dia 12 de outubro, Rodrigo de Triano, marinheiro da Pinta, gritou que via terra, era uma ilha das Bahamas, Colombo achou que tinha chegado às Índias.",
+  "tent": 1
+ },
+ "f_a40b3de0": {
+  "quem": "PROF. VITOR HUGO",
+  "txt": "E ninguém descobriu nada. Milhões de pessoas já viviam neste continente, havia milhares de anos. Para elas, aquele outubro foi o começo de uma invasão. Isso é História. Anotem.",
+  "s": 1,
+  "d": 13.47,
+  "rit": 10.5,
+  "ouviu": "E ninguém descobriu nada. Milhões de pessoas já viviam neste continente, havia milhares de anos. Para elas, aquele outubro foi o começo de uma invasão. Isso é história. Anotem.",
+  "tent": 1
+ },
+ "f_16d086c6": {
+  "quem": "PROF. VITOR HUGO",
+  "txt": "Agora, a outra parte. Fechem o livro.",
+  "s": 1,
+  "d": 2.84,
+  "rit": 9.9,
+  "ouviu": "Agora a outra parte, fechem o livro.",
+  "tent": 1
+ },
+ "f_0668dddf": {
+  "quem": "PROF. VITOR HUGO",
+  "txt": "No acervo do instituto existe uma fita. Nela, um navio cruza o Atlântico em 1491, um ano antes. Na proa, um sujeito dourado. No mastro, um pássaro com rosto de gente, assobiando para o lado certo.",
+  "s": 0.994,
+  "d": 16.72,
+  "rit": 10.4,
+  "ouviu": "No acervo do Instituto existe uma fita. Nela, um navio cruza o Atlântico em 1491, um ano antes. Na proa, um sujeito dourado. No mastro, um pássaro com o rosto de gente, assobiando para o lado certo.",
+  "tent": 1
+ },
+ "f_28215d92": {
+  "quem": "PROF. VITOR HUGO",
+  "txt": "Nenhum documento confirma isso. Nenhum. É lenda, e lenda a gente estuda como lenda: quem conta, por que conta, e o que ela tenta esconder.",
+  "s": 1,
+  "d": 10.07,
+  "rit": 10.6,
+  "ouviu": "Nenhum documento confirma isso. Nenhum. É lenda, e lenda a gente estuda como lenda. Quem conta, por que conta e o que ela tenta esconder.",
+  "tent": 1
+ },
+ "f_56c6e184": {
+  "quem": "PROF. VITOR HUGO",
+  "txt": "Boa. Se o pássaro guiou o navio, então ele não começou como monstro. Guarde essa dúvida. Ela vale nota.",
+  "s": 1,
+  "d": 7.5,
+  "rit": 10.7,
+  "ouviu": "Boa! Se o pássaro guiou o navio, então ele não começou como monstro. Guarde essa dúvida. Ela vale nota.",
+  "tent": 1
+ },
+ "f_296b3db3": {
+  "quem": "PROF. VITOR HUGO",
+  "txt": "Exato. Na lenda, o bando inteiro é apagado da história. E quem é apagado costuma voltar com raiva.",
+  "s": 1,
+  "d": 7.21,
+  "rit": 10.7,
+  "ouviu": "Exato, na lenda o bando inteiro é apagado da história, e quem é apagado costuma voltar com raiva.",
+  "tent": 1
+ },
+ "f_be88332f": {
+  "quem": "PROF. VITOR HUGO",
+  "txt": "Resposta honesta. Um historiador que nunca diz não sei está inventando.",
+  "s": 0.966,
+  "d": 4.79,
+  "rit": 12.3,
+  "ouviu": "Resposta honesta, um historiador que nunca diz não sei tá inventando.",
+  "tent": 1
+ },
+ "f_599559d3": {
+  "quem": "PROF. VITOR HUGO",
+  "txt": "Eu não posso dizer que a fita é verdadeira. Só posso dizer que, toda vez que eu rebobino, o pássaro está olhando para mim.",
+  "s": 1,
+  "d": 9.03,
+  "rit": 10.5,
+  "ouviu": "Eu não posso dizer que a fita é verdadeira, só posso dizer que toda vez que eu rebobino, o pássaro está olhando para mim.",
+  "tent": 1
+ },
+ "f_e83c9e75": {
+  "quem": "PROF. VITOR HUGO",
+  "txt": "Estão dispensados. Eu vou buscar uma pizza no centro. E desta vez com o meu nome certo no pedido.",
+  "s": 1,
+  "d": 7.23,
+  "rit": 10.5,
+  "ouviu": "Estão dispensados, eu vou buscar uma pizza no centro, e desta vez com o meu nome certo no pedido.",
+  "tent": 1
+ },
+ "f_8e8895c7": {
+  "quem": "PROF. VITOR HUGO",
+  "txt": "Vitor.",
+  "s": 1,
+  "d": 1.06,
+  "rit": 4.7,
+  "ouviu": "Vitor",
+  "tent": 1
+ },
+ "f_28513644": {
+  "quem": "PROF. EDY",
+  "txt": "Vocês já receberam um pastel perfeito? Dourado, estufado, completo? Não receberam. Faltava uma pontinha. Sempre falta uma pontinha.",
+  "s": 1,
+  "d": 9.12,
+  "rit": 11.7,
+  "ouviu": "Vocês já receberam um pastel perfeito? Dourado, estufado, completo? Não receberam. Faltava uma pontinha. Sempre falta uma pontinha.",
+  "tent": 1
+ },
+ "f_62c614b5": {
+  "quem": "PROF. EDY",
+  "txt": "Dizem que é a massa que encolhe. Dizem que foi a pressa. Eu digo: sujeito oculto.",
+  "s": 1,
+  "d": 5.55,
+  "rit": 11.2,
+  "ouviu": "Dizem que é a massa que encolhe, dizem que foi a pressa, eu digo, sujeito oculto.",
+  "tent": 1
+ },
+ "f_470a1044": {
+  "quem": "PROF. EDY",
+  "txt": "Uma pontinha pesa dois gramas. Dois gramas não são nada. Ninguém faz boletim de ocorrência por dois gramas.",
+  "s": 1,
+  "d": 7.87,
+  "rit": 11.1,
+  "ouviu": "Uma pontinha pesa 2 gramas. 2 gramas não são nada. Ninguém faz boletim de ocorrência por 2 gramas.",
+  "tent": 1
+ },
+ "f_7c10c0fc": {
+  "quem": "PROF. EDY",
+  "txt": "Mas um pastel pesa cento e vinte. A cada sessenta pontinhas, some um pastel inteiro. Acompanhem na lousa.",
+  "s": 0.988,
+  "d": 7.61,
+  "rit": 11,
+  "ouviu": "Mas um pastel pesa 120. A cada 60 pontinhas some um pastel inteiro. Acompanhe na lousa.",
+  "tent": 1
+ },
+ "f_20837c80": {
+  "quem": "PROF. EDY",
+  "txt": "Numa feira grande, são três mil pastéis por domingo. Cinquenta pastéis fantasmas. Por domingo. Por feira. Multipliquem pelo Brasil.",
+  "s": 1,
+  "d": 9.32,
+  "rit": 11.5,
+  "ouviu": "Numa feira grande, são 3 mil pastéis por domingo, 50 pastéis fantasmas, por domingo, por feira, multipliquem pelo Brasil.",
+  "tent": 1
+ },
+ "f_137e1aa0": {
+  "quem": "PROF. EDY",
+  "txt": "Onde está esse dinheiro? Quem declara? Quem come? O trigo sobe, a bolsa cai, o dólar treme, e ninguém olha para o canto do pastel.",
+  "s": 0.98,
+  "d": 9.18,
+  "rit": 10.8,
+  "ouviu": "Onde está esse dinheiro? Quem declara? Quem come? O trigo sobe, a bolsa cai, o dólar treme, e ninguém olha pro canto do pastel.",
+  "tent": 1
+ },
+ "f_cc34f8ef": {
+  "quem": "PROF. EDY",
+  "txt": "Há economias inteiras que quebraram sem saber que o problema era de massa.",
+  "s": 1,
+  "d": 4.8,
+  "rit": 12.7,
+  "ouviu": "Há economias inteiras que quebraram sem saber que o problema era de massa.",
+  "tent": 1
+ },
+ "f_fb72393f": {
+  "quem": "PROF. EDY",
+  "txt": "Óbvio demais. O pasteleiro também é vítima. Vocês já viram a cara dele no fim da feira?",
+  "s": 1,
+  "d": 5.99,
+  "rit": 11.4,
+  "ouviu": "Óbvio demais. O pasteleiro também é vítima. Vocês já viram a cara dele no fim da feira?",
+  "tent": 1
+ },
+ "f_83865ffc": {
+  "quem": "PROF. EDY",
+  "txt": "Interessante. Alguém que leva as coisas sem deixar rastro, e assobia enquanto leva. Vou acrescentar ao relatório.",
+  "s": 0.989,
+  "d": 7.76,
+  "rit": 12,
+  "ouviu": "Interessante, alguém que leva as coisas sem deixar rastro, e a sobia enquanto leva. Vou acrescentar ao relatório.",
+  "tent": 1
+ },
+ "f_fbc8bd08": {
+  "quem": "PROF. EDY",
+  "txt": "Próxima pergunta.",
+  "s": 1,
+  "d": 1.78,
+  "rit": 8.4,
+  "ouviu": "Próxima pergunta.",
+  "tent": 1
+ },
+ "f_11ce52e7": {
+  "quem": "PROF. EDY",
+  "txt": "Para casa: comprem um pastel, meçam os quatro cantos e escrevam trinta linhas. Com introdução, desenvolvimento e desconfiança.",
+  "s": 1,
+  "d": 9.07,
+  "rit": 11.5,
+  "ouviu": "Para casa, comprem um pastel, meçam os quatro cantos e escrevam 30 linhas. Com introdução, desenvolvimento e desconfiança.",
+  "tent": 1
+ },
+ "f_ed114aea": {
+  "quem": "PROF. EDY",
+  "txt": "Estão dispensados. E guardem a nota fiscal.",
+  "s": 1,
+  "d": 3.23,
+  "rit": 10.8,
+  "ouviu": "Estão dispensados. E guardem a nota fiscal.",
+  "tent": 1
+ },
+ "f_94c1d5ef": {
+  "quem": "PROF. EDY",
+  "txt": "Se o recheio vazou, não foi acidente. Foi confissão.",
+  "s": 1,
+  "d": 3.39,
+  "rit": 12.1,
+  "ouviu": "Se o recheio vazou não foi acidente, foi confissão.",
+  "tent": 1
+ },
+ "f_35f8bcfc": {
+  "quem": "PROF. EDY",
+  "txt": "Trinta linhas. Com margem. A margem também anda sumindo.",
+  "s": 1,
+  "d": 4.13,
+  "rit": 10.9,
+  "ouviu": "30 linhas, com margem. A margem também anda sumindo.",
+  "tent": 1
+ },
+ "n_cap_sonho": {
+  "quem": "NARRADOR",
+  "txt": "Atrás da porta do arco-íris não tinha sala nenhuma. Os relatos chamam isto de os lugares que a fita sonha.",
+  "s": 1,
+  "d": 5.88,
+  "rit": 14.3,
+  "ouviu": "Atrás da porta do arco-íris não tinha sala nenhuma. Os relatos chamam isto de os lugares que a fita sonha.",
+  "tent": 1
+ },
+ "n_cap_upperflags": {
+  "quem": "NARRADOR",
+  "txt": "A Calçada Sagrada. Dizem que os tênis escolhem quem merece pisar nela. Ninguém ousa tocar.",
+  "s": 1,
+  "d": 5.31,
+  "rit": 13.8,
+  "ouviu": "A calçada sagrada. Dizem que os tênis escolhem quem merece pisar nela. Ninguém ousa tocar.",
+  "tent": 1
+ },
+ "n_cap_bicho": {
+  "quem": "NARRADOR",
+  "txt": "O arquivo do Bicho que Sabe. Todas as respostas estão aqui. Falta uma pasta.",
+  "s": 1,
+  "d": 4.45,
+  "rit": 13.5,
+  "ouviu": "O arquivo do bicho que sabe. Todas as respostas estão aqui. Falta uma pasta.",
+  "tent": 1
+ },
+ "n_1368_nome": {
+  "quem": "NARRADOR",
+  "txt": "Registro mil trezentos e sessenta e oito. A pessoa disse o próprio nome. O som falhou bem nessa hora.",
+  "s": 1,
+  "d": 5.73,
+  "rit": 14,
+  "ouviu": "Registro 1368. A pessoa disse o próprio nome. O som falhou bem nessa hora.",
+  "tent": 1
+ },
+ "n_1368_aviso": {
+  "quem": "NARRADOR",
+  "txt": "Registro mil trezentos e sessenta e oito. A pessoa pediu que ninguém assistisse. Você está assistindo.",
+  "s": 1,
+  "d": 5.95,
+  "rit": 14.1,
+  "ouviu": "Registro 1368. A pessoa pediu que ninguém assistisse. Você está assistindo.",
+  "tent": 1
+ },
+ "n_1368_fiu": {
+  "quem": "NARRADOR",
+  "txt": "Registro mil trezentos e sessenta e oito. A pessoa só assobiou. Alguém, atrás da câmera, respondeu.",
+  "s": 0.987,
+  "d": 5.66,
+  "rit": 14,
+  "ouviu": "Regestro 1368. A pessoa só assobiou. Alguém atrás da câmera respondeu.",
   "tent": 1
  }
 }

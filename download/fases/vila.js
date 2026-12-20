@@ -672,9 +672,11 @@ export function montaVila(E, L, ctx) {
     });
   }
   // a cena curta: o Homem-Distinto atravessa a praça e os Acerolitos se ajoelham. Ele fala pouco: já sabe.
+  const fieis = [];
   async function reverencia(hd) {
-    const rota = [[44, -12], [40.4, -9.2], [38, -7.4], [35.4, -9.4]], fig = [];
-    for (const [fx, fz] of [[41.6, -7.4], [39.8, -6.2], [36.8, -8.4], [37.4, -6.2], [40, -10.2]]) { const a = add(E.club('acerolito', 1)); a.position.set(fx, 0, fz); a.userData.semGorro = true; fig.push(a); }
+    const rota = [[44, -12], [40.4, -9.2], [38, -7.4], [35.4, -9.4]], fig = fieis;
+    fig.forEach(a => { a.visible = true; a.scale.y = 1; a.rotation.z = 0; });   // rever a placa usa as mesmas figuras
+    if (!fig.length) for (const [fx, fz] of [[41.6, -7.4], [39.8, -6.2], [36.8, -8.4], [37.4, -6.2], [40, -10.2]]) { const a = add(E.club('acerolito', 1)); a.position.set(fx, 0, fz); a.userData.semGorro = true; fig.push(a); }
     const caminha = (o, x, z, seg) => new Promise(res => { const x0 = o.position.x, z0 = o.position.z; let t = 0; (L._anims || (L._anims = [])).push(dt => { t += dt; const u = Math.min(1, t / seg); o.position.x = x0 + (x - x0) * u; o.position.z = z0 + (z - z0) * u; o.position.y = Math.abs(Math.sin(t * 5)) * .03; if (u >= 1) { o.position.y = 0; res(); return false; } return true; }); });
     const ajoelha = (o, sim) => { let t = 0; (L._anims || (L._anims = [])).push(dt => { t += dt * 2.5; const u = Math.min(1, t), k = sim ? u : 1 - u; o.scale.y = 1 - .34 * k; o.rotation.z = .18 * k; return u < 1; }); };
     await E.cena(async c => {
