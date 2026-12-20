@@ -127,7 +127,7 @@ function passaroEsferas(){
   b+=S('M-40,-60 L-36,-46 M-32,-60 L-32,-46 M-24,-60 L-28,-46',5,BK)+S('M40,-60 L36,-46 M32,-60 L32,-46 M24,-60 L28,-46',5,BK);
   return body(b,{sh:62,mode:'float'});
 }
-function rosengo(){
+function rosengo(semBone){
   const PK='#F06BC8',GR='#6BD93A',OR='#E0782E',BR='#8A4A20';let b='';
   b+=P('M-40,-124 L-6,-124 L-4,-8 L-46,-8 Z',GR)+P('M2,-124 L38,-124 L42,-8 L4,-8 Z',GR);
   b+=S('M-24,-110 L-24,-20 M20,-110 L22,-20',3,'#3E9A1E');
@@ -139,7 +139,8 @@ function rosengo(){
   h+=blink(`<rect x="3" y="-355" width="15" height="19" fill="${PK}"/>`,3.5,0.9);
   h+=S('M30,-298 L56,-294',4);
   const kt='0;.5;.55;.6;.64;.7;.76;1';
-  h+=G(P('M-16,-358 C-14,-402 48,-408 56,-364 Z',OR)+P('M44,-382 C66,-402 88,-390 76,-370 C66,-368 56,-370 50,-368 Z',BR,5)+C(18,-396,5,BR,3),rot([0,0,0,-12,7,-3,0,0],20,-370,4.2,kt));
+  if(semBone===true)h+=S('M6,-366 L2,-382 M20,-370 L22,-388 M34,-366 L42,-380',4,'#D24FAE');   // v1.0: sem o boné (ele emprestou), só os três fiapos
+  else h+=G(P('M-16,-358 C-14,-402 48,-408 56,-364 Z',OR)+P('M44,-382 C66,-402 88,-390 76,-370 C66,-368 56,-370 50,-368 Z',BR,5)+C(18,-396,5,BR,3),rot([0,0,0,-12,7,-3,0,0],20,-370,4.2,kt));
   b+=G(h,rot([0,0,-4,-4,0],10,-300,4.2,'0;.45;.55;.7;1'));
   b+=G(L(34,-250,52,-160,14,PK)+C(54,-152,10,PK,5),rot([0,0,10,-166,-152,-160,-160,-160,0],34,-250,4.2,'0;.3;.36;.5;.55;.6;.66;.8;1'));
   return body(b,{sh:62});
@@ -313,5 +314,5 @@ function serjao(){
 }
 
 
-window.CLUBEX = { DEFS, homemDistinto, acerolito, douradex, passarex, passaroEsferas, rosengo, larenjo, ratabrumga, orelha, uperFleguis, bicho, macaco, mago, serjao };
+window.CLUBEX = { DEFS, homemDistinto, acerolito, douradex, passarex, passaroEsferas, rosengo, rosengoSem: () => rosengo(true), larenjo, ratabrumga, orelha, uperFleguis, bicho, macaco, mago, serjao };
 })();

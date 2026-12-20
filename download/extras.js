@@ -1,4 +1,6 @@
 import { criarAvatar } from './avatar.js';
+import { instalarMao } from './mao.js';
+import { instalarPassaro } from './passaro.js';
 import { instalarDialogo } from './dialogo.js';
 // Coisas que valem o jogo inteiro: conversas com caixa de diálogo, moedas, conquistas, skins e a câmera em 3ª pessoa.
 // Tudo que precisa durar entre partidas fica em localStorage 'registro1367-meta'.
@@ -148,9 +150,11 @@ export function instalar(E) {
   // a figura atual (skin ou você + roupa), de frente e de costas
   const skinC = document.createElement('canvas'); skinC.width = 96; skinC.height = 128;
   const skinB = document.createElement('canvas'); skinB.width = 96; skinB.height = 128;
+  const roupa = () => E.boneNaCabeca && E.boneNaCabeca() ? { ...META.look, chapeu: 'rosengo' } : META.look;   // com o boné do Rosengo vestido, ele entra no lugar do seu chapéu
+  E.pintaSkin = () => pintaSkin();
   function costas() {   // de costas: o boneco 3D virado; as skins do elenco viram uma silhueta sombreada
     const b = skinB.getContext('2d'); b.clearRect(0, 0, 96, 128);
-    if (META.skin === 'voce') AV.desenha(b, 96, 128, META.look, null, Math.PI);
+    if (META.skin === 'voce') AV.desenha(b, 96, 128, roupa(), null, Math.PI);
     else { b.save(); b.translate(96, 0); b.scale(-1, 1); b.drawImage(skinC, 0, 0); b.restore(); b.globalCompositeOperation = 'source-atop'; b.fillStyle = 'rgba(26,18,22,.55)'; b.fillRect(0, 0, 96, 128); b.globalCompositeOperation = 'source-over'; }
     if (avTex) { avTex.needsUpdate = true; avTexB.needsUpdate = true; }
   }
@@ -161,7 +165,7 @@ export function instalar(E) {
     const g = skinC.getContext('2d'); g.clearRect(0, 0, 96, 128);
     const sk = SKINS.find(s => s.id === META.skin) || SKINS[0];
     if (sk.club) { const ci = E.clubImg(sk.club); ci.ready.then(() => { const h = 128, w = Math.min(96, h * ci.aspect), hh = w / ci.aspect; g.clearRect(0, 0, 96, 128); g.drawImage(ci.img, (96 - w) / 2, 128 - hh, w, hh); costas(); }); }
-    else { AV.desenha(g, 96, 128, META.look); costas(); passoC.forEach((c, i) => AV.desenha(c.getContext('2d'), 96, 128, META.look, null, 0, i ? -1 : 1)); temPasso = true; if (avPasso) avPasso.forEach(t => t.needsUpdate = true); }
+    else { AV.desenha(g, 96, 128, roupa()); costas(); passoC.forEach((c, i) => AV.desenha(c.getContext('2d'), 96, 128, roupa(), null, 0, i ? -1 : 1)); temPasso = true; if (avPasso) avPasso.forEach(t => t.needsUpdate = true); }
   }
   E.skinCanvas = () => skinC;
 
@@ -241,6 +245,7 @@ export function instalar(E) {
     if (!liberado(s)) { if (!s.preco || E.saldo() < s.preco) return; META.gastas = (META.gastas || 0) + s.preco; META.owned[s.id] = 1; }
     META.skin = s.id; salvar(); pintaSkin(); lista.innerHTML = skinsLista(); skinsLista.depois(lista);
   });
+  AV.passaros = instalarPassaro(E, { META, salvar });
   E.criarPersonagem = () => AV.abrir(skinsLista);
 
   /* ---------------- painéis do menu: conquistas e skins ---------------- */
@@ -421,7 +426,7 @@ export function instalar(E) {
     carteirinha: { nome: 'Carteirinha de Acerolito honorário', info: 'Válida em Acerolândia e arredores. Não vale como RG.', cor: '#d8c8a0' },
     arco: { nome: 'Arco antigo', info: 'Achado na árvore do Passarex. Com o boné virado, aparece o que mirar.', cor: '#8a5a2a' },
     tenisTerco: { nome: 'Tênis do Terço', info: 'Presente da Dona Cida. Um pouquinho mais rápido (+7%), pra sempre.', cor: '#3a8ad8' },
-    boneRosengo: { nome: 'Boné do Rosengo', info: 'Emprestado. Aperte Q (no celular, o botão do boné). El Rosengo.', cor: '#d8b040' },
+    boneRosengo: { nome: 'Boné do Rosengo', info: 'Toque aqui ou aperte Q (no celular, o botão do boné) pra vestir e tirar. El Rosengo.', cor: '#d8b040' },
   };
   META.inv = META.inv || {};
   const invLista = () => {
@@ -430,7 +435,7 @@ export function instalar(E) {
     if (Q.arco) out.push(['arco', 1]);
     if (META.espetoInf) out.unshift(['espetoInf', 1]);
     for (const id of ['refri', 'doces', 'azedas', 'armas']) if (Q[id]) out.push([id, 1]);
-    if (Q.mata >= 2 && Q.mata < 6) out.push(['boneRosengo', 1]);
+    if (E.boneComVoce && E.boneComVoce()) out.push(['boneRosengo', 1]);
     if (E.L && E.L.temCafe && E.L.temCafe()) out.push(['cafe', 1]);
     return out;
   };
@@ -482,14 +487,10 @@ export function instalar(E) {
     pInv.querySelectorAll('.c').forEach(c => {
       icone(c.querySelector('canvas').getContext('2d'), c.dataset.id, 48, 48);
       c.onclick = async () => {
-        const id = c.dataset.id, it = ITENS[id]; if (!it.segura) return;
+        const id = c.dataset.id, it = ITENS[id]; if (id === 'boneRosengo') { pInv.classList.add('hidden'); E.L.onCap && E.L.onCap(); return; } if (!it.segura) return;
         if (E.segurando === id) { E.segurando = null; pintaMao(); E.abrirInventario(); return; }
-        if (ehEspeto(id)) {
-          pInv.classList.add('hidden');
-          const i = await E.choice('Espeto do Serjão', ['Segurar na mão', 'Comer'], 0, 8);
-          if (i === 1) { comerEspeto(id); return; }
-        }
         E.segurando = id; pintaMao(); pInv.classList.add('hidden');
+        if (ehEspeto(id)) E.toast(E.isTouch ? 'Espeto na mão<small>segure o botão do espeto pra comer</small>' : 'Espeto na mão<small>segure [F] ou o botão do mouse pra comer</small>');
       };
     });
     pInv.classList.remove('hidden');
@@ -540,18 +541,8 @@ export function instalar(E) {
     }
     pintaMao(); E.say(id === 'espetoInf' ? '(Comi um. Já tem outro no lugar. El Rosengo.)' : '(Hmm. O Serjão é o rei da churrasqueira mesmo.)', 3); E.tone(300, .1, .04, 'square');
   }
-  // igual no Minecraft: com o espeto na mão, segure o botão esquerdo pra comer
-  let comendo = null;
-  $('wrap').addEventListener('mousedown', e => { if (e.button === 0 && ehEspeto(E.segurando) && S.started && !S.paused && !S.dlg && !S.noteOpen) comendo = { t: 0, n: 0 }; });
-  addEventListener('mouseup', e => { if (e.button === 0) { comendo = null; maoC.style.marginBottom = ''; } });
-  setInterval(() => {
-    if (!comendo) return;
-    if (!ehEspeto(E.segurando) || S.paused || S.dlg) { comendo = null; return; }
-    comendo.t += .05;
-    maoC.style.marginBottom = (Math.sin(comendo.t * 22) * 2.2 - 4) + '%';   // a mão leva o espeto até a boca
-    if (comendo.t > comendo.n * .28) { comendo.n++; E.noiseHit && E.noiseHit(.06, .05, 900 + Math.random() * 600); }
-    if (comendo.t >= 1.2) { comendo = null; maoC.style.marginBottom = ''; comerEspeto(E.segurando); }
-  }, 50);
+  // igual no Minecraft: com o espeto na mão, segure o botão pra comer (mao.js: mouse, F, toque e controle)
+  instalarMao(E, { temComida: () => ehEspeto(E.segurando), comer: () => comerEspeto(E.segurando), elemento: maoC });
   E.maoTick = (dt, third) => {
     if (!E.segurando) return;
     const b = Math.sin(E.player.bob) * 6;
@@ -668,7 +659,7 @@ export function instalar(E) {
   /* ---------------- laço ---------------- */
   E.extrasTick = dt => {
     if (S.started && !S.paused && !S.ended) { S.flags.tempo = (S.flags.tempo || 0) + dt; META.tempoTotal = (META.tempoTotal || 0) + dt; }   // tempo de jogo (pra avaliação no fim)
-    E.dlgTick(dt); tickMoedas(dt); tickObj(dt); tickAssombro(dt); E.maoTick(dt, E.third());
+    E.dlgTick(dt); tickMoedas(dt); tickObj(dt); tickAssombro(dt); E.maoTick(dt, E.third()); E.maoTick2(dt, E.third());
     if (E.L && E.L._portais) for (const f of E.L._portais) f(dt);
     if (E.L && E.L._anims) E.L._anims = E.L._anims.filter(f => f(dt) !== false);   // animações que acabam (devolvem false)
     if (hudT > 0) { hudT -= dt; avHud.style.opacity = Math.min(1, hudT); } else avHud.style.opacity = 0;

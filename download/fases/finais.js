@@ -26,7 +26,7 @@ export function casaFinal(E, L, ctx, F) {
   // alguém saindo da fita: um bloco de estática que vira gente (ou gente que vira estática, no B)
   const chuva = E.canvasTex(32, 48, g => { for (let k = 0; k < 420; k++) { const v = (Math.random() * 255) | 0; g.fillStyle = `rgb(${v},${v},${v + 20})`; g.fillRect((Math.random() * 32) | 0, (Math.random() * 48) | 0, 2, 1); } });
   function entra(nome, alt, x, z, ja) {
-    const g = E.add(E.club(nome, alt)); g.position.set(x, 0, z); g.visible = !!ja;
+    const g = E.add(E.club(nome === 'rosengo' ? E.rosengo() : nome, alt)); g.position.set(x, 0, z); g.visible = !!ja;
     const s = E.add(new THREE.Mesh(new THREE.PlaneGeometry(alt * .5, alt), E.basic({ map: chuva, transparent: true, opacity: .9, side: THREE.DoubleSide }))); s.position.set(x, alt / 2, z); s.visible = !ja; L.billboards.push(s);
     const o = { nome, g, s, alt, t: ja ? 9 : 0, some: 0 }; R.gente.push(o);
     if (!ja) { E.noiseHit(.5, .22, 3000, null, 'highpass'); E.tone(220, .6, .05, 'sawtooth', null, 0, 0, 660); L.glitchT = .45; } return o;
@@ -184,7 +184,7 @@ function livreDeVerdade(E, L, { Q, C, R, livre, S }) {
     piz.oi && ['fig:drawManuel', 'MANUEL DA PADEIRA', COR.MN, 1.8, 10, 11, 'Pão quente para toda a gente! E deixei uma côdea na chaminé. Nunca se sabe, não é verdade?'],
   ].filter(Boolean);
   for (const [des, nome, cor, alt, x0, z0, ...falas] of G) {
-    const [x, z] = livre(x0, z0), g = E.add(des.startsWith('fig:') ? E.figura(des.slice(4), alt) : E.club(des, alt)); g.position.set(x, 0, z); E.circle(x, z, .34); let n = 0; R.gente.push(g);
+    const [x, z] = livre(x0, z0), g = E.add(des.startsWith('fig:') ? E.figura(des.slice(4), alt) : E.club(des === 'rosengo' ? E.rosengo() : des, alt)); g.position.set(x, 0, z); E.circle(x, z, .34); let n = 0; R.gente.push(g);
     E.interact(E.hitbox(1, Math.max(1.5, alt), 1, x, alt / 2, z), { npc: nome, label: () => S.dlg || S.cine ? '' : '[E] ' + nome.charAt(0) + nome.slice(1).toLowerCase(), act: async () => { if (S.dlg || S.cine) return; await E.conversa([[nome, falas[n++ % falas.length], cor]]); R.falou++; } });
   }
   // ele também saiu. Está no alto da catedral, olhando, sem raiva nenhuma. Quando você encara, ele vai embora
@@ -225,7 +225,7 @@ function corrompida(E, L, { Q, C, R, livre, S }) {
   const rosto = E.texFrom(rc), falta = abandonou(S);
   const G = [['acerolito', 1.05, 7, 8, 1], ['rosengo', 1.75, -7, 7, 0], ['macaco', 1.3, 10, -1, 1], ['mago', 1.85, -10, -2, 0], ...(falta ? [] : [['serjao', 1.8, -3.5, 11, 1]]), ['uperFleguis', 1.8, 6, -8, 0], ['bicho', 1.8, -5.5, -8, 1], ['acerolito', 1.05, 1.5, 13, 0], ['larenjo', 1.75, 12, 5, 0]];
   for (const [i, [n, alt, x0, z0, px]] of G.entries()) {
-    const [x, z] = livre(x0, z0), g = E.add(E.club(n, alt)); g.position.set(x, 0, z);
+    const [x, z] = livre(x0, z0), g = E.add(E.club(n === 'rosengo' ? E.rosengo() : n, alt)); g.position.set(x, 0, z);
     if (px) { const f = new THREE.Mesh(new THREE.PlaneGeometry(alt * .36, alt * .36), E.basic({ map: rosto, transparent: true, alphaTest: .4, side: THREE.DoubleSide })); f.position.set(0, alt * .8, .04); g.add(f); }
     g.userData.ph = rnd() * 9; R.gente.push(g);
     E.interact(E.hitbox(1, alt, 1, x, alt / 2, z), { npc: 'corrompido', label: () => S.dlg || S.cine || !g.visible ? '' : '[E] ' + ['01101111', '▒▒▒▒▒', '¿?¿?', '█ █ █'][i % 4], act: async () => {

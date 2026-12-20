@@ -89,7 +89,7 @@ export function build(E, L) {
   { const s = M.marca('S'); L.spawn = { x: s.x, z: s.z + 1.4, yaw: 0 }; }
   if (S.prevId === 'arvore') { const s = M.pos(9, 4); L.spawn = { x: s.x, z: s.z + .3, yaw: Math.PI }; }   // saindo da árvore: do lado de cá dos cipós
   const bone = criaBone(E, L, {
-    M, D, tem: () => Q.mata >= 2 && Q.mata < 6,
+    M, D, tem: () => E.boneComVoce(),
     ceuN: 0x2e5440, ceuD: 0x2a1040, nevoaN: .048, nevoaD: .07,
     pode: () => vila && vila.onde(E.player.pos.x, E.player.pos.z) === 'casa' ? '(Aqui dentro, não. O boné precisa de céu aberto.)' : null,
     aoTrocar: dim => { if (dim && Q.mata < 4 && Math.random() < .4) E.later(1.2, () => { E.whistle(.035, { pan: Math.random() * 2 - 1 }); E.say('(Um fiu fiu bem longe. Ele sente quando eu viro o boné.)', 3.5); }); },
@@ -217,14 +217,20 @@ export function build(E, L) {
   const CASA_ROSENGO = { x: 36.9, z: -14.4 };   // na frente da casa do El Rosengo (vila.js: casa 'rosengo' em 36,-21)
   // v2.19: depois da árvore o El Rosengo (e o Serjão) esperam na PORTA DA CASA DELE, em Acerolândia: pra devolver o boné é preciso ir até a vila
   const emCasa = Q.mata >= 5, RX = emCasa ? CASA_ROSENGO.x : rp.x, RZ = emCasa ? CASA_ROSENGO.z : rp.z + .55;
-  const rosengo = E.add(E.club('rosengo', 1.75)); rosengo.position.set(RX, 0, RZ); E.circle(RX, RZ, .35);
+  const rosengo = E.add(new THREE.Group()); rosengo.position.set(RX, 0, RZ);
+  // v1.0: o boné está na cabeça dele OU com você, nunca nos dois
+  const roCom = E.club('rosengo', 1.75, { billboard: false }), roSem = E.club('rosengoSem', 1.75, { billboard: false }); L.billboards.push(rosengo); rosengo.add(roCom, roSem); const arrumaBone = () => { roSem.visible = E.boneComVoce(); roCom.visible = !roSem.visible; }; arrumaBone(); E.circle(RX, RZ, .35);
   if (emCasa) rosengo.rotation.y = 0;
   { const lz = E.add(new THREE.PointLight(0xff8fb1, 4, 5, 1.6)); lz.position.set(RX, 2.2, RZ - .05); }
   let serjao = null;
   const poeSerjao = () => { if (serjao || Q.mata < 5) return; const sx = emCasa ? RX + 1.7 : rp.x, sz = emCasa ? RZ + .2 : rp.z - .75; serjao = E.add(E.club('serjao', 1.85)); serjao.position.set(sx, 0, sz); E.circle(sx, sz, .35); };
   poeSerjao();
-  ponto(E.hitbox(1.2, 1.9, 1.4, RX, .95, RZ), () => Q.mata === 5 ? 'Devolver o boné' : 'El Rosengo', async () => {
+  ponto(E.hitbox(1.2, 1.9, 1.4, RX, .95, RZ), () => Q.mata === 5 || (Q.mata >= 6 && E.boneComVoce()) ? 'Falar com o El Rosengo sobre o boné' : 'El Rosengo', async () => {
     if (Q.mata === 5) return recompensa();
+    if (Q.mata >= 6 && E.boneComVoce()) {   // ficou com o boné, mas ainda dá pra voltar atrás
+      if (await E.choice('El Rosengo olha pra sua mão.', ['Devolver o boné', 'Ainda não'], 1, 15) !== 0) return E.conversa([['EL ROSENGO', 'El Rosengo entende. El Rosengo não gosta, mas entende.', RO]]);
+      devolve(); return E.conversa([['EL ROSENGO', 'Voltou! Está quentinho. El Rosengo perdoa. ¡EL ROSENGO!', RO]]);
+    }
     if (Q.mata >= 6) return E.conversa([['EL ROSENGO', '¡EL ROSENGO!', RO], ['VOCÊ', '(Ele está comendo um espeto de olhos fechados.)']]);
     if (Q.mata >= 2) return E.conversa([['EL ROSENGO', 'El Rosengo espera. Traz o Serjão.', RO], ...(Q.pistas.anciao ? [] : [['EL ROSENGO', 'Não sabe onde é? O ancião dos Acerolitos sabe. Se você levar pistas pra ele.', RO]])]);
     await E.conversa([
@@ -244,16 +250,21 @@ export function build(E, L) {
       ['VOCÊ', 'E o Passarex percebe quando alguém faz isso. Certo. Obrigado.'],
       ['VOCÊ', '(Não faço a menor ideia de como eu entendi isso.)'],
     ]);
-    Q.mata = 2; E.save(); E.sfx.chime(); E.tone(392, .5, .05, 'triangle'); E.tone(587, .7, .05, 'triangle', null, .18);
+    Q.mata = 2; Q.boneCabeca = 0; delete Q.boneRos; arrumaBone(); E.save(); E.sfx.chime(); E.tone(392, .5, .05, 'triangle'); E.tone(587, .7, .05, 'triangle', null, .18);
     E.toast(`🧢 Boné do Rosengo<small>${E.isTouch ? 'botão do boné' : 'aperte Q'} pra trocar de lado</small>`);
     E.later(4.4, () => E.tutorial && E.tutorial('bone', 'O boné do Rosengo', [['Q', 'botão do boné', 'vira o boné e troca de dimensão']], 'Do outro lado, paredes somem, outras aparecem e pontes surgem. O Passarex sente cada troca.'));
   }, emCasa ? '*' : 'N', 'rosengo');
+  const devolve = () => { Q.boneRos = 'devolvido'; Q.boneCabeca = 0; if (bone.dim) bone.poe(false); arrumaBone(); E.save(); E.sfx.chime(); };
   async function recompensa() {
     await E.conversa([
       ['EL ROSENGO', '¡SERJÃO! ¡EL ROSENGO!', RO],
       ['SERJÃO', 'Boa noite, boa noite! Voltei de novo, hein. Já tô ficando bom nisso.', SJ],
-      ['VOCÊ', 'E isto aqui é seu. Obrigado por emprestar.'],
-      ['VOCÊ', '(Você devolve o boné. O Rosengo ajeita na cabeça com muito cuidado.)'],
+    ]);
+    // v1.0: devolver o boné é um compromisso, e quebrar pesa (escolhas.js)
+    const fica = await E.choice('O boné do Rosengo ainda está com você.', ['Devolver o boné', 'Ficar com o boné'], 0, 25) === 1;
+    if (!fica) { await E.conversa([['VOCÊ', 'E isto aqui é seu. Obrigado por emprestar.'], ['VOCÊ', '(Você devolve o boné. O Rosengo ajeita na cabeça com muito cuidado.)']]); devolve(); }
+    else { Q.boneRos = 'ficou'; await E.conversa([['VOCÊ', '(Você não fala nada do boné. O Rosengo olha pra sua mão e espera.)'], ['EL ROSENGO', 'El Rosengo... emprestou. Emprestar é diferente de dar.', RO], ['SERJÃO', 'Rapaz. Devolve o boné do homem.', SJ]]); }
+    await E.conversa([
       ['EL ROSENGO', 'El Rosengo agradece. De coração. Três noites sem o Serjão. El Rosengo ficou cheirando palito vazio.', RO],
       ['SERJÃO', 'Isso é... bonito. Esquisito, mas bonito.', SJ],
       ['EL ROSENGO', 'O espeto do Serjão é a coisa mais linda de Acerolândia. No ponto, com farofa, sem pressa. El Rosengo sonha com ele.', RO],

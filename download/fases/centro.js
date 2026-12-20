@@ -870,6 +870,12 @@ export function build(E, L) {
     E.toast('Cachorro escolhido: ' + CAES[novo].nome + '<small>' + (E.isTouch ? 'CHAMAR traz ele até você' : '[C] chama ele até você') + '</small>');
   };
   L.onEmpty = () => descer();
+  // v1.0: nas cenas os cachorros e o patinete montado saem de quadro e voltam exatamente como estavam
+  let guardados = null;
+  const largaCena = E.aoCena ? E.aoCena(on => {
+    if (on) { if (guardados) return; guardados = Object.values(dogs).map(d => d.obj).filter(o => o && o.visible && !(C.mount && C.mount.obj === o)); guardados.forEach(o => { o.visible = false; }); if (C.mount) { hudC.style.display = 'none'; C.mount.obj.visible = false; L.montaria = null; } return; }
+    if (!guardados) return; guardados.forEach(o => { if (!(C.mount && C.mount.obj === o)) o.visible = true; }); guardados = null; if (C.mount) hudC.style.display = 'block';
+  }) : null;
   L.caesNativos = true;   // passeio com amigos (explorar.js): aqui o Orelha e o TED de verdade continuam valendo
   L.montado = () => C.mount ? C.mount.kind : null;
   L.onGear = n => { if (!C.mount || !ehCao(C.mount.kind)) return; C.marcha = Math.max(0, Math.min(2, n)); L.speed = MARCHAS[C.marcha]; E.tone(300 + C.marcha * 200, .1, .05, 'square'); latido(C.mount.kind); };
@@ -979,7 +985,7 @@ export function build(E, L) {
       }
     }
   }
-  const exitDog = () => { botaoChamar && botaoChamar.remove(); botaoMarcha && botaoMarcha.remove(); botaoTroca && botaoTroca.remove(); };
+  const exitDog = () => { largaCena && largaCena(); botaoChamar && botaoChamar.remove(); botaoMarcha && botaoMarcha.remove(); botaoTroca && botaoTroca.remove(); };
 
   /* ---------------- som ---------------- */
   L.ambience = bus => {
@@ -1016,7 +1022,7 @@ export function build(E, L) {
     if (inChurch && C.fieis) { C.sussT = (C.sussT || 4) - dt; if (C.sussT <= 0) { C.sussT = 6 + Math.random() * 6; E.noiseHit(.9, .025, 1800, null, 'bandpass'); } }
     if (C.church) { const k = .9 + .1 * Math.sin(L.t * 2.1); C.church.lampL.intensity = 5 * k; C.church.flames.forEach((f, i) => f.scale.y = .9 + .12 * Math.sin(L.t * 6 + i)); }
     if (C.flags) C.flags.forEach((f, i) => { f.rotation.y = Math.sin(L.t * 1.6 + i) * .25; });
-    if (C.mount) {
+    if (C.mount && !S.cine) {
       const moving = Math.abs(E.player.bob - (C.lastBob || 0)) > 0; C.lastBob = E.player.bob;
       if (ehCao(C.mount.kind)) drawHud(C.mount.kind, moving ? Math.abs(Math.sin(E.player.bob * .6)) * 6 : 0); else hudC.style.transform = `translateX(-50%) translateY(${moving ? Math.abs(Math.sin(E.player.bob * .3)) * 6 : 0}px)`;
       if (C.mount.hum) C.mount.hum.g.gain.value = moving ? .035 : .01;

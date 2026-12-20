@@ -58,7 +58,7 @@ export function build(E, L) {
   const livreIA = () => !(S.dlg || S.choosing || S.noteOpen || S.dead || S.trans || S.ended || S.painting || (E.invAberto && E.invAberto()));
 
   const bone = criaBone(E, L, {
-    M, D, tem: () => Q.mata >= 2 && Q.mata < 6,
+    M, D, tem: () => E.boneComVoce(),
     ceuN: 0x070403, ceuD: 0x1a0630, nevoaN: FUGINDO ? .085 : .115, nevoaD: FUGINDO ? .085 : .105,
     pode: alvo => FUGINDO && serj && !M.anda(serj.obj.position.x, serj.obj.position.z, alvo) ? 'SERJÃO: Peraí! Se virar agora eu fico no vazio!' : null,
     aoTrocar: alvo => { lampiao.color.set(alvo ? 0xc090ff : 0xffd49a); if (FUGINDO) { if (caca) caca.furia = 3; E.whistle(.07); } else px && px.sentiu(E.player.pos); },

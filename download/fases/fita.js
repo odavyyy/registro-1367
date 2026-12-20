@@ -22,7 +22,7 @@ export function build(E, L) {
   const G = [['acerolito', 1.05, 'ACEROLITO', '#ffd23a', 'Que isso? Não, sério. O que era isso?'], ['rosengo', 1.75, 'EL ROSENGO', '#ff8fb1', 'El Rosengo. El... como era mesmo?'],
     P.bicho && ['bicho', 1.8, 'BICHO QUE SABE', '#9fe3aa', 'Não sei. Pela última vez: eu não sei.'], ['mago', 1.85, 'MAGO', '#c8a0ff', 'As esferas ficaram todas pretas, viajante.'],
     P.upperflags && ['uperFleguis', 1.8, 'MARCÃO DA CALÇARIA', '#d8c8a0', 'Prossegui. Mesmo sem calçada.'], ['serjao', 1.8, 'SERJÃO', '#ffb070', falta ? 'Eu esperei na árvore. A brasa apagou.' : 'Fiquei olhando a brasa até o fim. Alguém tinha que olhar.']].filter(Boolean);
-  const ap = G.map(([n, alt, quem, cor, txt], i) => { const z = -9 - i * (54 / G.length), lado = i % 2 ? 1 : -1, g = E.add(E.club(n, alt)); g.position.set(cx(z) + lado * 2.7, 0, z); g.visible = false; return { g, z, quem, cor, txt, t: -1 }; });
+  const ap = G.map(([n, alt, quem, cor, txt], i) => { const z = -9 - i * (54 / G.length), lado = i % 2 ? 1 : -1, g = E.add(E.club(n === 'rosengo' ? E.rosengo() : n, alt)); g.position.set(cx(z) + lado * 2.7, 0, z); g.visible = false; return { g, z, quem, cor, txt, t: -1 }; });
   const px = modeloPassarex(E, 2.7); px.visible = false;
   const R = { queima: 5, pct: 100, fim: false, t: 0, passo: 0 };
   async function fim() {

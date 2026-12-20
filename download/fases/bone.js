@@ -161,6 +161,7 @@ export function criaBone(E, L, cfg) {
   B.tick = dt => { if (B.espera > 0) B.espera -= dt; };
   B.sai = () => veu.remove();
   L.onCap = () => B.trocar();
-  L.temBone = () => cfg.tem();
+  L.temBone = () => cfg.tem(); L.bone = B;
+  B.podeVestido = () => { const p = E.player.pos; return !(cfg.pode && cfg.pode(true)) && cfg.M.anda(p.x, p.z, true); };   // v1.0: chegar numa fase já de boné (mao.js)
   return B;
 }

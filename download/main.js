@@ -240,7 +240,7 @@ E.figura = (fn, height, o = {}) => {
 const CLUB_BOX = {
   acerolito: [-59, -215, 115, 225], bicho: [-133, -408, 224, 422], douradex: [-175, -438, 350, 452], homemDistinto: [-105, -470, 209, 484],
   macaco: [-62, -258, 159, 269], mago: [-80, -478, 270, 493], orelha: [-131, -186, 262, 203], passarex: [-183, -300, 365, 313],
-  passaroEsferas: [-161, -210, 323, 223], ratabrumga: [-111, -100, 215, 113], rosengo: [-70, -401, 166, 414], larenjo: [-156, -475, 312, 488], serjao: [-100, -406, 300, 420], ted: [-89, -344, 178, 344],
+  passaroEsferas: [-161, -210, 323, 223], ratabrumga: [-111, -100, 215, 113], rosengo: [-70, -401, 166, 414], larenjo: [-156, -475, 312, 488], rosengoSem: [-70, -401, 166, 414], serjao: [-100, -406, 300, 420], ted: [-89, -344, 178, 344],
   uperFleguis: [-132, -400, 264, 413],
 };
 const CLUB_IMG = {};
@@ -675,6 +675,7 @@ const guideTex = E.canvasTex(16, 16, g => {
   g.fillStyle = '#222'; g.fillRect(11, 5, 1, 1);
   g.fillStyle = 'rgba(255,240,170,.6)'; g.fillRect(5, 9, 5, 2);
 });
+E.guideTex = guideTex;   // a plumagem muda em passaro.js
 let guide = null;
 E.guide = pts => {
   if (guide) scene.remove(guide.sp);
@@ -687,6 +688,7 @@ E.guide = pts => {
 };
 function updateGuide(dt) {
   if (!guide) return;
+  E.passaroTick && E.passaroTick(dt);
   const g = guide, p = g.sp.position;
   g.life += dt;
   if (g.i < g.pts.length && g.life < 20) {

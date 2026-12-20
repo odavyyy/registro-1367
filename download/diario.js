@@ -296,6 +296,13 @@ export function instalarDiario(E) {
   css.textContent = `
   #invP{font-family:'VT323',monospace;background:rgba(10,7,18,.94)!important}
   #invP h2{letter-spacing:.14em}
+  /* v1.0: no celular o título e o VOLTAR ficam sempre à vista e só a lista rola, até o último item */
+  body.touch #invP{overflow:hidden;justify-content:flex-start;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));box-sizing:border-box;height:100dvh}
+  body.touch #invP>*{margin-top:0!important;margin-bottom:4px!important}
+  body.touch #invP h2{font-size:clamp(18px,5vmin,28px);line-height:1}body.touch #invP .dim{font-size:14px;line-height:1.1}body.touch #invP .abas button{font-size:17px;min-height:40px}
+  body.touch #invP .grid3{flex:1 1 0;min-height:0;max-height:none;width:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;align-content:start;grid-auto-rows:max-content}
+  body.touch #invP .grid3 .c{font-size:16px;min-height:60px}body.touch #invP .grid3 canvas{height:44px}body.touch #invP .grid3.dBox canvas{height:auto}
+  body.touch #invP .back{min-height:44px;font-size:18px;padding:.2em 1.4em}
   #invP .abas{display:flex;gap:8px;justify-content:center;margin:.2em 0 .6em}
   #invP .abas button{font:inherit;font-size:1.25em;letter-spacing:.1em;color:#d8cfb0;background:#1a1430;border:3px solid #3d3468;padding:.15em .9em;cursor:pointer;image-rendering:pixelated}
   #invP .abas button.on{color:#0d0a16;background:#ffd94a;border-color:#ffd94a;box-shadow:3px 3px 0 #000}

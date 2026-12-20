@@ -183,7 +183,7 @@ export function build(E, L) {
       s => [tx('Ô, chegou! Boa noite, boa noite!', 'Hey, you made it! Good evening, good evening!'), tx(`Você juntou ${s.moedas} moeda${N(s.moedas)}. `, `You collected ${s.moedas} coin${N(s.moedas)}. `) + (s.moedas >= 30 ? tx('Dá pra muito espeto!', "That's a lot of skewers!") : tx('Junta mais, que o ESPETÃO tá esperando.', 'Collect more, the BIG SKEWER is waiting.'))]],
     ['ACEROLITO', () => E.add(E.club('acerolito', 1.05)), 5.4, -.6, '#ffd23a',
       s => [tx('Que isso?!', "What's that?!"), tx(`Você tem ${s.conq} conquista${N(s.conq)}! Que isso?!`, `You have ${s.conq} achievement${N(s.conq)}! What's that?!`)]],
-    ['EL ROSENGO', () => E.add(E.club('rosengo', 1.8)), 5.4, -2.8, '#ff8fb1',
+    ['EL ROSENGO', () => E.add(E.club(E.rosengo(), 1.8)), 5.4, -2.8, '#ff8fb1',
       s => ['¡EL ROSENGO!', s.conq >= 10 ? tx('¡EL ROSENGO! (Ele aprova. Muitas conquistas.)', '¡EL ROSENGO! (He approves. Lots of achievements.)') : tx('¡EL ROSENGO...? (Ele acha que dá pra pegar mais conquistas.)', '¡EL ROSENGO...? (He thinks you can get more achievements.)')]],
     ['RATABRUMGA', () => E.add(E.club('ratabrumga', .5)), 4.8, -4.8, '#c8c8c8',
       s => [tx('(Ela olha pro seu boné.)', '(She eyes your cap.)'), s.gastas > 0 ? tx(`(Ela sabe que você gastou ${s.gastas} moedas. Índole questionável: ela queria ter roubado antes.)`, `(She knows you spent ${s.gastas} coins. Questionable character: she wishes she'd stolen them first.)`) : tx('(Você não gastou nenhuma moeda. Ela está impressionada. E com fome.)', "(You didn't spend a single coin. She's impressed. And hungry.)")]],

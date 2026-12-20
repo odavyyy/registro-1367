@@ -71,6 +71,7 @@ export function criarAvatar(E, META, salvar, aoMudar) {
     }
     const c = L.chapeu, alto = E_ === 'black' ? .12 : 0;
     if (c === 'bone' || c === 'dourado') { const cor = c === 'bone' ? '#c8302c' : '#d8a020'; p('t', cor, 0, 1.96 + alto, 0, .31, .15, .31); p('c', cor, 0, 1.91 + alto, .33, .34, .04, .24); if (c === 'dourado') p('c', '#fff2a0', 0, 1.97 + alto, .31, .14, .07, .02); }
+    if (c === 'rosengo') { p('t', '#e0782e', 0, 1.97 + alto, 0, .315, .17, .315); p('e', '#c25e1e', 0, 2.05 + alto, 0, .3, .13, .3); p('t', '#8a4a20', 0, 1.9 + alto, 0, .325, .05, .325); p('c', '#8a4a20', 0, 1.9 + alto, .36, .4, .04, .3); p('e', '#ffd24a', 0, 2 + alto, .31, .06, .06, .02); p('e', '#8a4a20', 0, 2.18 + alto, 0, .04); }   // o boné do Rosengo, emprestado
     if (c === 'gorro') { p('t', '#ffffff', 0, 1.92 + alto, 0, .32, .09, .32); const k = p('k', '#d0201a', .05, 2.15 + alto, 0, .27, .4, .27); k.rotation.z = -.25; p('e', '#ffffff', .11, 2.35 + alto, 0, .085); }
     if (c === 'cartola') { p('t', '#17151c', 0, 1.95 + alto, 0, .33, .04, .33); p('t', '#17151c', 0, 2.15 + alto, 0, .2, .38, .2); p('t', '#c8202c', 0, 2.02 + alto, 0, .205, .07, .205); }
     if (c === 'aureola') { const r = p('r', '#ffe97a', 0, 2.22 + alto, 0, .25); r.rotation.x = Math.PI / 2; }
@@ -133,11 +134,12 @@ export function criarAvatar(E, META, salvar, aoMudar) {
   const bolas = (campo, cores) => cores.map(c => `<button class="bola ${rasc[campo] === c ? 'sel' : ''}" data-f="${campo}" data-v="${c}" style="background:${c}" aria-label="${campo}"></button>`).join('');
   function pinta() {
     const ok = ITENS.filter(tem).length;
-    const abas = [['corpo', 'APARÊNCIA'], ['cores', 'CORES'], ...SLOTS, ['skins', 'PERSONAGENS']];
+    const abas = [['corpo', 'APARÊNCIA'], ['cores', 'CORES'], ...SLOTS, ['skins', 'PERSONAGENS'], ...(api && api.passaros ? [['passaro', 'PÁSSARO']] : [])];
     let h = '';
     if (aba === 'corpo') h = `<div class="rotulo">CORPO</div>${[['menino', 'Menino'], ['menina', 'Menina']].map(([v, n]) => `<button class="${rasc.genero === v ? 'sel' : ''}" data-f="genero" data-v="${v}">${n}</button>`).join('')}<div class="rotulo">PELE</div>${bolas('pele', PELES)}<div class="rotulo">CABELO</div>${ESTILOS.map(([v, n]) => `<button class="${rasc.estilo === v ? 'sel' : ''}" data-f="estilo" data-v="${v}">${n}</button>`).join('')}`;
     else if (aba === 'cores') h = `<div class="rotulo">COR DO CABELO</div>${bolas('cabelo', CABELOS)}<div class="rotulo">CAMISA</div>${bolas('camisa', TECIDOS)}<div class="rotulo">CALÇA</div>${bolas('calca', TECIDOS)}`;
     else if (aba === 'skins') h = skinsDe();
+    else if (aba === 'passaro') h = api.passaros();
     else h = ITENS.filter(i => i.slot === aba).map(it => { const l = tem(it), uso = META.look[aba] === it.id; const pode = !l && it.preco && E.saldo() >= it.preco;
       return `<button class="item ${uso ? 'sel' : l ? 'livre' : 'trava'}" data-i="${it.id}">${it.nome}<small>${uso ? '✔ em uso' : l ? 'LIBERADO' : it.preco ? `BLOQUEADO · ${pode ? 'comprar por' : 'custa'} ${it.preco} moedas` : 'BLOQUEADO · ' + it.como}</small></button>`; }).join('');
     const rolagem = P.querySelector('.lista') ? P.querySelector('.lista').scrollTop : 0;
@@ -146,11 +148,14 @@ export function criarAvatar(E, META, salvar, aoMudar) {
     P.querySelector('.conta').textContent = `Itens liberados: ${ok}/${ITENS.length} · moedas: ${E.saldo()}`;
     P.querySelector('.lista').innerHTML = h; P.querySelector('.lista').scrollTop = rolagem;
     if (aba === 'skins') skinsDe.depois(P.querySelector('.lista'));
+    if (aba === 'passaro') api.passaros.depois(P.querySelector('.lista'), pinta);
+    P.querySelector('.palco small').textContent = aba === 'passaro' ? 'ele aparece quando você pede uma dica' : 'arraste pra girar';
   }
   function laco() {
     raf = requestAnimationFrame(laco);
     const cv = P.querySelector('canvas'); if (!cv) return;
     if (!arrasta) { ang += vel / 60; vel += (.6 - vel) * .02; }
+    if (aba === 'passaro' && api.passaros) { api.passaros.palco(cv.getContext('2d'), 144, 192, performance.now() / 1000); return; }
     if (META.skin === 'voce') desenha(cv.getContext('2d'), 144, 192, META.look, rasc, ang);
     else { const g = cv.getContext('2d'); g.clearRect(0, 0, 144, 192); g.drawImage(E.skinCanvas(), 0, 0, 144, 192); }
     if (Math.abs(voltas) > 31.4 && !(META.egg && META.egg.giro)) { META.egg = Object.assign({}, META.egg, { giro: 1 }); salvar(); E.sfx && E.sfx.chime(); pinta(); P.querySelector('.conta').textContent = 'SEGREDO! O boneco ficou tonto: GOIABONA liberada.'; }
@@ -163,12 +168,12 @@ export function criarAvatar(E, META, salvar, aoMudar) {
     const b = e.target.closest('button'); if (!b || !rasc) return;
     E.tone && E.tone(600, .05, .03, 'square');
     if (b.classList.contains('ok')) { META.corpo = rasc; rasc = null; cancelAnimationFrame(raf); salvar(); aoMudar(); P.classList.add('hidden'); const r = resolve; resolve = null; E.lockPtr && E.lockPtr(); r && r(); return; }
-    if (b.dataset.aba) { aba = b.dataset.aba; P.querySelector('.lista').scrollTop = 0; }
+    if (b.dataset.aba) { aba = b.dataset.aba; if (aba === 'passaro') api.passaros.abre(); P.querySelector('.lista').scrollTop = 0; }
     if (b.dataset.f) { rasc[b.dataset.f] = b.dataset.v; if (b.dataset.f === 'genero') rasc.estilo = b.dataset.v === 'menina' ? 'comprido' : 'curto'; META.skin = 'voce'; }
     if (b.dataset.i) { const it = ITENS.find(i => i.slot === aba && i.id === b.dataset.i); if (!tem(it)) { if (!it.preco || E.saldo() < it.preco) return; META.gastas = (META.gastas || 0) + it.preco; META.owned[it.chave] = 1; E.tone && E.tone(1046, .2, .05, 'triangle'); } META.look[aba] = it.id; META.skin = 'voce'; salvar(); aoMudar(); }
     pinta();
   });
-  return {
+  const api = {
     corpo, desenha, tem,
     liberarTudo() { for (const it of ITENS) META.owned[it.chave] = 1; META.egg = { pato: 1, giro: 1 }; },
     abrir(skins, abaInicial = 'corpo') {
@@ -179,4 +184,5 @@ export function criarAvatar(E, META, salvar, aoMudar) {
       });
     },
   };
+  return api;
 }

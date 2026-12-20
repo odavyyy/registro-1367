@@ -52,7 +52,7 @@ export function instalarCursor(E, { state, cv, lock, toque }) {
   setInterval(confere, 150);
   // PC e celular: com um painel aberto (conquistas, rádio, mural, mochila...), o botão TELA CHEIA não fica por cima dele
   const PAINEIS = TELAS.filter(s => !['#start', '#menu', '#pause'].includes(s));
-  const cssP = document.createElement('style'); cssP.textContent = 'body.painelAberto #fsBtn{display:none!important}'; document.head.appendChild(cssP);
+  const cssP = document.createElement('style'); cssP.textContent = 'body.painelAberto #fsBtn,body.painelAberto #appBox{display:none!important}'; document.head.appendChild(cssP);
   setInterval(() => document.body.classList.toggle('painelAberto', PAINEIS.some(s => [...document.querySelectorAll(s)].some(visivel))), 200);
   E.cursorConfere = confere;
   // o navegador soltou o mouse: se é por causa de uma tela aberta, NÃO é pausa
