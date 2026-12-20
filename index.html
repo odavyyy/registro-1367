@@ -130,6 +130,8 @@ details.card>summary .when{margin:0}
 .rights a{font-weight:700}
 .playbar{position:fixed;left:12px;right:12px;bottom:12px;z-index:40;display:none;padding:13px;border-radius:10px;text-align:center;font-weight:700;text-decoration:none;background:var(--ink);color:#0b0910;border:1px solid var(--yel);box-shadow:-2px 2px 0 var(--red),2px 2px 0 var(--yel)}
 footer.vhs{margin:60px var(--g) 0;padding:22px 0 40px;border-top:1px solid var(--line);text-align:center;font:400 20px/1.3 var(--display);color:var(--muted)}
+.apoio{display:flex;align-items:center;gap:22px;max-width:760px;margin:60px auto 0;padding:18px;border:1px solid var(--line);border-left:4px solid var(--yel)}.apoio img{width:132px;height:132px;image-rendering:pixelated;flex:none}.apoio h2{font:400 32px/1 var(--display);margin:0 0 8px;color:var(--yel)}.apoio p{margin:0 0 10px;font-size:15px;line-height:1.5;color:var(--muted)}.apoio .btn{display:inline-block}.apoio .colab{font-size:14px;margin:10px 0 0}
+@media (max-width:700px){.apoio{margin:40px var(--g) 0}.apoio img{display:none}}
 footer.vhs .rodape-legal{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font:400 13px/1.4 var(--mono);margin-bottom:10px}
 /* prints ampliados */
 dialog{width:min(980px,calc(100% - 24px));max-height:92svh;background:#120d0d;color:#fff;border:1px solid #fff4;border-radius:10px;padding:12px}
@@ -919,6 +921,7 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
   </section>
 </main>
 <a class="playbar" href="#jogo" data-joga>▶ JOGAR GRÁTIS</a>
+<aside class="apoio" id="apoio" aria-labelledby="apoioTit"><img src="imagens/qr-apoio.png" width="132" height="132" alt="QR Code para apoiar o projeto em tipa.ai/oDavyy" loading="lazy"><div><h2 id="apoioTit">Curtiu a fita? Ajude o projeto</h2><p>O jogo é grátis e sem anúncio. Se quiser ajudar a gente a continuar postando, qualquer valor vale, e só ajuda quem quer. Quem programa é o <a href="https://www.instagram.com/odavyyy1/">Davy</a>, um dos Bacanos, junto com o Claude. Ele também faz <a href="https://github.com/odavyyy">projetos de código aberto</a>.</p><a class="btn" href="https://tipa.ai/oDavyy" target="_blank" rel="noopener">Apoiar em tipa.ai/oDavyy</a><p class="colab" id="colab" hidden></p></div></aside>
   <footer class="vhs"><nav class="rodape-legal" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-family:Inter,system-ui,sans-serif;font-size:14px;margin-bottom:8px"><a href="termos/">Termos de Uso</a><a href="privacidade/">Privacidade</a><a href="avisos/">Avisos legais e licenças</a><a href="contato/">Contato e denúncias</a><a href="en/legal/">English</a></nav>■ FIM DO REGISTRO · AUTENTICIDADE NÃO CONFIRMADA</footer>
 <div class="radio" id="radio" role="region" aria-label="Música do jogo"><button type="button" class="som" aria-pressed="false" aria-label="Ligar a música">🔇</button><span class="nome"><small>♪ música do jogo <span class="barras" aria-hidden="true"><i></i><i></i><i></i></span></small><b>Tema do menu</b></span><input type="range" min="0" max="1" step=".05" value=".35" aria-label="Volume"><button type="button" class="prox" aria-label="Próxima música">⏭</button></div>
 <dialog id="print" aria-labelledby="printTit"><header><strong id="printTit"></strong><form method="dialog"><button class="btn" aria-label="Fechar">Fechar ×</button></form></header><div class="pan" id="pan"><img alt=""></div><footer><span>Amplie e arraste. Procure por ele.</span><label>Zoom <input id="zoom" type="range" min="1" max="2.5" step=".05" value="1"></label></footer></dialog>
@@ -935,6 +938,8 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
       setTimeout(passo, 1000 - Date.now() % 1000 + 5);
     };
     passo(); }
+  // colaboradores (a mesma lista do jogo)
+  fetch('download/colaboradores.json').then(r => r.json()).then(j => { if (!j.nomes || !j.nomes.length) return; const c = $('#colab'); c.textContent = 'Obrigado, ' + j.nomes.slice(0, 40).map(n => n.nome).join(', ') + '!'; c.hidden = false; }).catch(() => {});
   const relogio = () => { const c = $('#clock'); if (c) c.textContent = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Campo_Grande', hour: '2-digit', minute: '2-digit' }).format() + ' · MS'; };
   relogio(); setInterval(relogio, 15000);
   // trailer: o player do YouTube só é carregado quando a pessoa clica

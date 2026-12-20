@@ -40,6 +40,7 @@ import { instalarEscolhas } from './escolhas.js';
 import { instalarFerro } from './ferro.js';
 import { criaMusicaProc } from './musica-proc.js';
 import { instalarIdleCam } from './idlecam.js';
+import { instalarApoio } from './apoio.js';
 import { instalarTelefone } from './telefone.js';
 
 const FASES = { casa, colinas, amarelas, sonho, brinquedo, upperflags, bicho, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha, escola, pizzaria, fita, arquivo, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
@@ -1443,6 +1444,7 @@ instalarFerro(E, { state, repetindo: () => REPLAY, apagaSave: () => { try { loca
 instalarCena(E);
 instalarDiario(E);
 instalarIdleCam(E, { state, player, camera, OPT, post: postU });
+instalarApoio(E);
 instalarNet(E, { state, player, OPT });
 instalarExplorar(E);
 instalarCursor(E, { state, cv, lock, toque: IS_TOUCH });

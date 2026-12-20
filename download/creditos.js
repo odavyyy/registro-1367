@@ -32,6 +32,7 @@ export const SECOES = [
   ]],
 ];
 
+import { colabHTML, colaboradores } from './apoio.js';
 export const listaHTML = () => SECOES.map(([t, itens]) => `<h3>${t}</h3>` + itens.map(i => `<p><b>${i[0]}</b><br>${i[1]}</p>`).join('')).join('');
 
 function bolha() {
@@ -103,7 +104,7 @@ export function abrirCreditos(E, { aoMenu, aoResultado } = {}) {
   #rolagem .final button.sec{background:none;color:#f2ecd8;border-color:rgba(255,255,255,.35);font-size:20px;padding:6px 18px}
   @keyframes surge{from{opacity:0}}
   @media (max-width:560px){#rolagem .cred.esq,#rolagem .cred.dir{flex-direction:column}#rolagem .arte{margin-top:34px}}
-  </style><div class="fita"><h1>REGISTRO 1367</h1><p style="font-size:24px;color:#c8c0e0">um jogo do Arquivo Passarex</p>${corpo}<div class="cred" style="margin-top:30vh"><div class="txt"><b>E obrigado a você, por atravessar os Portões.</b><span>Passarex, o Clubex e toda a lore pertencem a Os Bacanos.</span></div></div></div><div class="dica">segure pra acelerar · clique nos personagens</div><button class="pula">PULAR ▶▶</button>`;
+  </style><div class="fita"><h1>REGISTRO 1367</h1><p style="font-size:24px;color:#c8c0e0">um jogo do Arquivo Passarex</p>${corpo}${colaboradores().nomes.length ? `<h3>COLABORADORES</h3><div class="cred"><div class="txt">${colabHTML()}</div></div>` : ''}<div class="cred" style="margin-top:30vh"><div class="txt"><b>E obrigado a você, por atravessar os Portões.</b><span>Passarex, o Clubex e toda a lore pertencem a Os Bacanos.</span></div></div></div><div class="dica">segure pra acelerar · clique nos personagens</div><button class="pula">PULAR ▶▶</button>`;
   document.body.appendChild(ov);
   const imagens = {};
   function pinta(c) {
@@ -137,7 +138,7 @@ export function abrirCreditos(E, { aoMenu, aoResultado } = {}) {
     ov.querySelectorAll('.fita,.dica,.pula,.solto').forEach(e => e.remove()); ov.style.cursor = 'default';
     const turma = ['rosengo', 'acerolito', 'homemDistinto', 'ratabrumga', 'passarex', 'mago', 'macaco', 'passaroEsferas', 'orelha', 'uperFleguis', 'douradex', 'bibilulu', 'bicho', 'ted', 'serjao'];
     const d = document.createElement('div'); d.className = 'final';
-    d.innerHTML = `<h1>FIM</h1><div class="turma">${arte(turma.join(' '))}</div><p>OBRIGADO POR JOGAR!</p><p style="color:#c8c0e0">fiu fiu.</p><button data-a="menu">VOLTAR AO MENU</button>${aoResultado ? '<button class="sec" data-a="res">ver o resultado do meu final</button>' : ''}`;
+    d.innerHTML = `<h1>FIM</h1><div class="turma">${arte(turma.join(' '))}</div><p>OBRIGADO POR JOGAR!</p><p style="color:#c8c0e0">fiu fiu.</p><p style="font-size:19px;color:#aaa395">curtiu? ajude o projeto: <a class="apoioLink" style="color:#ffd94a" href="https://tipa.ai/oDavyy" target="_blank" rel="noopener">tipa.ai/oDavyy</a></p><button data-a="menu">VOLTAR AO MENU</button>${aoResultado ? '<button class="sec" data-a="res">ver o resultado do meu final</button>' : ''}`;
     ov.appendChild(d); d.querySelectorAll('canvas').forEach(pinta);
   }
   function fecha(depois) { cancelAnimationFrame(raf); removeEventListener('keydown', tecla, true); removeEventListener('keyup', solta, true); para(); ov.remove(); depois && depois(); }

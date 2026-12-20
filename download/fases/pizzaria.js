@@ -25,6 +25,7 @@ export function build(E, L) {
   const fl = E.add(new THREE.PointLight(0xff8a3a, 12, 8, 1.4)); fl.position.set(-2.6, 1.3, -3.2);
   for (const [x, z] of [[-1, 1.4], [1.6, -.2], [2.6, 2.6]]) { const l = E.add(new THREE.PointLight(0xffd8a0, 7, 6, 1.4)); l.position.set(x, 2.5, z); box(.3, .2, .3, basic({ color: 0xffe8b8 }), x, 2.75, z, { occ: false }); }
   E.add(new THREE.HemisphereLight(0xffe0c0, 0x4a2a20, .9));
+  E.cartazApoio(['FIADO NÃO.', 'MAS SE VOCÊ', 'QUISER PAGAR', 'UMA FATIA PRO', 'PROGRAMADOR'], -W + .03, .4, Math.PI / 2);
   // mesas com toalha xadrez
   const toalha = E.canvasTex(16, 16, g => { g.fillStyle = '#f4efe4'; g.fillRect(0, 0, 16, 16); g.fillStyle = '#c23a30'; g.fillRect(0, 0, 8, 8); g.fillRect(8, 8, 8, 8); }, [4, 4]);
   for (const [x, z] of [[-2.8, 1.5], [2.8, 1.1], [-2.6, 3.7]]) {

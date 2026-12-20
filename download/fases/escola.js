@@ -45,6 +45,7 @@ export function build(E, L) {
   };
   cartaz(0, ['ACHADOS E', 'PERDIDOS', '1 BONÉ'], '(Achados e perdidos: um boné, um fone e uma pena grande demais pra ser de pombo.)');
   cartaz(-9.6, ['CLUBE DE', 'RÁDIO'], '(Clube de rádio: “Se ouvir um assobio na frequência 1367, não responda.”)');
+  E.cartazApoio(['PROCURA-SE', 'QUEM PAGUE', 'UM PASTEL', 'PRO CARA QUE', 'FEZ O JOGO'], 8.9, -1.58, 0);
   // saída
   box(.1, 2.3, 1.4, lam({ color: 0x2a3034 }), XB - .02, 1.15, 0, { occ: false });
   E.interact(E.hitbox(.5, 2.2, 1.6, XB - .1, 1.1, 0), { label: () => S.dlg ? '' : '[E] Voltar pra rua', act: () => { E.sfx.creak(); E.goTo('centro'); } });

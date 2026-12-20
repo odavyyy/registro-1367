@@ -199,7 +199,7 @@ export function build(E, L) {
   const benchM = lam({ color: 0x7a5a3a });
   for (const [x, z, r] of [[4, -2, 0], [-4, 2, 0], [2, 4.5, Math.PI / 2], [-2.5, -5, Math.PI / 2]]) { const b = box(1.6, .08, .45, benchM, x, .48, z, { occ: false }); b.rotation.y = r; E.circle(x, z, .5); }
 
-  if (!APOC) { E.cartazCapinha('c1', 2.4, 25, 0); E.cartazCapinha('c2', -8.6, 4, Math.PI / 2); E.cartazCapinha('c3', 4.5, IFZ - 9.5, Math.PI); }
+  if (!APOC) { E.cartazCapinha('c1', 2.4, 25, 0); E.cartazCapinha('c2', -8.6, 4, Math.PI / 2); E.cartazCapinha('c3', 4.5, IFZ - 9.5, Math.PI); if (!FIM) E.cartazApoio(['PERDEU-SE', 'UM PIX.', 'SE ACHAR,', 'PODE MANDAR', 'PRA CÁ.'], -3.5, 43, Math.PI / 2, { poste: true }); }
   /* ---------------- a banca de jornal: a cidade com medo do Passarex ---------------- */
   { const JX = 3.4, JZ = 13.2;
     const capa = E.canvasTex(48, 64, g => {

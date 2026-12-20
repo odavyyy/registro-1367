@@ -1,6 +1,7 @@
 // Menu: a tela inicial (soma.js) é a "casa"; daqui saem as abas (capítulos, opções, clubex...), no MESMO visual dela.
 // v2.17: sem telas antigas no meio, "◀ VOLTAR" leva pra tela inicial, setas/Enter navegam, e no celular as abas viram uma faixa no topo.
 // Nada de entrar e sair de telas: opções, capítulos, controles e créditos abrem ali mesmo.
+import { colabHTML } from './apoio.js';
 import { DIFS, fmt } from './desafio.js';
 const $ = id => document.getElementById(id);
 const PREF = 'registro1367-telacheia';
@@ -231,6 +232,7 @@ export function instalarMenu(E, api) {
     atual = k; for (const n in pg) pg[n].hidden = n !== k;
     navs.forEach(n => n.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.p === k)));
     if (k === 'opcoes') opcoes();
+    if (k === 'creditos') { const c = pg.creditos.querySelector('#colabs'); if (c) c.innerHTML = colabHTML(); }
     if (k === 'capitulos') E.buildFases();
     conteudo.scrollTop = 0;
   }
