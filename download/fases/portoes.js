@@ -178,7 +178,7 @@ export function build(E, L) {
     ['COLOMBO', () => E.add(E.figura('drawColombo', 1.8)), -5.4, -2.8, '#9fd8ff',
       s => [tx('Eu levei setenta dias pra cruzar o oceano.', 'It took me seventy days to cross the ocean.'), tx(`Você levou ${s.min} minuto${N(s.min)} pra chegar aqui. Ninguém vai acreditar nisso.`, `It took you ${s.min} minute${N(s.min)} to get here. Nobody's going to believe this.`)]],
     ['TONHO', () => E.add(E.figura('drawTonho', 1.72)), -4.6, -4.8, '#ffb070',
-      s => [tx('Terra à vista!', 'Land ho!'), tx(`Você viu ${s.finais} de 3 finais da fita. `, `You've seen ${s.finais} of the tape's 3 endings. `) + (s.finais >= 3 ? tx('Viu tudo, chefe!', 'You saw everything, boss!') : tx('Tem final que você ainda não viu, chefe.', "There's an ending you haven't seen yet, boss."))]],
+      s => [tx('Terra à vista!', 'Land ho!'), tx(`Você viu ${s.finais} de 4 finais da fita. `, `You've seen ${s.finais} of the tape's 4 endings. `) + (s.finais >= 4 ? tx('Viu tudo, chefe!', 'You saw everything, boss!') : tx('Tem final que você ainda não viu, chefe.', "There's an ending you haven't seen yet, boss."))]],
     ['SERJÃO', () => E.add(E.club('serjao', 1.8)), 4.6, 1.6, '#ffb070',
       s => [tx('Ô, chegou! Boa noite, boa noite!', 'Hey, you made it! Good evening, good evening!'), tx(`Você juntou ${s.moedas} moeda${N(s.moedas)}. `, `You collected ${s.moedas} coin${N(s.moedas)}. `) + (s.moedas >= 30 ? tx('Dá pra muito espeto!', "That's a lot of skewers!") : tx('Junta mais, que o ESPETÃO tá esperando.', 'Collect more, the BIG SKEWER is waiting.'))]],
     ['ACEROLITO', () => E.add(E.club('acerolito', 1.05)), 5.4, -.6, '#ffd23a',

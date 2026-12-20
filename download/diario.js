@@ -15,6 +15,8 @@ export function instalarDiario(E) {
   const Q = () => S.flags.centro || {};
   const conq = id => !!(META.conq && META.conq[id]);
   const alt = () => !!Q().alt;
+  const visto = id => !!D.vistos[id], porta = id => !!(S.flags.portas || {})[id], cl = id => !!(S.clues && S.clues[id]);   // v1.0: fases opcionais, pistas e decisões
+  const bf = () => S.flags.bichoF || {}, up = () => S.flags.upper || {}, pz = () => S.flags.pizzaria || {}, aula = id => !!(S.flags.aulas || {})[id];
 
   /* ------------------------------------------------------------------ as páginas ------------------------------------------------------------------ */
   // forma de personagem: 'gente' | 'ave' | 'bicho' | 'cao' | 'rata' | 'bolha';  traços: palavras soltas que o rabisco entende
@@ -41,14 +43,20 @@ export function instalarDiario(E) {
     { id: 'homem', tipo: 'pessoa', nome: 'Homem-Distinto', rabisco: ['gente', '#ffe9a8', 'cartola bigode gravata'], textos: [
       [() => true, 'Guardião dos Portões do Clubex. Só sabe dizer: "Eu sei."'],
       [() => conq('portoes') || Q().st >= 3, 'Foi o primeiro Acerolito a chegar nos portões. Atravessou montanhas e escuridão. Quatro regras: maneiro, aura, distinto e espirituoso.'],
+      [() => visto('requisitos'), 'O Mestre Acerolius contou: ele cumpriu os quatro requisitos antes de existir prova. Os outros estudaram. Ele só foi andando.'],
+      [() => S.flags.fimHD, 'Apareceu depois da fita e falou mais de duas palavras. Eu preferia o "Eu sei".'],
       [() => alt(), 'Ele é o único que lembra de tudo. Sabe que eu voltei no tempo. Eu sei que ele sabe.'] ] },
     { id: 'acerolito', tipo: 'pessoa', nome: 'Os Acerolitos', rabisco: ['gente', '#ffd23a', 'minicartola bico baixo'], textos: [
       [() => true, 'Pequenos, de mini cartola torta e bico laranja. Perguntam tudo com "Que isso?".'],
       [() => Q().mata >= 1, 'Vivem em Matagalé e em Acerolândia. Cochicham sobre o Passarex.'],
+      [() => visto('acerolandia'), 'Cada um tem um ofício: bolo, medidor de aura, batida, aula. Todos querem ser distintos. Nenhum concorda sobre o que é isso.'],
+      [() => visto('requisitos'), 'A Acerola Mãe foi plantada pelo primeiro deles. Dizem que ela só dá fruta pra quem pergunta "Que isso?" com sinceridade.'],
       [() => alt(), 'Alguns tiveram flashbacks quando eu passei. Piscam, olham pro céu e perguntam "Que isso?" baixinho. Não lembram. Quase.'] ] },
     { id: 'rosengo', tipo: 'pessoa', nome: 'El Rosengo', rabisco: ['gente', '#ff8fb1', 'bone verde'], textos: [
       [() => true, 'Rosado, boné Douradex, vestes verdolengas. A resposta pra tudo é o próprio nome.'],
       [() => Q().mata >= 2, 'Me emprestou o boné: ele vira o mundo do avesso. Guarda sessenta e sete palitos do Serjão, numerados.'],
+      [() => Q().boneRos === 'ficou', 'O boné continua comigo. Ele não pediu de novo. Só olha.'],
+      [() => Q().boneRos === 'devolvido', 'Devolvi o boné. Ele conferiu a aba, o botão e o cheiro. Aprovou os três.'],
       [() => Q().mata >= 6, 'Foi esperar o Serjão na porta de casa. Chorou dois segundos. Depois pediu espeto.'],
       [() => alt(), 'Na Naviraí nova ele é um dos poucos que lembram do Passarex como criatura boa. Sorriu quando falei dele.'] ] },
     { id: 'larenjo', tipo: 'pessoa', nome: 'El Larenjo', rabisco: ['gente', '#ffa94a', 'festa asas'], textos: [
@@ -57,7 +65,8 @@ export function instalarDiario(E) {
     { id: 'serjao', tipo: 'pessoa', nome: 'Serjão dos Espetos', rabisco: ['gente', '#ffb070', 'espeto grande'], textos: [
       [() => true, 'Rei da churrasqueira. Só assa se pedirem. Regra é regra.'],
       [() => Q().sjLevado, 'O Passarex desceu da catedral e levou ele no meio da brasa. Deixou palitos no chão, de propósito, pra eu seguir.'],
-      [() => Q().mata >= 6, 'Voltou. Já tá ficando bom nisso. Me deu espetinhos infinitos.'] ] },
+      [() => Q().mata >= 6, 'Voltou. Já tá ficando bom nisso. Me deu espetinhos infinitos.'],
+      [() => Q().abandonou, 'Eu deixei ele lá. Escrevi e risquei essa frase três vezes.'] ] },
     { id: 'mago', tipo: 'pessoa', nome: 'O Mago', rabisco: ['gente', '#c8a0ff', 'chapeu barba'], textos: [
       [() => true, 'Mora na floresta de cogumelos com o Macaco e o Pássaro das Esferas.'],
       [() => Q().armas, 'Fez o plano das goiabas e ficou tremendo quando o Passarex levou o Serjão.'] ] },
@@ -85,9 +94,25 @@ export function instalarDiario(E) {
       [() => (META.terco || {}).st >= 1, 'Perdeu o terço da avó dela. Pediu baixinho que eu procure, sem contar pra ninguém.'],
       [() => (META.terco || {}).st >= 3, 'Ganhou o terço de volta e me deu os tênis do neto dela. Disse que não foi milagre. Foi pé.'] ] },
     { id: 'bicho', tipo: 'pessoa', nome: 'O Bicho que Sabe', rabisco: ['bicho', '#9fe3aa', 'olhao'], textos: [
-      [() => true, 'O oráculo do Clubex. "Ele sabe demasiado."'] ] },
+      [() => true, 'O oráculo do Clubex. "Ele sabe demasiado."'],
+      [() => porta('bicho'), 'Estive no arquivo dele. Tem uma ficha que ele não consegue preencher. Foi a primeira vez que ouvi ele dizer que não sabia.'],
+      [() => bf().contou === 'escondeu', 'Não contei tudo o que achei. Ele percebeu. Ele não sabe o quê.'] ] },
+    { id: 'vitor', tipo: 'pessoa', nome: 'Prof. Vitor Hugo', rabisco: ['gente', '#d8b088', 'barba'], textos: [
+      [() => aula('vitor'), 'Professor de História no IFMS. Ensina 1491 como quem conta fofoca: com data, nome e testemunha.'],
+      [() => pz().everton, 'Encontrei ele na pizzaria. A comanda dizia Everton. É Vitor. É VITOR!'] ] },
+    { id: 'edy', tipo: 'pessoa', nome: 'Prof. Edy', rabisco: ['gente', '#c8a078', 'bigode'], textos: [
+      [() => true, 'Professor de Português no IFMS. Corrige até o assobio: "fiu fiu" é interjeição, e interjeição pede contexto.'] ] },
+    { id: 'manuel', tipo: 'pessoa', nome: 'Manuel da Padeira', rabisco: ['gente', '#f0d8b0', 'bigode'], textos: [
+      [() => true, 'O português da pizzaria. O forno era da padeira, daí o nome. Ninguém na mesa concorda sobre quem foi a padeira.'],
+      [() => pz().pao, 'Me deu um pão quente. Disse que quem foge no escuro foge melhor de barriga cheia.'] ] },
+    { id: 'fungu', tipo: 'pessoa', nome: 'A Upper Flégui', rabisco: ['ave', '#9fd8ff', 'bolas'], textos: [
+      [() => true, 'Fungurururururusususuup. Guardiã dos tênis. Orgulhosa, não louca. Palavras dela.'],
+      [() => porta('upperflags'), 'Ela fingiu que não tinha medo. Eu também. Funcionou para os dois.'] ] },
     { id: 'marcao', tipo: 'pessoa', nome: 'Marcão da Calçaria', rabisco: ['gente', '#9fd8ff', 'tenis'], textos: [
-      [() => true, 'Ancestral dos descendentes, guardião da calçada e das uper fléguis.'] ] },
+      [() => true, 'Ancestral dos descendentes, guardião da calçada e das uper fléguis.'],
+      [() => up().prom === 1, 'Prometi não tocar nos tênis.'],
+      [() => up().fim === 'dev', 'Devolvi os tênis. "Prossegui", ele disse. Acho que era um elogio.'],
+      [() => up().fim && up().fim !== 'dev', 'Toquei nos tênis. Ele não brigou. Foi pior.'] ] },
     { id: 'cerolitosman', tipo: 'pessoa', nome: 'Homem-Cerolitos', rabisco: ['gente', '#f2c81e', 'cartola mascara teia'], textos: [
       [() => true, 'Herói mascarado de Acerolândia. Ninguém sabe quem ele é.'],
       [() => (META.vila || {}).cerolitosMan, 'Tem um quarto cheio de quadrinhos, bonecos e um computador piscando. Jura que não tem identidade secreta. Tem.'],
@@ -137,7 +162,32 @@ export function instalarDiario(E) {
       [() => conq('portoes'), 'Entrei. Ser maneiro, ter aura, ser distinto e espirituoso. Parece que eu era tudo isso.'] ] },
     { id: 'clubex', tipo: 'lugar', nome: 'O Clubex', rabisco: ['praca', '#c8a0ff', 'bandeira'], textos: [
       [() => true, 'O QG online: parkour, minigames, sinuca e amigos.'] ] },
+    { id: 'upperflags', tipo: 'lugar', nome: 'A Calçada Sagrada', rabisco: ['rua', '#f4f0e8', 'poste'], textos: [
+      [() => true, 'Uma calçada branca no meio de um campo cor-de-rosa. Não vai a lugar nenhum e todo mundo respeita.'],
+      [() => true, 'Na vigília, a luz mais forte segura ele longe. Ele odeia não ser olhado.'] ] },
+    { id: 'escola', tipo: 'lugar', nome: 'As salas do IFMS', rabisco: ['sala', '#9fe3aa', 'porta'], textos: [
+      [() => true, 'Duas aulas no meio da noite: História e Português. Os alunos não piscam, mas anotam.'] ] },
+    { id: 'pizzaria', tipo: 'lugar', nome: 'A pizzaria', rabisco: ['casa', '#ff9a5a', 'tv'], textos: [
+      [() => true, 'O único lugar aceso da rua. Cheiro de orégano e uma discussão sobre nome próprio.'] ] },
+    { id: 'plantao', tipo: 'lugar', nome: 'A guarita do Plantão', rabisco: ['sala', '#4a3a8a', 'lampada'], textos: [
+      [() => true, 'Da meia-noite às seis. Câmeras, duas portas e pouca bateria. O turno nunca aparece na folha de ponto.'],
+      [() => conq('plantao'), 'Deu seis horas. Nunca gostei tanto de um relógio.'] ] },
     // ---------- acontecimentos ----------
+    { id: 'pistas', tipo: 'fato', nome: 'As pistas da fita', rabisco: ['estrela', '#e8dcc0', 'x'], textos: [
+      [() => true, 'Alguém deixou papéis espalhados dentro da gravação. Não parecem parte do programa.'],
+      [() => cl('recorte'), 'O recorte: alguém já tinha visto ele na avenida, antes de mim.'],
+      [() => cl('diario'), 'O caderno: outra pessoa anotava, igual a mim. A letra para no meio de uma página.'],
+      [() => cl('colorir'), 'A folhinha de colorir: os olhos vêm em branco. É melhor deixar assim.'],
+      [() => cl('recorte') && cl('diario') && cl('colorir'), 'Três papéis, três mãos diferentes, o mesmo pássaro. Acho que esta fita não é a primeira.'] ] },
+    { id: 'ximi', tipo: 'fato', nome: 'XIMILIXIRULICIMII', rabisco: ['estrela', '#c8a0ff', 'relogio'], textos: [
+      [() => true, 'Uma palavra. Apareceu numa ficha que ninguém escreveu. O Bicho que Sabe não sabe.'],
+      [() => Object.keys(bf().pistas || {}).length >= 2, 'Juntei pistas. Cada uma explica a palavra. Nenhuma explica do mesmo jeito.'],
+      [() => porta('bicho'), 'Fechei a ficha sem resposta. Às vezes, é só isso: um nome procurando uma coisa.'] ] },
+    { id: 'requisitos', tipo: 'fato', nome: 'Os quatro marcos', rabisco: ['estrela', '#ffe9a8', 'portao'], textos: [
+      [() => true, 'Maneiro, aura, distinto e espirituoso. Cada marco em Acerolândia lembra um passo do primeiro Acerolito até os portões.'] ] },
+    { id: 'notado', tipo: 'fato', nome: 'Ele me notou', rabisco: ['ave', '#ff6f5e', 'assobio'], textos: [
+      [() => true, 'Agora ele sabe que eu existo. O assobio mudou: antes era para qualquer um.'],
+      [() => S.noticed >= 3, 'Já foram vezes demais. Acho que a fita está aprendendo o meu rosto.'] ] },
     { id: 'tv', tipo: 'fato', nome: 'A TV me puxou', rabisco: ['tv', '#9fd8ff', 'mao'], textos: [
       [() => true, 'Coloquei a fita e a TV me puxou pra dentro. Foi aí que comecei a anotar tudo neste caderno.'] ] },
     { id: 'esconderijos', tipo: 'fato', nome: 'Os três esconderijos', rabisco: ['estrela', '#ffd23a', 'x'], textos: [
@@ -168,10 +218,11 @@ export function instalarDiario(E) {
   const FALANTES = [[/^DONA CIDA/, 'cida'], [/^PASSAREX/, 'passarex'], [/^DOURADEX/, 'douradex'], [/^COLOMBO/, 'colombo'], [/^TONHO/, 'tonho'], [/^HOMEM-DISTINTO/, 'homem'],
     [/^ACEROLIT|^MAGNIFIC|^PORTEIRO|^ZEZÉ|^DONA |^SEU |^DJ |^MC |^MESTRE /, 'acerolito'], [/^EL ROSENGO|^ROSENGO/, 'rosengo'], [/^EL LARENJO|^LARENJO/, 'larenjo'],
     [/^SERJÃO/, 'serjao'], [/^MAGO$/, 'mago'], [/^MACACO/, 'macaco'], [/^PÁSSARO DAS ESFERAS|^PÁSSARO$/, 'esferas'], [/^PÁSSARO COCÔ/, 'coco'],
-    [/^RATABRUMGA/, 'rata'], [/^ORELHA/, 'orelha'], [/^TED$/, 'ted'], [/^PADRE/, 'padre'], [/^BICHO QUE SABE/, 'bicho'], [/^UPER|^MARCÃO/, 'marcao'], [/^HOMEM-CEROLITOS|^CEROLITOS MAN|^CEROLINO/, 'cerolitosman']];
+    [/^RATABRUMGA/, 'rata'], [/^ORELHA/, 'orelha'], [/^TED$/, 'ted'], [/^PADRE/, 'padre'], [/^BICHO QUE SABE/, 'bicho'], [/^FUNGU|^UPER/, 'fungu'], [/^MARCÃO/, 'marcao'], [/^PROF. VITOR/, 'vitor'], [/^PROF. EDY/, 'edy'], [/^MANUEL DA/, 'manuel'], [/^HOMEM-CEROLITOS|^CEROLITOS MAN|^CEROLINO/, 'cerolitosman']];
   const FASES = { casa: 'casa', colinas: 'colinas', amarelas: 'amarelas', sonho: 'sonho', vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', brinquedo: 'brinquedo', navio: 'navio', salabranca: 'salabranca',
-    avenida: 'avenida', centro: 'centro', floresta: 'floresta', matagale: 'matagale', arvore: 'arvore', ilha: 'ilha', portoes: 'portoes', clubex: 'clubex' };
+    avenida: 'avenida', centro: 'centro', floresta: 'floresta', matagale: 'matagale', arvore: 'arvore', ilha: 'ilha', portoes: 'portoes', clubex: 'clubex', upperflags: 'upperflags', escola: 'escola', pizzaria: 'pizzaria', plantao: 'plantao' };
   const FATOS = [
+    ['pistas', () => cl('recorte') || cl('diario') || cl('colorir')], ['notado', () => S.noticed >= 1],
     ['esconderijos', () => Q().st >= 1], ['sequestro', () => Q().sjLevado], ['bone', () => Q().mata >= 2], ['resgate', () => Q().mata >= 5], ['luta', () => Q().st >= 3 && !alt() || conq('nocaute')],
     ['cafe', () => conq('soro')], ['caravela', () => conq('navegador')], ['volta', () => conq('colombo')], ['outra', () => alt()],
     ['terco', () => (META.terco || {}).st >= 1],

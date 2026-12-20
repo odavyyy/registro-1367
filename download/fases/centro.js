@@ -550,6 +550,16 @@ export function build(E, L) {
   const naArvore = () => Q.st === 1 && (Q.sjLevado || (Q.mata >= 1 && Q.mata < 6));
   if (Q.st >= 1 && Q.st < 3 && !naArvore()) pousaGigante();
 
+  async function desafia() {
+    descer();
+    await E.conversa([['VOCÊ', '(O centro da praça. As máquinas de goiaba estão carregadas. Se eu assobiar, ele vem.)'], ['VOCÊ', '(Mas o Serjão ainda está preso naquela árvore.)']]);
+    if (await E.choice('O que você faz?', ['Buscar o Serjão primeiro', 'Assobiar e lutar agora'], 0, 25) !== 1) return;
+    if (await E.choice('O Serjão fica na árvore. Isso não tem volta.', ['Não. Vou buscar ele', 'Abandonar o Serjão'], 0, 25) !== 1) return E.conversa([['VOCÊ', '(Guardei o assobio. Primeiro o Serjão.)']]);
+    Q.abandonou = 1; Q.st = 2; E.marcaCap && E.marcaCap('luta'); E.save();
+    await E.conversa([['VOCÊ', '(Eu assobiei. Lá longe, depois do mato, alguém parou de gritar.)']]);
+    pousaGigante();
+  }
+
   /* ---------------- o Serjão na frente da Pobresa e o sequestro (praca-serjao.js) ---------------- */
   const SJP = montaSerjaoPraca(E, L, { Q, C, catedralTopo: () => C.cathTop.clone() });
   L.missaoNome = () => Q.st === 1 && Q.armas ? 'O RESGATE DO SERJÃO' : '';
@@ -626,7 +636,7 @@ export function build(E, L) {
       if (T.st === 2) {
         await E.conversa([['DONA CIDA', 'Meu bem... esse é o terço da minha avó! Onde estava?', CI], ['VOCÊ', 'Na academia, dona Cida. Embaixo do banco do supino.'], ['DONA CIDA', 'Ah, claro. Fui pedir um copo d\'água pro rapaz do supino e o terço escorregou da bolsa. Deus escreve certo por linhas tortas.', CI],
           ['DONA CIDA', 'Não tenho muito. Mas meu neto me deu estes tênis e errou o número. Os meus joelhos já se despediram da corrida. Os seus, não.', CI], ['DONA CIDA', 'Que Deus te abençoe e te dê pés ligeiros. (Só um pouquinho, hein. Sem exagero.)', CI]]);
-        T.st = 3; E.META.inv = E.META.inv || {}; E.META.inv.tenisTerco = 1; E.salvarMeta(); E.sfx.chime();
+        E.decide('cida_terco', 1, 'cida'); T.st = 3; E.META.inv = E.META.inv || {}; E.META.inv.tenisTerco = 1; E.salvarMeta(); E.sfx.chime();
         E.conquista('terco'); E.toast('🎒 Tênis do Terço<small>+7% de velocidade pra sempre · no inventário</small>');
         return true;
       }
@@ -634,7 +644,7 @@ export function build(E, L) {
       if (APOC || ALT || T.visitas < 1) return false;   // só da segunda conversa em diante, só na Naviraí original e não com a cidade em chamas
       await E.conversa([['DONA CIDA', 'Meu bem, posso te pedir um favor? Em segredo?', CI], ['DONA CIDA', 'Perdi o meu terço. Era da minha avó. Ando pela cidade inteira desde ontem e nada.', CI], ['DONA CIDA', 'Se você o encontrar, traz pra mim. Eu fico muito agradecido.', CI]]);
       const r = await E.choice('Ajudar a Dona Cida?', ['Pode deixar', 'Agora não'], 1, 12);
-      if (r === 0) { T.st = 1; E.salvarMeta(); await E.conversa([['DONA CIDA', 'Obrigada. Que Deus te pague. Procure onde uma senhora como eu não costuma ir... ou onde eu fui uma vez só.', CI]]); E.toast('Missão secreta: O terço perdido<small>procure o terço da Dona Cida pela cidade</small>'); }
+      if (r === 0) { T.st = 1; E.salvarMeta(); E.decide('cida_promessa', 1, 'cida'); await E.conversa([['DONA CIDA', 'Obrigada. Que Deus te pague. Procure onde uma senhora como eu não costuma ir... ou onde eu fui uma vez só.', CI]]); E.toast('Missão secreta: O terço perdido<small>procure o terço da Dona Cida pela cidade</small>'); }
       else await E.conversa([['DONA CIDA', 'Tudo bem. A porta fica aberta.', CI]]);
       return true;
     }
@@ -1032,8 +1042,11 @@ export function build(E, L) {
     tickDog(dt);
     {
     }
+    // v1.0: com as máquinas na mão dá pra largar o resgate e chamar o Passarex pra luta. Custa caro: só o final B, e o Pássaro das Esferas não concede mais nada
+    if (!Math.hypot(p.x, p.z) || Math.hypot(p.x, p.z) > 9) C.longe = true;
+    if (Q.st === 1 && Q.armas && naArvore() && C.longe && !C.lutando && !S.dlg && !S.choosing && !S.cine && Math.hypot(p.x, p.z) < 6) { C.longe = false; desafia(); }
     // a luta começa no meio da praça
-    if (Q.st === 2 && !C.lutando && Math.hypot(p.x, p.z) < 6) {
+    if (Q.st === 2 && !C.lutando && !S.dlg && Math.hypot(p.x, p.z) < 6) {
       C.lutando = true; descer();
       E.whistle(.12); L.glitchT = 1; E.glitchText('ELE DESCEU', .7);
       if (C.pxBig) C.pxBig.visible = false;

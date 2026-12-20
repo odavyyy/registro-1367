@@ -1,4 +1,5 @@
 // FASE 3 · A sala de brincar. Paredes de nuvem, colunas, bolinhas, arco-íris e oito portas. Escolha uma.
+import { FALAS_DEPOIS } from './bicho.js';
 export function build(E, L) {
   const { THREE } = E, S = E.state, rnd = E.rnd;
   E.seed(88);
@@ -84,6 +85,10 @@ export function build(E, L) {
     { id: 'vermelho', side: 'N', p: -4, color: 0xf2a6a6, bad: true },
     { id: 'parede', side: 'N', p: 4.5, color: 0xd6d6d6, wall: true },
   ];
+  { const bq = E.add(E.club('bicho', 1.7)); bq.position.set(9.4, 0, 1.4); E.circle(9.4, 1.4, .45); let n = 0;
+    E.interact(E.hitbox(1.1, 1.9, 1.1, 9.4, .95, 1.4), { label: () => S.dlg || S.cine ? '' : '[E] O Bicho que Sabe', act: () => {
+      if (S.dlg || S.cine) return; const F = S.flags.bichoF || {}, k = !(S.flags.portas || {}).bicho ? 'semFase' : F.contou === 'escondeu' ? 'escondeu' : F.rota === 'sozinho' ? 'sozinho' : 'confiou';
+      E.conversa([FALAS_DEPOIS[k][n++ % FALAS_DEPOIS[k].length]]); } }); }
   const archTex = E.canvasTex(48, 24, g => { ['#ff8f9f', '#ffc07a', '#fff07a', '#9fe39a', '#8fc8ff', '#c79bff'].forEach((c, k) => { g.strokeStyle = c; g.lineWidth = 3; g.beginPath(); g.arc(24, 24, 22 - k * 3, Math.PI, 0); g.stroke(); }); });
   const frameM = lam({ color: 0xffffff });
   DOORS.forEach(d => {

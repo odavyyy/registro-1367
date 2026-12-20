@@ -329,6 +329,7 @@ export function build(E, L) {
       C.choiceDone = true;
       const d = v('c_voltar', 'COLOMBO: Douradex, faz três dias que a gente não vê terra. Volta esse navio!', colombo);
       E.later(d + .3, () => E.choice('Colombo quer voltar.', ['Confiar no Douradex', 'Voltar pra Espanha'], 0, 9).then(i => {
+        E.decide('navio_rumo', i === 1 ? -1 : 1, 'douradex');
         if (i === 1) {
           C.back = Math.PI * 2 / 1.4; S.noticed++; L.glitchT = .6;
           E.whistle(.12); E.later(1.2, () => v('d_por_ali', 'DOURADEX: É por ali, confia!', douradex));

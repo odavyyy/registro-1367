@@ -31,7 +31,7 @@ export function instalarMao(E, api) {   // api: { temComida(), comer(), elemento
     const bico = new THREE.Mesh(new THREE.ConeGeometry(.08, .2, 4), m(0xe8701c, .5)); bico.position.set(.1, .46, 1.06); bico.rotation.z = -Math.PI / 2; g.add(bico);
     return g;
   }
-  const mao = new THREE.Group(); { const b = modelo(); b.scale.setScalar(.048); b.rotation.set(.35, -.55, .16); b.position.set(0, .035, 0); mao.add(b);
+  const mao = new THREE.Group(); { const b = modelo(); b.scale.setScalar(.037); b.rotation.set(.35, -.55, .16); b.position.set(0, .035, 0); mao.add(b);
     const pele = new THREE.MeshLambertMaterial({ color: 0xe8b48c, emissive: 0xe8b48c, emissiveIntensity: .25, flatShading: true }), manga = new THREE.MeshLambertMaterial({ color: 0x3a4a6a, emissive: 0x3a4a6a, emissiveIntensity: .25, flatShading: true });
     const palma = new THREE.Mesh(new THREE.SphereGeometry(.034, 8, 6), pele); palma.scale.set(1.15, .7, 1); palma.position.set(-.012, .008, .012); mao.add(palma); mao.userData.pele = pele; mao.userData.manga = manga;
     for (let k = 0; k < 4; k++) { const d = new THREE.Mesh(new THREE.BoxGeometry(.013, .013, .036), pele); d.position.set(-.034 + k * .016, .02, .05); d.rotation.x = -.9; mao.add(d); }
@@ -61,7 +61,7 @@ export function instalarMao(E, api) {   // api: { temComida(), comer(), elemento
     solto.visible = !oculto && third && (est === 1 || (est === 2 && !voce));
     if (mao.visible) {   // preso à câmera, no canto esquerdo (a direita é do espeto), com o balanço do passo
       const cam = E.camera, b = E.player.bob || 0, k = 1 - Math.pow(1 - entra, 3);
-      v.set(-.15 + Math.sin(b * .5) * .004, -.105 - (1 - k) * .16 + Math.abs(Math.sin(b * .5)) * .006 + Math.sin(L.t * 1.6) * .0015, -.27).applyQuaternion(cam.quaternion); mao.position.copy(cam.position).add(v); mao.quaternion.copy(cam.quaternion);
+      v.set(-.165 + Math.sin(b * .5) * .004, -.115 - (1 - k) * .16 + Math.abs(Math.sin(b * .5)) * .006 + Math.sin(L.t * 1.6) * .0015, -.27).applyQuaternion(cam.quaternion); mao.position.copy(cam.position).add(v); mao.quaternion.copy(cam.quaternion);
       const c = E.avatar && E.avatar.corpo ? E.avatar.corpo() : null; if (c && c.pele && mao.userData.p !== c.pele + c.camisa) { mao.userData.p = c.pele + c.camisa; mao.userData.pele.color.set(c.pele); mao.userData.pele.emissive.set(c.pele); mao.userData.manga.color.set(c.camisa); mao.userData.manga.emissive.set(c.camisa); }
     }
     if (solto.visible) {

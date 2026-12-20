@@ -321,6 +321,7 @@ export function build(E, L) {
   L.update = dt => {
     const p = E.player.pos;
     tickT -= dt; if (tickT <= 0) { tickT = 1; E.tone(2200, .02, .012, 'square'); }
+    if (C.tapeIn && !C.calou && !S.flags.final) { C.calou = true; E.musicaCala('tv', true); }
     if (C.ringIn > 0) { C.ringIn -= dt; if (C.ringIn <= 0 && !C.tapeIn) { C.ringing = true; C.ringT = 0; } }
     if (C.ringing) {
       C.ringT += dt; const ph = C.ringT % 4;

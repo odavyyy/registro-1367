@@ -1298,7 +1298,7 @@ function load(id) {
   scene.fog = null; scene.background = new THREE.Color(0); camera.far = 90;
   FASES[id].build(E, L);
   if (state.clubex && id !== 'clubex') explorarFase(E, L);
-  if (!['clubex', 'amarelas', 'bicho', 'fita', 'arquivo'].includes(id) && !state.flags.final) try { decorarNatal(E, L); } catch (e) { console.error('natal ' + id, e); }
+  if (!['clubex', 'amarelas', 'upperflags', 'bicho', 'fita', 'arquivo'].includes(id) && !state.flags.final) try { decorarNatal(E, L); } catch (e) { console.error('natal ' + id, e); }
   // chão em camadas (rua, calçada, caminho, tapete...) piscava: cada camada plana perto do chão ganha um "empurrão" de profundidade
   L.group.updateMatrixWorld(true);
   const up = new THREE.Vector3(), nq = new THREE.Quaternion();

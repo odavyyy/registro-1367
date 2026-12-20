@@ -254,7 +254,7 @@ export function build(E, L) {
     E.toast(`🧢 Boné do Rosengo<small>${E.isTouch ? 'botão do boné' : 'aperte Q'} pra trocar de lado</small>`);
     E.later(4.4, () => E.tutorial && E.tutorial('bone', 'O boné do Rosengo', [['Q', 'botão do boné', 'vira o boné e troca de dimensão']], 'Do outro lado, paredes somem, outras aparecem e pontes surgem. O Passarex sente cada troca.'));
   }, emCasa ? '*' : 'N', 'rosengo');
-  const devolve = () => { Q.boneRos = 'devolvido'; Q.boneCabeca = 0; if (bone.dim) bone.poe(false); arrumaBone(); E.save(); E.sfx.chime(); };
+  const devolve = () => { Q.boneRos = 'devolvido'; Q.boneCabeca = 0; E.decide('bone_devolvido', 1, 'rosengo'); if (bone.dim) bone.poe(false); arrumaBone(); E.save(); E.sfx.chime(); };
   async function recompensa() {
     await E.conversa([
       ['EL ROSENGO', '¡SERJÃO! ¡EL ROSENGO!', RO],
