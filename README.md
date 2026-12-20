@@ -315,7 +315,7 @@ As versões de v1.0 a v2.25 abaixo foram o desenvolvimento, aberto e quase diár
 Um jogo do **Arquivo Passarex**, inspirado na lore d'**Os Bacanos**. Você assiste a uma fita do "Canal dos Passarinhos" e é puxado para dentro dela: colinas de sonho com uma casinha rosa, salas amarelas no estilo backrooms, uma sala de brincar com oito portas e a avenida de Naviraí, com uma escola e uma folhinha para pintar. A campanha tem mais de vinte lugares, com escolhas, pistas, uma fuga e alguns sustos. Funciona no PC e no celular.
 
 ## Como a gente fez
-Feito por **oDavyy** com o **Claude Code** (Anthropic): o Davy dirigia (referências, clima, feedback) e o Claude planejava, programava, testava e ajustava. Este repositório tem **só a página de bastidores**. O código do jogo não é publicado.
+Feito por **oDavyy** com o **Claude Code** (Anthropic): o Davy dirigia (referências, clima, feedback) e o Claude planejava, programava, testava e ajustava. Este repositório tem o site, o jogo pronto para abrir no navegador (`download/`), os testes e as ferramentas. Isso não é uma licença de uso: veja os direitos no fim da página.
 
 - Visual PS1 + VHS: render em 320×240, vértices tremendo, névoa e filtro de TV de tubo
 - O Passarex é o desenho 2D original da série, como figurinha dentro do mundo 3D

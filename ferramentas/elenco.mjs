@@ -4,7 +4,7 @@
 //   cria:   voz sintética desenhada no VoiceStudio ("instruct" + semente); a amostra fica em ferramentas/vozes/
 // Regra do projeto: nenhuma voz nova imita pessoa real. Só os professores são clonados, com autorização deles.
 export const ELENCO = {
-  'NARRADOR': { ref: ['n_intro'] }, 'PASSAREX': { ref: ['p_vai_pra_casa', 'p_ninguem_vem'] },
+  'ÁRVORE': { ref: ['f_1de94109'] }, 'NARRADOR': { ref: ['n_intro'] }, 'PASSAREX': { ref: ['p_vai_pra_casa', 'p_ninguem_vem'] },
   'SERJÃO': { ref: ['f_5dcb5770'] }, 'MAGO': { ref: ['f_350c335e'] }, 'MACACO': { ref: ['f_0b0bf506'] }, 'EL ROSENGO': { ref: ['f_866ff2da'] },
   'PÁSSARO DAS ESFERAS': { ref: ['f_1e41fced'] }, 'PÁSSARO COCÔ': { ref: ['f_4b02063c'] }, 'HOMEM-DISTINTO': { ref: ['f_02db315b'] },
   'PADRE': { ref: ['f_a522f8ae', 'f_d3703638'] }, 'COLOMBO': { ref: ['f_e629e413'] }, 'TONHO': { ref: ['f_da28cc20', 't_terra'] }, 'DOURADEX': { ref: ['d_direita', 'd_eu_falei'] },
@@ -50,6 +50,7 @@ export const extenso = n => n < 20 ? UN[n] : n < 100 ? DZ[n / 10 | 0] + (n % 10 
 export function paraVoz(t) {
   return t.replace(/\([^)]*\)/g, ' ').replace(/\*[^*]*\*/g, ' ').replace(/<[^>]+>/g, ' ').replace(/[“”"¡¿]/g, '').replace(/\[Q\]/g, 'quê').replace(/IFMS/g, 'ífe eme ésse').replace(/\bIF\b/g, 'ífe').replace(/\bTV\b/g, 'tevê').replace(/\bQG\b/g, 'quartel-general').replace(/\bDJ\b/g, 'didjei').replace(/\bMC\b/g, 'ême cê')
     .replace(/Cerolitos-Man/gi, 'Cerolitos Mén').replace(/(\d+)%/g, '$1 por cento').replace(/\b(\d{1,4})\b/g, (m, n) => extenso(+n)).replace(/Fungurururururusususuup/gi, 'Fungururu sussuúp').replace(/uper fléguis/gi, 'úper fléguis').replace(/upper flégui/gi, 'úper flégui')
+    .replace(/^Ah\. Ah, é\? É\?$/, "Ah... Ah, é? É?").replace(/o assobio não/g, "o assobío não")
     .replace(/XIMILIXIRULICIMII/gi, 'ximili xirulicimí').replace(/V, i, t, o, r/gi, 'vê, i, tê, ó, erre')
     .replace(/[A-ZÀ-Ú]{2,}(?:-[A-ZÀ-Ú]+)*/g, m => m.toLowerCase()).replace(/^\s*\.\.\.\s*/, '').replace(/\s*—\s*/g, ', ').replace(/\s+/g, ' ').replace(/\s+([,.!?])/g, '$1').replace(/!\./g, '!').replace(/achou um de/, 'achou uma de').replace(/achou dois de/, 'achou duas de').trim().replace(/^./, c => c.toUpperCase());
 }

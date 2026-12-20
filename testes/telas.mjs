@@ -1,6 +1,6 @@
 // Resoluções e dificuldades: o menu, a pausa, o inventário e o jogo têm que caber.   node telas.mjs [pc|toque|dif]
 import { abre, servidor } from './apoio.mjs'; import { chromium } from 'playwright-core';
-let ruim = 0; const diz = (c, t) => { console.log((c ? 'ok    ' : 'FALHA ') + t); if (!c) ruim++; }; const q = process.argv[2] || 'pc';
+const LUTA = {}; let ruim = 0; const diz = (c, t) => { console.log((c ? 'ok    ' : 'FALHA ') + t); if (!c) ruim++; }; const q = process.argv[2] || 'pc';
 const srv = await servidor(), nav = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio'] });
 // o que é clicável, está visível e ficou fora da tela (sem poder rolar até ele)
 const fora = () => { const W = innerWidth, H = innerHeight, r = []; for (const b of document.querySelectorAll('button,[role=button],a.btn')) { const s = getComputedStyle(b), k = b.getBoundingClientRect(); if (!k.width || s.visibility === 'hidden' || +s.opacity === 0 || s.pointerEvents === 'none') continue;
@@ -19,5 +19,8 @@ if (q !== 'dif') {
   const j = await abre({ srv, nav, q: 'cap=centro&debug', opcoes: { dif }, meta: { zerou: 1, tut: { basico: 1, luta: 1 }, tutor: { basico: 1 } }, tela: { width: 960, height: 540 } }); await j.comeca(); await j.page.waitForTimeout(800);
   const d = await j.jogo(() => ({ dif: G.E.OPT.dif, d: G.E.DIF ? JSON.stringify(G.E.DIF()).slice(0, 160) : '' })); diz(d.dif === dif, dif + ' aceita ' + d.d);
   for (const f of ['amarelas', 'arvore', 'upperflags', 'escola']) { await j.jogo(f => { G.E.dlgFechar(); G.E.goTo(f); }, f); const ok = await j.espera(f => G.L.id === f && G.L.t > 2, 12000, f).then(() => 1, () => 0); diz(ok && !j.erros.length, `${dif} em ${f} ${j.erros[0] || ''}`); }
-  await j.fecha(); }));
+  await j.fecha();
+  const k = await abre({ srv, nav, save: { fase: 'centro', noticed: 0, clues: {}, penas: 0, flags: { centro: { st: 2 } } }, opcoes: { dif }, meta: { zerou: 1, tut: { basico: 1, luta: 1 }, tutor: { basico: 1 } } }); await k.continua(); await k.page.waitForTimeout(1500); await k.jogo(() => { G.E.dlgFechar(); G.L.debug.lutar(); }); await k.espera(() => G.E.bossDebug, 8000);
+  const l = await k.jogo(() => { const b = G.E.bossDebug.get(); return [b.P.hp, b.B.max, G.E.dif().vel]; }), quer = { facil: [12, .6], normal: [6, 1], dificil: [4, 1.3], pesadelo: [3, 1.5] }[dif]; LUTA[dif] = l; diz(l[0] === quer[0], `${dif}: luta com ${l[0]} corações, chefe com ${l[1]} de vida, velocidade ${l[2]}`); await k.fecha(); }));
+if (q === 'dif') diz(LUTA.facil[1] < LUTA.normal[1] && LUTA.normal[1] < LUTA.dificil[1] && LUTA.dificil[1] < LUTA.pesadelo[1], 'a vida do chefe cresce com a dificuldade');
 await nav.close(); srv.fecha(); process.exit(ruim ? 1 : 0);

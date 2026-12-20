@@ -6,8 +6,8 @@ export function build(E, L) {
   E.seed(1367);
   const fresh = () => ({ st: 0, obj: {}, mk: 0, prom: 0, acero: '', fungu: 0, intro: 0, egg: 0, vigs: 0, fim: '' });
   let U = S.flags.upper = Object.assign(fresh(), S.flags.upper || {});
-  // fechou o jogo nos segundos finais da fase: ela já valeu, segue para a sala das portas
-  if (U.st >= 5) E.later(.8, () => E.goTo('brinquedo'));
+  // terminada: entrando de novo pela porta, recomeça; vindo do CONTINUAR (fechou o jogo nos segundos finais), ela já valeu e segue para a sala das portas
+  if (U.st >= 5) { if (S.started) U = S.flags.upper = fresh(); else E.later(.8, () => E.goTo('brinquedo')); }
   U.obj = U.obj || {};
   const PC = { x: 0, z: -80 }, SHOE = new THREE.Vector3(0, 1.2, -88.4), Z_MURO = -67.5;
   const pp = () => E.player.pos, curPos = () => ({ x: pp().x, z: pp().z, yaw: E.player.yaw });

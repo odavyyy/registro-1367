@@ -1128,8 +1128,8 @@
   "quem": "BICHO QUE SABE",
   "txt": "Ah. Ah, é? É?",
   "s": 0.667,
-  "d": 1.33,
-  "rit": 4.5,
+  "d": 1.13,
+  "rit": 5.3,
   "ouviu": "Ah, é? É?",
   "tent": 1
  },
@@ -5668,5 +5668,14 @@
   "rit": 14,
   "ouviu": "Regestro 1368. A pessoa só assobiou. Alguém atrás da câmera respondeu.",
   "tent": 1
+ },
+ "f_1de94109": {
+  "quem": "ÁRVORE",
+  "txt": "Rrrrr... zzz... não... o assobio não...",
+  "s": 0.773,
+  "d": 4.24,
+  "rit": 5.2,
+  "ouviu": "Uhum. Zzzz, não. O assobio, não.",
+  "tent": 4
  }
 }
