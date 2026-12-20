@@ -18,6 +18,11 @@ Object.assign(window.I18N_EN = window.I18N_EN || {}, {
   "Controle: sensibilidade da câmera": "Controller: camera sensitivity",
   "Controle: inverter eixo Y da câmera": "Controller: invert camera Y axis",
   "Controle: vibração nos sustos": "Controller: rumble on scares",
+  "troca a câmera": "switches the camera",
+  "escolhem": "select",
+  "usa o item": "uses the item",
+  "abre a mochila": "opens the backpack",
+  "fecha a mochila": "closes the backpack",
   "LIGADO": "ON",
   "DESLIGADO": "OFF",
 });

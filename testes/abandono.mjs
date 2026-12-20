@@ -9,7 +9,7 @@ const T = {
     diz(await j.jogo(() => G.E.calculaFinal()) === 'A', 'antes: caminhava para o final A'); await vai(); diz(await j.jogo(() => !!G.state.dlg), 'chegar ao centro sem salvar o Serjão puxa a decisão'); await j.foto('ab-1');
     await conversa(j, () => !G.state.dlg && !G.state.choosing, { escolhas: [0] }); diz(await j.jogo(() => !G.state.flags.centro.abandonou && G.state.flags.centro.st === 1), 'dá pra voltar atrás e nada muda');
     await vai(); await conversa(j, () => !!G.state.flags.centro.abandonou && !G.state.dlg, { escolhas: [1, 1] }); await j.foto('ab-2'); diz(await j.jogo(() => G.E.calculaFinal()) === 'B' && !(await j.jogo(() => G.E.podeVoltarNoTempo())), 'abandonou: final B e sem volta no tempo'); await j.page.waitForTimeout(3500); diz(await j.jogo(() => G.L.debug.C.lutando), 'e a luta começa'); await j.foto('ab-3');
-    diz(await j.jogo(() => JSON.parse(localStorage.getItem('registro1367-save')).flags.centro.abandonou) === 1, 'fica no save'); return j;
+    diz(await j.jogo(() => JSON.parse(localStorage.getItem('registro1367-save-1')).flags.centro.abandonou) === 1, 'fica no save'); return j;
   },
   async esferas(diz) {
     const j = await abre({ q: 'debug', tela, meta: { tut }, save: { fase: 'floresta', flags: { centro: { ...Q1, st: 3, abandonou: 1 }, t: 1 } } }); await j.continua(); await j.page.waitForTimeout(1500); await conversa(j, () => !G.state.cine && !G.state.dlg, { max: 9000 }); await j.jogo(() => G.player.pos.set(3.4, 0, -4.2)); await usa(j, [3.4, .8, -6]); await j.page.waitForTimeout(300); diz(await j.jogo(() => !!G.state.dlg), 'o Pássaro das Esferas responde'); await j.foto('ab-4'); await conversa(j, () => !G.state.dlg); diz(await j.jogo(() => !G.state.flags.centro.tempo), 'a missão do tempo não abre'); return j;

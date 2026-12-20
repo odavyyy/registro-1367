@@ -57,6 +57,8 @@ export function cenaChegada(E, L, ctx) {
     await c.espera(1.8);
     await c.camera({ x: 2.4, y: 2.2, z: -4.4 }, { x: douradex.position.x, y: 1.5, z: douradex.position.z }, 3);   // o Douradex, no convés
     const d = ctx.fala(); await c.espera(Math.max(1.6, d || 0));
+    if (ctx.ignorou) { E.say('(Ele não sorri. Você demorou a confiar, e o mar cobrou caro.)', 4); await c.espera(2.8); }   // v2.26: ignorou o Douradex (sem voz nova)
+    else if (ctx.fiel) { E.say('(O Douradex ergue o queixo. Nunca duvidou do pássaro.)', 3.4); await c.espera(2.2); }
     await c.camera({ x: 0, y: 3.4, z: 7 }, mira(0, 1.4, 58), 2.4);
     await c.espera(.6);
   });

@@ -1,23 +1,28 @@
 // Elenco novo da v1.0, com as mesmas peças de personagens.js (script clássico, carregado logo depois dele).
-// Os professores são caricaturas simples: óculos, colete, gravata. Nada de foto nem de semelhança detalhada.
+// Os professores são caricaturas simples: Victor Hugo tem barba, cabelo longo e porte forte; Edy usa boné e óculos, sem barba. Nada de foto nem de semelhança detalhada.
 const pernasV1 = (g, c, b) => { [-1, 1].forEach(s => limb(g, [[s * 34, -250], [s * 38, -130], [s * 36, -18]], c, 32)); [-1, 1].forEach(s => shape(g, bean(s * 44, -12, 40, 17, 2, 2), b, 10)); };
 const oculosV1 = (g, hx, hy, look) => { [-1, 1].forEach(s => { path(g, ell(hx + s * 28 + look, hy + 4, 25, 24)); g.lineWidth = 7; g.strokeStyle = INK; g.stroke(); }); stroke(g, [[hx - 4 + look, hy + 2], [hx + 4 + look, hy + 2]], 6); };
-// ---------- PROF. VICTOR HUGO (História): colete, camisa clara, um livro debaixo do braço ----------
+// barba cheia: cobre o queixo e deixa a boca por cima (aberta ou fechada)
+const barbaV1 = (g, hx, hy, look, aberta) => {
+  shape(g, [[hx - 100, hy + 6], [hx - 80, hy + 34], [hx - 46, hy + 36], [hx - 24, hy + 34], [hx + 36, hy + 34], [hx + 54, hy + 36], [hx + 88, hy + 34], [hx + 102, hy + 6], [hx + 96, hy + 84], [hx + 50, hy + 128], [hx, hy + 140], [hx - 50, hy + 128], [hx - 96, hy + 84]], '#3a2a20', 10);
+  const my = hy + 56; if (aberta) shape(g, ell(hx + look + 6, my, 11, 13), '#5a1e28', 6); else stroke(g, [[hx + look - 14, my], [hx + look + 16, my - 2]], 7, '#d9a27a');
+};
+// ---------- PROF. VICTOR HUGO (História): barba, cabelo longo, porte forte, camisa clara e um livro debaixo do braço ----------
 function drawVitor(g, t, o = {}) {
   const br = Math.sin(t * 1.8) * 4, bravo = o.bravo || 0, u = cyc(t, 3.4), ap = pulse(u, .2, .75);
   contact(g, 104); pernasV1(g, '#3a4258', '#2e2420');
-  limb(g, [[-84, -450], [-108, -380], [-70, -318]], '#e9e4d4', 24);
-  shape(g, [[-112, -366], [-28, -372], [-22, -272], [-106, -266]], '#8a2f2a', 10); stroke(g, [[-96, -350], [-40, -354]], 5, '#e9c86a'); dot(g, -68, -316, 14, '#c98f67');
-  const tp = bean(0, -370 + br * .5, 98, 140, 2, 2.4, .05); shape(g, tp, '#e9e4d4', 12);
-  g.save(); path(g, tp); g.clip(); g.fillStyle = '#4b6a4a'; g.fillRect(-120, -520, 88, 320); g.fillRect(32, -520, 88, 320); g.restore(); path(g, tp); g.lineWidth = 12; g.strokeStyle = INK; g.stroke();
+  limb(g, [[-92, -450], [-120, -380], [-74, -318]], '#e9e4d4', 40);
+  shape(g, [[-126, -366], [-28, -372], [-22, -272], [-120, -266]], '#8a2f2a', 10); stroke(g, [[-108, -350], [-40, -354]], 5, '#e9c86a'); dot(g, -70, -316, 19, '#c98f67');
+  const tp = bean(0, -370 + br * .5, 124, 142, 2, 2.4, .1); shape(g, tp, '#e9e4d4', 12);
+  g.save(); path(g, tp); g.clip(); g.fillStyle = '#4b6a4a'; g.fillRect(-140, -520, 104, 320); g.fillRect(36, -520, 104, 320); g.restore(); path(g, tp); g.lineWidth = 12; g.strokeStyle = INK; g.stroke();
   [-440, -390, -340].forEach(y => dot(g, 0, y, 6));
-  g.save(); g.translate(84, -450); g.rotate(-(bravo ? 1.9 + Math.sin(t * 16) * .12 : ap * 1.2) + .05); limb(g, [[0, 0], [30, 84], [34, 160]], '#e9e4d4', 24); dot(g, 35, 166, 16, '#c98f67'); g.restore();
+  g.save(); g.translate(96, -450); g.rotate(-(bravo ? 1.9 + Math.sin(t * 16) * .12 : ap * 1.2) + .05); limb(g, [[0, 0], [34, 84], [38, 160]], '#e9e4d4', 40); dot(g, 39, 168, 21, '#c98f67'); g.restore();
   const tr = bravo ? Math.sin(t * 40) * 3 : 0;
   head(g, { skin: bravo > 1 ? '#e08a66' : '#d9a27a', hx: tr, hy: -600 + br * .3, look: 5, mouth: bravo ? 'o' : ap > .3 ? 'o' : 'flat', blink: blinkAt(t, 1.2), browTilt: bravo ? 12 : 2, lidH: bravo ? 19 : 12,
-    hair: (g, hx, hy) => { shape(g, [[hx - 106, hy - 10], [hx - 104, hy - 80], [hx - 50, hy - 126], [hx + 46, hy - 124], [hx + 104, hy - 76], [hx + 106, hy - 14], [hx + 70, hy - 58], [hx - 20, hy - 66], [hx - 74, hy - 46]], '#3a2a20', 10); } });
-  oculosV1(g, tr, -600 + br * .3, 5);
+    hair: (g, hx, hy) => { [-1, 1].forEach(s => shape(g, [[hx + s * 96, hy - 60], [hx + s * 124, hy + 10], [hx + s * 120, hy + 110], [hx + s * 94, hy + 150], [hx + s * 76, hy + 60]], '#3a2a20', 10)); shape(g, [[hx - 106, hy - 10], [hx - 104, hy - 80], [hx - 50, hy - 126], [hx + 46, hy - 124], [hx + 104, hy - 76], [hx + 106, hy - 14], [hx + 70, hy - 58], [hx - 20, hy - 66], [hx - 74, hy - 46]], '#3a2a20', 10); } });
+  barbaV1(g, tr, -600 + br * .3, 5, bravo || ap > .3);
 }
-// ---------- PROF. EDY (Português): camisa social, gravata e um pastel na mão. A pontinha falta ----------
+// ---------- PROF. EDY (Português): boné, óculos, camisa social, gravata e um pastel na mão. A pontinha falta ----------
 function drawEdy(g, t, o = {}) {
   const br = Math.sin(t * 1.5 + 1) * 4, u = cyc(t, 4.2), ap = pulse(u, .15, .8);
   contact(g, 106); pernasV1(g, '#4a4038', '#1f1a1a');
@@ -29,7 +34,9 @@ function drawEdy(g, t, o = {}) {
   shape(g, [[14, 172], [86, 166], [92, 214], [30, 226], [12, 206]], '#e3a84a', 8); stroke(g, [[24, 218], [86, 208]], 4, '#a8702a'); g.restore();   // o pastel, já sem a pontinha
   head(g, { skin: '#c98f67', hy: -602 + br * .3, look: 4, mouth: ap > .3 ? 'o' : 'flat', blink: blinkAt(t, .6), browTilt: -5, lidH: 14,
     hair: (g, hx, hy) => { [-1, 1].forEach(s => shape(g, ell(hx + s * 98, hy - 22, 22, 44), '#8e8a86', 9)); shape(g, [[hx - 84, hy - 70], [hx - 40, hy - 112], [hx + 44, hy - 112], [hx + 88, hy - 68], [hx + 30, hy - 88], [hx - 34, hy - 88]], '#8e8a86', 9); } });
-  oculosV1(g, 0, -602 + br * .3, 4); stroke(g, [[-30, -558], [4, -566], [40, -558]], 15, '#8e8a86');
+  oculosV1(g, 0, -602 + br * .3, 4);
+  const hy = -602 + br * .3; shape(g, [[-110, hy - 20], [-100, hy - 90], [-50, hy - 132], [40, hy - 134], [96, hy - 96], [108, hy - 20], [60, hy - 46], [-60, hy - 46]], '#2f5f8a', 10);
+  shape(g, [[-70, hy - 50], [60, hy - 50], [150, hy - 38], [146, hy - 22], [60, hy - 30], [-70, hy - 30]], '#244a6c', 9); dot(g, -4, hy - 100, 8, '#e9c86a');
 }
 // ---------- MANUEL DA PADEIRA: avental enfarinhado, bigodão, boina e a pá de forno da avó ----------
 function drawManuel(g, t, o = {}) {

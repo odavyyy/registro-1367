@@ -49,7 +49,7 @@ const RW = 426, RH = 240;   // 16:9 (era 4:3, 320x240, até a v2.9.1)
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 // v2.25: etiqueta de versão no canto da tela (pra saber qual versão está rodando)
-const VERSAO = 'v1.0.0';
+const VERSAO = 'v1.1.0';
 { const d = document.createElement('div'); d.id = 'versao'; d.textContent = VERSAO; d.style.cssText = 'position:fixed;right:6px;bottom:2px;z-index:99999;font:11px VT323,monospace;letter-spacing:.08em;color:#ece6cf;opacity:.5;pointer-events:none;text-shadow:0 1px 0 #000'; document.body.appendChild(d); }
 
 const E = { THREE, $ };
@@ -820,16 +820,36 @@ E.promo = `<div class="promo big">
 </div>`;
 
 /* ============ save (fica no navegador de quem joga) ============ */
-const SAVE_KEY = 'registro1367-save';
+// v1.1: três slots de campanha independentes ('registro1367-save-1..3'); 'registro1367-slot' guarda o slot ativo.
+// Tudo que é permanente (meta, -fases, -finais, -clubex, -opcoes, -recordes) continua global e nunca é tocado por um slot.
+const SAVE_OLD = 'registro1367-save', SAVE_PFX = 'registro1367-save-', SLOT_KEY = 'registro1367-slot', SLOT_MIG = 'registro1367-slotmig', N_SLOTS = 3;
+// migração segura do save único antigo: copia pro slot 1, confere que a leitura volta igual e só então apaga a chave antiga (se falhar, a antiga fica)
+(function migraSave() {
+  try {
+    if (localStorage.getItem(SLOT_MIG)) return;
+    const velho = localStorage.getItem(SAVE_OLD);
+    if (velho !== null && localStorage.getItem(SAVE_PFX + '1') === null) {
+      try { localStorage.setItem(SAVE_PFX + '1', velho); } catch (e) {}
+      if (localStorage.getItem(SAVE_PFX + '1') !== velho) { try { localStorage.removeItem(SAVE_PFX + '1'); } catch (e) {} return; }   // não deu: mantém a chave antiga e tenta de novo na próxima
+      if (localStorage.getItem(SLOT_KEY) === null) localStorage.setItem(SLOT_KEY, '1');
+      localStorage.removeItem(SAVE_OLD);
+    }
+    localStorage.setItem(SLOT_MIG, '1');   // feito: uma chave antiga que reapareça (build velho em cache) não ressuscita um save apagado
+  } catch (e) {}
+})();
+let SLOT = (() => { try { const n = parseInt(localStorage.getItem(SLOT_KEY), 10); return n >= 1 && n <= N_SLOTS ? n : 1; } catch (e) { return 1; } })();
+const saveKey = (n = SLOT) => SAVE_PFX + n;
+function setSlot(n) { SLOT = n; try { localStorage.setItem(SLOT_KEY, String(n)); } catch (e) {} }
 const NOMES = { escola: 'o IFMS de Naviraí', pizzaria: 'a pizzaria do Manuel', fita: 'a fita se desfazendo', arquivo: 'o arquivo 1368', ilha: 'a ilha dos Passarex', casa: 'a sala de casa', colinas: 'as colinas', amarelas: 'as salas amarelas', sonho: 'a vila do sol que dorme', vilasol: 'a vila do sol que dorme', estrelas: 'a estrada das estrelas', reino: 'o reino adormecido', brinquedo: 'a sala de brincar', upperflags: 'a Calçada Sagrada', bicho: 'o Arquivo do Bicho que Sabe', avenida: 'a avenida de Naviraí', navio: 'o navio de 1491', salabranca: 'a sala branca', centro: 'o centro de Naviraí', floresta: 'a floresta de cogumelos', matagale: 'Matagalé', arvore: 'a árvore do Passarex', portoes: 'os Portões do Clubex' };
-function readSave() {
-  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && FASES[s.fase] ? s : null; } catch (e) { return null; }
+function readSaveN(n) {
+  try { const s = JSON.parse(localStorage.getItem(saveKey(n))); return s && FASES[s.fase] ? s : null; } catch (e) { return null; }
 }
+function readSave() { return readSaveN(SLOT); }
 let savedT = 0, resumePos = null;
 E.save = (extra = {}) => {
   if (REPLAY || state.fitaMorta) return;   // repetindo uma fase (ou Alma de Ferro já perdida): não mexe no save
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({
+    localStorage.setItem(saveKey(), JSON.stringify({
       fase: L.id, noticed: state.noticed, clues: state.clues, penas: state.penas, flags: state.flags,
       pos: extra.pos || null, t: Date.now()
     }));
@@ -839,10 +859,11 @@ E.save = (extra = {}) => {
 // grava só as flags da campanha, sem mexer no ponto de retorno (E.save() sem pos apagaria o checkpoint)
 function salvaFlags() {
   if (REPLAY || !state.started || state.fitaMorta) return;
-  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) { s.flags = state.flags; localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } } catch (e) {}
+  try { const s = JSON.parse(localStorage.getItem(saveKey())); if (s) { s.flags = state.flags; localStorage.setItem(saveKey(), JSON.stringify(s)); } } catch (e) {}
 }
 E.salvaFlags = salvaFlags;
-E.clearSave = () => { if (REPLAY) return; try { localStorage.removeItem(SAVE_KEY); } catch (e) {} };
+E.repetindo = () => REPLAY;
+E.clearSave = () => { if (REPLAY) return; try { localStorage.removeItem(saveKey()); } catch (e) {} };
 let SAVE0 = params.get('fase') || params.get('cap') ? null : readSave();
 
 /* ============ fases terminadas (dá pra repetir pelo menu) ============ */
@@ -854,7 +875,12 @@ function markDone(id) {
   if (REPLAY || !FASE_ORDER.includes(id) || DONE.has(id)) return;
   DONE.add(id); try { localStorage.setItem(DONE_KEY, JSON.stringify([...DONE])); } catch (e) {}
 }
-if (SAVE0) FASE_ORDER.slice(0, Math.max(0, FASE_ORDER.indexOf({ vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', escola: 'centro', pizzaria: 'centro', fita: 'arvore', arquivo: 'arvore' }[SAVE0.fase] || SAVE0.fase))).forEach(markDone);   // quem já tinha save não perde nada
+if (!(params.get('fase') || params.get('cap'))) for (const SV of [1, 2, 3].map(readSaveN).filter(Boolean)) FASE_ORDER.slice(0, Math.max(0, FASE_ORDER.indexOf({ vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', escola: 'centro', pizzaria: 'centro', fita: 'arvore', arquivo: 'arvore' }[SV.fase] || SV.fase))).filter(id => {
+  // v1.1: as três rotas da sala de brincar se excluem; só a rota jogada conta como feita (save antigo: infere pelas portas visitadas, senão o navio)
+  if (!['navio', 'upperflags', 'bicho'].includes(id)) return true;
+  const f = SV.flags || {}, p = f.portas || {}, r = f.rotaSala || (f.porta === 'escada' ? 'bicho' : f.porta === 'campo' ? 'upperflags' : f.porta ? 'navio' : p.bicho ? 'bicho' : p.upperflags ? 'upperflags' : 'navio');   // v1.0 gravava flags.porta = a última porta escolhida (escada/campo = lembranças, o resto = navio)
+  return id === r;
+}).forEach(markDone);   // quem já tinha save não perde nada
 if (DONE.has('brinquedo') || DONE.has('reino') || DONE.has('vilasol')) for (const id of ['sonho']) { DONE.add(id); try { localStorage.setItem(DONE_KEY, JSON.stringify([...DONE])); } catch (e) {} }   // fases novas: já liberadas pra quem tinha passado dali
 /* ============ capítulos: dá pra voltar em qualquer um que você já alcançou (pra pegar o que faltou) ============ */
 const ACHOU = { st: 1, found: { praca: 1, pobreza: 1, if: 1 } };
@@ -924,8 +950,7 @@ function voltarMenu() {
   REPLAY = false; CAP0 = null; starting = false; resumePos = null; touch.run = false;
   SAVE0 = readSave();
   load('casa'); if (L) L.pull = 0;
-  $('mCont').classList.toggle('hidden', !SAVE0);
-  if (SAVE0) $('mCont').querySelector('small').textContent = NOMES[SAVE0.fase];
+  atualizaCont();
   $('obj') && ($('obj').innerHTML = '');
   show('start'); E.somaAtualiza && E.somaAtualiza(); applyOpt();
 }
@@ -1075,9 +1100,9 @@ $('mRadio').addEventListener('click', () => E.radio());
 $('pRadio').addEventListener('click', () => E.radio());
 for (const b of document.querySelectorAll('.backMenu')) b.addEventListener('click', () => E.irInicio());
 $('mOpt').addEventListener('click', () => openOpts('menu'));
-if (SAVE0) { $('mCont').classList.remove('hidden'); $('mCont').querySelector('small').textContent = NOMES[SAVE0.fase]; }
-$('mCont').addEventListener('click', () => begin(true));
-$('mNew').addEventListener('click', () => begin(false));
+atualizaCont();
+$('mCont').addEventListener('click', () => continuarMenu());
+$('mNew').addEventListener('click', () => { show('start'); E.somaSlots ? E.somaSlots('novo') : begin(false); });
 // 1º clique: libera o som e abre o menu (com a música do menu)
 // idioma: botões na tela inicial (o clique neles não entra no jogo)
 document.querySelectorAll('#start .langs button').forEach(b => {
@@ -1095,9 +1120,39 @@ if (params.get('fase') || CAP0) { $('start').addEventListener('click', () => beg
 montaSoma(E, {
   entra: aba => { initAudio(); AC.resume(); applyOpt(); show('menu'); loadSfx(['musica']).then(() => { if (!state.started) applyOpt(); }); loadVoices(); loadSfx(['fiufiu', 'jumpscare', 'trilha']); setTimeout(() => E.menuAba && E.menuAba(aba), 40); },
   continuar: () => begin(true), novo: () => begin(false),
-  temSave: () => !!SAVE0, nomeSave: () => SAVE0 ? NOMES[SAVE0.fase] : '',
+  temSave: () => slotsInfo().some(s => !s.vazio), nomeSave: () => { const o = slotsInfo().filter(s => !s.vazio); return o.length === 1 ? o[0].nome : o.length + ' campanhas salvas'; },
+  slots: slotsInfo, escolhe: escolheSlot,
 });
 
+/* ============ slots de campanha (v1.1): os cartões da tela NOVO JOGO / CONTINUAR ============ */
+function slotsInfo() {
+  const MAPA_FASE = { vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', escola: 'centro', pizzaria: 'centro', fita: 'arvore', arquivo: 'arvore' };
+  return [1, 2, 3].map(n => {
+    const sv = readSaveN(n); if (!sv) return { n, vazio: true, ativo: n === SLOT };
+    const i = FASE_ORDER.indexOf(MAPA_FASE[sv.fase] || sv.fase), f = sv.flags || {}, c = sv.clues || {};
+    return { n, vazio: false, ativo: n === SLOT, fase: sv.fase, nome: NOMES[sv.fase] || sv.fase, cap: i >= 0 ? i + 1 : 0, total: FASE_ORDER.length, pct: i >= 0 ? Math.round((i + 1) / FASE_ORDER.length * 100) : 0,
+      penas: sv.penas || 0, pistas: ['recorte', 'diario', 'colorir'].filter(k => c[k]).length, t: f.t || 0, data: sv.t || 0, ferro: !!f.ferro };
+  });
+}
+function atualizaCont() {
+  const o = slotsInfo().filter(s => !s.vazio); $('mCont').classList.toggle('hidden', !o.length);
+  if (o.length) $('mCont').querySelector('small').textContent = o.length === 1 ? o[0].nome : o.length + ' campanhas salvas';
+}
+// modo: 'cont' (continua o slot), 'novo' (slot vazio) ou 'sobrescrever' (o pedido de confirmação já foi feito na tela de slots)
+function escolheSlot(n, modo) {
+  if (!(n >= 1 && n <= N_SLOTS) || starting) return false;
+  const ocupado = !!readSaveN(n);
+  if (modo === 'cont' && !ocupado) return false;
+  if (modo === 'novo' && ocupado) return false;   // nunca apaga sem passar por 'sobrescrever'
+  setSlot(n); SAVE0 = readSave();
+  begin(modo === 'cont');
+  return true;
+}
+function continuarMenu() {
+  const o = slotsInfo().filter(s => !s.vazio);
+  if (o.length === 1) escolheSlot(o[0].n, 'cont');
+  else if (o.length > 1) { show('start'); E.somaSlots ? E.somaSlots('cont') : begin(true); }
+}
 let starting = false;
 async function begin(cont) {
   if (starting) return; starting = true;
@@ -1440,7 +1495,7 @@ instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque: IS_TOUCH });
 instalarFoto(E, { state, player, nomes: NOMES });
 instalarExtras(E);
 instalarEscolhas(E);
-instalarFerro(E, { state, repetindo: () => REPLAY, apagaSave: () => { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} SAVE0 = null; }, voltarMenu });
+instalarFerro(E, { state, repetindo: () => REPLAY, apagaSave: () => { try { localStorage.removeItem(saveKey()); } catch (e) {} SAVE0 = null; }, voltarMenu });
 instalarCena(E);
 instalarDiario(E);
 instalarIdleCam(E, { state, player, camera, OPT, post: postU });
@@ -1449,7 +1504,8 @@ instalarNet(E, { state, player, OPT });
 instalarExplorar(E);
 instalarCursor(E, { state, cv, lock, toque: IS_TOUCH });
 if (E.somaAtualiza && !$('start').classList.contains('hidden')) E.somaAtualiza();   // a lista nasceu antes do progresso (META/convite) carregar
-instalarUI(E, { state, OPT, temSave: () => !!SAVE0, pausar: () => { state.paused = true; document.exitPointerLock && document.exitPointerLock(); $('pause').classList.remove('hidden'); } });
+instalarUI(E, { state, OPT, temSave: () => false,   // NOVO JOGO agora passa pela tela de slots, que pede a confirmação de sobrescrever
+  pausar: () => { state.paused = true; document.exitPointerLock && document.exitPointerLock(); $('pause').classList.remove('hidden'); } });
 if (CAP0) { if (CAP0.Q) state.flags.centro = JSON.parse(JSON.stringify(CAP0.Q)); if (CAP0.flags) Object.assign(state.flags, CAP0.flags); if (!state.flags.rota) state.flags.rota = 'noite'; }
 const startAt = CAP0 ? CAP0.fase : FASES[params.get('fase')] ? params.get('fase') : 'casa';
 // a primeira fase só monta depois que a imagem do Passarex está pronta (senão as figurinhas dele ficariam vazias)
@@ -1458,7 +1514,7 @@ if (window.PX_OK) load(startAt); else (window.PX_PRONTO || Promise.resolve()).th
 requestAnimationFrame(frame);
 if (DEBUG) $('debug').classList.remove('hidden');
 instalarTelefone(E, { state, player, camera, OPT, CAPS, NOMES, FASES, resume, irPara, load,
-  campanha: save => { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); voltarMenu(); return begin(true); } });
+  campanha: save => { localStorage.setItem(saveKey(), JSON.stringify(save)); voltarMenu(); return begin(true); } });
 // atalhos para testes
 window.G = {
   E, renderer, state, player, load, get L() { return L; },

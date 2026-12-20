@@ -131,6 +131,7 @@ export function instalarGamepad(E, { state, player, keys, touch, OPT, fechaNota 
   E.padRotulo = code => {
     const t = ROT[tipo] || ROT.generico;
     if (TECLA_DIR[code]) return TECLA_DIR[code];
+    if (code === 'KeyV' && tipo === 'generico') return t.R3 + '/' + t.LB + '+' + t.RB;   // controle genérico pode não ter R3: LB+RB faz o mesmo
     const b = TECLA_BOTAO[code] || code;
     return t[b] || b;
   };
@@ -430,6 +431,7 @@ export function instalarGamepad(E, { state, player, keys, touch, OPT, fechaNota 
     const d = dirNav(dt, cur_.lx, cur_.ly);   // o soma.js guarda a seleção: só mandamos as setas
     if (d && d[1]) toca(d[1] < 0 ? 'ArrowUp' : 'ArrowDown');
     if (P(B.A) || P(B.START)) { toca('Enter'); }
+    if (P(B.B) && document.querySelector('#start.soma.slots')) toca('Escape');   // B volta da tela de slots
     if (P(B.LB) || P(B.RB)) { const bs = [...document.querySelectorAll('#start .langs button')]; if (bs.length) { const i = bs.findIndex(b => b.classList.contains('on')); const alvo = bs[(i + 1) % bs.length]; alvo && alvo.click(); } }
   }
 
@@ -529,7 +531,7 @@ export function instalarGamepad(E, { state, player, keys, touch, OPT, fechaNota 
     if (P(B.Y)) toca('KeyI');
     if (P(B.LB)) lbUsou = false;
     if (Rl(B.LB) && !lbUsou) toca('KeyH');
-    if (P(B.RB)) toca('KeyC');
+    if (P(B.RB)) { if (H(B.LB)) { lbUsou = true; toca('KeyV'); } else toca('KeyC'); }   // LB+RB = trocar a perspectiva (atalho pra controle sem R3 acessível)
     // correr: gatilho esquerdo (segurar) ou L3 (alternar)
     const lt = cur_.b[B.LT].v > .35; (lt ? aperta : solta)('ShiftLeft');
     if (P(B.L3)) { touch.run = !touch.run; const br = $('bRun'); br && br.classList.toggle('on', touch.run); }

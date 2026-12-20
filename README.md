@@ -10,9 +10,19 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.0.0: o lançamento oficial.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.1.0: rotas, batalhas e três slots.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.1.0 · Rotas, batalhas e três slots (dezembro de 2026)
+- **Uma rota só na sala de brincar**: Escolha o navio, a Calçada Sagrada ou o Bicho que Sabe. As três seguem direto para o Plantão. As rotas ficaram mais enxutas e com duração próxima.
+- **Batalha com a Upper Flégui**: Em turnos, com o passarinho ao seu lado. Dá para fugir, e isso muda o desfecho.
+- **Batalha com o Bicho**: Estilo Undertale: Batalhar, Falar ou Perdoar. Tem final bom e final ruim.
+- **Ignorar o Douradex tem consequências**: Tempestade, mais jacarés, falas novas e um final diferente. A fala "É por ali, confia" voltou.
+- **Victor Hugo e Edy redesenhados**: Victor Hugo com barba, cabelo longo e forte. Edy de boné e óculos.
+- **Três slots de salvamento**: Tela de campanhas, com confirmação para sobrescrever. As conquistas continuam globais.
+- **Controle**: Botão de troca de perspectiva e dicas na mochila (R3 ou LB+RB).
+- **Atualizando**: Se você tinha o jogo aberto, recarregue a página.
 
 ### 1.0.0 · O lançamento oficial (dezembro de 2026)
 As versões de v1.0 a v2.25 abaixo foram o desenvolvimento, aberto e quase diário. Esta é a primeira versão completa.

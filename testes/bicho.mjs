@@ -1,8 +1,12 @@
 // A fase "O Bicho que Não Sabe": percorre pelas interações de verdade (it.act, teclas 1-3 nas escolhas, E nas notas, dlgNext nas falas).
-// uso: node bicho.mjs [confiou|sozinho|retoma]...   (sem argumento roda os três, um depois do outro; rode em paralelo com 3 comandos)
+// uso: node bicho.mjs [confiou|sozinho|pad|retoma]...   (sem argumento roda os quatro, um depois do outro; rode em paralelo com comandos separados)
+//   confiou = ajudar e PERDOAR (final bom), sozinho = BATALHAR (final ruim), pad = controle (mock da Gamepad API).
+//   TOQUE=1: celular (toques nos botões, arrastar pra desviar).  EN=1: em inglês (confere que a tela da batalha não perde tradução).
 import { abre } from './apoio.mjs';
 let falhas = 0; const diz = (ok, t) => { if (!ok) falhas++; console.log((ok ? 'ok     ' : 'FALHA  ') + t); };
-const cenas = process.argv.slice(2).length ? process.argv.slice(2) : ['confiou', 'sozinho', 'retoma'];
+const cenas = process.argv.slice(2).length ? process.argv.slice(2) : ['confiou', 'sozinho', 'pad', 'retoma'];
+const TOQUE = !!process.env.TOQUE, EN = !!process.env.EN;
+const ABRE = o => abre({ ...o, toque: TOQUE, locale: EN ? 'en-US' : undefined });
 const TELA = { width: 960, height: 540 };
 
 // fala/avança tudo (conversas, notas) e responde as escolhas na ordem da fila; para quando nada está aberto por ~0,6 s ou quando cond() fica verdadeira
@@ -31,8 +35,60 @@ async function acha(j, i) {
 }
 const bicho = j => j.jogo(() => { const o = G.L.interactables.find(o => (o.userData.it.label() || '').includes('Bicho que Sabe')); return !!o && (o.userData.it.act(), true); });
 
+// a batalha pelas entradas de verdade: teclado (Enter, setas) ou toque (tap nos botões); plano({ent,bateu,usou,saber,turno,menus}) devolve { m: 0|1|2, s: [índices do submenu] }
+const rect = j => j.jogo(() => { const c = document.querySelector('#bichoBat canvas').getBoundingClientRect(); return { x: c.x, y: c.y, w: c.width, h: c.height }; });
+async function tocaTela(j, bx, by) { const r = await rect(j); await j.page.touchscreen.tap(r.x + bx / 426 * r.w, r.y + by / 240 * r.h); }
+const estado = j => j.jogo(() => { const d = G.L.debug.bat; if (!d || !d.ativo()) return null; const B = d.B; return { fase: B.fase, sel: B.sel, vel: B.vel, sub: B.sub, nsub: B.subOps.length, ent: B.ent, bateu: B.bateu, p: B.bar && B.bar.p, usou: { ...B.usou }, saber: B.saber, turno: B.turno, hp: B.hp, bx: B.bird.x, by: B.bird.y, quedas: B.quedas, btn: d.BTN }; });
+async function lutar(j, plano, log = {}) {
+  const t0 = Date.now(); let menus = 0, subs = [], mexeu = false; if (EN) await j.jogo(() => { window.__falt2 = new Set(); const T0 = I18N.T; I18N.T = s => { const r = T0(s); if (r === s && /[A-Za-zÀ-ÿ]{3}/.test(s) && window.I18N_EN[s.replace(/\d+/g, "#")] === undefined) window.__falt2.add(s); return r; }; });
+  while (Date.now() - t0 < 150000) {
+    const st = await estado(j); if (!st) return true; if (st.fase !== 'esq' && st.vel !== 1) await j.jogo(() => { G.L.debug.bat.B.vel = 1; }); if (process.env.DEBUG && j.erros.length && !log.er) { log.er = 1; console.log('  ERRO', j.erros[0]); } if (process.env.DEBUG && st.fase !== log.ult) { log.ult = st.fase; console.log('  [' + ((Date.now() - t0) / 1000).toFixed(1) + 's] fase=' + st.fase + ' sel=' + st.sel + ' ent=' + st.ent + ' hp=' + st.hp + ' saber=' + st.saber + ' turno=' + st.turno); }
+    if (st.fase === 'fala') { TOQUE ? await tocaTela(j, 213, 130) : await j.page.keyboard.press('Enter'); await j.page.waitForTimeout(70); }
+    else if (st.fase === 'menu') {
+      const pl = plano({ ...st, menus }); subs = pl.s ? [...pl.s] : []; subs.m = pl.m; menus++; log.menus = menus;
+      await j.page.waitForTimeout(120);
+      if (TOQUE) await tocaTela(j, st.btn[subs.m][0] + 50, st.btn[subs.m][1] + 12);
+      else { for (let k = st.sel; k !== subs.m; k = (k + 1) % 3) await j.page.keyboard.press('ArrowRight'); await j.page.keyboard.press('Enter'); }
+      await j.page.waitForTimeout(150);
+    } else if (st.fase === 'sub') {
+      const alvo = subs.length ? subs.shift() : -1; await j.page.waitForTimeout(120);
+      if (alvo < 0) { TOQUE ? await tocaTela(j, 374, 120) : await j.page.keyboard.press('KeyX'); }
+      else if (TOQUE) await tocaTela(j, 120, 112 + 8 + alvo * 12 + 6);
+      else { for (let k = st.sub; k !== alvo; k = (k + 1) % st.nsub) await j.page.keyboard.press('ArrowDown'); await j.page.keyboard.press('Enter'); }
+      await j.page.waitForTimeout(150);
+    } else if (st.fase === 'barra') {
+      await j.espera(() => { const b = G.L.debug.bat.B.bar; return !b || b.ok || Math.abs(b.p - .5) < .03; }, 6000).catch(() => {});
+      TOQUE ? await tocaTela(j, 213, 140) : await j.page.keyboard.press('Enter'); await j.page.waitForTimeout(150);
+    } else if (st.fase === 'esq') {
+      await j.jogo(() => { G.L.debug.bat.B.vel = 1; });
+      if (!mexeu) {   // desviar de verdade: segura o direcional (ou arrasta o dedo) e confere que o passarinho andou
+        const x0 = st.bx;
+        if (TOQUE) { await j.jogo(() => { const o = document.getElementById('bichoBat'), r = o.querySelector('canvas').getBoundingClientRect(); const ev = (t, x) => o.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 7, clientX: x, clientY: r.y + r.height * .6, pointerType: 'touch' })); ev('pointerdown', r.x + r.width * .5); ev('pointermove', r.x + r.width * .4); window.__ev = ev; }); }
+        else await j.page.keyboard.down('ArrowLeft');
+        await j.page.waitForTimeout(260); const dep = await estado(j);
+        if (TOQUE) await j.jogo(() => window.__ev('pointerup', 0)); else await j.page.keyboard.up('ArrowLeft');
+        if (dep && dep.fase === 'esq') { mexeu = true; diz(dep.bx < x0 - 4, 'o passarinho andou pra esquerda (' + x0.toFixed(0) + ' → ' + dep.bx.toFixed(0) + ')'); }
+      }
+      await j.jogo(() => { G.L.debug.bat.B.vel = 9; }); await j.page.waitForTimeout(150); if (process.env.DEBUG) console.log('   esq', JSON.stringify(await j.jogo(() => { try { G.L.debug.bat.tick(.02); } catch (e) { return String(e.stack).slice(0, 300); } const B = G.L.debug.bat.B; return [B.atq && B.atq.id, B.atq && +B.atq.t.toFixed(2), B.vel, B.bul.length, B.hp, B.on]; })));
+    } else await j.page.waitForTimeout(80);
+  }
+  return false;
+}
+// EN=1: tudo que a batalha manda traduzir (falas) e os rótulos fixos desenhados têm que estar no dicionário
+async function confereTraducao(j) {
+  if (!EN) return;
+  const f = await j.jogo(() => [...window.__falt2, ...['BATALHAR', 'FALAR', 'PERDOAR', 'PASSARINHO', 'SABER', 'ENTENDER', 'TEORIAS', '‹ VOLTAR', 'ERROU', 'EM CHEIO!', 'aperte no meio', 'toque no meio', 'toque para escolher', 'arraste para mover o passarinho', 'mova o passarinho com o direcional', 'mova o passarinho com as setas', 'escolher', 'confirmar', 'voltar'].filter(k => !window.I18N_EN[k])]);
+  diz(!f.length, 'tradução: tudo da batalha está no dicionário' + (f.length ? ' → ' + JSON.stringify(f.slice(0, 12)) : ''));
+}
+async function ate3D(j, cond) { return drena(j, [0], cond); }
+async function fim3D(j) { try { await drena(j, [], 'G.L.id === "salabranca"'); } catch (e) {} await j.espera(() => G.L.id === 'salabranca', 60000); await j.page.waitForTimeout(400); }
+async function preparaFecho(j) {   // atalho do arquivo: pistas, duas teorias e a dúvida já resolvida; falar com o Bicho abre a conversa final
+  await j.jogo(() => { const F = G.L.debug.F; F.intro = true; F.rota = 'confiou'; F.pistas = { ass: 1, inf: 1, fita: 1 }; F.teorias = ['assobio', 'nome']; F.teoria = 'assobio'; F.duvida = 'acolheu'; F.contou = 'contou'; G.player.pos.set(0, 0, -2); });
+  await bicho(j);
+}
+
 async function confiou() {
-  const j = await abre({ q: 'cap=bicho&debug', tela: TELA, meta: { zerou: true, tut: { basico: 1 } } });
+  const j = await ABRE({ q: 'cap=bicho&debug', tela: TELA, meta: { zerou: true, tut: { basico: 1 }, passaro: 'arquivista', conq: { quenada: 1 } } });
   await j.comeca(); await j.page.waitForTimeout(1500); await j.foto('bicho-entrada');
   // ele vem pra cima de você: perto dele a conversa abre sozinha
   await j.jogo(() => { G.player.pos.set(0, 0, 2.4); G.player.yaw = 0; });
@@ -65,21 +121,28 @@ async function confiou() {
   // uma segunda teoria, outro par
   await age(j, '[E] Mesa de montagem'); await drena(j, [1, 1]);
   diz(await j.jogo(() => G.L.debug.F.teorias.length) >= 2, 'duas teorias diferentes montadas');
-  // o fechamento: conversar de verdade → teoria sua (escolhe qual)
+  // o fechamento: a conversa, a batalha estilo Undertale e o final BOM (FALAR x3, depois PERDOAR)
   await j.jogo(() => G.player.pos.set(0, 0, -2));
   await bicho(j);
-  await drena(j, [0, 0, 1], 'G.L.debug.C.climax'); await j.page.waitForTimeout(3500); await j.foto('bicho-climax');
-  diz(await j.jogo(() => G.L.debug.C.u) > .6, 'o clímax entorta a sala (u=' + (await j.jogo(() => G.L.debug.C.u)).toFixed(2) + ')');
-  await drena(j, [0, 0, 1], 'G.L.debug.F.fim === "teoria" && G.L.debug.C.final'); await j.page.waitForTimeout(5500); await j.foto('bicho-fim');
-  diz(await j.jogo(() => G.L.debug.F.fim) === 'teoria' && await j.jogo(() => G.E.decidiu('bicho_fecho')) === 1, 'fim: teoria (+1)');
-  await drena(j, []); await j.page.waitForTimeout(8000);
-  diz(await j.jogo(() => (G.state.flags.portas || {}).bicho) === 1, 'portas.bicho marcado');
+  await ate3D(j, 'G.L.debug.bat && G.L.debug.bat.ativo()'); await j.page.waitForTimeout(1800); await j.foto('bicho-batalha-entrada');
+  diz(await j.jogo(() => G.L.debug.C.climax && G.L.debug.C.u > .5), 'a conversa de clímax entortou a sala antes da batalha');
+  diz(!!await j.jogo(() => G.L.debug.bat.ativo()), 'a batalha abriu');
+  diz(await j.jogo(() => { const d = G.L.debug.bat.passaroCanvas().getContext('2d').getImageData(6, 7, 1, 1).data, c = G.E.passaro.atual().c[0], h = n => parseInt(c.slice(n, n + 2), 16); return d[0] === h(1) && d[1] === h(3) && d[2] === h(5); }), 'o passarinho usa a skin atual (' + await j.jogo(() => G.E.passaro.atual().nome) + ')');
+  await j.espera(() => G.L.debug.bat.B.fase === 'fala' || G.L.debug.bat.B.fase === 'menu', 6000); await j.foto('bicho-batalha-fala');
+  const planoPaz = e => [{ m: 1, s: [0, 0] }, { m: 1, s: [1] }, { m: 1, s: [2] }, { m: 2 }][Math.min(e.menus, 3)];
+  const log = {}; await j.jogo(() => { G.L.debug.bat.B.vel = 1; });
+  const ok = await lutar(j, planoPaz, log); diz(ok, 'a batalha terminou (' + log.menus + ' turnos de menu)'); await confereTraducao(j);
+  diz(await j.jogo(() => G.L.debug.F.fim) === 'perdao' && await j.jogo(() => G.E.decidiu('bicho_perdao')) === 2, 'fim: perdão (+2)');
+  diz(await j.jogo(() => G.L.debug.F.bat.ent) === 3 && await j.jogo(() => G.L.debug.F.bat.golpes) === 0, 'ajudou 3 vezes e não bateu');
+  diz(await j.jogo(() => !!G.state.flags.dec.bicho_perdao && !G.state.flags.dec.bicho_batalha), 'só a decisão de perdão foi gravada');
+  await fim3D(j);
+  diz(await j.jogo(() => G.L.id) === 'salabranca' && await j.jogo(() => (G.state.flags.portas || {}).bicho) === 1, 'portas.bicho marcado e saída pra sala branca');
   diz(!j.erros.length, 'sem erros ' + [...new Set(j.erros)].slice(0, 4).join(' | '));
   await j.fecha();
 }
 
 async function sozinho() {
-  const j = await abre({ q: 'cap=bicho&debug', tela: TELA, meta: { zerou: true, tut: { basico: 1 } } });
+  const j = await ABRE({ q: 'cap=bicho&debug', tela: TELA, meta: { zerou: true, tut: { basico: 1 }, passaro: 'arquivista', conq: { quenada: 1 } } });
   await j.comeca(); await j.page.waitForTimeout(1200);
   // tentar ler uma pista antes de falar com ele não vale
   await acha(j, 0); await j.page.waitForTimeout(400);
@@ -95,11 +158,43 @@ async function sozinho() {
   diz(await j.jogo(() => G.E.decidiu('bicho_provocou')) === -1, 'provocar a dúvida (-1)');
   await j.jogo(() => G.player.pos.set(0, 0, -11.2)); await age(j, '[E] Mesa de montagem'); await drena(j, [0, 0]);
   diz(!!await j.jogo(() => G.L.debug.F.teoria), 'teoria montada sem o Bicho');
+  // o fechamento pelo lado ruim: PERDOAR cedo não vale; BATALHAR até o fim; PERDOAR depois de bater também não vale
   await j.jogo(() => G.player.pos.set(0, 0, -2)); await bicho(j);
-  await drena(j, [0, 2], 'G.L.debug.F.fim === "mentira" && G.L.debug.C.final'); await j.page.waitForTimeout(4000); await j.foto('bicho-mentira');
-  diz(await j.jogo(() => G.L.debug.F.fim) === 'mentira' && await j.jogo(() => G.E.decidiu('bicho_fecho')) === -1, 'fim: mentira (-1)');
-  await drena(j, []); await j.page.waitForTimeout(8000);
-  diz(await j.jogo(() => (G.state.flags.portas || {}).bicho) === 1, 'portas.bicho marcado');
+  await ate3D(j, 'G.L.debug.bat && G.L.debug.bat.ativo()'); await j.page.waitForTimeout(1500);
+  const planoBat = e => e.menus === 0 ? { m: 2 } : e.menus === 2 ? { m: 2 } : { m: 0 };
+  const log = {}; await j.jogo(() => { G.L.debug.bat.B.vel = 1; });
+  const vigia = setInterval(() => j.jogo(() => { const d = G.L.debug.bat; if (!d || !d.ativo() || !d.B.fala) return; const t = d.B.fala.l[d.B.fala.i].t; if (/terminei de não saber|finished not knowing/.test(t)) window.__r1 = 1; if (/Eu ia\. Não consigo|I was going to\. I can/.test(t)) window.__r2 = 1; }).catch(() => {}), 120);
+  const ok = await lutar(j, planoBat, log); clearInterval(vigia);
+  diz(ok, 'a batalha terminou (' + log.menus + ' turnos de menu)'); await confereTraducao(j);
+  diz(await j.jogo(() => G.L.debug.F.fim) === 'batalha' && await j.jogo(() => G.E.decidiu('bicho_batalha')) === -3, 'fim: batalha (-3)');
+  diz(await j.jogo(() => G.L.debug.F.bat.golpes) >= 2, 'bateu ' + await j.jogo(() => G.L.debug.F.bat.golpes) + 'x até zerar o SABER');
+  diz(await j.jogo(() => window.__r1 === 1) && await j.jogo(() => window.__r2 === 1), 'PERDOAR cedo e PERDOAR depois de bater foram recusados');
+  diz(await j.jogo(() => G.E.decidiu('bicho_perdao')) === undefined, 'não gravou a decisão de perdão');
+  await j.page.waitForTimeout(1500); await j.foto('bicho-batalha-fim'); await fim3D(j);
+  diz(await j.jogo(() => G.L.id) === 'salabranca' && await j.jogo(() => (G.state.flags.portas || {}).bicho) === 1, 'portas.bicho marcado e saída pra sala branca');
+  diz(!j.erros.length, 'sem erros ' + [...new Set(j.erros)].slice(0, 4).join(' | '));
+  await j.fecha();
+}
+
+// o controle: Gamepad API simulada (direcional/analógico, A, B); teclas sintéticas do gamepad.js não podem vazar pro jogo atrás
+async function pad() {
+  const j = await ABRE({ q: 'cap=bicho&debug', tela: TELA, meta: { zerou: true, tut: { basico: 1 } } });
+  await j.comeca(); await j.page.waitForTimeout(1200);
+  await j.jogo(() => { window.__gp = { connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), mapping: 'standard', id: 'Mock Pad' }; navigator.getGamepads = () => [window.__gp]; });
+  const aperta = async i => { await j.jogo(i => { __gp.buttons[i].pressed = true; }, i); await j.page.waitForTimeout(110); await j.jogo(i => { __gp.buttons[i].pressed = false; }, i); await j.page.waitForTimeout(110); };
+  await preparaFecho(j); await ate3D(j, 'G.L.debug.bat && G.L.debug.bat.ativo()'); await j.page.waitForTimeout(1200);
+  const pos0 = await j.jogo(() => [G.player.pos.x, G.player.pos.z]);
+  for (let k = 0; k < 90 && (await estado(j)).fase !== 'menu'; k++) { const st = await estado(j); if (st.fase === 'fala') await aperta(0); else if (st.fase === 'esq') { await j.jogo(() => { __gp.axes[0] = -1; G.L.debug.bat.B.vel = 9; }); await j.page.waitForTimeout(500); await j.jogo(() => { __gp.axes[0] = 0; }); } else await j.page.waitForTimeout(150); }
+  diz((await estado(j)).fase === 'menu', 'pelo controle: A avança as falas, o analógico desvia, e chega no menu');
+  diz(await j.jogo(([x, z]) => Math.hypot(G.player.pos.x - x, G.player.pos.z - z) < .01, pos0), 'o analógico não anda com o jogador por trás da batalha');
+  await j.jogo(() => { G.L.debug.bat.B.vel = 1; });
+  await aperta(15); diz((await estado(j)).sel === 1, 'direcional → seleciona FALAR');
+  await j.jogo(() => document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', bubbles: true }))); await j.page.waitForTimeout(150);
+  diz((await estado(j)).fase === 'menu', 'tecla sintética do gamepad.js (E) não confirma nem interage atrás');
+  await aperta(0); await j.page.waitForTimeout(200); diz((await estado(j)).fase === 'sub', 'A abre o FALAR');
+  await aperta(13); diz((await estado(j)).sub === 1, 'direcional ↓ muda a opção do submenu');
+  await aperta(1); await j.page.waitForTimeout(200); diz((await estado(j)).fase === 'menu', 'B volta do submenu');
+  await j.foto('bicho-batalha-pad');
   diz(!j.erros.length, 'sem erros ' + [...new Set(j.erros)].slice(0, 4).join(' | '));
   await j.fecha();
 }
@@ -119,6 +214,6 @@ async function retoma() {
   await j.fecha();
 }
 
-const M = { confiou, sozinho, retoma };
+const M = { confiou, sozinho, pad, retoma };
 for (const c of cenas) { console.log('--- ' + c); try { await M[c](); } catch (e) { falhas++; console.log('FALHA  ' + c + ': ' + e.message.split('\n')[0]); } }
 process.exit(falhas ? 1 : 0);

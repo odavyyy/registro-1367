@@ -23,6 +23,6 @@ if (q === 'portoes') {
   const j = await abre({ save: { fase: 'portoes', flags: { centro: Q, final: 'D', t: 900 } }, meta: META }); await j.continua(); await j.page.waitForTimeout(1500);
   await andaAte(j, { x: .4, z: 4 }, { perto: .6, max: 45000, correr: true }); await usa(j, [1, 1, 2.2]); const h = await conversa(j, () => G.L.debug.C.aberto && !G.state.dlg, { max: 60000 }); diz(h.ok, 'o Homem-Distinto abre os portões (' + h.falas.length + ' falas)'); await j.page.waitForTimeout(2500);
   diz(await andaAte(j, { x: 0, z: -12 }, { perto: 1, max: 25000 }), 'entrou no salão'); await j.foto('d-salao'); await j.jogo(() => G.L.debug.terminar()); for (let i = 0; i < 70 && !(await j.jogo(() => !!document.querySelector('.fimBox'))); i++) { await j.page.keyboard.press(i % 2 ? 'KeyX' : 'KeyE'); await j.page.waitForTimeout(500); }
-  const t = await j.jogo(() => (document.querySelector('.fimBox') || {}).innerText || ''); diz(/FINAL D|NUNCA FOI MAU/i.test(t), 'tela final: ' + t.slice(0, 160).replace(/\s+/g, ' ')); await j.foto('d-fim'); diz(await j.jogo(() => !localStorage.getItem('registro1367-save')), 'campanha encerrada'); await fecha(j);
+  const t = await j.jogo(() => (document.querySelector('.fimBox') || {}).innerText || ''); diz(/FINAL D|NUNCA FOI MAU/i.test(t), 'tela final: ' + t.slice(0, 160).replace(/\s+/g, ' ')); await j.foto('d-fim'); diz(await j.jogo(() => !localStorage.getItem('registro1367-save-1')), 'campanha encerrada'); await fecha(j);
 }
 console.log(ruim ? ruim + ' falha(s)' : 'tudo certo'); process.exit(ruim ? 1 : 0);

@@ -1,7 +1,7 @@
 // Alma de Ferro e Pesadelo, jogados: node ferro.mjs [pego|fechou|luta|novo|pesadelo|normal]
 import { abre } from './apoio.mjs';
 const q = process.argv[2] || 'pego'; let ruim = 0; const diz = (c, t) => { console.log((c ? 'ok    ' : 'FALHA ') + q + ': ' + t); if (!c) ruim++; };
-const META = { zerou: 1, moedas: 12, ferroQuedas: 0 }, sv = j => j.jogo(() => localStorage.getItem('registro1367-save')), meta = j => j.jogo(() => JSON.parse(localStorage.getItem('registro1367-meta')));
+const META = { zerou: 1, moedas: 12, ferroQuedas: 0 }, sv = j => j.jogo(() => localStorage.getItem('registro1367-save-1')), meta = j => j.jogo(() => JSON.parse(localStorage.getItem('registro1367-meta')));
 const flags = { ferro: 1, t: 125, centro: {} }, opcoes = q === 'pesadelo' ? { dif: 'pesadelo' } : {};
 const fimTela = j => j.jogo(() => { const e = document.getElementById('fimFerro'); return e ? e.innerText : ''; });
 async function persegue(j) { await j.jogo(() => { G.L.debug.startChase(); }); }

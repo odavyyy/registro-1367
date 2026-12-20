@@ -32,7 +32,8 @@ export function instalarDiario(E) {
     { id: 'douradex', tipo: 'pessoa', nome: 'Douradex', rabisco: ['gente', '#ffd23a', 'bone coroa'], textos: [
       [() => true, 'O Rei do Ouro. Boné dourado, nome maior que o dos outros.'],
       [() => conq('navegador'), 'Foi o primeiro a confiar no pássaro, em 1491, sem resposta nenhuma. "É por ali, confia!"'],
-      [() => S.flags.cenas && S.flags.cenas.ilha, 'Me levou de barco até a ilha dos Passarex. Disse "é por ali, eu falei!" e tinha razão.'] ] },
+      [() => S.flags.cenas && S.flags.cenas.ilha, 'Me levou de barco até a ilha dos Passarex. Disse "é por ali, eu falei!" e tinha razão.'],
+      [() => !!S.flags.douradexIgnorou, 'No mar eu não dei ouvidos a ele. A tempestade veio antes da ilha. Ele não me cobrou nada, e isso doeu mais.'] ] },
     { id: 'colombo', tipo: 'pessoa', nome: 'Cristóvão Colombo', rabisco: ['gente', '#9fe3aa', 'chapeu barba luneta'], textos: [
       [() => true, 'Navegador de chapéu, em 1491. Anda com o Tonho e uma rede enorme.'],
       [() => conq('colombo'), 'Queria apagar os Passarex da história antes que alguém lembrasse deles. Eu impedi. A ilha continua fora do mapa.'],
@@ -107,7 +108,9 @@ export function instalarDiario(E) {
       [() => pz().pao, 'Me deu um pão quente. Disse que quem foge no escuro foge melhor de barriga cheia.'] ] },
     { id: 'fungu', tipo: 'pessoa', nome: 'A Upper Flégui', rabisco: ['ave', '#9fd8ff', 'bolas'], textos: [
       [() => true, 'Fungurururururusususuup. Guardiã dos tênis. Orgulhosa, não louca. Palavras dela.'],
-      [() => porta('upperflags'), 'Ela fingiu que não tinha medo. Eu também. Funcionou para os dois.'] ] },
+      [() => porta('upperflags'), 'Ela fingiu que não tinha medo. Eu também. Funcionou para os dois.'],
+      [() => up().bat === 'venceu', 'Lutei com ela, turno a turno, com o passarinho do meu lado. Quando acabou, ela dormiu. Deixei dormir.'],
+      [() => up().bat === 'fugiu', 'Fugi da luta. Ela ficou com a calçada e eu fiquei com o gosto de ter saído correndo.'] ] },
     { id: 'marcao', tipo: 'pessoa', nome: 'Marcão da Calçaria', rabisco: ['gente', '#9fd8ff', 'tenis'], textos: [
       [() => true, 'Ancestral dos descendentes, guardião da calçada e das uper fléguis.'],
       [() => up().prom === 1, 'Prometi não tocar nos tênis.'],
@@ -164,7 +167,8 @@ export function instalarDiario(E) {
       [() => true, 'O QG online: parkour, minigames, sinuca e amigos.'] ] },
     { id: 'upperflags', tipo: 'lugar', nome: 'A Calçada Sagrada', rabisco: ['rua', '#f4f0e8', 'poste'], textos: [
       [() => true, 'Uma calçada branca no meio de um campo cor-de-rosa. Não vai a lugar nenhum e todo mundo respeita.'],
-      [() => true, 'Na vigília, a luz mais forte segura ele longe. Ele odeia não ser olhado.'] ] },
+      [() => up().bat === 'venceu', 'Venci a guardiã em batalha e a calçada ficou quieta. Os tênis esperaram a minha escolha.'],
+      [() => up().bat === 'fugiu', 'Fugi da batalha. A calçada não me seguiu, e a escolha dos tênis também não.'] ] },
     { id: 'escola', tipo: 'lugar', nome: 'As salas do IFMS', rabisco: ['sala', '#9fe3aa', 'porta'], textos: [
       [() => true, 'Duas aulas no meio da noite: História e Português. Os alunos não piscam, mas anotam.'] ] },
     { id: 'pizzaria', tipo: 'lugar', nome: 'A pizzaria', rabisco: ['casa', '#ff9a5a', 'tv'], textos: [

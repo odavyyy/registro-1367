@@ -1,7 +1,7 @@
 // Menu principal estilo "jogo de verdade" (inspirado no menu do SOMA): título que treme no canto,
 // lista de opções à esquerda com barra de destaque, arte animada do jogo à direita.
 // O 1º clique em qualquer opção já libera o áudio (some o "clique para entrar").
-export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave }) {
+export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave, slots, escolhe }) {
   const st = document.getElementById('start'); if (!st || st.dataset.soma) return; st.dataset.soma = '1'; st.classList.add('soma'); document.body.appendChild(st);
   const css = document.createElement('style'); css.textContent = `
   #start.soma{position:fixed;inset:0;z-index:31;cursor:default;display:grid!important;grid-template-columns:minmax(300px,42%) 1fr;align-items:stretch;justify-items:stretch;padding:0;text-align:left;overflow:hidden;background:#05030c}
@@ -29,6 +29,21 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave }) {
   #start.soma .sm-ver{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));z-index:3;font-family:'VT323',monospace;color:#6f6890;font-size:clamp(13px,2.4vmin,18px);text-align:right}
   @media (max-aspect-ratio:1/1){#start.soma{grid-template-columns:1fr}#start.soma .sm-esq{justify-content:flex-end;background:linear-gradient(0deg,rgba(5,3,12,.96) 55%,rgba(5,3,12,0))}#start.soma .sm-lista button{width:100%}}
   @media (max-height:430px){#start.soma .sm-rod .sm-av{display:none}}
+  /* v1.2: tela de slots (3 campanhas) dentro do próprio menu */
+  #start.soma.slots .sm-rod .sm-av{display:none}
+  #start.soma .sm-lista li.sm-slot{border-left:3px solid #3d3468;margin:.5vmin 0;padding:.2em 0 .2em .5em;width:min(100%,420px)}
+  #start.soma .sm-lista li.sm-slot.ativo{border-left-color:#3cc8be}
+  #start.soma .sm-sh{font-family:'VT323',monospace;color:#cfc8e8;font-size:clamp(15px,2.9vmin,22px);line-height:1.05;letter-spacing:.04em;padding:.1em .9em .2em}
+  #start.soma .sm-sh b{display:block;font-weight:normal;color:#ffd94a;letter-spacing:.14em;font-size:1.2em}
+  #start.soma .sm-sh span{display:block;white-space:normal;opacity:.85}
+  #start.soma .sm-sh .av{color:#ff9a8a;opacity:1}
+  #start.soma .sm-lista li.sm-slot button{font-size:clamp(17px,3.4vmin,28px)!important;padding:.2em .9em!important}
+  #start.soma .sm-lista li.sm-slot button.perigo{color:#ff9a8a}
+  #start.soma.slots .sm-tit{display:none}
+  #start.soma .sm-lista li.sm-slot{display:flex;flex-wrap:wrap;gap:0 .3em}
+  #start.soma .sm-lista li.sm-slot .sm-sh{flex:1 0 100%}
+  #start.soma .sm-lista li.sm-slot button{width:auto!important;flex:1 1 40%}
+  #start.soma .sm-lista li.sm-slot button.on,#start.soma .sm-lista li.sm-slot button:hover{padding-left:.9em!important}
   /* v1.0: com CONTINUAR na lista o menu passava do fim da tela em 720p e 768p: linhas mais juntas e, se ainda faltar altura, rola */
   @media (min-aspect-ratio:1/1) and (min-height:501px){#start.soma .sm-esq{justify-content:safe center;gap:1.5vmin;overflow-y:auto;scrollbar-width:none;padding-top:3vmin;padding-bottom:2vmin}#start.soma .sm-tit{white-space:nowrap;font-size:clamp(34px,min(9vmin,5.2vw),84px)}#start.soma .sm-lista button{font-size:clamp(20px,4vmin,36px);line-height:1.05;padding:.3em .9em;white-space:nowrap}}
   @media (max-height:500px){#start.soma .sm-esq{justify-content:flex-start;overflow-y:auto;scrollbar-width:none;padding-top:max(10px,env(safe-area-inset-top));gap:1.4vmin}#start.soma .sm-tit{font-size:clamp(28px,11vmin,52px)}#start.soma .sm-lista button{font-size:clamp(18px,6vmin,26px);padding:.3em .8em}#start.soma .sm-rod .langs{margin-top:.3em}}
@@ -40,6 +55,7 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave }) {
   itens.push(['novo', 'NOVO JOGO'], ['cap', 'CAPÍTULOS'], ['club', E.net && E.net.pendente ? `🎪 ENTRAR NA SALA ${E.net.pendente}` : '🎪 CLUBEX ONLINE', E.clubexLiberado && E.clubexLiberado() ? (E.net && E.net.pendente ? 'convite de um amigo' : 'jogue com amigos') : 'libera ao zerar o jogo'], ['des', 'DESAFIOS'], ['opc', 'OPÇÕES'], ['ctl', 'COMO JOGAR']);
   return itens; };
   const itens = montaItens();
+  let tela = 'menu', modoSlots = 'novo', conf = 0;
   esq.innerHTML = `<h1 class="sm-tit">REGISTRO 1367<small>ARQUIVO PASSAREX</small></h1><ul class="sm-lista">${itens.map(([k, t, s]) => `<li><button type="button" data-k="${k}"${k === 'club' && !(E.clubexLiberado && E.clubexLiberado()) ? ' class="trava"' : ''}>${t}${s ? `<small>${s}</small>` : ''}</button></li>`).join('')}</ul>
     <div class="sm-rod"><div class="sm-av">⚠ Contém sustos, luzes piscando e sons altos. Recomendado 12+. Use fones.</div><div class="sm-lg"></div></div>`;
   st.appendChild(esq);
@@ -51,26 +67,60 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave }) {
   const ver = document.createElement('div'); ver.className = 'sm-ver'; ver.innerHTML = 'versão 1.0<br>github.com/odavyyy/registro-1367'; st.appendChild(ver);
 
   let btns = [...esq.querySelectorAll('.sm-lista button')], sel = 0;
-  const marca = i => { sel = (i + btns.length) % btns.length; btns.forEach((b, j) => b.classList.toggle('on', j === sel)); };
+  const marca = i => { sel = (i + btns.length) % btns.length; btns.forEach((b, j) => b.classList.toggle('on', j === sel)); try { btns[sel].scrollIntoView({ block: 'nearest' }); } catch (e) {} };
+  /* ---------- slots: cada campanha com cartão próprio; SOBRESCREVER só depois de uma confirmação explícita ---------- */
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const hms = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  const dataTxt = t => { try { const d = new Date(t); return d.toLocaleDateString(window.I18N && I18N.lang === 'en' ? 'en-US' : 'pt-BR') + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); } catch (e) { return ''; } };
+  const slotsHTML = () => slots().map(c => {
+    let corpo, aviso = '', bot;
+    if (c.vazio) { corpo = '<span>vazio</span>'; bot = `<button type="button" data-k="sl:n:${c.n}">Nova campanha</button>`; }
+    else {
+      corpo = `<span>${c.cap ? 'Cap. ' + c.cap + '/' + c.total + ' · ' : ''}${esc(c.nome)}</span><span>Progresso ${c.pct}%</span><span>Penas ${c.penas}/3 · Pistas ${c.pistas}/3${c.t ? ' · ' + hms(c.t) : ''}</span><span>${esc(dataTxt(c.data))}</span>${c.ferro ? '<span class="av">⛓ ALMA DE FERRO</span>' : ''}`;
+      if (conf === c.n) { aviso = '<div class="sm-sh"><span class="av">Apagar esta campanha e começar do zero?</span></div>'; bot = `<button type="button" class="perigo" data-k="sl:y:${c.n}">Sim, sobrescrever</button><button type="button" data-k="sl:x:${c.n}">Cancelar</button>`; }
+      else bot = `<button type="button" data-k="sl:c:${c.n}">Continuar</button><button type="button" data-k="sl:o:${c.n}">Sobrescrever</button>`;
+    }
+    return `<li class="sm-slot${c.ativo ? ' ativo' : ''}" data-slot="${c.n}"><div class="sm-sh"><b>CAMPANHA ${c.n}</b>${corpo}</div>${aviso}${bot}</li>`;
+  }).join('') + '<li><button type="button" data-k="sl:v">‹ VOLTAR</button></li>';
+  const renderiza = foco => {
+    const ul = esq.querySelector('.sm-lista'), lib = E.clubexLiberado && E.clubexLiberado();
+    st.classList.toggle('slots', tela === 'slots');
+    ul.innerHTML = tela === 'slots' ? slotsHTML() : montaItens().map(([k, t, sub]) => `<li><button type="button" data-k="${k}"${k === 'club' && !lib ? ' class="trava"' : ''}>${t}${sub ? `<small>${sub}</small>` : ''}</button></li>`).join('');
+    btns = [...ul.querySelectorAll('button')]; liga();
+    const i = foco ? btns.findIndex(b => b.dataset.k === foco) : -1; marca(i >= 0 ? i : 0);
+    if (!raf) raf = requestAnimationFrame(quadro);
+  };
+  const abreSlots = modo => {
+    tela = 'slots'; modoSlots = modo; conf = 0;
+    const l = slots(), alvo = modo === 'cont' ? (l.find(c => c.ativo && !c.vazio) || l.find(c => !c.vazio)) : (l.find(c => c.vazio) || l.find(c => c.ativo) || l[0]);
+    renderiza(alvo ? (alvo.vazio ? 'sl:n:' : 'sl:c:') + alvo.n : null);
+  };
+  E.somaSlots = abreSlots;
+  const acaoSlot = k => {
+    const [, a, n] = k.split(':'), num = +n;
+    if (a === 'v') { tela = 'menu'; conf = 0; renderiza(); }
+    else if (a === 'c') escolhe(num, 'cont');
+    else if (a === 'n') { if (!escolhe(num, 'novo')) renderiza(); }
+    else if (a === 'o') { conf = num; renderiza('sl:x:' + num); }   // o foco cai em CANCELAR: dois Enter seguidos nunca apagam nada
+    else if (a === 'x') { conf = 0; renderiza('sl:o:' + num); }
+    else if (a === 'y') { if (conf !== num) return; conf = 0; escolhe(num, 'sobrescrever'); }
+  };
   const acao = k => {
-    if (k === 'cont') continuar(); else if (k === 'novo') novo();
+    if (k.startsWith('sl:')) return acaoSlot(k);
+    if (k === 'cont') { if (slots) abreSlots('cont'); else continuar(); } else if (k === 'novo') { if (slots) abreSlots('novo'); else novo(); }
     else if (k === 'club') { if (E.clubexLiberado && E.clubexLiberado()) E.clubexEntrar(); else entra('clubex'); }
     else entra({ cap: 'capitulos', des: 'desafios', opc: 'opcoes', ctl: 'controles' }[k] || 'capitulos');
   };
   const liga = () => { btns.forEach((b, i) => { b.addEventListener('mouseenter', () => marca(i)); b.addEventListener('click', e => { e.stopPropagation(); marca(i); acao(b.dataset.k); }, true); }); };
   liga(); marca(0);
   // ao voltar pra cá (sair do jogo, VOLTAR do menu) a lista é refeita: o CONTINUAR aparece se agora existe um save
-  E.somaAtualiza = () => {
-    const ul = esq.querySelector('.sm-lista'), lib = E.clubexLiberado && E.clubexLiberado();
-    ul.innerHTML = montaItens().map(([k, t, sub]) => `<li><button type="button" data-k="${k}"${k === 'club' && !lib ? ' class="trava"' : ''}>${t}${sub ? `<small>${sub}</small>` : ''}</button></li>`).join('');
-    btns = [...ul.querySelectorAll('button')]; liga(); marca(0);
-    if (!raf) raf = requestAnimationFrame(quadro);
-  };
+  E.somaAtualiza = () => { tela = 'menu'; conf = 0; renderiza(); };
   addEventListener('keydown', e => {
     if (st.classList.contains('hidden') || !st.isConnected || e.target.tagName === 'INPUT') return;
     if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); marca(sel + 1); }
     else if (e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); marca(sel - 1); }
-    else if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); acao(btns[sel].dataset.k); }
+    else if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); if (e.repeat && tela === 'slots') return; if (btns[sel]) acao(btns[sel].dataset.k); }
+    else if (e.code === 'Escape' && tela === 'slots') { e.preventDefault(); if (conf) acaoSlot('sl:x:' + conf); else acaoSlot('sl:v'); }
   });
 
   /* ---------- arte: noite, lua, árvore de natal e o Passarex, com chiado de fita VHS ---------- */

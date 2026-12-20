@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.0.0** (dezembro de 2026).
+> Última revisão: **1.1.0** (dezembro de 2026).
 
 ## 1. Visão geral
 
@@ -44,7 +44,7 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 | `escolhas.js` (1.0) | Decisões e finais: `E.decide`, `E.quebra`, `E.calculaFinal`; `avalia` e `decideFinal` são puras (testadas em `testes/regras.mjs`) |
 | `fim.js` (1.0) | O encerramento comum aos quatro finais: registra, apaga o save, créditos e resultado |
 | `ferro.js` (1.0) | Alma de Ferro: `E.ferro`, `E.derrota`, `E.perigo` |
-| `gamepad.js` (1.0) | Controles Xbox, PlayStation e genéricos; `E.padTick`, `E.padRotulo` |
+| `gamepad.js` (1.0) | Controles Xbox, PlayStation e genéricos; `E.padTick`, `E.padRotulo`; V (troca de perspectiva) = R3 ou LB+RB |
 | `tensao.js` (1.0) | Acontecimentos discretos das primeiras fases, sorteados a cada partida |
 | `mao.js` (1.0) | O que está na mão: espeto (segurar para comer) e o boné do Rosengo |
 | `passaro.js` (1.0) | As 12 plumagens do pássaro de companhia |
@@ -83,7 +83,7 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 
 ## 4. Fases e história
 
-Ordem da campanha (`CAPS` em `main.js`): casa → colinas → amarelas → sonho → brinquedo → navio → sala branca → avenida → **centro** (3 esconderijos) → **floresta** (goiabas, máquinas) → *sequestro do Serjão na praça* → **floresta** (o Mago conta) → **Matagalé** (pistas, boné do Rosengo) → **árvore** (furtividade, RataBrumga, resgate, fuga) → Matagalé (devolver o boné) → **centro** (luta) → centro destruído (café) → casa (finais) / Portões do Clubex.
+Ordem da campanha (`CAPS` em `main.js`): casa → colinas → amarelas → sonho → brinquedo → **uma rota** (navio, `upperflags` ou `bicho`) → sala branca → avenida → **centro** (3 esconderijos) → **floresta** (goiabas, máquinas) → *sequestro do Serjão na praça* → **floresta** (o Mago conta) → **Matagalé** (pistas, boné do Rosengo) → **árvore** (furtividade, RataBrumga, resgate, fuga) → Matagalé (devolver o boné) → **centro** (luta) → centro destruído (café) → casa (finais) / Portões do Clubex.
 
 O estado da segunda metade fica em `state.flags.centro` (apelido `Q` nas fases):
 
@@ -96,6 +96,14 @@ O estado da segunda metade fica em `state.flags.centro` (apelido `Q` nas fases):
 | `pistas` | pistas de Matagalé |
 | `arv` | progresso dentro da árvore: `p1 p2 p3` portões, `manivela`, `selos`, `cp` (checkpoint), `arco`, `alvo`, `marcas`, `diario` (v2.18) |
 | `sjPraca, sjN, sjVoltaPraca` (v2.18) | conversas do Serjão na praça |
+
+**Rota única (v1.1).** Na sala de brincar a pessoa escolhe uma porta e `S.flags.rotaSala` guarda a rota (`'navio'` | `'upperflags'` | `'bicho'`). As três terminam direto na sala branca (e dali o Plantão); as outras duas não ficam mais disponíveis na mesma campanha. As rotas foram ajustadas para durações parecidas.
+
+**Batalhas (v1.1).**
+- *Upper Flégui* (`fases/upperflags.js`): batalha por turnos com o passarinho. `S.flags.upper.bat` = `''` | `'venceu'` (leva à escolha dos tênis) | `'fugiu'` (a fase acaba sem a escolha); `bats`, `bhp`, `bt` guardam tentativas, vida restante e turnos. Decisão `upper_batalha` ao fugir. Save antigo em `st 4` sem `bat` retoma direto na batalha.
+- *Bicho que Sabe* (`fases/bicho.js`): batalha estilo Undertale com Batalhar / Falar / Perdoar; devolve `'perdao'` ou `'batalha'` (finais bom e ruim). O texto passa por `I18N.T`.
+
+**Douradex ignorado (v1.1).** No navio, não seguir o rumo do Douradex grava `S.flags.douradexIgnorou = true` e a decisão `dour_ignorou` (-2, uma vez por campanha). Efeitos: tempestade, mais jacarés, falas de legenda (sem voz nova), página do diário e o final. A fala "É por ali, confia" foi restaurada.
 
 Sistemas que valem em várias fases: diálogo, retratos, cutscene, objetivo/missão, inventário, moedas, conquistas, câmera 3ª pessoa, Natal, boné (Matagalé + árvore), Orelha (centro; e qualquer fase no passeio).
 
@@ -126,10 +134,14 @@ Sistemas que valem em várias fases: diálogo, retratos, cutscene, objetivo/miss
 
 | Chave do localStorage | O quê |
 |---|---|
-| `registro1367-save` | a campanha: fase, `state.flags`, pistas, penas, posição (`E.save`) |
+| `registro1367-save-1` … `-3` | uma campanha por slot (v1.1): fase, `state.flags`, pistas, penas, posição (`E.save`) |
+| `registro1367-slot` | o slot ativo (1 a 3) |
+| `registro1367-slotmig` | marca de que a migração do save único antigo (`registro1367-save`) já rodou |
 | `registro1367-meta` | o que vale pra sempre: conquistas, moedas, skins, inventário, capítulos, tutoriais, `vila` (Acerolândia, v2.18) |
 | `registro1367-fases`, `registro1367-finais` | fases concluídas e finais vistos |
 | `registro1367-clubex` | multiplayer: código, nome, amigos, estatísticas |
+
+**Slots.** A tela de campanhas (NOVO JOGO / CONTINUAR) lista os três slots; começar num slot ocupado pede confirmação para sobrescrever. **Migração:** o `registro1367-save` antigo é copiado para o slot 1, relido e conferido, e só então apagado; se a cópia falhar, a chave antiga fica e tenta de novo. Com `slotmig` gravado, uma chave antiga que reapareça (build velho em cache) é ignorada. **Global (nunca tocado por um slot):** `meta`, `fases`, `finais`, `clubex`, opções e recordes, ou seja, conquistas, moedas e skins. Alma de Ferro apaga só o slot ativo.
 
 Repetição de capítulo e passeio do Clubex rodam com `REPLAY = true`: `E.save()` não grava.
 
@@ -159,7 +171,7 @@ Repetição de capítulo e passeio do Clubex rodam com `REPLAY = true`: `E.save(
 A suíte fica em `testes/` (`npm install` lá dentro; usa o Chrome instalado, sem janela). Cada arquivo roda sozinho com `node nome.mjs`:
 - `fases.mjs` abre todas as fases (`TOQUE=1` como celular, `EN=1` em inglês); `memoria.mjs` passa por elas duas vezes e compara memória e quadros;
 - `regras.mjs` confere a regra dos finais; `novas.mjs` e `finald.mjs` jogam os quatro finais; `abandono.mjs` o abandono do Serjão;
-- `ferro.mjs` (Alma de Ferro e Pesadelo), `retoma.mjs` (saves parados no pior momento), `voz.mjs` (a dublagem tocando), `telas.mjs` (resoluções e dificuldades), `offline.mjs` (cache e caminhos), `sistemas.mjs` (boné, espeto, inventário, pássaro, montaria), `gamepad.mjs` (controle **simulado**), `multi.mjs` (dois jogadores);
+- `ferro.mjs` (Alma de Ferro e Pesadelo), `retoma.mjs` (saves parados no pior momento), `voz.mjs` (a dublagem tocando), `telas.mjs` (resoluções e dificuldades), `offline.mjs` (cache e caminhos), `sistemas.mjs` (boné, espeto, inventário, pássaro, montaria), `gamepad.mjs` (controle **simulado**; LB+RB = V, a troca de perspectiva, para controles sem R3), `slots.mjs` (migração, três slots independentes, sobrescrever com confirmação, meta global intacta), `multi.mjs` (dois jogadores);
 - `upperflags.mjs`, `bicho.mjs`, `vila.mjs`, `plantao.mjs`, `backrooms.mjs`, `navio.mjs`, `tensao.mjs`: uma fase cada;
 - `auditoria-audio.mjs` (toda fala tem voz ou motivo anotado), `falas.mjs` (lê as falas do código) e `ingles.mjs` (o que falta traduzir).
 

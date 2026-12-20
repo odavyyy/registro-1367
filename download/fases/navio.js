@@ -13,7 +13,9 @@ export function build(E, L) {
   E.osd('▶ PLAY', 'REGISTRO 1491 · OCEANO ATLÂNTICO');
   L.clock = () => '17:20';
   const { lam, basic, box } = E;
-  const C = { H: 0, T: 1.05, D: 430, helm: false, talked: {}, choiceDone: false, land: false, arrived: false, whistleT: 4, nagT: 0, night: 0, back: 0 };
+  const C = { H: 0, T: 1.05, D: 430, helm: false, talked: {}, choiceDone: false, land: false, arrived: false, whistleT: 4, nagT: 0, night: 0, back: 0,
+    errT: 0, ign: !!S.flags.douradexIgnorou, storm: 0, flash: 0, flashT: 6, paint: -1, tauntT: 0, tauntN: 0 };   // v2.26: errT = segundos de leme errado; ign = ignorou o Douradex (S.flags.douradexIgnorou, vem do save)
+  const ERR_LIM = 25, STORM_MAX = .72;
 
   /* convés: o navio fica parado no mundo; quem gira é o mar, o sol e a terra */
   const deckW = 2.5;
@@ -150,11 +152,15 @@ export function build(E, L) {
     g.fillStyle = '#ffd23a'; g.fillRect(31, 7, 3, 2); g.fillStyle = '#111'; g.fillRect(32, 7, 1, 2);
   });
   const crocs = [];
-  for (let k = 0; k < 6; k++) {
+  const mkCroc = k => {
     const side = k % 2 ? 1 : -1, g = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(2.3, .96), E.basic({ map: crocTex, transparent: true, alphaTest: .5 }));
     m.position.y = .3; g.add(m); L.billboards.push(g); E.add(g);
-    crocs.push({ g, m, side, z: -5 + k * 2, bz: -5 + k * 2, st: 'nada', t: 1 + k * 2.2, ph: k * 1.7, bx: 3.5 + (k % 3) * .55, x: side * 4.6, y: -1.7, hit: false });
-  }
+    const bz = k < 6 ? -5 + k * 2 : -4.5 + (k - 6) * 2.9;
+    crocs.push({ g, m, side, z: bz, bz, st: 'nada', t: 1 + (k % 6) * 2.2, ph: k * 1.7, bx: 3.5 + (k % 3) * .55, x: side * 4.6, y: -1.7, hit: false });
+  };
+  for (let k = 0; k < 6; k++) mkCroc(k);
+  const maisJacares = () => { while (crocs.length < 10) mkCroc(crocs.length); };   // quem ignora o Douradex ganha mais 4 jacarés
+  if (C.ign) maisJacares();
   C.flex = 0; C.defended = 0;
   const cast = [douradex, colombo, tonho];
   E.circle(.7, -8, .35); E.circle(1.3, -1.8, .35); E.circle(1.1, 6.9, .35);
@@ -193,6 +199,18 @@ export function build(E, L) {
     <p>Um mapa sem quase nada. Uma linha tracejada atravessa o oceano até uma terra que nenhum livro conhece. No canto, um carimbo dourado: <b>REI DA EXPEDIÇÃO</b>.</p>
     <p class="hand">o pássaro mostrou o caminho. o douradex confiou.</p>`));
 
+  /* v2.26: ignorar o Douradex. 'Voltar pra Espanha' ou passar ERR_LIM s com o leme errado (mesmo com ele corrigindo) fecha o mar:
+     tempestade antes da hora, mais jacarés e ataques mais seguidos, vento empurrando o navio e viagem mais lenta (sempre dá pra chegar).
+     Grava S.flags.douradexIgnorou e a decisão 'dour_ignorou' (-2, uma vez por campanha). As reações do Douradex são só legenda (sem voz nova). */
+  function ignorar(porque) {
+    if (C.ign) return;
+    C.ign = true; S.flags.douradexIgnorou = true;
+    E.decide('dour_ignorou', -2, 'douradex'); E.salvaFlags && E.salvaFlags();
+    maisJacares(); C.tauntT = 7; L.glitchT = .5;
+    E.toast('O mar fechou<small>o Douradex avisou e você não deu ouvidos</small>');
+    if (porque === 'tempo') E.later(2, () => E.say('(O Douradex aperta o boné e olha pro horizonte. Ele não vai repetir.)', 4));
+  }
+  const TAUNTS = ['(O Douradex segura a bandeira com as duas mãos e não olha pra você.)', '(Douradex, entre os dentes: eu avisei, era por ali.)', '(O vento puxa o leme pro lado. O Douradex só aponta, sem dizer nada.)', '(Colombo, bem baixinho: se a gente afundar, a culpa é de quem?)'];
   /* leme e navegação */
   function toggleHelm() {
     if (C.arrived) return;
@@ -258,7 +276,7 @@ export function build(E, L) {
       if (ahead <= 0) { m.visible = false; E.META.coins[m.userData.id] = 1; E.salvarMeta(); E.tone(1320, .08, .05, 'square'); E.tone(1760, .12, .05, 'square', null, .07); E.toast(`🪙 Moeda do mar<small>${E.saldo()} moedas</small>`); }
     }
     // o navio balança de leve
-    L.roll = Math.sin(t * .9) * (anda ? .025 : .012);
+    L.roll = Math.sin(t * .9) * (anda ? .025 : .012) + Math.sin(t * 1.7) * .03 * C.storm;
   }
 
   L.update = dt => {
@@ -276,8 +294,18 @@ export function build(E, L) {
     }
     if (C.back > 0) { C.back -= dt; C.H += dt * 1.4; }   // o navio dando a volta (e voltando)
     const rel = wrap(C.T - C.H), onCourse = Math.abs(rel) < OK;
+    // v2.26: tempo de leme errado (o Douradex já ficou corrigindo) e o que a tempestade faz
+    if (C.helm && !C.arrived && C.back <= 0 && !onCourse && !S.choosing) { C.errT += dt; if (C.errT > ERR_LIM) ignorar('tempo'); }
+    else if (onCourse && C.errT > 0) C.errT = Math.max(0, C.errT - dt * 2);   // no rumo o erro decai: só conta quem insiste fora dele
+    if (C.ign && !C.arrived) {
+      C.storm = Math.min(STORM_MAX, C.storm + dt * STORM_MAX / 20);
+      if (C.back <= 0) C.H += Math.sin(t * .6) * dt * .16 * C.storm;   // o vento empurra o navio (o leme corrige mais forte)
+      C.tauntT -= dt; if (C.tauntT <= 0 && !S.choosing && !S.dlg && !S.noteOpen && C.helm) { C.tauntT = 21; E.say(TAUNTS[C.tauntN++ % TAUNTS.length], 3.6); }
+      if (C.storm > .4) { C.flashT -= dt; if (C.flashT <= 0) { C.flashT = 5 + rnd() * 6; C.flash = .2; E.later(.4 + rnd() * .7, () => E.noiseHit(.9, .16, 170)); } }
+    }
+    if (C.flash > 0) C.flash -= dt;
     // o navio anda quando está no rumo certo
-    if (!C.arrived && C.back <= 0 && (onCourse || C.D < 140)) C.D = Math.max(40, C.D - dt * 9.5);
+    if (!C.arrived && C.back <= 0 && (onCourse || C.D < 140)) C.D = Math.max(40, C.D - dt * 9.5 * (C.ign ? .75 : 1));
     // a terra lá longe, girando com o rumo
     land.visible = C.D < 300;
     for (const b of C.bando) b.position.y = -1 + Math.abs(Math.sin(t * b.userData.v + b.userData.ph)) * 1.8;   // pulando, esperando o navio
@@ -285,7 +313,8 @@ export function build(E, L) {
     // sol e céu
     sky.position.set(E.camera.position.x, 0, E.camera.position.z);
     const sunRel = wrap(-2.2 - C.H);
-    sun.position.set(Math.sin(sunRel) * 250, 26 - C.night * 40, -Math.cos(sunRel) * 250); sun.lookAt(sky.position.x, 0, sky.position.z);
+    const dark = Math.max(C.night, C.storm);
+    sun.position.set(Math.sin(sunRel) * 250, 26 - dark * 40, -Math.cos(sunRel) * 250); sun.lookAt(sky.position.x, 0, sky.position.z);
     sunL.position.set(Math.sin(sunRel) * 30, 15, -Math.cos(sunRel) * 30);
     // v2.23: jacarés rondando e o TUCTUC defendendo
     C.flex = Math.max(0, C.flex - dt);
@@ -301,13 +330,14 @@ export function build(E, L) {
         c.t += dt; const u = c.t / 1.5; c.x = c.side * (c.bx - 1.5 * Math.sin(Math.min(1, u) * Math.PI)); c.y = -1.5 + Math.sin(Math.min(1, u) * Math.PI) * 2.5;
         if (!c.hit && u > .45) {   // TUCTUC acerta o soco
           c.hit = true; C.flex = 1.1; C.defended++; C.face = c.side;
+          if (C.ign && !C.arrived && C.back <= 0) C.H += c.side * .13;   // a pancada do jacaré balança o rumo (pouco: dá pra corrigir)
           E.noiseHit(.18, .3, 700); E.tone(160, .2, .08, 'square', null, 0, 0, 60);
           E.say(C.defended === 1 ? 'TUCTUC: Soco de pixel!' : ['TUCTUC: Sai pra lá, jacaré!', 'TUCTUC: Músculo é isso aqui!', 'TUCTUC: Não mexe com o barco!'][C.defended % 3], 2.4);
           c.st = 'voa'; c.t = 0;
-        } else if (u >= 1) { c.st = 'nada'; c.t = 2 + rnd() * 2; }
+        } else if (u >= 1) { c.st = 'nada'; c.t = (2 + rnd() * 2) * (C.ign ? .5 : 1); }
       } else if (c.st === 'voa') {
         c.t += dt; c.x += c.side * dt * 9; c.y += (2.5 - c.t * 7) * dt * 1.2; c.m.rotation.z = c.side * c.t * 9;
-        if (c.y < -1.5) { c.y = -1.5; c.m.rotation.z = 0; c.st = 'nada'; c.t = 3 + rnd() * 2; E.noiseHit(.2, .15, 1200); }
+        if (c.y < -1.5) { c.y = -1.5; c.m.rotation.z = 0; c.st = 'nada'; c.t = (3 + rnd() * 2) * (C.ign ? .5 : 1); E.noiseHit(.2, .15, 1200); }
       }
       c.g.position.set(c.x, c.y, c.z); c.m.scale.x = -c.side;
     }
@@ -331,6 +361,7 @@ export function build(E, L) {
       E.later(d + .3, () => E.choice('Colombo quer voltar.', ['Confiar no Douradex', 'Voltar pra Espanha'], 0, 9).then(i => {
         E.decide('navio_rumo', i === 1 ? -1 : 1, 'douradex');
         if (i === 1) {
+          ignorar('espanha');
           C.back = Math.PI * 2 / 1.4; S.noticed++; L.glitchT = .6;
           E.whistle(.12); E.later(1.2, () => v('d_por_ali', 'DOURADEX: É por ali, confia!', douradex));
           E.later(2.4, () => E.say('(O navio virou sozinho. De volta pro mesmo rumo.)', 3.5));
@@ -341,7 +372,9 @@ export function build(E, L) {
     if (!C.land && C.D < 140) { C.land = true; v('t_terra', 'TONHO: Terra à vista! Terra à vista!', tonho); }
     if (!C.arrived && C.D <= 40.5) arrive();
     // anoitece depois de chegar
-    if (C.arrived && C.cenaFim) { C.night = Math.min(1, C.night + dt * .12); paintSky(C.night); hemi.intensity = 2 - C.night * 1.4; sunL.intensity = 1.4 * (1 - C.night); }
+    if (C.arrived && C.cenaFim) C.night = Math.min(1, C.night + dt * (C.ign ? .2 : .12));
+    if (Math.abs(dark - C.paint) > .004) { C.paint = dark; paintSky(dark); E.scene.fog.density = .0042 + C.storm * .003; sunL.intensity = 1.4 * (1 - dark); }
+    hemi.intensity = 2 - dark * 1.4 + (C.flash > 0 ? 2.6 : 0);
     // rangidos
     creakT -= dt; if (creakT <= 0) { creakT = 4 + rnd() * 5; E.tone(140 + rnd() * 60, .6, .02, 'sawtooth', null, 0, 0, 100); }
     if (L.glitchT > 0) L.glitchT -= dt;
@@ -355,11 +388,14 @@ export function build(E, L) {
     E.glitchText('12 OUT 1491', .7);
     // v2.21: a chegada à Ilha dos Passarex é uma cutscene (dá pra pular): o bando pulando na praia e o Douradex falando. É só aqui, no navio
     // (a noite e o "sinal perdido" só começam depois da cena; quem pula, segue direto)
-    cenaChegada(E, L, { land, bando: C.bando, douradex, fala: () => v('d_eu_falei', 'DOURADEX: Eu falei. Era por ali.', douradex) }).then(() => {
+    cenaChegada(E, L, { land, bando: C.bando, douradex, ignorou: C.ign, fiel: !C.ign && C.errT < 10, fala: () => v('d_eu_falei', 'DOURADEX: Eu falei. Era por ali.', douradex) }).then(() => {
       C.cenaFim = true;
       E.later(.6, () => v('c_ninguem', 'COLOMBO: Ninguém vai acreditar nisso.', colombo));
+      if (C.ign) E.later(5, () => E.say('(O Douradex fincou a bandeira sem falar nada. A tempestade que você chamou ainda ronda o mar.)', 4.5));
+      else if (C.errT < 10) E.later(5, () => E.say('(O Douradex sorri de canto. Nem precisou repetir o caminho.)', 4));
       E.later(3.6, () => E.note(`<small>ARQUIVO PASSAREX · REGISTRO 1491</small><h2>Um ano antes de Colombo</h2>
       <p>Terra firme do outro lado do oceano. O Douradex fincou uma bandeira dourada na areia. O pássaro do mastro assobiou uma vez e não disse mais nada.</p>
+      ${C.ign ? '<p>O Douradex avisou o rumo e você demorou pra ouvir. A tempestade chegou antes da ilha, e a noite também.</p>' : ''}
       <p>Um ano depois, em 1492, Colombo voltou. E a fama ficou toda com ele.</p>
       <p class="hand">nenhum livro de história confirma o fiu fiu</p>`));
       // a aparição no mastro: só depois que a nota fecha, e o assobio só toca com ele já no lugar

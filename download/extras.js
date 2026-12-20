@@ -184,7 +184,7 @@ export function instalar(E) {
   E.third = () => modo() > 0 && S.started && !S.ended;
   E.trocaCamera = () => {
     E.OPT.cam = (modo() + 1) % 3; E.OPT.third = E.OPT.cam > 0; E.salvarOpt && E.salvarOpt();
-    E.toast(['1ª pessoa', '3ª pessoa · por trás', '3ª pessoa · de frente'][E.OPT.cam] + '<small>V troca a câmera</small>');
+    E.toast(['1ª pessoa', '3ª pessoa · por trás', '3ª pessoa · de frente'][E.OPT.cam] + '<small>[V] troca a câmera</small>');
   };
   // direção pra onde VOCÊ está olhando (não a câmera): usada pra mirar e interagir em 3ª pessoa
   E.dirOlhar = v => v.set(-Math.sin(E.player.yaw) * Math.cos(E.player.pitch), Math.sin(E.player.pitch), -Math.cos(E.player.yaw) * Math.cos(E.player.pitch));
@@ -441,7 +441,8 @@ export function instalar(E) {
     if (E.L && E.L.temCafe && E.L.temCafe()) out.push(['cafe', 1]);
     return out;
   };
-  E.ganhaItem = (id, n = 1) => { META.inv[id] = (META.inv[id] || 0) + n; salvar(); E.toast(`🎒 ${ITENS[id].nome}<small>no inventário · ${E.isTouch ? 'botão da mochila' : 'tecla I'}</small>`); };
+  const UNICOS = ['espetao', 'boloAcerola', 'carteirinha'];   // v1.1: item único não é concedido de novo em outra campanha (espeto é consumível: repete)
+  E.ganhaItem = (id, n = 1) => { META.invDado = META.invDado || {}; if (UNICOS.includes(id) && (META.invDado[id] || META.inv[id])) { META.invDado[id] = 1; salvar(); return; } META.invDado[id] = 1; META.inv[id] = (META.inv[id] || 0) + n; salvar(); E.toast(`🎒 ${ITENS[id].nome}<small>no inventário · ${E.isTouch ? 'botão da mochila' : E.entrada === 'pad' && E.padRotulo ? E.padRotulo('KeyI') : 'tecla I'}</small>`); };
   const ehEspeto = id => id === 'espeto' || id === 'espetoInf';   // os que dá pra comer
   function icone(g, id, w, h) {
     const it = ITENS[id]; g.clearRect(0, 0, w, h);
@@ -468,6 +469,7 @@ export function instalar(E) {
   let aba = 'mochila';
   { const ab = document.createElement('div'); ab.className = 'abas'; ab.innerHTML = '<button type="button" data-a="mochila">🎒 MOCHILA</button><button type="button" data-a="diario">📓 DIÁRIO</button>';
     pInv.insertBefore(ab, pInv.querySelector('.dim').nextSibling);
+    if (!E.isTouch) pInv.querySelector('.grid3').insertAdjacentHTML('afterend', '<div class="dim" id="invDica"><span>↑↓←→ escolhem</span> · <span>[E] usa o item</span> · <span>[I] fecha a mochila</span></div>');   // dicas de teclado e de controle (gamepad.js troca [E]/[I] pelo botão)
     ab.onclick = e => { const b = e.target.closest('button'); if (!b) return; aba = b.dataset.a; if (aba === 'mochila' && E.diario) E.diario.fecha(); E.abrirInventario(); }; }
   E.abrirInventario = (qual) => {
     if (!S.started || S.ended) return;

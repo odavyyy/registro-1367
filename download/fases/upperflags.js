@@ -1,18 +1,105 @@
 // FASE · A Calçada Sagrada (v1.0, porta do campo da sala de brincar). Uma calçada branca e infinita cortando um campo rosado que vira noite.
-// Marcão da Calçaria, três objetos de cuidado, marcas de garra do Passarex, o Acerolito Descalço e, no fim, a vigília diante dos tênis (as uper fléguis).
-// Progresso em S.flags.upper.st: 0 chegou · 1 falou com o Marcão · 2 achou os três objetos (marcas) · 3 calçada limpa (santuário) · 4 vigília vencida (escolha final) · 5 acabou.
+// Marcão da Calçaria, três objetos de cuidado, marcas de garra do Passarex, o Acerolito Descalço e, no fim, a BATALHA POR TURNOS (v1.1) contra a Upper Flégui, antes dos tênis (as uper fléguis).
+// Progresso em S.flags.upper.st: 0 chegou · 1 falou com o Marcão · 2 achou os três objetos (marcas) · 3 calçada limpa (santuário) · 4 batalha em curso (ou vencida: U.bat) · 5 acabou.
+// U.bat (v1.1): '' ainda não lutou · 'venceu' (escolha final dos tênis) · 'fugiu' (a fase acaba sem a escolha). U.bats = tentativas, U.bhp = % de vida que sobrou, U.bt = turnos. Save antigo em st 4 sem U.bat retoma direto na batalha.
+import { desenhaPassaro } from '../passaro.js';
+
+/* ---------- regras da batalha (puras, sem motor: dá pra simular fora do jogo) ---------- */
+export const BAT = { hp: 72, uhp: 76, goiabas: 2, cura: 20 };
+export const GOLPES = [
+  { id: 'bicada', nome: 'BICADA', info: 'dano firme · não falha', dano: [8, 10], acc: 1 },
+  { id: 'assobio', nome: 'ASSOBIO', info: 'dano leve · ela perde o foco', dano: [3, 4], acc: 1, desfoca: 1 },
+  { id: 'mergulho', nome: 'MERGULHO', info: 'dano alto · pode errar e doer', dano: [19, 24], acc: .62, recuo: 6 },
+  { id: 'arrepio', nome: 'ARREPIO', info: 'cura um pouco · o próximo golpe dela dói metade', cura: 7, guarda: 1 },
+];
+export const UPPER = {
+  chute: { id: 'chute', nome: 'CHUTE DE TÊNIS', dano: [7, 10], acc: .9 },
+  caixas: { id: 'caixas', nome: 'CHUVA DE CAIXAS', golpes: 3, dano: [4, 5], acc: .72 },
+  grito: { id: 'grito', nome: 'FUNGURURU!', dano: [2, 3], acc: .95, assusta: 1 },
+  orgulho: { id: 'orgulho', nome: 'ORGULHO', cura: 9, firme: 1 },
+  calcada: { id: 'calcada', nome: 'CALÇADA SEM FIM', dano: [14, 17], acc: .85, forte: 1 },
+};
+const rola = (rng, [a, b]) => a + Math.floor(rng() * (b - a + 1));
+export function novoEstado(o = {}) {
+  const hp = BAT.hp + (o.ajuda || 0);
+  const s = { hp, hpMax: hp, uhp: BAT.uhp, uhpMax: BAT.uhp, goi: BAT.goiabas, turno: 1, p: { guarda: 0, assusta: 0, foco: 0 }, u: { desfoca: 0, firme: 0 }, furia: false, cdForte: 2, ultimo: '', intent: null, prox: null };
+  return s;
+}
+export function escolheUpper(s, rng) {
+  if (s.furia && s.cdForte <= 0 && rng() < .75) return UPPER.calcada;
+  const pesos = [[UPPER.chute, 3], [UPPER.caixas, 3], [UPPER.grito, s.p.assusta ? 0 : 2], [UPPER.orgulho, s.uhp < s.uhpMax * .7 && s.ultimo !== 'orgulho' ? 2 : 0]];
+  const ok = pesos.filter(([u, w]) => w > 0 && u.id !== s.ultimo);
+  let r = rng() * ok.reduce((t, [, w]) => t + w, 0);
+  for (const [u, w] of ok) { r -= w; if (r <= 0) return u; }
+  return ok[0][0];
+}
+// um turno inteiro: ação do passarinho e, se a Upper Flégui ainda estiver de pé, a resposta dela. Muda `s` e devolve os eventos pra tela animar.
+export function turno(s, op, rng = Math.random) {
+  const ev = [], snap = () => [s.hp, s.uhp];
+  // ---- o passarinho ----
+  if (op.tipo === 'golpe') {
+    const g = GOLPES.find(x => x.id === op.id);
+    if (g.cura) {   // arrepio
+      const v = Math.min(g.cura, s.hpMax - s.hp); s.hp += v; s.p.guarda = 1;
+      ev.push({ k: 'usa', quem: 'p', id: g.id, nome: g.nome, hits: [], snap: snap() });
+      ev.push({ k: 'cura', quem: 'p', v, snap: snap() }, { k: 'efeito', quem: 'p', tipo: 'guarda', snap: snap() });
+    } else {
+      const acc = s.p.foco ? 1 : g.acc * (s.p.assusta ? .55 : 1), ok = rng() < acc, h = { ok, v: 0 };
+      s.p.assusta = 0;
+      if (ok) {
+        let v = rola(rng, g.dano); if (s.p.foco) v = Math.round(v * 1.5); if (s.u.firme) v = Math.round(v * .65);
+        s.p.foco = 0; s.u.firme = 0; s.uhp = Math.max(0, s.uhp - v); h.v = v;
+      } else { s.p.foco = 0; }
+      h.snap = snap();
+      const e = { k: 'usa', quem: 'p', id: g.id, nome: g.nome, hits: [h], snap: snap() }; ev.push(e);
+      if (!ok && g.recuo) { const v = Math.min(g.recuo, s.hp - 1); s.hp -= v; ev.push({ k: 'recuo', v, snap: snap() }); }
+      if (ok && g.desfoca && s.uhp > 0) { s.u.desfoca = 1; ev.push({ k: 'efeito', quem: 'u', tipo: 'desfoca', snap: snap() }); }
+    }
+  } else if (op.tipo === 'goiaba') {
+    const v = Math.min(BAT.cura, s.hpMax - s.hp); s.hp += v; s.goi--;
+    ev.push({ k: 'goiaba', v, snap: snap() });
+  } else if (op.tipo === 'dica') {
+    // a dica espia o golpe do PRÓXIMO turno (fica valendo: ele vira o golpe dela de verdade) e deixa o próximo golpe do passarinho certeiro e 50% mais forte (Dica + Mergulho é a jogada grande)
+    if (!s.prox) s.prox = escolheUpper(Object.assign({}, s, { ultimo: s.intent.id, cdForte: s.intent.forte ? 3 : s.cdForte - 1 }), rng);
+    s.p.foco = 1; ev.push({ k: 'dica', id: s.prox.id, nome: s.prox.nome, snap: snap() }, { k: 'efeito', quem: 'p', tipo: 'foco', snap: snap() });
+  }
+  if (s.uhp <= 0) { ev.push({ k: 'fim', res: 'venceu', snap: snap() }); return ev; }
+  if (!s.furia && s.uhp <= s.uhpMax * .4) { s.furia = true; ev.push({ k: 'furia', snap: snap() }); }
+  // ---- a Upper Flégui ----
+  const u = s.intent, mult = s.furia ? 1.2 : 1, guarda = s.p.guarda;
+  if (u.cura) {
+    const v = Math.min(u.cura, s.uhpMax - s.uhp); s.uhp += v; s.u.firme = 1;
+    ev.push({ k: 'usa', quem: 'u', id: u.id, nome: u.nome, hits: [], snap: snap() }, { k: 'cura', quem: 'u', v, snap: snap() }, { k: 'efeito', quem: 'u', tipo: 'firme', snap: snap() });
+  } else {
+    const n = u.golpes || 1, hits = [];
+    for (let i = 0; i < n; i++) {
+      const acc = u.acc * (s.u.desfoca ? .5 : 1), ok = rng() < acc, h = { ok, v: 0, meia: false };
+      if (ok) { let v = Math.round(rola(rng, u.dano) * mult); if (guarda) { v = Math.ceil(v / 2); h.meia = true; } s.hp = Math.max(0, s.hp - v); h.v = v; }
+      h.snap = snap(); hits.push(h);
+      if (s.hp <= 0) break;
+    }
+    ev.push({ k: 'usa', quem: 'u', id: u.id, nome: u.nome, hits, snap: snap() });
+    if (u.assusta && hits.some(h => h.ok) && s.hp > 0) { s.p.assusta = 1; ev.push({ k: 'efeito', quem: 'p', tipo: 'assusta', snap: snap() }); }
+  }
+  s.u.desfoca = 0; s.p.guarda = 0;
+  s.ultimo = u.id; s.cdForte = u.forte ? 3 : s.cdForte - 1;
+  if (s.hp <= 0) { ev.push({ k: 'fim', res: 'perdeu', snap: snap() }); return ev; }
+  s.turno++; s.intent = s.prox || escolheUpper(s, rng); s.prox = null;
+  return ev;
+}
+
 export function build(E, L) {
   const { THREE } = E, S = E.state, rnd = E.rnd, { lam, basic, box } = E;
   E.seed(1367);
-  const fresh = () => ({ st: 0, obj: {}, mk: 0, prom: 0, acero: '', fungu: 0, intro: 0, egg: 0, vigs: 0, fim: '' });
+  const fresh = () => ({ st: 0, obj: {}, mk: 0, prom: 0, acero: '', fungu: 0, intro: 0, egg: 0, vigs: 0, fim: '', bat: '', bats: 0, bhp: 0, bt: 0 });
   let U = S.flags.upper = Object.assign(fresh(), S.flags.upper || {});
   // terminada: entrando de novo pela porta, recomeça; vindo do CONTINUAR (fechou o jogo nos segundos finais), ela já valeu e segue para a sala das portas
-  if (U.st >= 5) { if (S.started) U = S.flags.upper = fresh(); else E.later(.8, () => E.goTo('brinquedo')); }
+  if (U.st >= 5) { if (S.started) U = S.flags.upper = fresh(); else E.later(.8, () => E.goTo('salabranca')); }
   U.obj = U.obj || {};
   const PC = { x: 0, z: -80 }, SHOE = new THREE.Vector3(0, 1.2, -88.4), Z_MURO = -67.5;
   const pp = () => E.player.pos, curPos = () => ({ x: pp().x, z: pp().z, yaw: E.player.yaw });
   const ver = (id, q) => { try { E.diario && E.diario.ver(id, q); } catch (e) {} };
-  L.semAssombro = true; L.floor = 'grass'; L.speed = 2.3; L.eye = 1.6; L.reach = 2.4;
+  L.semAssombro = true; L.floor = 'grass'; L.speed = 3; L.eye = 1.6; L.reach = 2.4;
   E.camera.far = 300;
   L.rect = { x0: -18, x1: 18, z0: -95, z1: 14 };
   L.walkable = (x, z) => x > -17.6 && x < 17.6 && z > (U.st < 3 ? Z_MURO : -94.5) && z < 13.6;
@@ -123,15 +210,14 @@ export function build(E, L) {
   }
   const shoeHalo = halo(0, 1.0, -88.4, 3.4, 0xfff0c0, .85), shoeLight = E.add(new THREE.PointLight(0xffe2a0, 2.4, 18, 1.6)); shoeLight.position.set(0, 2.2, -87.4);
   for (const rx of [0, Math.PI / 2]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 70), basic({ color: 0xffe9b0, transparent: true, opacity: .16, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide })); b.position.set(0, 35, -88.5); b.rotation.y = rx; E.add(b); }
-  E.interact(E.hitbox(1.6, 1.4, 1.6, 0, .9, -88.4), { label: () => S.dlg || U.st !== 4 ? '' : '[E] Os tênis sagrados', act: () => lock(tenis) });
-  /* as três lâmpadas do santuário (alvos da vigília) */
+  E.interact(E.hitbox(1.6, 1.4, 1.6, 0, .9, -88.4), { label: () => S.dlg || B.on || U.st !== 4 || U.bat !== 'venceu' ? '' : '[E] Os tênis sagrados', act: () => lock(tenis) });
+  /* as três lâmpadas do santuário (só enfeite desde a v1.1; antes eram os alvos da vigília) */
   const SL = [];
   for (const [nm, x, z] of [['W', -7.2, -80], ['E', 7.2, -80], ['S', -2.5, -73.6]]) {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(.06, .09, 3.2, 6), poleM); pole.position.set(x, 1.6, z); E.add(pole);
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(.24, 10, 8), basic({ color: 0xffe9b0 })); bulb.position.set(x, 3.3, z); E.add(bulb);
     SL.push({ nm, pos: new THREE.Vector3(x, 3.3, z), bulb, h: halo(x, 3.3, z, 3.6, 0xffd890, .75) }); E.circle(x, z, .2);
   }
-  const ALVOS = [{ n: 'OS TÊNIS', pos: SHOE.clone(), h: shoeHalo, bulb: null }, { n: 'A LÂMPADA DO OESTE', pos: SL[0].pos, h: SL[0].h, bulb: SL[0].bulb }, { n: 'A LÂMPADA DO LESTE', pos: SL[1].pos, h: SL[1].h, bulb: SL[1].bulb }, { n: 'A LÂMPADA DA ENTRADA', pos: SL[2].pos, h: SL[2].h, bulb: SL[2].bulb }];
 
   /* ---------- objetos de cuidado ---------- */
   const OBJS = {};
@@ -139,7 +225,7 @@ export function build(E, L) {
     const g = new THREE.Group(); g.position.set(x, y, z); E.add(g); mk(g);
     const h = halo(x, y + .12, z, 1.7, 0xcfe8ff, .7), hit = E.hitbox(.9, .7, .9, x, y + .15, z);
     const o = { g, h, hit, x, z, y, nome, fala };
-    E.interact(hit, { label: () => S.dlg || U.st < 1 || U.obj[k] ? '' : '[E] Pegar: ' + nome, act: () => acha(k) });
+    E.interact(hit, { label: () => S.dlg || B.on || U.st < 1 || U.obj[k] ? '' : '[E] Pegar: ' + nome, act: () => acha(k) });
     OBJS[k] = o; return o;
   }
   objeto('cad', -5.5, .1, -19, g => { const t = new THREE.Mesh(new THREE.TorusGeometry(.13, .013, 6, 18), basic({ color: 0xffffff })); t.rotation.x = Math.PI / 2; g.add(t); for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .1, 5), basic({ color: 0xcfe8ff })); e.position.set(s * .08, 0, .17); e.rotation.x = Math.PI / 2; g.add(e); } }, 'cadarço abençoado', '(Um cadarço branco, sem um grão de poeira. Quente, como se alguém tivesse acabado de desamarrar.)');
@@ -148,7 +234,7 @@ export function build(E, L) {
 
   /* ---------- marcas de garra do Passarex ---------- */
   const markT = E.canvasTex(32, 32, g => { for (const [c, o] of [['rgba(190,70,120,.55)', 1], ['rgba(36,10,30,.92)', 0]]) { g.strokeStyle = c; g.lineWidth = 2.2; for (const [a, b] of [[6, 4, 14, 28], [13, 3, 21, 29], [20, 4, 27, 27]].map(v => [[v[0] + o, v[1]], [v[2] + o, v[3]]])) { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } } });
-  const CFG = { mkGap: 14 }, MK = []; let mkIdx = U.mk, mkT = 0, mkMoveT = 14, lampT = 22, whiT = 12, lampDica = false;
+  const CFG = { mkGap: 9 }, MK = []; let mkIdx = U.mk, mkT = 0, mkMoveT = 14, lampT = 22, whiT = 12, lampDica = false;
   for (let i = 0; i < 6; i++) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), basic({ map: markT, transparent: true, depthWrite: false, opacity: 1 })); m.rotation.x = -Math.PI / 2; m.visible = false; E.add(m);
     const hit = E.hitbox(1.3, .6, 1.3, 0, .3, 0), o = { m, hit, on: false, clean: i < U.mk, fade: 0, x: 0, z: 0 };
@@ -187,13 +273,13 @@ export function build(E, L) {
   try { E.retrato.registra('MARCÃO DA CALÇARIA', mcv, { cor: '#ffe9a8' }); E.retrato.apelido('FUNGURURURURURUSUSUSUUP', 'uperFleguis', '#9fd8ff'); } catch (e) {}
   const marcao = new THREE.Group(); { const mm = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 2.1), basic({ map: E.texFrom(mcv), transparent: true, alphaTest: .5, side: THREE.DoubleSide })); mm.position.y = 1.05; marcao.add(mm); }
   marcao.position.set(2.9, 0, 2.5); E.add(marcao); L.billboards.push(marcao); const marcC = E.circle(2.9, 2.5, .4);
-  E.interact(E.hitbox(1.5, 2.2, 1.5, 0, 1.1, 0, marcao.parent && marcao), { label: () => S.dlg ? '' : '[E] Falar com o Marcão', act: () => lock(falaMarcao) });
+  E.interact(E.hitbox(1.5, 2.2, 1.5, 0, 1.1, 0, marcao.parent && marcao), { label: () => S.dlg || B.on ? '' : '[E] Falar com o Marcão', act: () => lock(falaMarcao) });
   const fungu = E.add(E.club('uperFleguis', 1.8)); fungu.position.set(-2.3, 0, -86.2); E.circle(-2.3, -86.2, .5);
   const zz = new THREE.Group(); { const zm = new THREE.Mesh(new THREE.PlaneGeometry(.7, .4), basic({ map: E.canvasTex(32, 18, g => { g.fillStyle = '#cfe8ff'; g.font = 'bold 12px monospace'; g.fillText('z z Z', 2, 14); }), transparent: true, alphaTest: .5 })); zz.add(zm); }
   zz.position.set(-2.3, 2.15, -86.2); zz.visible = false; E.add(zz); L.billboards.push(zz);
-  E.interact(E.hitbox(1.4, 2.2, 1.4, -2.3, 1.1, -86.2), { label: () => S.dlg || V.on || U.st < 1 ? '' : U.st >= 4 ? '[E] Ela dorme. Deixe dormir.' : '[E] Falar com a Upper Flégui', act: () => lock(falaFungu) });
+  E.interact(E.hitbox(1.4, 2.2, 1.4, -2.3, 1.1, -86.2), { label: () => S.dlg || B.on || U.st < 1 || fechada() ? '' : U.bat === 'venceu' ? '[E] Ela dorme. Deixe dormir.' : '[E] Falar com a Upper Flégui', act: () => lock(falaFungu) });
   const acero = E.add(E.club('acerolito', .85)); const acC = E.circle(4.9, -33.5, .3);
-  const acHit = E.hitbox(1, 1.4, 1, 0, .7, 0); E.interact(acHit, { label: () => S.dlg || U.acero === 'mandou' || !acero.visible ? '' : '[E] Falar com o Acerolito Descalço', act: () => lock(falaAcero) });
+  const acHit = E.hitbox(1, 1.4, 1, 0, .7, 0); E.interact(acHit, { label: () => S.dlg || B.on || U.acero === 'mandou' || !acero.visible ? '' : '[E] Falar com o Acerolito Descalço', act: () => lock(falaAcero) });
   function atores() {
     const a = U.acero, st = U.st;
     let pos = [4.9, -33.5], vis = true;
@@ -202,7 +288,7 @@ export function build(E, L) {
     else if (a === 'deixou') { if (st < 3) vis = false; else pos = st >= 4 ? [.9, -88.9] : [3.5, -91.2]; }
     acero.visible = vis; acero.position.set(pos[0], 0, pos[1]); acHit.position.set(pos[0], .7, pos[1]); acC.x = pos[0]; acC.z = pos[1]; acC.r = vis ? .3 : 0;
     marcao.position.set(...(st >= 4 ? [4.3, 0, -77.4] : [2.9, 0, 2.5])); marcC.x = marcao.position.x; marcC.z = marcao.position.z;
-    zz.visible = st >= 4;
+    zz.visible = st >= 4 && U.bat === 'venceu';
     for (const k in OBJS) { const o = OBJS[k], v = st >= 1 && !U.obj[k]; o.g.visible = v; o.h.visible = v; }
   }
   for (const g of [marcao, fungu, acero, zz, px]) g.userData.semGorro = true;   // dreamcore: ninguém de gorro de Natal
@@ -218,7 +304,7 @@ export function build(E, L) {
     const o = OBJS[k]; U.obj[k] = 1; o.g.visible = false; o.h.visible = false; E.unInteract(o.hit);
     E.sfx && E.sfx.chime && E.sfx.chime(); E.toast('Objeto de cuidado<small>' + o.nome + ' · ' + nObj() + '/3</small>'); E.say(o.fala, 4.5);
     if (nObj() >= 3) {
-      await new Promise(r => E.later(3.2, r));
+      await new Promise(r => E.later(2.2, r));
       await E.conversa([['VOCÊ', '(Cadarço, escova e caixa. Os três.)'], ['VOCÊ', '(Agora as marcas. Se é que elas existem.)']]);
       E.whistle(.05, { pan: -.3 }); E.later(1.2, () => E.say('(Alguém assobiou, de longe. Duas notas: uma sobe, a outra desce.)', 4));
       setSt(2); mkT = 3;
@@ -249,14 +335,9 @@ export function build(E, L) {
       await E.conversa([
         ['MARCÃO DA CALÇARIA', 'Pare, caminhante. Os pés primeiro: estão limpos? Ótimo. A calçada agradece.', '#ffe9a8'],
         ['MARCÃO DA CALÇARIA', 'Eu sou o Marcão da Calçaria. Ancestral dos descendentes, guardião desta calçada e porteiro de ninguém.', '#ffe9a8'],
-        ['VOCÊ', '(Ele fala como se cada frase fosse esculpida em concreto.)'],
         ['MARCÃO DA CALÇARIA', 'No fim dela repousam as uper fléguis. Tênis sagrados. Ninguém ousa tocar.', '#ffe9a8'],
-        ['MARCÃO DA CALÇARIA', 'Foram feitos para quem atravessou sem olhar para trás, na noite do primeiro assobio.', '#ffe9a8'],
-        ['VOCÊ', 'Que assobio?'],
-        ['MARCÃO DA CALÇARIA', 'Dessas perguntas a calçada responde sozinha. Mais tarde.', '#ffe9a8', { anim: 'treme' }],
         ['MARCÃO DA CALÇARIA', 'Há três objetos de cuidado espalhados pelo campo: um cadarço abençoado, uma escova de cerdas e a caixa original. Traga-os.', '#ffe9a8'],
         ['MARCÃO DA CALÇARIA', 'E há marcas. Garras. Alguém passa por aqui sem fazer barulho, mas fazendo marca.', '#ffe9a8'],
-        ['VOCÊ', '(Alguém. Claro.)'],
       ]);
       await promessa(); ver('marcao'); setSt(1);
     } else if (st === 1) {
@@ -265,6 +346,7 @@ export function build(E, L) {
       await E.conversa([['MARCÃO DA CALÇARIA', 'As marcas, caminhante. Só a escova resolve. Esfregue com respeito.', '#ffe9a8'], ['MARCÃO DA CALÇARIA', 'E não corra atrás de quem assobia. Ele é feito para você correr.', '#ffe9a8']]);
     } else if (st === 3) {
       await E.conversa([['MARCÃO DA CALÇARIA', 'A calçada está limpa. Vá ao santuário. A vigília é curta, mas o olhar é longo.', '#ffe9a8']]);
+      E.say('(Ele aponta o santuário com a vassoura. A Upper Flégui espera por uma prova de força, não de olhar.)', 4);
     } else {
       await E.conversa([['MARCÃO DA CALÇARIA', 'Eu nunca olho para os tênis. É o que mantém a calçada limpa. Decida, descendente.', '#ffe9a8']]);
     }
@@ -274,10 +356,8 @@ export function build(E, L) {
     if (!a) {
       await E.conversa([
         ['ACEROLITO DESCALÇO', 'Que isso? Uma calçada tão limpa que eu nem ousei pisar. Fiquei aqui na grama, descalço.', '#ffd23a'],
-        ['VOCÊ', 'Por que descalço?'],
         ['ACEROLITO DESCALÇO', 'Meu par foi embora sozinho. Andou, andou e sumiu pelo campo. Tênis tem dessas.', '#ffd23a'],
         ['ACEROLITO DESCALÇO', 'Lá no fim tem um par brilhando. Eu só queria encostar. Um dedinho. Só pra saber se é macio.', '#ffd23a'],
-        ['VOCÊ', '(Todo mundo aqui quer encostar nesses tênis. Menos eu. Em tese.)'],
         ['ACEROLITO DESCALÇO', 'O senhor de barba disse que ninguém ousa. Eu sou ninguém. Então eu posso, né?', '#ffd23a', { anim: 'pulo' }],
       ]);
       const i = await E.choice('O Acerolito Descalço quer encostar nos tênis sagrados.', ['Dar a ele outro par, da vitrine', 'Mandar embora', 'Deixar encostar nos tênis'], 0, 25);
@@ -308,7 +388,10 @@ export function build(E, L) {
       await E.conversa([['ACEROLITO DESCALÇO', 'Estou na frente. Não conta pra Ela.', '#ffd23a']]);
     }
   }
+  const fechada = () => U.st >= 5 || U.bat === 'fugiu';   // depois do desfecho/fuga a Upper Flégui não conversa nem luta de novo
   async function falaFungu() {
+    if (fechada()) return;
+    if (U.bat === 'venceu') { E.say('(Ela dorme. Deixe dormir.)', 2.5); return; }
     if (U.st < 3) {
       await E.conversa([['FUNGURURURURURUSUSUSUUP', 'Ainda tem calçada suja lá atrás. Volte quando estiver limpa. Eu sou orgulhosa, não louca.', '#9fd8ff']]);
       return;
@@ -320,16 +403,14 @@ export function build(E, L) {
         ['FUNGURURURURURUSUSUSUUP', 'Fungurururururusususuup. Três vezes seguidas e eu viro lenda. Mas ninguém tem coragem.', '#9fd8ff'],
         ['FUNGURURURURURUSUSUSUUP', 'Estes tênis são meus. Quer dizer: são de quem atravessou sem olhar para trás. Quer dizer: são meus.', '#9fd8ff'],
         ['FUNGURURURURURUSUSUSUUP', 'O Assobiador vem de noite. Ele se alimenta de susto e de atenção. Dê a atenção certa e ele passa fome.', '#9fd8ff'],
-        ['FUNGURURURURURUSUSUSUUP', 'A regra é simples. Quatro luzes: os tênis, uma lâmpada de cada lado e uma na entrada, atrás de você. Uma delas brilha mais forte, de cada vez. Olhe para ela.', '#9fd8ff'],
-        ['FUNGURURURURURUSUSUSUUP', 'Se você olhar para outro lado, ele chega mais perto. Se olhar para a luz certa, ele recua. Se ele chegar até você... bem. Eu não olhei.', '#9fd8ff', { anim: 'treme' }],
       ]);
       U.intro = 1; ver('fungu'); E.save({ pos: curPos() });
+      E.say('(Ela cruza os braços e ergue o queixo. Quer ver força de verdade, não conversa. Meu passarinho já está no meu ombro.)', 5);
     }
     for (;;) {
-      const i = await E.choice('A Upper Flégui espera.', ['Começar a vigília (cerca de 75 s)', 'Perguntar sobre os tênis', 'Chamar pelo nome: Fungurururururusususuup', 'Agora não'], 3, 30);
+      const i = await E.choice('A Upper Flégui espera.', ['Desafiar a Upper Flégui (batalha)', 'Perguntar sobre os tênis', 'Chamar pelo nome: Fungurururururusususuup', 'Agora não'], 3, 30);
       if (i === 0) {
-        await E.conversa([['FUNGURURURURURUSUSUSUUP', 'Valendo. Olhe para a luz que brilha mais forte. Eu vou fingir que não tenho medo.', '#9fd8ff']]);
-        comecaVigilia(false); return;
+        await comecaBatalha(); return;
       } else if (i === 1) {
         await E.conversa([
           ['FUNGURURURURURUSUSUSUUP', 'Foram costurados na noite do primeiro assobio. Uma noite inteira de caminhada sem olhar para trás. Eu só segurei.', '#9fd8ff'],
@@ -356,62 +437,356 @@ export function build(E, L) {
     for (let i = 0; i < 20; i++) { const m = new THREE.Mesh(g, lam({ color: new THREE.Color(CAIXA_C[i % CAIXA_C.length]) })); m.position.set(PC.x + (rnd() - .5) * 11, 9 + rnd() * 14, PC.z + (rnd() - .5) * 9); m.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); E.add(m); chuva.push({ m, v: 0, t: 0, pouso: false }); }
   }
 
-  /* ---------- a vigília ---------- */
-  const V = { on: false, t: 0, d: 24, dMax: 24, act: 0, actT: 0, grace: 0, whi: 3, secs: 75, per: 9, last: -1 };
-  const hud = document.createElement('div');
-  hud.style.cssText = 'position:fixed;left:50%;top:11%;transform:translateX(-50%);z-index:30;pointer-events:none;font:700 15px/1.35 monospace;color:#fff;text-align:center;text-shadow:0 0 6px #000,0 0 3px #000;display:none;min-width:320px;letter-spacing:.5px';
-  hud.innerHTML = '<div style="color:#ffe9a8">VIGÍLIA</div><div>Olhe para a luz que brilha mais forte</div><div style="font-size:19px;color:#fff6c8"><span class="seta"></span> <span class="alvo"></span></div><div style="width:240px;height:8px;margin:6px auto 0;background:rgba(0,0,0,.55);border:1px solid #fff8"><i class="bar" style="display:block;height:100%;width:0;background:#e8505a"></i></div><div style="font-size:12px;opacity:.85;margin-top:3px"><span>O Assobiador chega perto quando você desvia</span> <span class="tm"></span></div>';
-  document.body.appendChild(hud);
-  const hSeta = hud.querySelector('.seta'), hAlvo = hud.querySelector('.alvo'), hBar = hud.querySelector('.bar'), hTm = hud.querySelector('.tm');
-  const tmpV = new THREE.Vector3();
-  function comecaVigilia(re) {
-    V.on = true; V.t = 0; V.d = V.dMax; V.act = 3; V.actT = 0; V.grace = re ? 4.5 : 3; V.whi = 3; V.last = -1; V.vermelho = 0;
-    U.vigs++; if (!re) E.save({ pos: { x: PC.x, z: PC.z + 2, yaw: 0 } });
-    px.visible = true; px.position.set(0, 0, PC.z + V.d); hud.style.display = 'block'; sinal(3);
+  /* ---------- a batalha por turnos (v1.1): o passarinho de dicas contra a Upper Flégui ---------- */
+  // Um canvas 426×240 (PS1/VHS) entra em #wrap antes do #hud: o menu é o E.choice de sempre (teclado 1-5, toque e controle) e fica por cima.
+  // Tudo anda a partir do L.update (a pausa congela a luta). As regras são as funções puras do topo do arquivo (turno/escolheUpper).
+  const W = 426, H = 240, BP = { x: 112, y: 172 }, UP = { x: 330, y: 108 };
+  const B = { on: false, s: null, tw: [], parts: [], t: 0, menu: '' };
+  const clamp01 = k => Math.max(0, Math.min(1, k)), ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, lerp = (a, b, k) => a + (b - a) * k;
+  const tween = (d, fn) => new Promise(r => B.tw.push({ t: 0, d, fn, r }));
+  const espera = d => tween(d, null);
+  const part = o => { const p = Object.assign({ x: 0, y: 0, vx: 0, vy: 0, g: 0, life: 1, tipo: 'faisca', c: '#fff', s: 2, txt: '', rot: 0, vr: 0 }, o); p.max = p.life; B.parts.push(p); return p; };
+  const NOME_P = 'O passarinho', NOME_U = 'A Upper Flégui';
+  const sfx = {
+    msg: () => E.tone(880, .03, .018, 'square'),
+    bicada: () => { E.noiseHit(.07, .22, 2600, null, 'highpass'); E.tone(420, .12, .06, 'square', null, 0, 0, 160); },
+    assobio: () => { E.whistle && E.whistle(.06, { pitch: 1.3 }); E.tone(900, .4, .04, 'sine', null, 0, 0, 1500); E.tone(1200, .35, .03, 'sine', null, .15, 0, 1800); },
+    sobe: () => E.tone(260, .28, .05, 'triangle', null, 0, 0, 900),
+    desce: () => { E.tone(1100, .22, .07, 'sawtooth', null, 0, 0, 120); E.noiseHit(.2, .1, 1500, null, 'bandpass'); },
+    impacto: f => { E.noiseHit(.22, .3 * f, 700); E.tone(120, .22, .1 * f, 'square', null, 0, 0, 50); },
+    erra: () => E.noiseHit(.22, .12, 1800, null, 'bandpass'),
+    arrepio: () => [523, 659, 784, 1047].forEach((f, i) => E.tone(f, .25, .04, 'triangle', null, i * .07)),
+    cura: () => { E.sfx && E.sfx.chime && E.sfx.chime(); E.tone(660, .18, .04, 'triangle', null, 0, 0, 990); },
+    tenis: () => { E.noiseHit(.35, .12, 1200, null, 'bandpass'); E.tone(300, .35, .04, 'sawtooth', null, 0, 0, 700); },
+    caixa: () => { E.noiseHit(.12, .22, 500); E.tone(150, .1, .06, 'square', null, 0, 0, 90); },
+    grito: () => { E.tone(220, .7, .07, 'sawtooth', null, 0, 0, 880); E.tone(223, .7, .05, 'square', null, 0, 0, 890); E.noiseHit(.6, .16, 2000, null, 'bandpass'); },
+    orgulho: () => [196, 247, 294, 392].forEach((f, i) => E.tone(f, .3, .05, 'triangle', null, i * .09)),
+    forte: () => { E.tone(70, .9, .1, 'sawtooth', null, 0, 0, 40); E.noiseHit(.7, .18, 300); },
+    alerta: () => { E.tone(440, .12, .05, 'square'); E.tone(330, .2, .05, 'square', null, .14); },
+    furia: () => { E.tone(130, .8, .08, 'sawtooth', null, 0, 0, 520); E.noiseHit(.5, .2, 900, null, 'bandpass'); },
+    vitoria: () => [523, 659, 784, 659, 784, 1047].forEach((f, i) => E.tone(f, i === 5 ? .7 : .2, .06, 'square', null, i * .15)),
+    derrota: () => [392, 330, 262, 196].forEach((f, i) => E.tone(f, .35, .06, 'triangle', null, i * .22)),
+    fuga: () => { for (let i = 0; i < 8; i++) L.events.push({ at: L.t + i * .09, fn: () => E.noiseHit(.05, .14, 600 + (i % 2) * 150, null, 'bandpass') }); },
+    entra: () => [330, 392, 494, 659, 784].forEach((f, i) => E.tone(f, .16, .05, 'square', null, i * .08)),
+  };
+  /* ---- cenário (desenhado uma vez) ---- */
+  function fundo() {
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    const sky = g.createLinearGradient(0, 0, 0, 124); sky.addColorStop(0, '#120c2a'); sky.addColorStop(.55, '#4a2c6a'); sky.addColorStop(1, '#c4688a');
+    g.fillStyle = sky; g.fillRect(0, 0, W, 124);
+    for (let i = 0; i < 80; i++) { g.fillStyle = '#e8e0ff'; g.globalAlpha = .35 + (i % 4) * .15; g.fillRect((i * 97 + 13) % W, (i * 53) % 96, 1, 1); } g.globalAlpha = 1;
+    g.fillStyle = '#e8ecff'; g.beginPath(); g.arc(58, 36, 13, 0, 7); g.fill(); g.fillStyle = '#c4cbea'; g.fillRect(52, 31, 4, 3); g.fillRect(61, 40, 3, 3);
+    g.fillStyle = '#2a1a42';   // silhueta de altares de caixas no horizonte
+    for (const [x, n] of [[20, 3], [96, 4], [150, 2], [276, 3], [352, 4], [404, 2]]) for (let r = 0; r < n; r++) for (let k = 0; k < n - r; k++) g.fillRect(x + (k - (n - r) / 2) * 11 + 6, 118 - (r + 1) * 6, 10, 5);
+    g.fillRect(0, 121, W, 5);
+    const ch = g.createLinearGradient(0, 124, 0, H); ch.addColorStop(0, '#c07c9c'); ch.addColorStop(1, '#6a4068'); g.fillStyle = ch; g.fillRect(0, 124, W, H - 124);
+    g.fillStyle = '#ece6e8'; g.beginPath(); g.moveTo(203, 124); g.lineTo(223, 124); g.lineTo(392, H); g.lineTo(34, H); g.fill();   // a calçada, em perspectiva
+    g.strokeStyle = 'rgba(90,70,100,.4)'; g.lineWidth = 1;
+    for (let i = 1; i < 8; i++) { const y = 124 + Math.pow(i / 8, 1.8) * (H - 124); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    for (let i = -4; i <= 4; i++) { g.beginPath(); g.moveTo(213 + i * 4, 124); g.lineTo(213 + i * 52, H); g.stroke(); }
+    g.fillStyle = 'rgba(40,24,50,.55)'; g.fillRect(0, 124, 203, 1); g.fillRect(223, 124, W - 223, 1);
+    for (const [x, y, s] of [[176, 128, 1], [250, 128, 1], [150, 138, 1.4], [276, 138, 1.4]]) { g.fillStyle = '#3c3a4c'; g.fillRect(x, y - 16 * s, 1.5 * s, 16 * s); g.fillStyle = '#ffe9b0'; g.fillRect(x - 1 * s, y - 19 * s, 4 * s, 3 * s); g.globalAlpha = .25; g.fillRect(x - 4 * s, y - 22 * s, 10 * s, 9 * s); g.globalAlpha = 1; }
+    return c;
   }
-  function sinal(i) { V.act = i; V.actT = 0; V.grace = Math.max(V.grace, 2.2); E.tone(660, .35, .05, 'triangle'); E.tone(990, .3, .035, 'sine', null, .1); hAlvo.textContent = ALVOS[i].n; }
-  function vigilia(dt) {
-    if (!V.on) return;
-    if (S.dlg || S.dead || S.noteOpen || S.choosing || S.paused || L.leaving) return;
-    V.t += dt; V.actT += dt;
-    if (V.actT >= V.per) { let n; do n = (Math.random() * 4) | 0; while (n === V.act); sinal(n); }
-    if (V.grace > 0) V.grace -= dt;
-    const a = ALVOS[V.act], vendo = E.looking(a.pos, .92);
-    if (V.grace <= 0) V.d = vendo ? Math.min(V.dMax, V.d + .55 * dt) : V.d - .95 * dt;
-    px.position.set(0, 0, PC.z + V.d);
-    V.whi -= dt; if (V.whi <= 0) { V.whi = 3 + Math.max(0, V.d) * .3; E.whistle(.015 + (1 - V.d / V.dMax) * .06, { pan: E.pan(px.position) }); }
-    L.red = Math.max(0, (9 - V.d) / 9) * .42;
-    const dx = a.pos.x - pp().x, dz = a.pos.z - pp().z, ln = Math.hypot(dx, dz) || 1, fl = Math.hypot(E.fwd.x, E.fwd.z) || 1, fx = E.fwd.x / fl, fz = E.fwd.z / fl;
-    const lado = (-fz * dx + fx * dz) / ln, frente = (fx * dx + fz * dz) / ln;
-    hSeta.textContent = vendo ? '●' : frente < -.4 && Math.abs(lado) < .6 ? '↻ ATRÁS' : lado < 0 ? '◀◀' : '▶▶';
-    hBar.style.width = Math.round((1 - Math.max(0, V.d) / V.dMax) * 100) + '%';
-    const s = Math.max(0, Math.ceil(V.secs - V.t)); if (s !== V.last) { V.last = s; hTm.textContent = '· ' + s + ' s'; }
-    if (V.d <= 2.2) { perde(); return; }
-    if (V.t >= V.secs) ganha();
+  function vinheta() {
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    const r = g.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, W * .62); r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = r; g.fillRect(0, 0, W, H);
+    return c;
   }
-  function perde() {
-    V.on = false; hud.style.display = 'none'; E.whistle(.1, { pan: E.pan(px.position) });
-    E.die(() => { pp().set(PC.x, 0, PC.z + 1); E.player.yaw = 0; px.position.set(0, 0, PC.z + V.dMax); L.red = 0; comecaVigilia(true); E.say('(Recomeçando a vigília. Olhe para a luz que brilha mais forte.)', 4); });
+  /* ---- desenho ---- */
+  const elipse = (g, x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
+  const plat = (g, x, y, rx, ry) => { elipse(g, x, y + 3, rx, ry, '#8a6a88'); elipse(g, x, y, rx, ry, '#f4eff0'); elipse(g, x, y, rx - 5, ry - 2, '#e0d8dc'); };
+  const caixaHud = (g, x, y, w, h, c) => { g.fillStyle = 'rgba(10,8,20,.88)'; g.fillRect(x, y, w, h); g.strokeStyle = c; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, w - 1, h - 1); };
+  const barra = (g, x, y, w, k) => { g.fillStyle = '#2a2433'; g.fillRect(x, y, w, 7); g.fillStyle = k > .5 ? '#5ad46a' : k > .25 ? '#e8c43a' : '#e8483a'; g.fillRect(x, y, Math.round(w * clamp01(k)), 7); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(x, y, Math.round(w * clamp01(k)), 2); g.strokeStyle = '#000'; g.strokeRect(x - .5, y - .5, w + 1, 8); };
+  const chip = (g, x, y, t, c) => { g.font = '11px VT323, monospace'; const w = Math.ceil(g.measureText(t).width) + 6; g.fillStyle = c; g.fillRect(x, y, w, 10); g.fillStyle = '#10081a'; g.fillText(t, x + 3, y + 8); return w + 2; };
+  function desenha() {
+    const g = B.g, s = B.s; g.imageSmoothingEnabled = false;
+    const sk = B.shake > 0 ? Math.min(1, B.shake * 3) * 6 : 0, sx = Math.round((Math.random() - .5) * sk), sy = Math.round((Math.random() - .5) * sk);
+    g.save(); g.translate(sx, sy); g.drawImage(B.bg, 0, 0);
+    if (s && s.furia) { g.fillStyle = 'rgba(200,30,60,.16)'; g.fillRect(0, 0, W, 124); }
+    plat(g, BP.x, BP.y + 3, 78, 11); plat(g, UP.x, UP.y + 2, 62, 9);
+    if (B.faixa > 0) { const k = B.faixa; g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.moveTo(UP.x - 14, UP.y); g.lineTo(UP.x + 14, UP.y); g.lineTo(lerp(UP.x, BP.x, k) + 40, lerp(UP.y, BP.y, k)); g.lineTo(lerp(UP.x, BP.x, k) - 40, lerp(UP.y, BP.y, k)); g.fill(); }
+    // Upper Flégui
+    const ci = B.ci;
+    if (ci && ci.img.complete && ci.img.naturalWidth) {
+      const hh = 86 * B.us * (1 + .015 * Math.sin(B.t * 3)), ww = hh * ci.aspect, blink = B.uf > 0 && Math.floor(B.t * 24) % 2;
+      g.save(); g.globalAlpha = B.uvis * (blink ? .25 : 1); g.drawImage(ci.img, Math.round(UP.x + B.ux - ww / 2), Math.round(UP.y + B.uy - hh + 5), Math.round(ww), Math.round(hh)); g.restore();
+      if (B.tell) { g.fillStyle = 'rgba(255,60,60,' + (.12 + .1 * Math.sin(B.t * 12)) + ')'; g.fillRect(UP.x - 60, UP.y - 96, 120, 100); }
+    }
+    // passarinho
+    { const bg = B.bc.getContext('2d'); desenhaPassaro(bg, E.passaro ? E.passaro.atual() : { c: ['#ffd94a', '#f2a81d', '#e8762a', '#222222', '#fff0aa'] }, Math.floor(B.t * 5) % 2);
+      const blink = B.bf > 0 && Math.floor(B.t * 24) % 2;
+      g.save(); g.translate(Math.round(BP.x + B.bx), Math.round(BP.y + B.by - 27 + Math.sin(B.t * 4) * 2)); g.rotate(B.brot); g.scale((B.bflip ? -1 : 1) * B.bs, B.bs); g.globalAlpha = B.bvis * (blink ? .25 : 1);
+      g.drawImage(B.bc, -40, -40, 80, 80); g.restore(); }
+    // partículas
+    for (const p of B.parts) {
+      const a = clamp01(p.life / p.max); g.save(); g.globalAlpha = p.tipo === 'caixa' || p.tipo === 'tenis' || p.tipo === 'goiaba' ? 1 : Math.min(1, a * 1.6);
+      if (p.tipo === 'faisca') { g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); }
+      else if (p.tipo === 'num' || p.tipo === 'txt') { g.font = (p.tipo === 'num' ? 22 : 15) + 'px VT323, monospace'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeText(p.txt, p.x, p.y); g.fillStyle = p.c; g.fillText(p.txt, p.x, p.y); }
+      else if (p.tipo === 'nota') { g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), 5, 4); g.fillRect(Math.round(p.x) + 4, Math.round(p.y) - 8, 1, 10); g.fillRect(Math.round(p.x) + 4, Math.round(p.y) - 8, 4, 2); }
+      else if (p.tipo === 'pena') { g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = p.c; g.fillRect(-1, -4, 3, 8); }
+      else if (p.tipo === 'caixa') { g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = '#c8b090'; g.fillRect(-9, -6, 18, 12); g.fillStyle = '#e8dcc0'; g.fillRect(-10, -7, 20, 3); g.fillStyle = '#c8302c'; g.fillRect(-9, 0, 18, 2); }
+      else if (p.tipo === 'tenis') { g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = '#f4f0e8'; g.fillRect(-9, -4, 18, 8); g.fillStyle = '#c8302c'; g.fillRect(4, -4, 5, 8); g.fillStyle = '#3a8ad8'; g.fillRect(-9, 2, 18, 2); g.fillStyle = '#222'; g.fillRect(-9, 4, 18, 2); }
+      else if (p.tipo === 'goiaba') { g.fillStyle = '#e8708a'; g.beginPath(); g.arc(p.x, p.y, 6, 0, 7); g.fill(); g.fillStyle = '#7ad47a'; g.fillRect(p.x - 1, p.y - 8, 3, 3); }
+      else if (p.tipo === 'anel') { g.strokeStyle = p.c; g.lineWidth = 2; g.beginPath(); g.arc(p.x, p.y, (1 - a) * p.s, 0, 7); g.stroke(); }
+      else if (p.tipo === 'estrela') { g.fillStyle = p.c; g.fillRect(Math.round(p.x) - 3, Math.round(p.y), 7, 1); g.fillRect(Math.round(p.x), Math.round(p.y) - 3, 1, 7); }
+      g.restore();
+    }
+    if (B.big && B.big.t > 0) { g.font = '40px VT323, monospace'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#000'; const o = (Math.random() - .5) * 6; g.strokeText(B.big.txt, W / 2 + o, 100); g.fillStyle = '#ff5a7a'; g.fillText(B.big.txt, W / 2 + o - 2, 100); g.fillStyle = 'rgba(40,220,255,.8)'; g.fillText(B.big.txt, W / 2 + o + 2, 100); }
+    g.restore();
+    // painéis de vida
+    if (s) {
+      g.textAlign = 'left'; g.lineWidth = 1;
+      caixaHud(g, 6, 4, 176, 32, '#ff9ab0'); g.font = '15px VT323, monospace'; g.fillStyle = '#ffd0dc'; g.fillText('UPPER FLÉGUI', 12, 16); g.font = '11px VT323, monospace'; g.fillStyle = '#ffe9a8'; g.fillText('PV', 12, 31); barra(g, 28, 25, 148, B.hp[1] / s.uhpMax);
+      let cx = 8; if (s.furia) cx += chip(g, cx, 38, 'FÚRIA', '#ff6a7a'); if (s.u.desfoca) cx += chip(g, cx, 38, 'DESFOCADA', '#cfe8ff'); if (s.u.firme) cx += chip(g, cx, 38, 'FIRME', '#e8c43a');
+      caixaHud(g, 6, 52, 176, 44, '#ffe9a8'); g.font = '15px VT323, monospace'; g.fillStyle = '#fff6d8'; g.fillText('SEU PASSARINHO', 12, 64); g.font = '11px VT323, monospace'; g.fillStyle = '#ffe9a8'; g.fillText('PV', 12, 79); barra(g, 28, 73, 148, B.hp[0] / s.hpMax);
+      g.fillStyle = '#fff6d8'; g.fillText(Math.round(B.hp[0]) + '/' + s.hpMax, 12, 91); g.fillStyle = '#ff9ab0'; g.fillText('GOIABAS', 100, 91); g.fillStyle = '#fff6d8'; g.fillText(String(s.goi), 146, 91);
+      cx = 8; if (s.p.guarda) cx += chip(g, cx, 98, 'GUARDA', '#9fd8ff'); if (s.p.assusta) cx += chip(g, cx, 98, 'ASSUSTADO', '#c8a0ff'); if (s.p.foco) cx += chip(g, cx, 98, 'FOCO', '#e8c43a');
+      if (B.dica) { g.textAlign = 'center'; g.font = '12px VT323, monospace'; g.fillStyle = '#ffd94a'; g.fillText('VAI USAR', UP.x, 9); g.font = '15px VT323, monospace'; g.fillStyle = '#fff6d8'; g.fillText(B.dica, UP.x, 20); g.textAlign = 'left'; }
+      if (B.tell) { g.textAlign = 'center'; g.font = '26px VT323, monospace'; g.fillStyle = Math.floor(B.t * 6) % 2 ? '#ff5a5a' : '#ffe9a8'; g.fillText('!!', UP.x + 52, 40); g.textAlign = 'left'; }
+    }
+    g.drawImage(B.vig, 0, 0);
+    if (B.glitch > 0) for (let i = 0; i < 3; i++) { const y = Math.floor(Math.random() * (H - 16)), h = 4 + Math.floor(Math.random() * 12), dx = Math.round((Math.random() - .5) * 18); g.drawImage(B.cv, 0, y, W, h, dx, y, W, h); }
+    else if (Math.floor(B.t * 1.3) % 9 === 8 && (B.t * 1.3) % 1 < .12) { const y = Math.floor((B.t * 97) % (H - 6)); g.drawImage(B.cv, 0, y, W, 3, 3, y, W, 3); }   // fita gasta: faixa que escorrega de vez em quando
+    if (B.wipe > 0) { g.fillStyle = '#000'; for (let i = 0; i < 12; i++) g.fillRect(0, i * 20, W, Math.ceil(20 * clamp01(B.wipe * 1.3 - (i % 2 ? .15 : 0)))); }
   }
-  async function ganha() {
-    V.on = false; hud.style.display = 'none'; L.red = 0;
-    E.whistle(.04, { pan: E.pan(px.position) }); E.later(.8, () => E.whistle(.025, { pan: E.pan(px.position), pitch: .85 }));
-    E.say('(Ele parou. Virou. Foi embora devagar, e a calçada não fez um ruído.)', 4.5);
-    await new Promise(r => E.later(3, r));
-    px.visible = false; setSt(4);
-    const l1 = [
-      ['FUNGURURURURURUSUSUSUUP', 'Ele... foi? Foi! Eu sabia. Eu nunca duvidei. Duvidei dois por cento.', '#9fd8ff', { anim: 'pulo', ico: '!' }],
-      ['FUNGURURURURURUSUSUSUUP', 'Agora me deixe descansar os olhos um minutinho. UM. Se alguém encostar nos tênis, eu sinto. Eu sinto tudo. (bocejo)', '#9fd8ff'],
-    ];
-    await E.conversa(l1);
+  function batalhaTick(dt) {
+    if (!B.on) return;
+    B.t += dt;
+    for (const t of B.tw.slice()) { t.t += dt; if (t.fn) t.fn(clamp01(t.t / t.d)); if (t.t >= t.d) { B.tw.splice(B.tw.indexOf(t), 1); t.r(); } }
+    for (const p of B.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.rot += p.vr * dt; p.life -= dt; }
+    B.parts = B.parts.filter(p => p.life > 0);
+    B.shake -= dt; B.bf -= dt; B.uf -= dt; B.glitch -= dt; if (B.big) B.big.t -= dt;
+    for (let i = 0; i < 2; i++) { const d = B.hpT[i] - B.hp[i]; B.hp[i] += Math.sign(d) * Math.min(Math.abs(d), dt * 45); }
+    desenha();
+  }
+  /* ---- montagem e saída ---- */
+  function entra() {
+    const root = document.createElement('div'); root.id = 'batalhaUF';
+    root.innerHTML = `<style>
+      #batalhaUF{position:absolute;inset:0;background:#000;overflow:hidden}
+      #batalhaUF canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+      #batalhaUF::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
+      #batalhaUF .msg{position:absolute;left:1.4%;bottom:2.4%;width:60%;height:21%;box-sizing:border-box;padding:.4em .9em;background:rgba(10,8,20,.9);border:.5vmin solid #ffe9a8;color:#fff6d8;font:4vmin/1.1 'VT323',monospace;display:flex;align-items:center;text-shadow:1px 1px #000}
+      body.touch #batalhaUF .msg{width:43%}
+      body.batalhaUF #prompt,body.batalhaUF #cross,body.batalhaUF #hkey,body.batalhaUF #obj,body.batalhaUF #objFx,body.batalhaUF #sub,body.batalhaUF #toast,body.batalhaUF #tl,body.batalhaUF #bl,body.batalhaUF #saved{display:none!important}
+      body.batalhaUF #choice{left:auto;right:1.4%;bottom:2.4%;transform:none;min-width:0;width:35%;box-sizing:border-box;font-size:3.1vmin;padding:.3em .7em .5em}
+      body.batalhaUF #choice .opt small{display:block;font-size:.72em;color:#b8b0c8;line-height:1;margin-bottom:.2em}
+      body.batalhaUF #touch>*:not(#tchoice){display:none!important}
+      body.batalhaUF #tchoice{left:auto;right:8px;transform:none;bottom:8px;width:min(56%,380px);display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px 8px}
+      body.batalhaUF #tchoice.hidden{display:none}
+      body.batalhaUF #tchoice .q{grid-column:1/-1;font-size:17px}
+      body.batalhaUF #tchoice .bar{grid-column:1/-1}
+      body.batalhaUF #tchoice button{font-size:18px!important;padding:6px 4px!important;line-height:1;display:flex!important;flex-direction:column;align-items:center;justify-content:center}
+      body.batalhaUF #tchoice button small{display:block;font-size:.62em;opacity:.8;margin-top:2px}
+    </style><canvas width="${W}" height="${H}"></canvas><div class="msg"><span></span></div>`;
+    const hudEl = document.getElementById('hud'); hudEl.parentNode.insertBefore(root, hudEl);
+    document.body.classList.add('batalhaUF');
+    Object.assign(B, { on: true, root, cv: root.querySelector('canvas'), msgEl: root.querySelector('.msg span'), tw: [], parts: [], t: 0, shake: 0, bf: 0, uf: 0, glitch: 0, wipe: 1, bx: 0, by: 0, ux: 0, uy: 0, bs: 1, us: 1, bvis: 1, uvis: 1, bflip: 0, brot: 0, faixa: 0, big: null, tell: false, dica: '', dicaPend: '', ci: E.clubImg('uperFleguis') });
+    B.g = B.cv.getContext('2d'); B.bg = fundo(); B.vig = vinheta(); B.bc = document.createElement('canvas'); B.bc.width = B.bc.height = 16;
+    B.hp = [B.s.hp, B.s.uhp]; B.hpT = [B.s.hp, B.s.uhp];
+    try { document.fonts && document.fonts.load('16px VT323'); } catch (e) {}
+    L.speed = 0; E.soltarTeclas && E.soltarTeclas();   // (não soltar o mouse: perder o pointer lock pausa o jogo)
+    desenha();
+  }
+  function sai() {
+    if (!B.root) return;
+    B.on = false; B.tw = []; B.parts = [];   // quem estava esperando um tween fica parado de vez (saiu da fase no meio da luta)
+    B.root.remove(); B.root = null; document.body.classList.remove('batalhaUF'); L.speed = 3;
+    if (S.choosing) { S.choosing = null; ['choice', 'tchoice'].forEach(i => document.getElementById(i).classList.add('hidden')); }
+  }
+  const msg = async (t, hold = 1.1) => { B.msgEl.textContent = t; sfx.msg(); await espera(hold); };
+  const setHp = snap => { if (snap) { B.hpT[0] = snap[0]; B.hpT[1] = snap[1]; } };
+  const alvo = q => q === 'u' ? { x: UP.x + B.ux, y: UP.y - 46 } : { x: BP.x + B.bx, y: BP.y - 40 };
+  function faiscas(x, y, n, cs) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 40 + Math.random() * 110; part({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, g: 220, life: .35 + Math.random() * .3, c: cs[i % cs.length], s: 2 + (i % 2) }); } }
+  function acerto(q, h, forte) {   // o golpe chegou: tremida, número, ou "ERROU"
+    const a = alvo(q);
+    if (!h.ok) { part({ tipo: 'txt', txt: 'ERROU', x: a.x, y: a.y - 30, vy: -22, life: .9, c: '#cfe8ff' }); sfx.erra(); setHp(h.snap); return; }
+    if (q === 'u') B.uf = .6; else B.bf = .6;
+    B.shake = forte ? .5 : .28; sfx.impacto(forte ? 1.7 : 1); faiscas(a.x, a.y, forte ? 18 : 10, ['#fff', '#ffe9a8', '#ff9ab0']);
+    part({ tipo: 'num', txt: '-' + h.v, x: a.x, y: a.y - 24, vy: -30, life: 1.1, c: q === 'u' ? '#ffe9a8' : '#ff6a6a' }); setHp(h.snap);
+  }
+  /* ---- os golpes (animações) ---- */
+  async function golpeP(ev) {
+    const h = ev.hits[0], dx = UP.x - BP.x - 60;
+    if (ev.id === 'bicada') {
+      sfx.bicada(); await tween(.17, k => { B.bx = dx * ease(k); B.by = -22 * Math.sin(k * Math.PI); }); acerto('u', h);
+      await tween(.22, k => { B.bx = dx * (1 - ease(k)); B.by = 0; });
+    } else if (ev.id === 'assobio') {
+      sfx.assobio(); const a = { x: BP.x + 36, y: BP.y - 56 };
+      for (let i = 0; i < 4; i++) { const n = part({ tipo: 'nota', x: a.x, y: a.y, life: 99, c: ['#ffe9a8', '#9fd8ff', '#ff9ab0', '#c8ffd0'][i] }); tween(.7, k => { n.x = lerp(a.x, UP.x - 10, k) + 0; n.y = lerp(a.y, UP.y - 50, k) + Math.sin(k * 14 + i) * 9; if (k >= 1) n.life = 0; }); await espera(.14); }
+      await espera(.6); acerto('u', h);
+      if (h.ok) for (let i = 0; i < 4; i++) part({ tipo: 'estrela', x: UP.x - 20 + i * 14, y: UP.y - 96 + (i % 2) * 5, vy: -6, life: 1.6, c: '#cfe8ff' });
+    } else if (ev.id === 'mergulho') {
+      sfx.sobe(); await tween(.3, k => { B.bx = -14 * ease(k); B.by = -64 * ease(k); }); await espera(.12); sfx.desce();
+      const x1 = h.ok ? dx : dx + 70;
+      await tween(.2, k => { B.bx = lerp(-14, x1, k * k); B.by = lerp(-64, h.ok ? -10 : 24, k * k); B.brot = k * .5; });
+      acerto('u', h, true); B.brot = 0;
+      if (h.ok) await tween(.3, k => { B.bx = lerp(x1, 0, ease(k)); B.by = lerp(-10, 0, ease(k)); });
+      else { await tween(.4, k => { B.bx = lerp(x1, 0, ease(k)); B.by = lerp(24, 0, ease(k)); B.brot = Math.sin(k * 12) * .5 * (1 - k); }); B.brot = 0; }
+    } else if (ev.id === 'arrepio') {
+      sfx.arrepio(); const c = alvo('p');
+      for (let i = 0; i < 16; i++) part({ tipo: 'pena', x: c.x, y: c.y, vx: Math.cos(i * .4) * (30 + i * 4), vy: Math.sin(i * .4) * 40 - 20, g: 60, life: .9, c: i % 2 ? '#ffd94a' : '#fff0aa', rot: i, vr: 4 });
+      part({ tipo: 'anel', x: c.x, y: c.y, life: .7, c: '#9fd8ff', s: 60 });
+      await tween(.5, k => { B.bs = 1 + .22 * Math.sin(k * Math.PI); });
+    }
+  }
+  async function golpeU(ev) {
+    const hs = ev.hits;
+    if (ev.id === 'chute') {
+      await tween(.22, k => { B.ux = 14 * Math.sin(k * Math.PI); B.uy = -8 * Math.sin(k * Math.PI); });
+      sfx.tenis(); const s0 = { x: UP.x - 20, y: UP.y - 40 }, ph = part({ tipo: 'tenis', x: s0.x, y: s0.y, life: 99 }), b = alvo('p');
+      await tween(.45, k => { ph.x = lerp(s0.x, b.x, k); ph.y = lerp(s0.y, b.y, k) - Math.sin(k * Math.PI) * 38; ph.rot = k * 9; }); ph.life = 0; acerto('p', hs[0]);
+      if (hs[0].ok) await tween(.2, k => { B.bx = -26 * Math.sin(k * Math.PI); });
+    } else if (ev.id === 'caixas') {
+      await tween(.25, k => { B.uy = -10 * Math.sin(k * Math.PI); });
+      for (const h of hs) {
+        const b = alvo('p'), x = b.x + (h.ok ? (Math.random() - .5) * 20 : (Math.random() < .5 ? -1 : 1) * (50 + Math.random() * 14)), c = part({ tipo: 'caixa', x, y: -12, life: 99, rot: Math.random() * 2 });
+        await tween(.3, k => { c.y = lerp(-12, b.y + 8, k * k); c.rot += .15; });
+        sfx.caixa(); c.life = .25; c.vy = 0; acerto('p', h); await espera(.12);
+      }
+    } else if (ev.id === 'grito') {
+      sfx.grito(); B.glitch = .7; B.big = { txt: 'FUNGURURU!', t: .9 };
+      for (let i = 0; i < 3; i++) part({ tipo: 'anel', x: UP.x, y: UP.y - 50, life: .8 + i * .1, c: '#ff9ab0', s: 150 - i * 30 });
+      await tween(.6, k => { B.us = 1 + .18 * Math.sin(k * Math.PI); B.bx = -10 * Math.sin(k * 20) * (1 - k); }); B.bx = 0; B.us = 1; acerto('p', hs[0]);
+    } else if (ev.id === 'orgulho') {
+      sfx.orgulho(); const c = { x: UP.x, y: UP.y - 50 };
+      for (let i = 0; i < 14; i++) part({ x: c.x + (Math.random() - .5) * 60, y: c.y + 20, vy: -30 - Math.random() * 30, life: .9, c: i % 2 ? '#7ad47a' : '#e8ffd0', s: 3 });
+      await tween(.7, k => { B.us = 1 + .16 * Math.sin(k * Math.PI); });
+    } else if (ev.id === 'calcada') {
+      sfx.forte(); await tween(.5, k => { B.uy = -12 * ease(k); B.us = 1 + .1 * k; });
+      B.glitch = .5; B.shake = .4; for (let i = 0; i < 14; i++) { const c = part({ tipo: 'caixa', x: 20 + Math.random() * (W - 40), y: -10 - Math.random() * 60, life: 99, rot: Math.random() * 3 }); tween(.5 + Math.random() * .3, k => { c.y = lerp(c.y, 190, k * .08 + k * k * .3); c.rot += .1; if (k >= 1) c.life = .2; }); }
+      await tween(.5, k => { B.faixa = k; }); B.faixa = 0; acerto('p', hs[0], true);
+      await tween(.35, k => { B.uy = lerp(-12, 0, k); B.us = lerp(1.1, 1, k); B.bx = -34 * Math.sin(k * Math.PI); });
+    }
+    B.ux = B.uy = 0; B.us = 1;
+  }
+  const MSG_EF = { desfoca: 'A Upper Flégui perdeu o foco! O próximo golpe dela pode errar.', assusta: 'O passarinho ficou assustado! O próximo golpe dele pode errar.', guarda: 'As penas se arrepiaram! O próximo golpe dela dói metade.', firme: 'A Upper Flégui estufou o peito! O próximo golpe dela dói menos.', foco: 'O passarinho ficou concentrado! O próximo golpe não erra e vem mais forte.' };
+  /* toca os eventos de um turno, na ordem; devolve 'venceu' | 'perdeu' | null */
+  async function toca(evs) {
+    let fim = null;
+    for (const ev of evs) {
+      if (ev.k === 'usa') {
+        if (ev.quem === 'u') { B.dica = ''; B.tell = false; }
+        await msg((ev.quem === 'p' ? NOME_P : NOME_U) + ' usou ' + ev.nome + '!', .9);
+        await (ev.quem === 'p' ? golpeP(ev) : golpeU(ev));
+        if (ev.quem === 'p' && ev.id === 'mergulho' && !ev.hits[0].ok) await msg('O mergulho errou o alvo!', .8);
+        else if (ev.quem === 'u' && ev.hits.some(h => h.meia)) await msg('O arrepio amorteceu o golpe!', .9);
+        else if (ev.quem === 'u' && ev.hits.every(h => !h.ok)) await msg('O passarinho se esquivou!', .8);
+        else await espera(.25);
+        if (ev.quem === 'u') { B.dica = B.dicaPend; B.dicaPend = ''; }
+      } else if (ev.k === 'cura') {
+        const a = alvo(ev.quem); sfx.cura(); setHp(ev.snap);
+        part({ tipo: 'num', txt: '+' + ev.v, x: a.x, y: a.y - 24, vy: -26, life: 1.1, c: '#7ad47a' }); faiscas(a.x, a.y, 8, ['#7ad47a', '#e8ffd0']); await espera(.5);
+      } else if (ev.k === 'efeito') { sfx.alerta(); await msg(MSG_EF[ev.tipo], 1.3); }
+      else if (ev.k === 'recuo') { B.bf = .6; B.shake = .25; sfx.impacto(.8); setHp(ev.snap); part({ tipo: 'num', txt: '-' + ev.v, x: BP.x, y: BP.y - 60, vy: -30, life: 1, c: '#ff6a6a' }); await msg('O passarinho se machucou na queda!', 1); }
+      else if (ev.k === 'goiaba') {
+        await msg('O passarinho mastiga uma goiaba!', .8); const a = alvo('p'), g0 = part({ tipo: 'goiaba', x: a.x + 80, y: a.y - 70, life: 99 });
+        await tween(.45, k => { g0.x = lerp(a.x + 80, a.x + 20, k); g0.y = lerp(a.y - 70, a.y - 30, k) - Math.sin(k * Math.PI) * 30; }); g0.life = 0;
+        sfx.cura(); setHp(ev.snap); part({ tipo: 'num', txt: '+' + ev.v, x: a.x, y: a.y - 24, vy: -26, life: 1.1, c: '#7ad47a' }); await espera(.5);
+      } else if (ev.k === 'dica') {
+        sfx.alerta(); B.dicaPend = ev.nome; const a = alvo('p'); part({ tipo: 'txt', txt: '?', x: a.x + 10, y: a.y - 50, vy: -20, life: 1, c: '#ffd94a' });
+        await tween(.4, k => { B.by = -14 * Math.sin(k * Math.PI); }); await msg('O passarinho cochicha: no próximo turno ela vai usar ' + ev.nome + '!', 1.6);
+      } else if (ev.k === 'furia') { sfx.furia(); B.glitch = .8; B.shake = .5; B.big = { txt: 'FÚRIA!', t: .9 }; await msg('A Upper Flégui ficou FURIOSA! Os golpes dela agora doem mais.', 1.5); }
+      else if (ev.k === 'fim') fim = ev.res;
+    }
+    return fim;
+  }
+  /* ---- menus (E.choice: teclado 1-5, toque e controle). O padrão é sempre uma opção segura; tempo longo ---- */
+  async function menu(s) {
+    for (;;) {
+      B.tell = s.intent.forte && !B.dica; B.menu = 'main';
+      B.msgEl.textContent = B.tell ? 'A Upper Flégui junta todas as caixas da calçada... cuidado!' : 'O que o passarinho vai fazer?';
+      if (B.tell) sfx.alerta();
+      const i = await E.choice('O que fazer?', ['ATACAR', 'ITEM · DICA', 'FUGIR'], 0, 120);
+      sfx.msg();
+      if (i === 0) {
+        B.menu = 'golpe';
+        const j = await E.choice('Qual golpe?', [...GOLPES.map(g => g.nome + '<small>' + g.info + '</small>'), '‹ VOLTAR'], 0, 120);
+        if (j < GOLPES.length) return { tipo: 'golpe', id: GOLPES[j].id };
+      } else if (i === 1) {
+        B.menu = 'item';
+        const j = await E.choice('Item ou dica?', ['GOIABA<small>cura ' + BAT.cura + ' · restam ' + s.goi + '</small>', 'DICA<small>revela o golpe dela · seu próximo golpe não erra e vem mais forte</small>', '‹ VOLTAR'], 2, 120);
+        if (j === 0) { if (s.goi > 0 && s.hp < s.hpMax) return { tipo: 'goiaba' }; B.msgEl.textContent = s.goi > 0 ? 'O passarinho já está com a vida cheia.' : 'Acabaram as goiabas.'; await espera(1); }
+        else if (j === 1) { if (B.dica) { B.msgEl.textContent = 'Você já sabe o que ela vai fazer.'; await espera(1); } else return { tipo: 'dica' }; }
+      } else {
+        B.menu = 'fugir';
+        const j = await E.choice('Fugir mesmo? A Upper Flégui não esquece.', ['FUGIR MESMO', '‹ VOLTAR'], 1, 120);
+        if (j === 0) return { tipo: 'fugir' };
+      }
+    }
+  }
+  async function ciclo() {
+    const s = B.s;
+    for (;;) {
+      const op = await menu(s);
+      if (op.tipo === 'fugir') return 'fugiu';
+      const fim = await toca(turno(s, op, Math.random));
+      if (fim) return fim;
+    }
+  }
+  async function comecaBatalha() {
+    if (B.on || fechada()) return;
+    if (U.st < 4) setSt(4);
+    U.bat = '';
+    for (let re = U.bats > 0; ; re = true) {
+      U.bats++; E.save({ pos: { x: PC.x, z: PC.z + 2, yaw: 0 } });
+      B.s = novoEstado({ ajuda: Math.min(2, U.bats - 1) * 8 }); B.s.intent = escolheUpper(B.s, Math.random);
+      entra(); sfx.entra();
+      await tween(.7, k => { B.wipe = 1 - k; });
+      await msg(re ? 'A Upper Flégui deixa você respirar, e a luta recomeça. Seu passarinho está com mais fôlego.' : 'A Upper Flégui planta os pés na calçada. “Quem quer meus tênis prova a força. Aqui. Agora.”', 2.4);
+      if (!re) await msg('O passarinho de dicas pula do seu ombro e abre as asas. A batalha começou!', 1.8);
+      const r = await ciclo();
+      if (r === 'venceu') return vitoria();
+      if (r === 'fugiu') return fuga();
+      // perdeu: ela deixa você tentar de novo, com mais fôlego a cada derrota
+      sfx.derrota(); await tween(.8, k => { B.brot = k * 1.4; B.by = 20 * k; B.bvis = 1 - k * .3; });
+      await msg('O passarinho não aguenta mais. Cai de lado, de asas abertas.', 1.8);
+      await tween(.6, k => { B.wipe = k; }); sai();
+      await new Promise(r => E.later(.5, r));
+      E.say('(Não foi desta vez. Ela cruza os braços e espera. “De novo. Eu não tenho pressa.”)', 4);
+      await new Promise(r => E.later(2.5, r));
+    }
+  }
+  async function vitoria() {
+    const s = B.s; sfx.vitoria(); B.us = 1;
+    await tween(.8, k => { B.uy = 10 * k; B.uvis = 1 - k * .2; B.us = 1 - .08 * k; });
+    await msg('A Upper Flégui cai sentada na calçada, sem fôlego.', 1.6);
+    await msg('“Está bem. Força você tem. E cuidou da minha calçada. Eu confio em você.”', 2.6);
+    U.bat = 'venceu'; U.bhp = Math.round(s.hp / s.hpMax * 100); U.bt = s.turno; E.decide('upper_batalha', 2, 'upper'); atores(); E.save({ pos: { x: PC.x, z: PC.z + 2, yaw: 0 } });
+    await tween(.7, k => { B.wipe = k; }); sai();
+    await new Promise(r => E.later(.6, r));
+    E.toast('Upper Flégui derrotada<small>' + (U.bhp >= 60 ? 'vitória limpa' : 'por pouco') + ' · turnos: ' + U.bt + '</small>'); if (E.sfx && E.sfx.chime) E.sfx.chime();
+    await new Promise(r => E.later(1.6, r));
+    await E.conversa([['FUNGURURURURURUSUSUSUUP', 'Agora me deixe descansar os olhos um minutinho. UM. Se alguém encostar nos tênis, eu sinto. Eu sinto tudo. (bocejo)', '#9fd8ff']]);
     if (U.acero === 'deixou') await E.conversa([['ACEROLITO DESCALÇO', 'Que isso?! É macio! É macio demais!', '#ffd23a', { anim: 'pulo', ico: '!' }], ['VOCÊ', '(A Upper Flégui não acordou. Ronca pelo nariz.)']]);
     else await E.conversa([['VOCÊ', '(Ela ronca pelo nariz. A calçada inteira está em silêncio, e os tênis brilham sozinhos.)']]);
     E.say('(Ninguém está olhando. Os tênis estão ao alcance.)', 4); E.toast('Os tênis estão ao alcance<small>ninguém está olhando</small>');
   }
+  async function fuga() {
+    await msg('Você dá meia-volta e corre calçada afora, com o passarinho agarrado no ombro!', 1.4);
+    sfx.fuga(); B.bflip = 1; await tween(.9, k => { B.bx = -330 * k * k; B.by = -Math.abs(Math.sin(k * 18)) * 8; if (Math.random() < .5) part({ x: BP.x + B.bx + 30, y: BP.y, vx: 40, vy: -20, g: 60, life: .4, c: '#e0d8dc', s: 3 }); });
+    await tween(.6, k => { B.wipe = k; });
+    U.bat = 'fugiu'; U.bhp = Math.round(B.s.hp / B.s.hpMax * 100); U.bt = B.s.turno; E.decide('upper_batalha', -1, 'upper');
+    fechaFase();   // a fase já vale como terminada (CONTINUAR segue para a sala das portas), mesmo se fechar o jogo durante as falas
+    sai();
+    await new Promise(r => E.later(.6, r));
+    E.say('(Lá atrás, a Upper Flégui grita: “Corre! É isso que você sabe fazer!” O eco demora a acabar.)', 4.5);
+    await new Promise(r => E.later(4.6, r));
+    E.say('(O Marcão não diz nada. A calçada anota. Ela anota tudo.)', 4);
+    await new Promise(r => E.later(3.6, r));
+    E.goTo('salabranca');
+  }
+  // a saída da fase (a mesma para os dois desfechos): marca a porta, solta a página do diário (final C) e segue para a sala branca
+  function fechaFase() {
+    U.st = 5; (S.flags.portas = S.flags.portas || {}).upperflags = 1;
+    S.clues.diario = true; E.save();   // v1.1: sem passar pelo navio, a página solta chega por aqui (mantém o final C possível)
+  }
+  function encerra() { fechaFase(); E.goTo('salabranca'); }
 
   /* ---------- o fim: calçar, tocar ou devolver ---------- */
   async function tenis() {
-    if (U.st !== 4) return;
+    if (U.st !== 4 || U.bat !== 'venceu') return;
     const i = await E.choice('Os tênis estão ao alcance. Ninguém está olhando.', ['Calçar as uper fléguis', 'Encostar só um dedo', 'Devolver à caixa original'], 2, 30);
     if (i === 2) {
       U.fim = 'dev'; E.decide('upper_devolveu', 2, 'upper');
@@ -442,7 +817,7 @@ export function build(E, L) {
     }
     U.st = 5; (S.flags.portas = S.flags.portas || {}).upperflags = 1; E.save();
     await new Promise(r => E.later(4, r));
-    E.goTo('brinquedo');
+    encerra();
   }
 
   /* ---------- som: vento, zumbido grave e passos que não são seus ---------- */
@@ -458,15 +833,17 @@ export function build(E, L) {
     ver('upperflags', true);
     E.later(1, () => E.voice('n_upperflags_inicio', 'Uma calçada branca no meio do campo. Ninguém caminha nela, e ela continua limpa.', 'nar'));
     E.later(6, () => E.toast('A Calçada Sagrada<small>' + (U.st ? 'continuando de onde parou' : 'fale com o Marcão') + ' · [H] dica</small>'));
-    if (U.st >= 4) E.later(2, () => E.say('(Os tênis estão ao alcance. Ninguém está olhando.)', 4));
+    if (U.st >= 4 && U.bat === 'venceu') E.later(2, () => E.say('(Os tênis estão ao alcance. Ninguém está olhando.)', 4));
+    // save antigo parado na vigília vencida (st 4, sem U.bat): a escolha dos tênis agora vem depois da batalha, então a Upper Flégui acorda e cobra a luta
+    if (U.st === 4 && !U.bat) { U.intro = 1; E.later(2.5, () => E.say('(A Upper Flégui abre um olho. “Ainda não acabou. Prove a força.”)', 3.5)); }
   };
-  L.exit = () => { V.on = false; hud.remove(); L.red = 0; };
+  L.exit = () => { sai(); L.red = 0; };
 
   /* ---------- laço ---------- */
   L.update = dt => {
     const t = L.t, p = pp();
     // entardecer -> noite
-    const alvoN = U.st >= 4 || V.on ? 1 : Math.min(1, [.08, .26, .46, .7, 1, 1][U.st] + .2 * Math.max(0, Math.min(1, (12 - p.z) / 90)));
+    const alvoN = U.st >= 4 ? 1 : Math.min(1, [.08, .26, .46, .7, 1, 1][U.st] + .2 * Math.max(0, Math.min(1, (12 - p.z) / 90)));
     night += (alvoN - night) * Math.min(1, dt * .35);
     tmpC.lerpColors(C_DUSK, C_NIGHT, night); E.scene.background.copy(tmpC); E.scene.fog.color.copy(tmpC);
     dome.material.color.setRGB(1 - .84 * night, 1 - .86 * night, 1 - .66 * night);
@@ -479,7 +856,7 @@ export function build(E, L) {
     VELAS.forEach(v => { const k = 1 + .15 * Math.sin(t * 5 + v.ph) + .1 * Math.sin(t * 9 + v.ph * 2); v.fl.scale.setScalar(k); v.h.material.opacity = .55 + .1 * k * .5; });
     for (const k in OBJS) { const o = OBJS[k]; if (o.g.visible) { o.g.position.y = o.y + .03 * Math.sin(t * 2 + o.x); o.g.rotation.y = t * .6; o.h.scale.setScalar(o.h.userData.s * (1 + .1 * Math.sin(t * 2.4))); } }
     LAMPS.forEach(l => { l.h.material.color.setHex(eggK ? 0xff9ad0 : 0xffd890); if (eggK && l.on) l.bulb.material.color.setHex(0xff9ad0); else if (!eggK && l.on) l.bulb.material.color.setHex(0xffe9b0); });
-    ALVOS.forEach((a, i) => { if (!a.h) return; if (V.on) { const ativo = i === V.act; a.h.material.opacity = ativo ? .95 : .18; a.h.scale.setScalar(a.h.userData.s * (ativo ? 1.55 + .15 * Math.sin(t * 3) : .75)); if (a.bulb) a.bulb.material.color.setHex(ativo ? 0xffffff : 0x5a5060); } else { a.h.material.opacity = a.h.userData.op; if (i) a.h.scale.setScalar(a.h.userData.s); if (a.bulb) a.bulb.material.color.setHex(0xffe9b0); } });
+    shoeHalo.material.opacity = shoeHalo.userData.op;
     // chuva de caixas
     for (let i = chuva.length - 1; i >= 0; i--) { const c = chuva[i]; if (!c.pouso) { c.v += 9.8 * dt; c.m.position.y -= c.v * dt; if (c.m.position.y <= .15) { c.m.position.y = .15; c.pouso = true; E.noiseHit(.08, .05, 300); } } else { c.t += dt; if (c.t > 25) { c.m.scale.multiplyScalar(1 - dt * 1.5); if (c.m.scale.x < .05) { c.m.parent.remove(c.m); chuva.splice(i, 1); } } } }
     // Passarex e as marcas
@@ -490,7 +867,7 @@ export function build(E, L) {
       if (PX.vis) { PX.whi -= dt; if (PX.whi <= 0) { PX.whi = 18 + rnd() * 8; E.whistle(.03, { pan: E.pan(px.position) }); } }
       mkMoveT -= dt; if (mkMoveT <= 0) { mkMoveT = 13 + rnd() * 5; const a = abertas().filter(o => !o.fade && Math.abs(o.z - p.z) > 6 && !E.looking(tmpV.set(o.x, .1, o.z), .86)); if (a.length) { const o = a[(rnd() * a.length) | 0]; putMark(o, (rnd() - .5) * 1.9, Math.max(-66, Math.min(-20, o.z + (rnd() < .5 ? -1 : 1) * (4 + rnd() * 5)))); E.whistle(.02, { pan: E.pan(o.m.position) }); } }
       lampT -= dt; if (lampT <= 0) { lampT = 22 + rnd() * 6; const fz = px.visible ? px.position.z : frontZ(); const c = LAMPS.filter(l => l.on && l.z < -14 && l.z > -72).sort((a, b) => Math.abs(a.z - fz) - Math.abs(b.z - fz))[0]; if (c) { c.on = false; lampOnLook(c, false); E.noiseHit(.15, .06, 900); if (!lampDica) { lampDica = true; E.later(1, () => E.say('(Um poste apagou sozinho. Dá para acender de novo.)', 4)); } } }
-    } else if (PX.vis && U.st !== 2) { PX.vis = false; if (!V.on) px.visible = false; }
+    } else if (PX.vis && U.st !== 2) { PX.vis = false; px.visible = false; }
     LAMPS.forEach(l => { if (!l.on && l.bulb.material.color.getHex() !== 0x3a3340) lampOnLook(l, false); else if (l.on && !l.h.visible) lampOnLook(l, true); });
     for (const o of MK) if (o.fade) { o.fade += dt * 1.3; o.m.material.opacity = Math.max(0, 1 - o.fade); if (o.fade >= 1) { o.fade = 0; o.clean = true; o.m.visible = false; o.on = false; E.unInteract(o.hit); U.mk++; E.toast('Marca limpa<small>' + U.mk + '/6</small>'); E.save({ pos: curPos() }); if (U.mk === 1) E.say('(A marca sai fácil. É isso que me incomoda.)', 4); if (U.mk >= 6) { LAMPS.forEach(l => { l.on = true; }); fimMarcas(); } } }
     // retomada: o save pode ter parado entre o último item e a conversa que abre a etapa seguinte
@@ -501,7 +878,8 @@ export function build(E, L) {
     // sons
     stepT -= dt; if (stepT <= 0) { stepT = 35 + rnd() * 25; for (let i = 0; i < 4; i++) L.events.push({ at: L.t + i * .46, fn: () => E.noiseHit(.07, .05, 520 + (i % 2) * 90, null, 'bandpass') }); }
     pingT -= dt; if (pingT <= 0) { pingT = 28 + rnd() * 20; E.tone(1900, 1.4, .012, 'sine'); }
-    vigilia(dt);
+    batalhaTick(dt);
+    if (U.st === 4 && !U.bat && !B.on && !busy && !S.dlg && L.t > 4 && p.z < -60 && U.intro) lock(comecaBatalha);   // retomada: o save parou no meio da luta
   };
 
   /* ---------- guia, missão e moedas ---------- */
@@ -512,7 +890,8 @@ export function build(E, L) {
     if (st === 0) return 'Fale com o Marcão da Calçaria, perto do começo da calçada.';
     if (st === 1) return 'Ache os três objetos de cuidado espalhados pelo campo: cadarço, escova e caixa (' + nObj() + '/3).';
     if (st === 2) return 'Limpe as marcas de garra do Passarex na calçada (' + U.mk + '/6).';
-    if (st === 3) return V.on ? 'Mantenha os olhos na luz que brilha mais forte.' : 'Siga a calçada até o santuário e fale com a Upper Flégui.';
+    if (st === 3) return 'Siga a calçada até o santuário e fale com a Upper Flégui.';
+    if (!U.bat) return B.on ? 'Derrote a Upper Flégui: Atacar, Item ou Dica, e só Fugir se for preciso.' : 'Prove sua força à Upper Flégui na batalha.';
     return 'Os tênis estão ao alcance, e ninguém está olhando. Decida.';
   };
   L.hint = () => {
@@ -520,8 +899,9 @@ export function build(E, L) {
     if (st === 0) return { text: 'Um homem de barba branca guarda o começo da calçada. Fale com ele.', target: new THREE.Vector3(2.9, 1.2, 2.5) };
     if (st === 1) { const f = Object.keys(OBJS).filter(k => !U.obj[k]).map(k => OBJS[k]).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; return { text: 'Cadarço, escova e caixa estão fora da calçada, perto de vitrines e altares de caixas de sapato.', target: f ? new THREE.Vector3(f.x, 1, f.z) : null }; }
     if (st === 2) { const a = abertas().sort((x, y) => Math.hypot(x.x - p.x, x.z - p.z) - Math.hypot(y.x - p.x, y.z - p.z))[0]; return { text: 'Use a escova nas marcas de garra. Elas mudam de lugar quando você não está olhando.', target: a ? new THREE.Vector3(a.x, .3, a.z) : null }; }
-    if (st === 3) return V.on ? { text: 'Olhe para a luz que brilha mais forte. Ele só chega perto quando você desvia.', target: ALVOS[V.act].pos.clone() } : { text: 'Siga a calçada até o fim. A Upper Flégui espera.', target: new THREE.Vector3(-2.3, 1.2, -86.2) };
+    if (st === 3) return { text: 'Siga a calçada até o fim. A Upper Flégui espera, e quer ver força.', target: new THREE.Vector3(-2.3, 1.2, -86.2) };
+    if (!U.bat) return { text: 'Na batalha, o Mergulho dói mais, mas pode errar. Quando ela juntar as caixas, use o Arrepio.', target: new THREE.Vector3(-2.3, 1.2, -86.2) };
     return { text: 'Decida o que fazer com os tênis.', target: SHOE.clone() };
   };
-  L.debug = { CFG, U, V, MK, OBJS, LAMPS, falaMarcao, falaFungu, falaAcero, comecaVigilia, ganha, tenis, setSt, esfrega, acha, atores, ovo };
+  L.debug = { CFG, U, B, MK, OBJS, LAMPS, falaMarcao, falaFungu, falaAcero, comecaBatalha, tenis, setSt, esfrega, acha, atores, ovo, turno, escolheUpper, GOLPES, UPPER, BAT };
 }

@@ -130,6 +130,35 @@ async function cenarioPC() {
     await j.foto('03-inventario');
     await j.aperta('B', 90); await j.esp(200); ok(!(await j.ev(() => G.E.invAberto())), 'B fecha o inventário');
 
+    // --- perspectiva (R3 / LB+RB) e navegação do inventário, de verdade (efeito, não só a tecla) ---
+    const cam = () => j.ev(() => G.E.OPT.cam), inv = () => j.ev(() => G.E.invAberto());
+    const c0 = await cam(); await j.aperta('R3', 90); await j.esp(150);
+    ok((await cam()) === (c0 + 1) % 3, 'R3 troca a perspectiva de verdade (OPT.cam)', c0 + ' -> ' + (await cam()));
+    await j.pad({ b: { LB: 1 } }); await j.esp(90); await j.aperta('RB', 90); await j.pad({ b: { LB: 0 } }); await j.esp(150);
+    const tk = await j.teclas();
+    ok((await cam()) === (c0 + 2) % 3 && tk.includes('+KeyV') && !tk.includes('+KeyC') && !tk.includes('+KeyH'), 'LB+RB troca a perspectiva (sem C nem H)', (await cam()) + ' ' + tk.join(' '));
+    await j.aperta('RB', 90); ok((await j.teclas()).includes('+KeyC'), 'RB sozinho continua sendo C');
+    await j.aperta('R3', 90); await j.esp(100); ok((await cam()) === c0, 'R3 de novo volta pra 1ª pessoa');
+    await j.ev(() => { for (const i of ['espeto', 'espetao', 'boloAcerola', 'carteirinha', 'tenisTerco']) G.E.ganhaItem(i, 1); }); await j.esp(200);
+    await j.aperta('Y', 90); await j.esp(250);
+    const foco = () => j.ev(() => [...document.querySelectorAll('#invP .c')].findIndex(c => c.classList.contains('foco')));
+    ok(await inv(), 'Y abre o inventário com itens');
+    ok((await j.ev(() => document.getElementById('invDica').textContent)).includes('[A] usa o item') && (await j.ev(() => document.getElementById('invDica').textContent)).includes('[Y] fecha a mochila'), 'dica do inventário mostra A/Y', await j.ev(() => document.getElementById('invDica').textContent));
+    const f0 = await foco(); await j.aperta('RIGHT', 90); const f1 = await foco(); await j.aperta('RIGHT', 90); const f2 = await foco(); await j.aperta('LEFT', 90); const f3 = await foco();
+    ok(f1 === f0 + 1 && f2 === f0 + 2 && f3 === f0 + 1, 'direcional navega pelos itens do inventário', [f0, f1, f2, f3].join());
+    await j.pad({ a: [.9, 0, 0, 0] }); await j.esp(120); await j.pad({ a: [0, 0, 0, 0] }); await j.esp(150); const f4 = await foco();
+    ok(f4 === f3 + 1, 'analógico esquerdo também navega no inventário', f3 + ' -> ' + f4);
+    await j.aperta('LEFT', 90); await j.aperta('A', 90); await j.esp(250); const nA = await j.ev(() => G.E.segurando); ok(nA === 'espetao' || nA === 'espeto', 'A aciona o item focado (pega na mão)', String(nA));
+    if (!(await inv())) { await j.aperta('Y', 90); await j.esp(250); }
+    await j.aperta('Y', 90); await j.esp(250); ok(!(await inv()), 'Y fecha o inventário');
+    await j.pad({ id: GEN, mapping: '', extraAxes: 0, zera: true }); await j.aperta('SEL', 60); await j.esp(250);
+    const rg = await j.ev(() => G.E.padRotulo('KeyV')); ok(rg === 'R3/L1+R1', 'genérico: rótulo da perspectiva mostra R3 e L1+R1', rg);
+    await j.aperta('R3', 90); await j.esp(120); ok((await cam()) === (c0 + 1) % 3, 'genérico não-standard: R3 troca a perspectiva'); await j.aperta('R3', 90); await j.aperta('R3', 90);
+    await j.pad({ id: XBOX, mapping: 'standard', zera: true }); await j.aperta('SEL', 60); await j.esp(250);
+    await j.ev(() => { G.E.trocaCamera(); }); await j.esp(200);
+    const tst = await j.ev(() => document.getElementById('toast').textContent); ok(/\[?R3\]? troca a câmera/.test(tst), 'toast da perspectiva mostra o botão (R3)', tst);
+    while ((await cam()) !== c0) await j.ev(() => G.E.trocaCamera());
+
     // --- diálogo e escolha ---
     await j.ev(() => { window.__dl = G.E.conversa([['MAGO', 'Teste um.', '#ffd27a'], ['MAGO', 'Teste dois.', '#ffd27a']]); window.__dl.then(() => window.__dlFim = true); }); await j.esp(1200);
     ok(await j.ev(() => G.state.dlg), 'diálogo aberto');

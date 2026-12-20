@@ -106,7 +106,7 @@ export function build(E, L) {
     const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.15, .06), lam({ color: d.color })); leaf.position.set(.55, 1.08, 0); hinge.add(leaf);
     const knob = new THREE.Mesh(new THREE.BoxGeometry(.07, .07, .07), lam({ color: 0xf0d070 })); knob.position.set(.95, 1.0, .05); hinge.add(knob);
     L.occluders.push(leaf);
-    d.hinge = hinge; d.open = 0; d.target = 0; d.locked = false; d.feita = !!(d.dest && (S.flags.portas || {})[d.dest]);   // v1.0: lembrança já visitada nesta campanha
+    d.hinge = hinge; d.open = 0; d.target = 0; d.locked = false; d.feita = false;   // v1.1: as três rotas se excluem e nenhuma volta para cá
     E.interact(leaf, {
       label: () => d.feita ? 'Você já voltou desta porta' : d.locked ? 'Trancada' : d.target ? (d.wall ? 'Só parede' : '[E] Entrar') : '[E] Abrir a porta',
       act: () => openDoor(d)
@@ -114,9 +114,12 @@ export function build(E, L) {
     E.interact(peek, { label: () => d.target && !d.wall && !d.locked ? '[E] Entrar' : '', act: () => { if (d.target) openDoor(d); } });
     d.world = new THREE.Vector3(); g.localToWorld(d.world.set(0, 1.2, .8));
   });
+  // v1.1: rota única imposta; com rotaSala salva (e fora de repetição de capítulo) só a porta da rota escolhida abre
+  { const RS = !(E.repetindo && E.repetindo()) && S.flags.rotaSala;
+    if (RS) DOORS.forEach(d => { if (!d.bad && !d.wall && (d.dest || 'navio') !== RS) { d.locked = true; d.escolhida = true; } }); }
   function openDoor(d) {
     if (d.feita) { E.sfx.knob(); E.say('(Já voltei dessa. A lembrança terminou.)', 2.8); return; }
-    if (d.locked) { E.sfx.knob(); return; }
+    if (d.locked) { E.sfx.knob(); if (d.escolhida) E.say('(Trancada. O caminho já foi escolhido.)', 2.8); return; }
     if (!d.target) {
       d.target = 1; E.sfx.creak();
       if (d.bad) {
@@ -160,8 +163,10 @@ export function build(E, L) {
   // atravessar a porta: a fita segue para a avenida de Naviraí (de tardinha ou de noite)
   function finish(d) {
     if (L.leaving) return; L.leaving = true;
-    if (d.dest) { E.whistle(.04); E.glitchText(d.dest === 'bicho' ? 'ARQUIVO' : 'CALÇADA', .6); E.later(.4, () => E.goTo(d.dest)); return; }   // v1.0: lembranças opcionais; no fim delas você volta pra cá
-    S.rota = d.rota; S.flags.rota = d.rota; S.flags.porta = d.id;
+    if (d.dest) { S.rota = 'noite'; S.flags.rota = 'noite'; S.flags.porta = d.id; S.flags.rotaSala = d.dest; E.save(); E.whistle(.04); E.glitchText(d.dest === 'bicho' ? 'ARQUIVO' : 'CALÇADA', .6); E.later(.4, () => E.goTo(d.dest)); return; }   // v1.0: lembranças opcionais; no fim delas você volta pra cá
+    S.rota = d.rota || 'noite'; S.flags.rota = S.rota; S.flags.porta = d.id;
+    S.flags.rotaSala = 'navio';   // v1.1: uma rota só por campanha (navio, upperflags ou bicho); todas seguem para a sala branca
+    E.save();
     E.whistle(.06);
     E.glitchText('REGISTRO 1491', .6);
     E.later(.4, () => E.goTo('navio'));   // antes de Naviraí, a fita pula para 1491
@@ -215,7 +220,7 @@ export function build(E, L) {
     if (!look && pxWas && pxLook > 1.2) { pxI = (pxI + 1 + ((Math.random() * 2) | 0)) % PXS.length; placePx(pxI); pxLook = 0; E.whistle(.03, { pan: E.pan(px.position), delay: .3 }); }
     pxWas = look;
   };
-  L.debug = { open: id => openDoor(DOORS.find(d => d.id === id)) };
+  L.debug = { open: id => openDoor(DOORS.find(d => d.id === id)), locked: () => Object.fromEntries(DOORS.map(d => [d.id, !!d.locked])) };
   /* segredos do Clubex na sala de brincar */
   { const q = E.add(E.quadro('passaroEsferas', 1.1, .85, '#d8ecf4', 'SÓ SE VOCÊ PEDIR')); q.position.set(0, 1.9, Z - .02); q.rotation.y = Math.PI;
     E.ovo('esferas', q, 'Quadro', () => E.say('(O Pássaro das Esferas. Ele concede pedidos, mas só se você pedir.)', 4));
@@ -226,8 +231,6 @@ export function build(E, L) {
     if (!S.clues.diario) return { text: 'Uma das portas tem cheiro de mar.', target: navio.world.clone() };
     const p = E.player.pos;
     const ok = DOORS.filter(d => !d.dest && !d.bad && !d.wall && !d.locked).sort((a, b) => a.world.distanceTo(p) - b.world.distanceTo(p));
-    const extra = DOORS.filter(d => d.dest && !d.feita);
-    if (extra.length) return { text: extra.length === 2 ? 'Duas portas guardam lembranças do Clubex: a do campo e a da escada. As outras levam adiante.' : 'Ainda falta uma lembrança do Clubex. As outras portas levam adiante.', target: extra[0].world.clone() };
     return { text: 'Escolha uma porta e entre. Só não confie na vermelha.', target: ok[0].world.clone() };
   };
 }

@@ -438,7 +438,7 @@ export function abrirPlantao(E, fim) {
   // sons de movimento: quanto mais perto (i maior), mais alto; corredor esquerdo/direito com pan; o ventilador abafa
   function sonsAnda(nome, i) {
     if (nome === 'acerolito') { passosMiudo(PAN.L(), [0, .03, .075, .13][i] * abafa()); if (i === 3) { batida(PAN.L(), .06); diz('(Passinhos rápidos na porta esquerda.)', 2.5); } }
-    if (nome === 'douradex') { clop(PAN.R(), [0, .03, .08, .14][i] * abafa()); if (i === 3) { osc('sawtooth', 110, 80, .5, .05, { pan: PAN.R(), f: ['lowpass', 400] }); diz('(Um tilintar na porta direita.)', 2.5); } }
+    if (nome === 'douradex') { clop(PAN.R(), [0, .03, .08, .14][i] * abafa()); if (i === 3) { osc('sawtooth', 110, 80, .5, .05, { pan: PAN.R(), f: ['lowpass', 400] }); diz(E.state.flags.douradexIgnorou ? '(Um tilintar na porta direita. Ele ainda lembra que você não ouviu o rumo.)' : '(Um tilintar na porta direita.)', E.state.flags.douradexIgnorou ? 3.4 : 2.5); } }
     if (nome === 'ratabrumga') { arranha(i === 1 ? PAN.duto() * .6 : PAN.duto(), [0, .035, .08][i], 5); if (i === 2) diz('(Arranhando no duto.)', 2.5); }
   }
   function sonsVai(nome) {
@@ -480,9 +480,14 @@ export function abrirPlantao(E, fim) {
       if (r === 2) osc('triangle', 1100, 820, .55, .02, { pan: PAN.duto() }); }
     laco('vent', G.vent && G.bat > 0);
   }
+  function ecoRota() {
+    const f = E.state.flags, u = f.upper || {}, b = f.bichoF || {};
+    return u.bat === 'fugiu' ? '(Você fugiu da Calçada. Os tênis ainda lembram.)' : u.bat === 'venceu' ? '(Os tênis dormem. A calçada ficou quieta.)' : b.fim === 'perdao' ? '(Alguém no arquivo agora sabe o que é perdão.)' : b.fim === 'batalha' ? '(O arquivo ficou quieto demais. Ele ainda está remendado.)' : '';
+  }
   function noite(dt) {
     G.t += dt;
     const Df = E.dif(), di = dt * Df.ia;
+    if (!G.eco && G.t > HORA * .6) { G.eco = 1; const t = ecoRota(); if (t) diz(t, 5); }   // v1.1: legenda sem voz sobre a rota escolhida na sala de brincar
     if (G.t >= HORA * 6) return vence();
     const olhando = G.cams && G.quebrada !== G.cam ? G.cam : -1;
     // bateria: base pequena e cada sistema ligado soma

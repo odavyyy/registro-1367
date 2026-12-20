@@ -2,6 +2,7 @@
 // O arquivo impossível do BICHO QUE SABE: estantes altíssimas, escadas que não chegam, uma porta azul no alto.
 // Uma ficha amanheceu escrita com XIMILIXIRULICIMII. Ninguém confirma o que significa (e nunca confirma).
 // Estado salvo em S.flags.bichoF = { pistas:{}, teoria, rota, fim, teorias, intro, contou, duvida, passarex }.
+import { desenhaPassaro } from '../passaro.js';
 const PALAVRA = 'XIMILIXIRULICIMII';
 const NOTAS = [600, 700, 800, 650, 760, 640, 540, 680, 880];   // o assobio do Passarex: 9 sons, um por sílaba (xi-mi-li-xi-ru-li-ci-mi-i)
 
@@ -33,6 +34,441 @@ export const FALAS_DEPOIS = {
   ],
 };
 
+/* ======================= A BATALHA (estilo Undertale, pixel 426x240, estética de fita VHS) =======================
+   Menu: BATALHAR (barra de acerto), FALAR (ajudar o Bicho a achar o significado) e PERDOAR (só depois de ajudar, e só se ninguém apanhou).
+   Nos turnos dele o jogador desvia dentro de uma caixa, no lugar do coração um PASSARINHO com a skin que estiver usando.
+   Entradas: teclado (setas/WASD, E/Enter/Espaço, X), toque (tocar nos botões, arrastar pra mover) e controle (lido direto: direcional/analógico, A, B).
+   Devolve 'perdao' ou 'batalha'. Tudo o que é texto passa por I18N.T (a tela é canvas). */
+const BW = 426, BH = 240;
+const CR = '#ece6cf', OURO = '#ffd94a', ROXO = '#c8a0ff', VERDE = '#7dffb0', VERM = '#ff4a4a', CINZA = '#5a5a6a', ESC = '#1a1030';
+const ORDEM = ['fichas', 'palavra', 'gavetas', 'duvida', 'relogio', 'assobio'];
+const LEAD = {
+  fichas: 'Teoria um: chuva de fichas!', palavra: 'Teoria dois: a palavra inteira, de uma vez!', gavetas: 'Teoria três: gavetas. Tem brecha. Eu sei onde. Não sei.',
+  duvida: 'Teoria quatro: e se? E se? E SE?', relogio: 'Quem sabe a hora? Eu sei. O relógio não.', assobio: 'Escute com atenção. Nove sílabas.',
+};
+const FLAVOR = ['* O Bicho que Sabe anda de um lado pro outro. Dentro da caixa. Na ficha.', '* As etiquetas das gavetas cochicham a mesma palavra.', '* O Bicho consulta uma ficha em branco. Duas vezes.', '* O arquivo prende a respiração. Ou finge.', '* O Bicho parece mais baixo do que sabia ser.'];
+const GOLPES = ['Ai! Isso eu não tinha anotado!', 'Pare! Eu ia pedir pra parar!', 'Essa estava na ficha! Na ficha errada!', 'Eu SEI que dói! Eu... não sei por quê!'];
+
+function criaBatalha(E, S, F, TEORIAS, opts) {
+  const tr = s => (window.I18N && I18N.T ? I18N.T(s) : s), rnd = Math.random, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rr = (a, b) => a + rnd() * (b - a);
+  const B = { on: false, vel: 1, t: 0, fase: '', hp: 20, hpMax: 20, saber: 70, saberMax: 70, ent: 0, bateu: false, turno: 0, quedas: 0, golpes: 0, usou: {}, sel: 0, sub: 0, fala: null, flv: null, res: null, wait: null, shake: 0, flash: 0, inv: 0, bird: { x: 213, y: 145, fl: 1 }, bul: [], part: [], nums: [], hits: 0, bar: null, irr: 1, spr: { hit: 0, desvio: 0, morto: false }, box: { x0: 28, y0: 112, x1: 398, y1: 178 }, alvo: null, mus: 0, asa: 0, asaT: 0, atq: null, fim: null, fase0: '', miss1: false, subOps: [], subTitulo: '', blip: 0, deus: false, tocou: 0 };
+  const IN = { held: new Set(), edge: [], ok: 0, no: 0, ptr: null, pad: { x: 0, y: 0, a: false, b: false, dk: '' } };
+  const DIR = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
+  const OKS = ['Enter', 'KeyE', 'Space', 'KeyZ'], NOS = ['KeyX', 'Backspace', 'KeyB'], BLOQ = ['KeyI', 'Tab', 'KeyH', 'KeyC', 'KeyQ', 'KeyT', 'KeyJ', 'KeyV', 'Digit1', 'Digit2', 'Digit3'];
+  let ov, cv, g, bichoImg, birdCv;
+  const BTN = [[22, 198, 118, 24], [154, 198, 118, 24], [286, 198, 118, 24]], VOLTAR = [352, 114, 44, 12];
+  const dentro = (p, r) => p.x >= r[0] && p.x <= r[0] + r[2] && p.y >= r[1] && p.y <= r[1] + r[3];
+  const skin = () => (E.passaro && E.passaro.atual && E.passaro.atual()) || { c: ['#ffd94a', '#f2a81d', '#e8762a', '#222222', '#fff0aa'] };
+
+  /* ---------- som ---------- */
+  const mudo = () => B.vel > 2;   // os testes aceleram o tempo: sem som nessa hora
+  const T_ = (...a) => { if (!mudo()) E.tone(...a); }, N_ = (...a) => { if (!mudo()) E.noiseHit(...a); };
+  const som = {
+    nav: () => T_(520, .04, .04, 'square'), ok: () => { T_(760, .06, .05, 'square'); T_(1140, .05, .03, 'square', null, .05); }, no: () => T_(300, .06, .04, 'square'),
+    blip: q => T_((q === 'B' ? 360 : 240) + rnd() * 70, .03, .022, q === 'B' ? 'triangle' : 'square'),
+    dano: () => { N_(.2, .3, 900); T_(180, .25, .1, 'sawtooth', null, 0, 0, 70); },
+    graze: () => T_(1900, .02, .012, 'sine'),
+    golpe: () => { N_(.15, .32, 1500, null, 'bandpass'); T_(320, .18, .1, 'square', null, 0, 0, 120); },
+    perfeito: () => { E.sfx.chime(); N_(.2, .3, 2600, null, 'bandpass'); },
+    aviso: () => T_(220, .15, .05, 'sawtooth', null, 0, 0, 440),
+    sobe: () => { T_(660, .1, .05, 'triangle'); T_(990, .14, .05, 'triangle', null, .09); T_(1320, .22, .05, 'triangle', null, .18); },
+  };
+
+  /* ---------- entrada ---------- */
+  const tecla = e => {
+    if (!B.on || S.paused) return;
+    const c = e.code; if (!(DIR[c] || OKS.includes(c) || NOS.includes(c) || BLOQ.includes(c))) return;
+    e.preventDefault(); e.stopImmediatePropagation();   // o jogo atrás não anda nem interage
+    if (!e.isTrusted) return;   // o controle manda teclas sintéticas pro resto do jogo: aqui ele é lido direto (lePad)
+    if (e.type === 'keyup') { IN.held.delete(c); return; }
+    IN.held.add(c);
+    if (DIR[c]) IN.edge.push(DIR[c]); else if (e.repeat) return; else if (OKS.includes(c)) IN.ok = 1; else if (NOS.includes(c)) IN.no = 1;
+  };
+  const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * BW, y: (e.clientY - r.top) / r.height * BH }; };
+  function toque(p) {
+    if (B.fase === 'fala' || B.fase === 'barra') { IN.ok = 1; return; }
+    if (B.fase === 'menu') { BTN.forEach((r, i) => { if (dentro(p, r)) { B.sel = i; IN.ok = 1; } }); return; }
+    if (B.fase === 'sub') {
+      if (dentro(p, VOLTAR)) { IN.no = 1; return; }
+      B.subOps.forEach((o, i) => { const y = B.box.y0 + 8 + i * 12; if (p.y >= y && p.y < y + 12 && p.x > B.box.x0 && p.x < B.box.x1 - 50) { B.sub = i; IN.ok = 1; } });
+    }
+  }
+  const aoDown = e => { e.preventDefault(); const p = pt(e); IN.ptr = { id: e.pointerId, x0: p.x, y0: p.y, x: p.x, y: p.y }; try { ov.setPointerCapture(e.pointerId); } catch (er) {} if (B.fase !== 'esq') toque(p); };
+  const aoMove = e => { if (IN.ptr && IN.ptr.id === e.pointerId) { const p = pt(e); IN.ptr.x = p.x; IN.ptr.y = p.y; } };
+  const aoUp = e => { if (IN.ptr && IN.ptr.id === e.pointerId) IN.ptr = null; };
+  function lePad() {
+    const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(x => x && x.connected) : null, P = IN.pad;
+    if (!gp) { P.x = P.y = 0; P.a = P.b = false; return; }
+    const b = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
+    let x = gp.axes[0] || 0, y = gp.axes[1] || 0; if (Math.hypot(x, y) < .3) { x = 0; y = 0; }
+    if (b(14)) x = -1; if (b(15)) x = 1; if (b(12)) y = -1; if (b(13)) y = 1;
+    P.x = x; P.y = y;
+    const dk = Math.abs(x) >= Math.abs(y) ? (x < -.5 ? 'L' : x > .5 ? 'R' : '') : (y < -.5 ? 'U' : y > .5 ? 'D' : '');
+    if (dk && dk !== P.dk) IN.edge.push({ L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] }[dk]); P.dk = dk;
+    const a = b(0), bb = b(1); if (a && !P.a) IN.ok = 1; if (bb && !P.b) IN.no = 1; P.a = a; P.b = bb;
+  }
+  function direcao() {   // teclado, controle e arrasto: vale o de maior força
+    const h = IN.held, kx = (['ArrowRight', 'KeyD'].some(k => h.has(k)) ? 1 : 0) - (['ArrowLeft', 'KeyA'].some(k => h.has(k)) ? 1 : 0), ky = (['ArrowDown', 'KeyS'].some(k => h.has(k)) ? 1 : 0) - (['ArrowUp', 'KeyW'].some(k => h.has(k)) ? 1 : 0);
+    let best = [kx, ky]; const cand = [[IN.pad.x, IN.pad.y]];
+    if (IN.ptr) { const dx = IN.ptr.x - IN.ptr.x0, dy = IN.ptr.y - IN.ptr.y0, m = Math.hypot(dx, dy); if (m > 2) cand.push([dx / m * Math.min(1, m / 14), dy / m * Math.min(1, m / 14)]); }
+    for (const c of cand) if (Math.hypot(c[0], c[1]) > Math.hypot(best[0], best[1])) best = c;
+    const m = Math.hypot(best[0], best[1]); return m > 1 ? [best[0] / m, best[1] / m] : best;
+  }
+
+  /* ---------- primitivas de fluxo ---------- */
+  const aguarda = () => new Promise(r => { B.res = r; });
+  const resolve = v => { const r = B.res; B.res = null; r && r(v); };
+  const pausa = s => new Promise(r => { B.wait = { t: s, r }; });
+  function quebra(txt, larg, fonte) {
+    g.font = fonte; const out = [];
+    for (const par of txt.split('\n')) { let l = ''; for (const w of par.split(' ')) { const t = l ? l + ' ' + w : w; if (g.measureText(t).width > larg && l) { out.push(l); l = w; } else l = t; } out.push(l); }
+    return out;
+  }
+  function prepara(f) { const l = f.l[f.i], bolha = l.q === 'B'; f.fonte = bolha ? '15px VT323, monospace' : '16px VT323, monospace'; f.ls = quebra(l.t, bolha ? 170 : 340, f.fonte); f.n = f.ls.join('').length; f.c = 0; }
+  function dizer(linhas) {
+    return new Promise(res => { const f = B.fala = { l: linhas.map(([q, t]) => ({ q, t: tr(t) })), i: 0, c: 0, ls: [], n: 0, res }; B.fase0 = B.fase; B.fase = 'fala'; prepara(f); });
+  }
+  const sub = (titulo, ops, def = 0) => { B.subTitulo = titulo; B.subOps = ops; B.sub = def; B.fase = 'sub'; return aguarda(); };
+  const menu = () => { B.fase = 'menu'; const f = B.flv; B.flv = { t: tr(f || ''), c: 0 }; return aguarda(); };
+  function flavor() {
+    if (B.ent >= 3 && !B.bateu) return '* O Bicho parou. Ele quase sabe. Dá pra perdoar.';
+    if (B.saber <= 25) return '* O Bicho mal se segura nas gavetas. Cada ficha pesa uma tonelada.';
+    if (B.hits === 0 && B.turno > 1) return '* Nem um arranhão. O Bicho anota isso.';
+    return FLAVOR[B.turno % FLAVOR.length];
+  }
+  function parts(x, y, n, cor, v = 60, vida = .6) { for (let i = 0; i < n; i++) { const a = rnd() * 6.28, s = rr(.3, 1) * v; B.part.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 10, t: vida * rr(.6, 1.2), c: cor, s: rnd() < .4 ? 2 : 1 }); } }
+  const num = (txt, x, y, c) => B.nums.push({ txt, x, y, t: 1, c });
+
+  /* ---------- ataques ---------- */
+  const caixa = () => B.box;
+  const add = b => { b.dm = b.dm || 3; B.bul.push(b); return b; };
+  const ATQ = {
+    fichas: { dur: 6.5, ini(a) { a.sp = 0; }, step(a, dt, K) { a.sp -= dt; if (a.sp <= 0) { a.sp = .3 / K.dens; const b = caixa(); add({ k: 'ficha', x: rr(b.x0 + 6, b.x1 - 6), y: b.y0 - 8, vx: 0, vy: (48 + rnd() * 26) * K.v, w: 8, h: 11 }); } } },
+    palavra: { dur: 6.5, ini(a) { a.sp = .3; a.i = 0; }, step(a, dt, K) { a.sp -= dt; if (a.sp <= 0) { a.sp = .3 / K.dens; const b = caixa(), d = rnd() < .5 ? 1 : -1; add({ k: 'letra', g: PALAVRA[a.i++ % PALAVRA.length], x: d > 0 ? b.x0 - 6 : b.x1 + 6, y: rr(b.y0 + 8, b.y1 - 8), vx: d * rr(52, 72) * K.v, vy: 0, w: 7, h: 9 }); } } },
+    gavetas: { dur: 7, ini(a) { a.sp = .2; a.gx = 213; }, step(a, dt, K) {
+      a.sp -= dt; if (a.sp > 0) return; a.sp = 1.5 / K.v; const b = caixa(), gap = 36; a.gx = clamp(a.gx + rr(-45, 45), b.x0 + gap / 2 + 4, b.x1 - gap / 2 - 4);
+      const l = a.gx - gap / 2 - b.x0, r = b.x1 - (a.gx + gap / 2);
+      add({ k: 'gaveta', x: b.x0 + l / 2, y: b.y0 - 6, vx: 0, vy: 40 * K.v, w: l, h: 7 }); add({ k: 'gaveta', x: b.x1 - r / 2, y: b.y0 - 6, vx: 0, vy: 40 * K.v, w: r, h: 7 });
+    } },
+    duvida: { dur: 7, ini(a) { a.n = 0; a.sp = 0; }, step(a, dt, K) {
+      a.sp -= dt; const b = caixa();
+      if (a.sp <= 0 && a.n < 5) { a.sp = .7; a.n++; const an = rr(.5, 2.6); add({ k: 'duvida', x: rr(b.x0 + 10, b.x1 - 10), y: b.y0 + 8, vx: Math.cos(an) * 44 * K.v * (rnd() < .5 ? 1 : -1), vy: Math.abs(Math.sin(an)) * 44 * K.v, r: 5, dm: 3 }); }
+      for (const q of B.bul) { if (q.x < b.x0 + q.r) { q.x = b.x0 + q.r; q.vx = Math.abs(q.vx); } if (q.x > b.x1 - q.r) { q.x = b.x1 - q.r; q.vx = -Math.abs(q.vx); } if (q.y < b.y0 + q.r) { q.y = b.y0 + q.r; q.vy = Math.abs(q.vy); } if (q.y > b.y1 - q.r) { q.y = b.y1 - q.r; q.vy = -Math.abs(q.vy); } }
+    } },
+    relogio: { dur: 7, ini(a) { a.ang = rnd() * 6; a.sp = 1.2; }, step(a, dt, K) {
+      const w = (a.t < 3.6 ? 1 : -1) * .95 * K.v; a.ang += w * dt; a.sp -= dt;
+      if (a.sp <= 0) { a.sp = 1.1 / K.dens; const b = caixa(); add({ k: 'ficha', x: rr(b.x0 + 6, b.x1 - 6), y: b.y0 - 8, vx: 0, vy: 44 * K.v, w: 8, h: 11 }); }
+      a.hands = a.t > .9 ? [a.ang, a.ang + Math.PI] : null;
+    } },
+    assobio: { dur: 7, ini(a) { a.sp = .3; a.i = 0; }, step(a, dt, K) {
+      a.sp -= dt; if (a.sp > 0 || a.i >= 9) return; const b = caixa(), ult = a.i === 8, lado = (rnd() * 3) | 0;
+      const x = lado === 0 ? rr(b.x0, b.x1) : lado === 1 ? b.x0 - 6 : b.x1 + 6, y = lado === 0 ? b.y0 - 6 : rr(b.y0, b.y1), dx = B.bird.x - x, dy = B.bird.y - y, m = Math.hypot(dx, dy) || 1, v = (ult ? 48 : 68) * K.v;
+      add({ k: 'nota', x, y, vx: dx / m * v, vy: dy / m * v, r: ult ? 6 : 3.5, dm: ult ? 4 : 2 }); a.sp = (ult ? .6 : .55) / K.dens; T_(NOTAS_B[a.i], ult ? .5 : .18, .035, 'sine'); a.i++;
+    } },
+  };
+  const NOTAS_B = [600, 700, 800, 650, 760, 640, 540, 680, 880];
+  function distancia(b) {   // do centro do passarinho até a borda do projétil (0 = encostou)
+    const px = B.bird.x, py = B.bird.y;
+    if (b.r) return Math.max(0, Math.hypot(px - b.x, py - b.y) - b.r);
+    const nx = clamp(px, b.x - b.w / 2, b.x + b.w / 2), ny = clamp(py, b.y - b.h / 2, b.y + b.h / 2); return Math.hypot(px - nx, py - ny);
+  }
+  function dano(n) {
+    if (B.inv > 0 || B.deus) return;
+    B.hp = Math.max(0, B.hp - n); B.inv = 1.2; B.hits++; B.shake = .3; B.flash = .25; som.dano(); parts(B.bird.x, B.bird.y, 8, skin().c[0], 70, .5); num('-' + n, B.bird.x, B.bird.y - 8, VERM);
+    ov.classList.remove('bbHit'); void ov.offsetWidth; ov.classList.add('bbHit');
+  }
+  function passoEsq(dt) {
+    const a = B.atq, b = caixa();
+    const K = { v: (1 + .06 * B.turno) * B.irr * (B.bateu ? 1.08 : 1) * (B.ent >= 2 ? .88 : 1), dens: (1 + .05 * B.turno) * (B.ent >= 2 ? .85 : 1) };
+    a.t += dt; ATQ[a.id].step(a, dt, K);
+    // passarinho
+    const [dx, dy] = direcao(), v = 82; if (dx) B.bird.fl = dx > 0 ? 1 : -1;
+    B.bird.x = clamp(B.bird.x + dx * v * dt, b.x0 + 3, b.x1 - 3); B.bird.y = clamp(B.bird.y + dy * v * dt, b.y0 + 3, b.y1 - 3);
+    B.inv = Math.max(0, B.inv - dt);
+    for (let i = B.bul.length - 1; i >= 0; i--) {
+      const q = B.bul[i]; q.x += q.vx * dt; q.y += q.vy * dt;
+      if (q.x < b.x0 - 40 || q.x > b.x1 + 40 || q.y < b.y0 - 40 || q.y > b.y1 + 40) { B.bul.splice(i, 1); continue; }
+      const d = distancia(q);
+      if (d < 2.4) { dano(q.dm); if (q.k !== 'gaveta') B.bul.splice(i, 1); }
+      else if (d < 8 && !q.graze) { q.graze = 1; som.graze(); parts(B.bird.x, B.bird.y, 2, OURO, 30, .3); }
+    }
+    if (a.hands && a.t > 0) for (const an of a.hands) {   // ponteiros do relógio
+      const ex = b.x0 + (b.x1 - b.x0) / 2, ey = b.y0 + (b.y1 - b.y0) / 2, L = 52, tx_ = Math.cos(an) * L, ty_ = Math.sin(an) * L;
+      const t = clamp(((B.bird.x - ex) * tx_ + (B.bird.y - ey) * ty_) / (L * L), 0, 1), d = Math.hypot(B.bird.x - (ex + tx_ * t), B.bird.y - (ey + ty_ * t)) - 1.5;
+      if (d < 2.4) dano(3); else if (d < 8 && !a.gr) { a.gr = 1; som.graze(); }
+      if (d >= 8) a.gr = 0;
+    }
+    if (B.hp <= 0) { B.morto = true; B.bul.length = 0; B.fimEsq && B.fimEsq(); B.fimEsq = null; return; }
+    if (a.t >= a.dur) { for (const q of B.bul) parts(q.x, q.y, 2, CR, 30, .3); B.bul.length = 0; B.fimEsq && B.fimEsq(); B.fimEsq = null; }
+  }
+  async function ataque() {
+    B.morto = false; B.hits = 0;
+    const id = ORDEM[B.turno % ORDEM.length]; B.turno++; B.flv = '';
+    await dizer([['B', LEAD[id]]]); som.aviso();
+    B.alvo = { x0: 157, y0: 112, x1: 269, y1: 178 }; B.fase = 'caixa'; await pausa(.45);
+    B.bird.x = 213; B.bird.y = 145; B.inv = .8; B.bul.length = 0; B.atq = { id, t: 0, dur: ATQ[id].dur }; ATQ[id].ini(B.atq); B.fase = 'esq'; IN.ok = IN.no = 0;
+    await new Promise(r => { B.fimEsq = r; });
+    B.fase = 'caixa'; B.alvo = { x0: 28, y0: 112, x1: 398, y1: 178 }; B.atq = null; await pausa(.4);
+    if (B.morto) { B.quedas++; await dizer([['B', 'Ops! Fichas demais. Levanta, levanta.']]); B.hp = 14; B.inv = 0; }
+    else { B.hp = Math.min(B.hpMax, B.hp + 3); som.sobe(); }
+  }
+
+  /* ---------- ações ---------- */
+  async function batalhar() {
+    B.fase = 'barra'; B.bar = { p: 0, ok: false, q: 0 }; B.flv = '';
+    await aguarda();   // resolve com a qualidade (ou -1 = passou do fim)
+    const q = B.bar.q; await pausa(.35);
+    if (!B.miss1) {   // a primeira ele sabia que vinha
+      B.miss1 = true; B.bateu = true; B.spr.desvio = .7; num(tr('ERROU'), 148, 60, CR); await pausa(.7);
+      await dizer([['B', 'Eu sabia que você ia atacar. Sabia desde ontem.']]); return 'ataque';
+    }
+    if (q < 0) { await dizer([['B', 'Errou. Eu sabia. Não sabia. Errou.']]); return 'ataque'; }
+    B.bateu = true;
+    const d = Math.round(8 + 18 * Math.pow(q, 1.2)), perfeito = q > .9;
+    B.spr.hit = .6; B.shake = .25; B.flash = .15; som.golpe(); if (perfeito) som.perfeito();
+    num(String(d), 148, 50, perfeito ? OURO : CR); if (perfeito) num(tr('EM CHEIO!'), 148, 70, OURO); parts(148, 64, 12, CR, 80, .6);
+    B.saber = Math.max(0, B.saber - d); B.golpes++;
+    await pausa(.9);
+    if (B.saber <= 0) {
+      await dizer([['B', 'Eu sabia... que ia terminar assim.'], ['B', '...Não sabia.']]);
+      B.spr.morto = true; for (let i = 0; i < 40; i++) B.part.push({ x: rr(120, 176), y: rr(12, 106), vx: rr(-50, 50), vy: rr(-70, -10), t: rr(.8, 1.8), c: CR, s: 2 });
+      N_(.6, .3, 1200); await pausa(1.6);
+      await dizer([['N', '* O Bicho que Sabe virou um monte de fichas em branco.'], ['N', '* Nenhuma tinha resposta.']]);
+      return 'fim';
+    }
+    if (B.golpes === 1) await dizer([['B', 'Então é assim? Você também não sabe o que significa. Só bate.']]);
+    else if (B.saber <= 25) await dizer([['B', 'Se eu cair, quem é que sabe?']]);
+    else await dizer([['B', GOLPES[B.golpes % GOLPES.length]]]);
+    return 'ataque';
+  }
+  async function falar() {
+    const ops = [['teoria', 'Dizer a sua teoria'], ['sentir', 'Perguntar: o que você sente?'], ['ninguem', 'Dizer: ninguém precisa saber tudo'], ['mentir', 'Mentir: dizer que já descobriu']].map(([id, t]) => ({ id, t, off: !!B.usou[id] }));
+    const i = await sub('FALAR', ops); if (i < 0) return 'cancelou';
+    const o = ops[i]; if (o.off) { await dizer([['N', '* Você já disse isso. O Bicho anota de novo.']]); return 'ataque'; }
+    B.usou[o.id] = 1;
+    if (B.bateu) { await dizer([['N', '* O Bicho não ouve mais. Só olha as fichas no chão.']]); return 'ataque'; }
+    let ganha = 1;
+    if (o.id === 'teoria') {
+      let tid = F.teoria;
+      if (F.teorias.length > 1) { const k = await sub('TEORIAS', F.teorias.map(t => ({ id: t, t: TEORIAS[t].nome })), Math.max(0, F.teorias.indexOf(F.teoria))); if (k < 0) { B.usou.teoria = 0; return 'cancelou'; } tid = F.teorias[k]; F.teoria = tid; }
+      const T = TEORIAS[tid];
+      await dizer([['N', '* ' + T.fala[0][1]], ['B', T.bicho[0][1]], ['B', T.bicho[1][1]], ['B', 'Isso é uma teoria. É uma teoria boa. E eu não escolhi.']]);
+    } else if (o.id === 'sentir') {
+      await dizer([['N', '* Você pergunta o que ele sente quando lê a palavra.'], ['B', 'Sinto? Eu sei! É... é aquilo de quando a luz apaga e ninguém levanta.'], ['B', 'Eu nunca falei isso em voz alta. Foi leve.']]);
+    } else if (o.id === 'ninguem') {
+      await dizer([['N', '* Você diz que ninguém precisa saber tudo. Nem ele. Nem a ficha.'], ['B', 'Ninguém... precisa saber tudo.'], ['B', 'Isso nunca foi dito neste arquivo. Não tem ficha pra isso. Vou ter que fazer uma.']]);
+    } else {
+      ganha = 0; B.irr = 1.15;
+      await dizer([['N', '* Você diz que já descobriu o significado.'], ['B', 'Descobriu? Você? E eu não?'], ['B', 'Ah. Claro. Claro! É isso mesmo. Eu sabia. ...Eu sabia?'], ['N', '* O Bicho ficou ainda mais agitado.']]);
+    }
+    if (ganha) {
+      B.ent++; som.sobe(); B.spr.pulo = .5;
+      if (B.ent >= 3) {
+        await pausa(.4);
+        await dizer([['B', 'Espera. A ficha está escrevendo sozinha!'], ['B', 'XIMILIXIRULICIMII. É quando a luz apaga, ninguém levanta, e alguém levanta.'], ['B', 'É isso. Eu acho. Eu QUERO achar.'], ['N', '* O Bicho parou de atacar. Dá pra perdoar.']]);
+        return 'livre';
+      }
+    }
+    return 'ataque';
+  }
+  async function perdoar() {
+    if (B.bateu) { await dizer([['B', 'Perdoar? Agora? Com as fichas caídas? Eu ia. Não consigo.']]); return 'ataque'; }
+    if (B.ent < 3) { await dizer([['B', 'Perdoar o quê? Eu ainda nem terminei de não saber!'], ['N', '* Talvez ele precise de ajuda antes. Tente FALAR.']]); return 'ataque'; }
+    B.flash = .5; som.sobe(); opts.assobio && opts.assobio();
+    await dizer([['N', '* Você perdoa o Bicho que Sabe. Ele não pediu. Você perdoa mesmo assim.'], ['B', 'Me perdoar... Eu ia pedir perdão. Eu ia saber como.'], ['B', 'Não sei. Mas foi bom. Anotei: foi bom.'], ['B', 'A palavra continua sem resposta. Eu continuo aqui. Os dois estão bem.'], ['B', 'Obrigado. Não conta que eu agradeci. ...Conta.']]);
+    return 'fim';
+  }
+  async function roda() {
+    montaDom(); B.on = true; B.fase = 'entrada'; B.flash = 1; B.t = 0; IN.held.clear(); IN.edge = []; IN.ok = IN.no = 0;
+    addEventListener('keydown', tecla, true); addEventListener('keyup', tecla, true);
+    N_(.5, .3, 1800, null, 'bandpass'); T_(110, .8, .1, 'sawtooth', null, 0, 0, 55);
+    await pausa(.8);
+    await dizer([['N', '* Você demora a responder. O arquivo, não.'], ['B', 'Calma. Eu estou calmo. Estou pondo o pânico em ordem alfabética.'], ['B', 'A, de arquivo. B, de bicho. C, de CADÊ A RESPOSTA?!'], ['B', 'Se eu não sei, o arquivo errou. Se o arquivo errou, EU errei!'], ['B', 'Fichas! Me ajudem a lembrar!'], ['N', E.isTouch ? '* Arraste na tela pra mover o passarinho.' : '* Desvie com as setas. O passarinho é você.']]);
+    await ataque();
+    let r = null;
+    for (;;) {
+      B.flv = flavor(); const s = await menu();
+      let seg;
+      if (s === 0) seg = await batalhar(); else if (s === 1) seg = await falar(); else seg = await perdoar();
+      if (seg === 'fim') { r = s === 2 ? 'perdao' : 'batalha'; break; }
+      if (seg === 'cancelou' || seg === 'livre') continue;
+      await ataque();
+    }
+    B.fim = r; B.fase = 'saida'; await pausa(.5);
+    ov.style.opacity = '0'; await pausa(.4);
+    removeEventListener('keydown', tecla, true); removeEventListener('keyup', tecla, true);
+    B.on = false; ov.remove(); IN.ptr = null; return r;
+  }
+
+  /* ---------- laço ---------- */
+  function passo(dt, inp) {
+    B.t += dt; B.shake = Math.max(0, B.shake - dt); B.flash = Math.max(0, B.flash - dt * 1.6); B.spr.hit = Math.max(0, B.spr.hit - dt); B.spr.desvio = Math.max(0, B.spr.desvio - dt); B.spr.pulo = Math.max(0, (B.spr.pulo || 0) - dt);
+    B.asaT += dt; if (B.asaT > .16) { B.asaT = 0; B.asa = B.asa ? 0 : 1; desenhaPassaroC(); }
+    for (let i = B.part.length - 1; i >= 0; i--) { const p = B.part[i]; p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 90 * dt; if (p.t <= 0) B.part.splice(i, 1); }
+    for (let i = B.nums.length - 1; i >= 0; i--) { const n = B.nums[i]; n.t -= dt; n.y -= 14 * dt; if (n.t <= 0) B.nums.splice(i, 1); }
+    // caixa
+    const al = B.alvo || (B.fase === 'esq' ? B.box : { x0: 28, y0: 112, x1: 398, y1: 178 }), k = Math.min(1, dt * 12);
+    for (const c of ['x0', 'y0', 'x1', 'y1']) B.box[c] += (al[c] - B.box[c]) * k;
+    // trilha (baixo + tique, mais clara quando ele está entendendo)
+    B.mus += dt; if (B.mus >= .5) { B.mus -= .5; B.tocou++; const bx = [110, 110, 130.8, 98, 110, 110, 146.8, 98][B.tocou % 8]; T_(bx, .42, .045, 'triangle'); N_(.03, .06, 5200, null, 'highpass'); if (B.ent > 0 && B.tocou % 2) T_([440, 523, 659, 784][(B.tocou >> 1) % 4], .3, .018, 'sine'); }
+    if (B.wait) { B.wait.t -= dt; if (B.wait.t <= 0) { const r = B.wait.r; B.wait = null; r(); } }
+    switch (B.fase) {
+      case 'fala': {
+        const f = B.fala; if (!f) break;
+        if (f.c < f.n) { const antes = Math.floor(f.c / 2); f.c = Math.min(f.n, f.c + dt * 46); if (Math.floor(f.c / 2) !== antes) som.blip(f.l[f.i].q); }
+        if (inp.ok) {
+          if (f.c < f.n) f.c = f.n;
+          else if (f.i + 1 < f.l.length) { f.i++; prepara(f); som.nav(); }
+          else { B.fala = null; B.fase = 'livre'; const r = f.res; r(); }
+        }
+        break;
+      }
+      case 'menu': {
+        if (B.flv && B.flv.c < B.flv.t.length) B.flv.c += dt * 60;
+        for (const [dx, dy] of inp.edge) { B.sel = (B.sel + (dx || dy) + 3) % 3; som.nav(); }
+        if (inp.ok) { som.ok(); resolve(B.sel); }
+        break;
+      }
+      case 'sub': {
+        const n = B.subOps.length;
+        for (const [, dy] of inp.edge) if (dy) { B.sub = (B.sub + dy + n) % n; som.nav(); }
+        if (inp.ok) { som.ok(); resolve(B.sub); } else if (inp.no) { som.no(); resolve(-1); }
+        break;
+      }
+      case 'barra': {
+        const b = B.bar; if (b.ok) break;
+        b.p += dt * 1.15;
+        if (inp.ok) { b.ok = true; b.q = clamp(1 - Math.abs(b.p - .5) / .5, 0, 1); som.ok(); resolve(); }
+        else if (b.p > 1) { b.ok = true; b.q = -1; som.no(); resolve(); }
+        break;
+      }
+      case 'esq': passoEsq(dt); break;
+    }
+  }
+  function tick(dt) {
+    if (!B.on) return;
+    lePad(); dt = Math.min(dt, .1) * B.vel; const n = Math.max(1, Math.ceil(dt / .02));
+    const inp = { ok: IN.ok, no: IN.no, edge: IN.edge }; IN.ok = IN.no = 0; IN.edge = [];
+    for (let i = 0; i < n; i++) passo(dt / n, i ? { ok: 0, no: 0, edge: [] } : inp);
+    desenha();
+  }
+
+  /* ---------- desenho ---------- */
+  function desenhaPassaroC() { try { opts.desenhaPassaro(birdCv.getContext('2d'), skin(), B.asa); } catch (e) {} }
+  function tx(s, x, y, c = CR, f = '15px VT323, monospace', al = 'left') { g.font = f; g.fillStyle = c; g.textAlign = al; g.textBaseline = 'alphabetic'; g.fillText(s, x, y); }
+  function passaroIco(x, y, tam = 16, fl = 1) { g.save(); g.translate(x + tam / 2, y + tam / 2); g.scale(fl, 1); g.drawImage(birdCv, -tam / 2, -tam / 2, tam, tam); g.restore(); }
+  function botao(r, txt, cor, sel, fraco) {
+    g.fillStyle = '#000'; g.fillRect(r[0], r[1], r[2], r[3]); g.strokeStyle = sel ? OURO : cor; g.lineWidth = 2; g.strokeRect(r[0] + 1, r[1] + 1, r[2] - 2, r[3] - 2);
+    tx(txt, r[0] + r[2] / 2 + (sel ? 6 : 0), r[1] + 17, fraco ? CINZA : sel ? OURO : cor, '17px VT323, monospace', 'center'); if (sel) passaroIco(r[0] + 6, r[1] + 4, 16);
+  }
+  function barra(x, y, w, h, p, cor, fundo = '#2a2a38') { g.fillStyle = fundo; g.fillRect(x, y, w, h); g.fillStyle = cor; g.fillRect(x, y, Math.round(w * clamp(p, 0, 1)), h); g.strokeStyle = CR; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, w - 1, h - 1); }
+  function desenha() {
+    const b = B.box; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#05080a'; g.fillRect(0, 0, BW, BH);
+    const sh = B.shake > 0 ? Math.round((rnd() - .5) * 6 * Math.min(1, B.shake * 4)) : 0; g.translate(sh, 0);
+    // fundo de fita: grade tênue e riscos de tracking
+    g.fillStyle = 'rgba(125,255,176,.05)'; for (let y = 0; y < 110; y += 6) g.fillRect(0, y, BW, 1);
+    if (rnd() < .25) { g.fillStyle = 'rgba(236,230,207,.12)'; g.fillRect(0, Math.floor(rnd() * BH), BW, 1); }
+    tx(Math.floor(B.t * 2) % 2 ? '▶ PLAY' : '▶', 8, 14, 'rgba(236,230,207,.7)', '14px VT323, monospace'); tx('00:' + String(59 - (Math.floor(B.t) % 60)).padStart(2, '0'), BW - 8, 14, 'rgba(236,230,207,.5)', '14px VT323, monospace', 'right');
+    // o Bicho
+    if (!B.spr.morto && bichoImg && bichoImg.complete && bichoImg.naturalWidth) {
+      const hh = 96, ww = hh * bichoImg.naturalWidth / bichoImg.naturalHeight, bob = Math.sin(B.t * 3) * 1.5, ds = B.spr.desvio > 0 ? -22 * Math.sin(Math.min(1, B.spr.desvio / .7) * Math.PI) : 0, pulo = B.spr.pulo > 0 ? -Math.sin(B.spr.pulo / .5 * Math.PI) * 8 : 0;
+      const jx = B.spr.hit > 0 ? (rnd() - .5) * 8 : 0;
+      g.save(); g.globalAlpha = B.spr.hit > 0 && Math.floor(B.t * 30) % 2 ? .4 : 1; g.drawImage(bichoImg, 148 - ww / 2 + ds + jx, 108 - hh + bob + pulo, ww, hh); g.restore();
+      if (B.spr.hit > 0) { g.strokeStyle = CR; g.lineWidth = 2; const k = 1 - B.spr.hit / .6; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(120 + i * 8 + k * 30, 20 + k * 20); g.lineTo(100 + i * 8 + k * 60, 80 + k * 30); g.stroke(); } }
+    }
+    // caixa
+    g.fillStyle = '#000'; g.fillRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); g.strokeStyle = B.flash > 0 && B.hits ? VERM : CR; g.lineWidth = 3; g.strokeRect(b.x0 - 1.5, b.y0 - 1.5, b.x1 - b.x0 + 3, b.y1 - b.y0 + 3);
+    const ebox = B.fase === 'esq' || B.fase === 'caixa';
+    if (!ebox) desenhaConteudo();
+    // projéteis e passarinho
+    if (B.fase === 'esq' || (B.fase === 'caixa' && B.atq)) desenhaEsq();
+    // balão
+    const f = B.fala; if (f && f.l[f.i].q === 'B') {
+      g.fillStyle = CR; g.fillRect(222, 14, 192, 90); g.fillStyle = ESC; g.fillRect(224, 16, 188, 86); g.fillStyle = CR; g.fillRect(225, 17, 186, 84);
+      g.fillStyle = CR; g.beginPath(); g.moveTo(222, 52); g.lineTo(208, 58); g.lineTo(222, 64); g.fill();
+      let n = Math.floor(f.c); f.ls.forEach((l, i) => { const t = l.slice(0, Math.max(0, n)); n -= l.length; tx(t, 232, 32 + i * 14, ESC, f.fonte); });
+      if (f.c >= f.n) tx('▼', 402, 98, ESC, '12px VT323, monospace', 'right');
+    }
+    // barras
+    tx('PASSARINHO', 12, 192, CR, '14px VT323, monospace'); tx('HP', 78, 192, CR, '12px VT323, monospace'); barra(92, 184, 40, 8, B.hp / B.hpMax, B.hp <= 6 ? VERM : OURO); tx(B.hp + '/' + B.hpMax, 136, 192, B.hp <= 6 ? VERM : CR, '13px VT323, monospace');
+    tx('SABER', 196, 192, ROXO, '14px VT323, monospace'); barra(228, 184, 48, 8, B.saber / B.saberMax, ROXO);
+    tx('ENTENDER', 290, 192, VERDE, '14px VT323, monospace'); for (let i = 0; i < 3; i++) { const x = 346 + i * 14; g.fillStyle = i < B.ent ? VERDE : '#1a2a22'; g.beginPath(); g.moveTo(x + 5, 184); g.lineTo(x + 10, 189); g.lineTo(x + 5, 194); g.lineTo(x, 189); g.fill(); g.strokeStyle = VERDE; g.lineWidth = 1; g.stroke(); }
+    // botões
+    const mn = B.fase === 'menu', pOk = B.ent >= 3 && !B.bateu;
+    botao(BTN[0], 'BATALHAR', VERM, mn && B.sel === 0); botao(BTN[1], 'FALAR', ROXO, mn && B.sel === 1); botao(BTN[2], 'PERDOAR', pOk ? OURO : CINZA, mn && B.sel === 2, !pOk);
+    if (pOk && mn) { g.fillStyle = 'rgba(255,217,74,' + (.15 + .1 * Math.sin(B.t * 6)) + ')'; g.fillRect(BTN[2][0], BTN[2][1], BTN[2][2], BTN[2][3]); }
+    dica();
+    // números, partículas, flash
+    for (const p of B.part) { g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); }
+    for (const n of B.nums) tx(n.txt, n.x, n.y, n.c, '18px VT323, monospace', 'center');
+    if (B.flash > 0) { g.fillStyle = 'rgba(255,255,255,' + Math.min(1, B.flash) * .8 + ')'; g.fillRect(-10, 0, BW + 20, BH); }
+  }
+  function dica() {
+    const modo = E.entrada || (E.isTouch ? 'toque' : 'teclado'), y = 236, c = 'rgba(236,230,207,.55)', f = '12px VT323, monospace';
+    if (B.fase === 'esq') { tx(modo === 'toque' ? 'arraste para mover o passarinho' : modo === 'pad' ? 'mova o passarinho com o direcional' : 'mova o passarinho com as setas', BW / 2, y, c, f, 'center'); return; }
+    if (modo === 'toque') { tx('toque para escolher', BW / 2, y, c, f, 'center'); return; }
+    const ok = modo === 'pad' && E.padRotulo ? E.padRotulo('KeyE') : 'E', no = modo === 'pad' && E.padRotulo ? E.padRotulo('PadVoltar') : 'X';
+    let x = 120; for (const [k, t] of [[modo === 'pad' ? '◀ ▶' : '← →', 'escolher'], ['[' + ok + ']', 'confirmar'], ['[' + no + ']', 'voltar']]) { tx(k, x, y, OURO, f); g.font = f; x += g.measureText(k).width + 4; tx(t, x, y, c, f); x += g.measureText(t).width + 18; }
+  }
+  function desenhaConteudo() {
+    const b = B.box, f = B.fala;
+    if (B.fase === 'fala' && f && f.l[f.i].q === 'N') { let n = Math.floor(f.c); f.ls.forEach((l, i) => { const t = l.slice(0, Math.max(0, n)); n -= l.length; tx(t, b.x0 + 12, b.y0 + 20 + i * 15, CR, f.fonte); }); if (f.c >= f.n) tx('▼', b.x1 - 8, b.y1 - 6, CR, '12px VT323, monospace', 'right'); return; }
+    if (B.fase === 'menu' && B.flv) { const ls = quebra(B.flv.t, 340, '16px VT323, monospace'); let n = Math.floor(B.flv.c); ls.forEach((l, i) => { const t = l.slice(0, Math.max(0, n)); n -= l.length; tx(t, b.x0 + 12, b.y0 + 20 + i * 15, CR, '16px VT323, monospace'); }); return; }
+    if (B.fase === 'sub') {
+      tx(B.subTitulo, b.x0 + 12, b.y0 - 4, OURO, '12px VT323, monospace');
+      B.subOps.forEach((o, i) => { const y = b.y0 + 8 + i * 12, s = i === B.sub; tx(o.t, b.x0 + 26, y + 10, o.off ? CINZA : s ? OURO : CR, '14px VT323, monospace'); if (s) passaroIco(b.x0 + 10, y - 1, 12); });
+      g.strokeStyle = CINZA; g.lineWidth = 1; g.strokeRect(VOLTAR[0] + .5, VOLTAR[1] + .5, VOLTAR[2], VOLTAR[3]); tx('‹ VOLTAR', VOLTAR[0] + VOLTAR[2] / 2, VOLTAR[1] + 10, CR, '12px VT323, monospace', 'center'); return;
+    }
+    if (B.fase === 'barra' && B.bar) {
+      const x0 = b.x0 + 24, w = b.x1 - b.x0 - 48, y = b.y0 + 20, p = B.bar.p;
+      g.fillStyle = '#17171f'; g.fillRect(x0, y, w, 26); g.fillStyle = 'rgba(255,217,74,.35)'; g.fillRect(x0 + w * .4, y, w * .2, 26); g.fillStyle = 'rgba(255,217,74,.7)'; g.fillRect(x0 + w * .475, y, w * .05, 26);
+      g.strokeStyle = CR; g.lineWidth = 2; g.strokeRect(x0, y, w, 26);
+      g.fillStyle = B.bar.ok ? OURO : '#fff'; g.fillRect(Math.round(x0 + w * clamp(p, 0, 1)) - 2, y - 4, 4, 34);
+      tx(E.isTouch ? 'toque no meio' : 'aperte no meio', b.x0 + (b.x1 - b.x0) / 2, y + 48, CR, '14px VT323, monospace', 'center');
+    }
+  }
+  function desenhaEsq() {
+    const b = B.box; g.save(); g.beginPath(); g.rect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); g.clip();
+    const a = B.atq;
+    if (a && a.id === 'relogio') {
+      const ex = (b.x0 + b.x1) / 2, ey = (b.y0 + b.y1) / 2; g.fillStyle = CR; g.beginPath(); g.arc(ex, ey, 3, 0, 7); g.fill();
+      for (const an of [a.ang, a.ang + Math.PI]) { g.strokeStyle = a.hands ? VERM : 'rgba(255,74,74,.3)'; g.lineWidth = 3; g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex + Math.cos(an) * 52, ey + Math.sin(an) * 52); g.stroke(); }
+    }
+    for (const q of B.bul) {
+      if (q.k === 'ficha') { g.fillStyle = '#e6dcc0'; g.fillRect(q.x - 4, q.y - 5.5, 8, 11); g.fillStyle = '#a03030'; g.fillRect(q.x - 4, q.y - 3.5, 8, 1); g.fillStyle = '#6a5a38'; g.fillRect(q.x - 3, q.y, 6, 1); g.fillRect(q.x - 3, q.y + 2, 6, 1); }
+      else if (q.k === 'letra') { g.fillStyle = '#3a0f0c'; g.fillRect(q.x - 4, q.y - 5, 8, 10); tx(q.g, q.x, q.y + 4, VERM, 'bold 13px VT323, monospace', 'center'); }
+      else if (q.k === 'gaveta') { g.fillStyle = '#82633c'; g.fillRect(q.x - q.w / 2, q.y - 3.5, q.w, 7); g.fillStyle = '#d8c06a'; g.fillRect(q.x - 3, q.y - 1, 6, 2); g.fillStyle = '#2a2014'; g.fillRect(q.x - q.w / 2, q.y + 2.5, q.w, 1); }
+      else if (q.k === 'duvida') { g.fillStyle = '#2a1850'; g.beginPath(); g.arc(q.x, q.y, 5, 0, 7); g.fill(); g.strokeStyle = ROXO; g.lineWidth = 1; g.stroke(); tx('?', q.x, q.y + 4, ROXO, '13px VT323, monospace', 'center'); }
+      else if (q.k === 'nota') { g.fillStyle = VERDE; g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.fill(); g.fillStyle = '#05080a'; g.fillRect(q.x + q.r - 1.5, q.y - q.r * 2, 1.5, q.r * 2); }
+    }
+    g.restore();
+    if (B.fase === 'esq' || B.atq) { if (B.inv <= 0 || Math.floor(B.t * 18) % 2) passaroIco(B.bird.x - 8, B.bird.y - 8, 16, B.bird.fl); }
+  }
+
+  function montaDom() {
+    if (!document.getElementById('bichoBatCss')) {
+      const st = document.createElement('style'); st.id = 'bichoBatCss';
+      st.textContent = '#bichoBat{position:fixed;inset:0;z-index:25;background:#000;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;opacity:0;transition:opacity .3s;cursor:default}' +
+        '#bichoBat canvas{width:min(100vw,calc(100vh*426/240));aspect-ratio:426/240;image-rendering:pixelated;image-rendering:crisp-edges;display:block;filter:contrast(1.08) saturate(1.1)}' +
+        '#bichoBat:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}' +
+        '#bichoBat.bbHit canvas{animation:bbHit .28s steps(4)}@keyframes bbHit{0%{filter:hue-rotate(90deg) contrast(1.4);transform:translateX(-6px)}50%{filter:hue-rotate(-60deg);transform:translateX(5px)}100%{filter:none;transform:none}}';
+      document.head.appendChild(st);
+    }
+    ov = document.createElement('div'); ov.id = 'bichoBat'; ov.setAttribute('data-no-tr', '');
+    cv = document.createElement('canvas'); cv.width = BW; cv.height = BH; ov.appendChild(cv); g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+    birdCv = document.createElement('canvas'); birdCv.width = birdCv.height = 16; desenhaPassaroC();
+    bichoImg = E.clubImg ? E.clubImg('bicho').img : null;
+    ov.addEventListener('pointerdown', aoDown); ov.addEventListener('pointermove', aoMove); ov.addEventListener('pointerup', aoUp); ov.addEventListener('pointercancel', aoUp);
+    document.body.appendChild(ov); requestAnimationFrame(() => { ov.style.opacity = '1'; });
+  }
+  function cancela() {   // saiu da fase no meio da batalha: solta teclas e overlay (promessas pendentes ficam sem dono de propósito: retomar o fluxo rodaria efeitos fora da fase)
+    removeEventListener('keydown', tecla, true); removeEventListener('keyup', tecla, true);
+    B.on = false; B.res = null; B.wait = null; B.fala = null; IN.held.clear(); IN.edge = []; IN.ptr = null;
+    if (ov) ov.remove();
+  }
+  return { roda, cancela, tick, B, IN, ativo: () => B.on, BTN, VOLTAR, passaroCanvas: () => birdCv, cvEl: () => cv };
+}
+
 export function build(E, L) {
   const { THREE } = E, S = E.state, rnd = E.rnd;
   E.seed(1367);
@@ -40,11 +476,11 @@ export function build(E, L) {
   const COR = '#c8a0ff';
   let F = S.flags.bichoF;
   if (F && F.fim && S.started) F = null;   // entrou de novo pela porta: refazer a fase começa do zero
-  if (F && F.fim) { (S.flags.portas = S.flags.portas || {}).bicho = 1; E.later(.8, () => E.goTo('brinquedo')); }   // fechou o jogo durante o desfecho: a fase já valeu
+  if (F && F.fim) { (S.flags.portas = S.flags.portas || {}).bicho = 1; S.clues.diario = true; E.later(.8, () => E.goTo('salabranca')); }   // fechou o jogo durante o desfecho: a fase já valeu
   if (!F) F = S.flags.bichoF = { pistas: {}, teoria: null, rota: null, fim: null };
   F.teorias = F.teorias || [];
   const NP = () => Object.keys(F.pistas).length;
-  const C = { busy: false, parou: false, u: 0, climax: false, final: false, porta: 0, ponteT: 0, avisou: 0, pxVis: false, pxLook: 0, tick: 0, rustle: 6, mut: 22, bi: 0, falaI: 0 };
+  const C = { batalha: false, busy: false, parou: false, u: 0, climax: false, final: false, porta: 0, ponteT: 0, avisou: 0, pxVis: false, pxLook: 0, tick: 0, rustle: 6, mut: 22, bi: 0, falaI: 0 };
   const esp = s => new Promise(r => E.later(s, r));
   const marco = () => { const p = E.player; E.save({ pos: { x: p.pos.x, z: p.pos.z, yaw: p.yaw } }); };
   const lerNota = html => { E.note(html); return new Promise(r => { const iv = setInterval(() => { if (!S.noteOpen) { clearInterval(iv); r(); } }, 150); }); };
@@ -422,7 +858,6 @@ export function build(E, L) {
   async function fecho() {
     const ok = await E.choice('Falar com ele sobre a palavra agora?', ['Sim, conversar de verdade', 'Ainda não'], 1, 25);
     if (ok !== 0) return;
-    let tid = F.teoria;
     await E.conversa([
       ['BICHO QUE SABE', 'Então. Chegou a hora. A hora em que eu digo o que significa.', COR],
       ['BICHO QUE SABE', 'XIMILIXIRULICIMII. Significa... significa...', COR, { anim: 'treme' }],
@@ -437,59 +872,53 @@ export function build(E, L) {
       ['BICHO QUE SABE', 'Eu não sei! A sala inteira está dizendo e eu não sei!', COR, { anim: 'treme', ico: '!' }],
       ['BICHO QUE SABE', 'Fala alguma coisa. Qualquer coisa. Eu sei todas as respostas menos essa. Me dá uma que eu ainda não tenha.', COR],
     ]);
-    const i = await E.choice('O que dizer ao Bicho?', ['Dizer a sua teoria', 'Dizer: “Ninguém precisa saber tudo”', 'Mentir: dizer que descobriu'], 1, 45);
-    if (i === 0) {
-      if (F.teorias.length > 1) { const k = await E.choice('Qual das suas teorias?', F.teorias.map(t => TEORIAS[t].nome), F.teorias.indexOf(F.teoria), 30); tid = F.teorias[k]; F.teoria = tid; }
-      await E.conversa(TEORIAS[tid].fala);
-      await E.conversa([
-        ['BICHO QUE SABE', 'Isso é uma teoria. É uma teoria boa. E eu não escolhi.', COR],
-        ['BICHO QUE SABE', 'Eu não sei se é isso. Você não sabe se é isso. E mesmo assim a sala ficou menos torta. Olha as estantes.', COR],
-      ]);
-      F.fim = 'teoria'; E.decide('bicho_fecho', 1, 'bicho');
-    } else if (i === 1) {
-      await E.conversa([
-        ['VOCÊ', 'Ninguém precisa saber tudo. Nem você. Nem eu. Nem a ficha.'],
-        ['BICHO QUE SABE', 'Ninguém... precisa saber tudo.', COR],
-        ['BICHO QUE SABE', 'Isso nunca foi dito neste arquivo. Não tem ficha pra isso. Vou ter que fazer uma.', COR],
-      ]);
-      F.fim = 'ninguem'; E.decide('bicho_fecho', 1, 'bicho');
+    // a batalha por turnos (estilo Undertale): quem decide o final é você
+    const old = L.speed; L.speed = 0; C.batalha = true;
+    const bat = L.bat = L.bat || criaBatalha(E, S, F, TEORIAS, { desenhaPassaro, assobio });
+    const r = await bat.roda();
+    L.speed = old; C.batalha = false;
+    F.bat = { ent: bat.B.ent, golpes: bat.B.golpes, quedas: bat.B.quedas, turnos: bat.B.turno };
+    F.fim = r; C.climax = false; C.final = true; S.clues.diario = true;
+    if (r === 'perdao') {
+      E.decide('bicho_perdao', 2, 'bicho'); E.conquista && E.conquista('quenada'); C.porta = 0.001;
     } else {
-      await E.conversa([
-        ['VOCÊ', 'Eu descobri. Já sei o que significa.'],
-        ['BICHO QUE SABE', 'Descobriu? Você? E eu não?', COR],
-        ['BICHO QUE SABE', 'Então diga. Diga baixinho. Eu confio.', COR],
-        ['VOCÊ', '(Invento uma explicação com a mesma cara da palavra. Ele finge que entende. Eu finjo que acredito nele.)'],
-        ['BICHO QUE SABE', 'Ah. Claro. Claro! É isso mesmo. Eu sabia. ...Eu sabia?', COR],
-      ]);
-      F.fim = 'mentira'; E.decide('bicho_fecho', -1, 'bicho');
+      E.decide('bicho_batalha', -3, 'bicho'); bicho.visible = false; E.noiseHit(1.2, .25, 500);
     }
-    C.climax = false; C.final = true; C.porta = 0.001; marco();
-    await E.conversa([['BICHO QUE SABE', 'QUE NADA!', COR, { anim: 'pulo', ico: '!' }]]);
-    E.noiseHit(1.2, .2, 600);
-    await esp(3.2);
-    if (F.rota === 'confiou') await E.conversa([
-      ['BICHO QUE SABE', 'Obrigado por ter acreditado em mim. Até quando eu me repeti. Principalmente quando eu me repeti.', COR],
-    ]);
-    else if (F.contou === 'escondeu') await E.conversa([
-      ['BICHO QUE SABE', 'Você guardou o que achou. Tudo bem. Eu ia fazer igual. Eu faço igual com tudo.', COR],
-    ]);
-    else await E.conversa([
-      ['BICHO QUE SABE', 'Você foi lá sozinho e voltou contando. Isso eu nunca soube fazer.', COR],
-    ]);
-    if (F.fim === 'teoria') await E.conversa([['BICHO QUE SABE', 'A sua teoria vai pra uma ficha nova. Sem número, sem gaveta. Fica comigo.', COR]]);
-    else if (F.fim === 'ninguem') await E.conversa([['BICHO QUE SABE', 'Ninguém precisa saber tudo. Vou mandar bordar isso. Numa ficha. Em letra miúda.', COR]]);
-    else await E.conversa([['BICHO QUE SABE', 'Se você mentiu, eu não vou perguntar. Foi uma mentira gentil, e a sala parou. Isso eu sei.', COR]]);
-    await E.conversa([
-      ['BICHO QUE SABE', 'A porta azul abriu. Nunca vi aberta. Pode ir. Eu fico, andando. Dessa vez só por andar.', COR],
-      ['VOCÊ', '(Olho a ficha na mão dele. Está em branco. Ou nunca esteve escrita. Ou eu é que não sei ler.)'],
-    ]);
-    E.voice('n_bicho_fim', 'A palavra continuou sendo uma palavra. O arquivo, pela primeira vez, ficou em silêncio.', 'nar');
-    await esp(5);
-    E.glitchText('QUE NADA!', .7);
-    await esp(1.2);
+    marco(); E.save();
+    if (r === 'perdao') {
+      await E.conversa([['BICHO QUE SABE', 'QUE NADA!', COR, { anim: 'pulo', ico: '!' }]]);
+      E.noiseHit(1.2, .2, 600);
+      await esp(3.2);
+      if (F.rota === 'confiou') await E.conversa([
+        ['BICHO QUE SABE', 'Obrigado por ter acreditado em mim. Até quando eu me repeti. Principalmente quando eu me repeti.', COR],
+      ]);
+      else if (F.contou === 'escondeu') await E.conversa([
+        ['BICHO QUE SABE', 'Você guardou o que achou. Tudo bem. Eu ia fazer igual. Eu faço igual com tudo.', COR],
+      ]);
+      else await E.conversa([
+        ['BICHO QUE SABE', 'Você foi lá sozinho e voltou contando. Isso eu nunca soube fazer.', COR],
+      ]);
+      await E.conversa([['BICHO QUE SABE', 'Ninguém precisa saber tudo. Vou mandar bordar isso. Numa ficha. Em letra miúda.', COR]]);
+      await E.conversa([
+        ['BICHO QUE SABE', 'A porta azul abriu. Nunca vi aberta. Pode ir. Eu fico, andando. Dessa vez só por andar.', COR],
+        ['VOCÊ', '(Olho a ficha na mão dele. Está em branco. Ou nunca esteve escrita. Ou eu é que não sei ler.)'],
+      ]);
+      E.voice('n_bicho_fim', 'A palavra continuou sendo uma palavra. O arquivo, pela primeira vez, ficou em silêncio.', 'nar');
+      await esp(5);
+      E.glitchText('QUE NADA!', .7);
+      await esp(1.2);
+    } else {
+      E.say('As estantes pararam de tremer. Ficou tudo no lugar. Menos o Bicho.', 4.5, 'nar');
+      await esp(4.8);
+      E.glitchText('SILÊNCIO', .9);
+      await esp(1.4);
+      E.say('(A ficha dele ficou em branco. A minha também.)', 4);
+      await esp(4.2);
+    }
     (S.flags.portas = S.flags.portas || {}).bicho = 1;
     E.diario && E.diario.ver('bicho');
-    E.save(); E.goTo('brinquedo');
+    S.clues.diario = true;   // v1.1: sem passar pelo navio, a página solta chega por aqui (mantém o final C possível)
+    E.save(); E.goTo('salabranca');
   }
 
   async function falar() {
@@ -509,10 +938,10 @@ export function build(E, L) {
 
   // sair antes de terminar
   E.interact(E.hitbox(1.6, 2.4, .6, 0, 1.2, ZN - .5), {
-    label: () => F.fim || C.busy ? '' : '[E] Subir a escada de volta',
+    label: () => F.fim || C.busy ? '' : '[E] A escada (sumiu)',
     act: async () => {
       if (C.busy || S.dlg || F.fim) return; C.busy = true;
-      try { const i = await E.choice('Voltar para a sala de brincar?', ['Voltar (o arquivo espera)', 'Ficar'], 1, 20); if (i === 0) { E.save(); E.goTo('brinquedo'); } } finally { C.busy = false; }
+      try { E.say('(A escada sumiu. Só dá pra ir adiante.)', 3); } finally { C.busy = false; }
     },
   });
 
@@ -555,7 +984,7 @@ export function build(E, L) {
     E.later(1, () => E.voice('n_bicho_entrada', 'O arquivo não tem janelas. Tem escadas, e nenhuma delas chega.', 'nar'));
     E.later(6, () => E.toast('O arquivo do Bicho que Sabe<small>fale com o Bicho · [H] dica</small>'));
   };
-  L.exit = () => { try { hum && hum.stop(); hum2 && hum2.stop(); } catch (e) {} };
+  L.exit = () => { try { L.bat && L.bat.cancela(); } catch (e) {} try { hum && hum.stop(); hum2 && hum2.stop(); } catch (e) {} };
 
   /* ---------- laço ---------- */
   const tmp = new THREE.Vector3(), MUT = [
@@ -565,8 +994,9 @@ export function build(E, L) {
   C.u = F.fim ? 0 : Math.min(.8, .09 * NP() + (F.teoria ? .1 : 0) + (F.duvida ? .08 : 0));
   L.update = dt => {
     const t = L.t, p = E.player.pos;
+    if (L.bat && L.bat.ativo()) L.bat.tick(dt);
     // inquietação: a falta de uma resposta entorta a sala
-    const alvo = C.climax ? 1 : C.final ? (F.fim === 'mentira' ? .14 : 0) : Math.min(.8, .09 * NP() + (F.teoria ? .1 : 0) + (F.duvida ? .08 : 0));
+    const alvo = C.climax ? 1 : C.final ? (F.fim === 'batalha' ? .6 : 0) : Math.min(.8, .09 * NP() + (F.teoria ? .1 : 0) + (F.duvida ? .08 : 0));
     C.u += (alvo - C.u) * Math.min(1, dt * (C.climax ? .5 : .35));
     const u = C.u;
     for (const s of shelves) { s.t.rotation.x = s.amp * u + Math.sin(t * .35 + s.ph) * .007 * u; s.t.rotation.z = s.tw * u; }
@@ -615,5 +1045,5 @@ export function build(E, L) {
       if (C.pxLook > .6) { px.visible = false; F.passarex = 1; assobio(); E.say('(Nove sons. Nove sílabas. Contei duas vezes. Ele já não estava lá.)', 5); E.salvaFlags(); }
     }
   };
-  L.debug = { F, C, CLUES, TEORIAS, falar, mesa, intro };
+  L.debug = { F, C, CLUES, TEORIAS, falar, mesa, intro, get bat() { return L.bat; } };
 }
