@@ -143,7 +143,7 @@ export function build(E, L) {
   const phone = E.add(new THREE.Group()); phone.position.set(tx + .1, .57, tz - .08);
   box(.2, .07, .16, lam({ color: 0x8a2b26 }), 0, .035, 0, { parent: phone });
   const handset = box(.22, .045, .06, lam({ color: 0x8a2b26 }), 0, .09, 0, { parent: phone });
-  E.interact(phone, { label: () => C.ringing ? '[E] Atender' : 'Telefone', act: () => { if (C.ringing) answerPhone(); } });
+  E.interact(phone, { label: () => C.ringing ? '[E] Atender' : '[E] Discar', act: () => { if (C.ringing) answerPhone(); else E.abrirTelefone(); } });
   const lampBase = box(.12, .3, .12, lam({ color: 0xb89a6a }), tx - .12, .72, tz + .1);
   const shade = E.add(new THREE.Mesh(new THREE.CylinderGeometry(.09, .17, .2, 8, 1, true), basic({ color: 0xffd9a0, side: THREE.DoubleSide })));
   shade.position.set(tx - .12, .95, tz + .1);

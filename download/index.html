@@ -324,6 +324,9 @@
   <div id="tchoice" class="hidden"></div>
 </div>
 <div id="rotate" class="hidden"><p>Vire o celular de lado</p><p class="dim">o jogo é na horizontal</p></div>
+<script>/* com a linha do telefone aberta (telefone.js), o progresso lido e gravado é uma cópia */
+(function () { var S = Storage.prototype; try { if (!sessionStorage.getItem('r1367-linha')) return; } catch (e) { return; }
+  ['getItem', 'setItem', 'removeItem'].forEach(function (f) { var o = S[f]; S[f] = function (k, v) { if (this === localStorage) k = String(k).replace(/^registro1367/, 'linha1367'); return f === 'setItem' ? o.call(this, k, v) : o.call(this, k); }; }); })();</script>
 <script src="i18n-en.js"></script>
 <script src="i18n-en-v218.js"></script>
 <script src="i18n-en-v219.js"></script>

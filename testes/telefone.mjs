@@ -1,0 +1,38 @@
+// O telefone da sala: tocando atende, parado disca, número errado não abre.   node telefone.mjs
+// Com COFRE_NUMERO no ambiente, testa também a linha aberta. O número nunca é escrito aqui.
+import { abre } from './apoio.mjs';
+const PARTE = +((process.argv.find(a => /^parte=/.test(a)) || '').slice(6)) || 0;   // 1 a 4: lugares e truques em paralelo; sem nada: telefone e abas
+const NUM = process.env.COFRE_NUMERO, META = { corpo: 1, coins: { 'casa:1': 1 }, tut: { basico: 1 }, tutor: { basico: 1 } };
+let ruins = 0; const diz = (ok, t) => { if (!ok) ruins++; console.log((ok ? 'ok     ' : 'FALHA  ') + t); };
+const j = await abre({ q: 'cap=casa', meta: META, save: { fase: 'colinas', flags: { t: 5 } }, toque: process.argv.includes('toque'), tela: process.argv.includes('toque') ? { width: 390, height: 780 } : undefined }), p = j.page; await j.comeca(); await p.waitForTimeout(800);
+const fone = () => j.jogo(() => { const it = G.L.interactables.map(o => o.userData.it).find(i => /Discar|Atender/.test(String(typeof i.label === 'function' ? i.label() : ''))); const l = it.label(); it.act(); return l; });
+diz(await j.jogo(() => { G.L.debug.C.ringing = true; return 1; }) && /Atender/.test(await fone()), 'tocando: atende como antes');
+diz(await j.jogo(() => document.getElementById('telP').classList.contains('hidden')), 'atender não abre o teclado');
+await p.waitForTimeout(500); await j.jogo(() => { G.E.dlgFechar && G.E.dlgFechar(); G.state.noteOpen = false; G.L.debug.C.ringing = false; G.L.debug.C.ringIn = 0; });
+diz(/Discar/.test(await fone()), 'parado: dá para discar'); diz(await j.jogo(() => G.state.paused && !document.getElementById('telP').classList.contains('hidden')), 'teclado aberto e jogo parado'); await p.waitForTimeout(400); await j.foto('tel-teclado' + (process.argv.includes('toque') ? '-cel' : ''));
+for (const d of '1367') await p.click(`#telP [data-d="${d}"]`); await p.keyboard.press('Backspace'); await p.keyboard.type('9'); diz(await p.textContent('#telP .visor') === '1369', 'botões e teclado escrevem o número');
+await p.click('#telP [data-t="liga"]'); await p.waitForFunction(() => /não existe/.test(document.querySelector('#telP .recado').textContent), null, { timeout: 30000 }); diz(true, 'número errado não abre'); diz(await j.jogo(() => !sessionStorage.getItem('r1367-linha')), 'nada fica guardado');
+await p.keyboard.press('Escape'); diz(await j.jogo(() => document.getElementById('telP').classList.contains('hidden') && !G.state.paused), 'desligar volta ao jogo');
+if (NUM) {
+  const antes = await j.jogo(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => k.startsWith('registro1367')).sort()));
+  await fone(); await p.keyboard.type(NUM); await p.keyboard.press('Enter'); await p.waitForFunction(() => window.PAINEL, null, { timeout: 60000 }); await p.waitForTimeout(600);
+  diz(await p.isVisible('#linhaP'), 'número certo abre o painel'); if (!PARTE) { for (const a of ['novo', 'ir', 'falas', 'sons', 'truques', 'bagunca', 'prints', 'versoes']) { await p.click(`#linhaP [data-aba="${a}"]`); await p.waitForTimeout(a === 'prints' ? 2500 : 250); await j.foto((process.argv.includes('toque') ? 'cel-' : '') + 'painel-' + a); const r = await j.jogo(() => [document.querySelector('#linhaP main').innerText.length, document.getElementById('linhaP').scrollWidth - innerWidth]); diz(r[0] > 80 && r[1] <= 0, `aba ${a} (sobra ${r[1]})`); }
+  await p.click('#linhaP [data-aba="falas"]'); await p.fill('#linhaP [data-busca]', 'acerola'); diz(await p.locator('#linhaP .fala').count() > 1, 'busca de falas'); await p.click('#linhaP [data-v]'); await p.waitForTimeout(300); diz(await p.locator('#linhaP .fala.tocando').count() === 1, 'fala tocando');
+  const [baixou] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('#linhaP [data-a="zip"]')]); await baixou.saveAs(new URL('./saida/falas.zip', import.meta.url).pathname.slice(1).replace(/%C3%A7/g, 'ç')); diz(true, 'zip das falas: ' + baixou.suggestedFilename()); }
+  await p.click('#linhaP [data-aba="truques"]'); await p.click('#linhaP [data-a="tudo"]'); await p.click('#linhaP [data-a="moedas"]'); await p.click('#linhaP [data-liga="imortal"]'); await p.click('#linhaP [data-liga="parede"]');
+  const LUG = [['A Calçada Sagrada', 'upperflags'], ['O Bicho que Não Sabe', 'bicho'], ['IFMS de Naviraí', 'escola'], ['Pizzaria do Manuel', 'pizzaria'], ['Final A', 'casa'], ['Final B', 'casa'], ['Final C', 'casa'], ['Final D', 'centro'], ['A fita se desfazendo', 'fita'], ['Arquivo 1368', 'arquivo'], ['Abandonar o Serjão', 'floresta'], ['Alma de Ferro', 'casa'], ['Backrooms 3', 'amarelas'], ['Vila Matagalé', 'matagale'], ['Navio de 1491', 'navio'], ['Portões do Clubex', 'portoes'], ['Clubex', 'clubex'], ['Plantão Clubex', 'salabranca'], ['Luta contra o Passarex', 'centro']];
+  for (const [nome, fase] of PARTE ? LUG.filter((_, i) => i % 4 === PARTE - 1) : []) {
+    await j.jogo(() => PAINEL.abre()); await p.waitForTimeout(250); await j.jogo(() => PAINEL.aba('novo')); await p.click('#linhaP [data-novo="' + await j.jogo(n => PAINEL.NOVO.findIndex(x => x[0] === n), nome) + '"]');
+    let ok = await j.espera(f => G.L.id === f && G.state.started && !G.state.paused, 30000, fase).then(() => 1, () => 0);
+    if (nome === 'Plantão Clubex') ok = ok && await j.espera(() => document.getElementById('plantao'), 30000).then(() => 1, () => 0); if (/^Luta/.test(nome)) ok = ok && await j.espera(() => G.E.bossDebug, 20000).then(() => 1, () => 0);
+    const ex = await j.jogo(() => [G.state.flags.final, G.state.flags.ferro, G.state.flags.backrooms].join()); await p.waitForTimeout(500); await j.foto('ir-' + fase + '-' + nome.slice(-1)); diz(ok, `TESTAR ${nome} → ${fase} (${ex})`);
+    if (nome === 'Plantão Clubex') { await j.jogo(() => { const b = [...document.querySelectorAll('#plantao button')].find(b => /sair/i.test(b.textContent)); b && b.click(); }); await p.waitForTimeout(500); }
+  }
+  if (PARTE) await j.jogo(() => { PAINEL.abre(); PAINEL.T.imortal = 1; });
+  await j.jogo(() => PAINEL.vai(() => PAINEL.campDe('avenida'))); await j.espera(() => G.L.id === 'avenida' && G.state.started); await p.waitForTimeout(500);
+  diz(await j.jogo(async () => { const a = G.player.pos.clone(); for (const c of ['KeyW']) dispatchEvent(new KeyboardEvent('keydown', { code: c })); G.step(400); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW' })); return G.player.pos.distanceTo(a); }) > 15, 'atravessa paredes');
+  await j.jogo(() => PAINEL.abre()); await j.jogo(() => PAINEL.aba('bagunca')); await p.click('#linhaP [data-bag="Festa: todo mundo junto"]'); await p.waitForTimeout(1500); await j.foto('painel-festa'); diz(await j.jogo(() => PAINEL.soltos.length === 15), 'festa'); await j.jogo(() => PAINEL.tiraPrint()); await j.jogo(() => { PAINEL.abre(); PAINEL.aba('prints'); }); await p.waitForTimeout(600); diz(await p.locator('[data-meus] img').count() === 1, 'print guardado');
+  diz(antes === await j.jogo(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => k.startsWith('registro1367')).sort())), 'progresso de verdade intacto depois de tudo isso');
+  await p.click('#linhaP [data-a="sairModo"]'); await p.waitForLoadState('load'); await p.waitForFunction(() => window.G && G.L); await p.waitForTimeout(500); diz(await j.jogo(() => !window.PAINEL && Object.keys(G.E.META.coins).length === 1 && !!document.querySelector('#mCont') && !document.querySelector('#mCont').classList.contains('hidden')), 'sair do modo: volta o progresso de antes');
+}
+const e = j.erros.filter(x => !/favicon|sw\.js|__versoes/.test(x)); diz(!e.length, 'sem erros' + (e.length ? ': ' + [...new Set(e)].slice(0, 6).join(' | ') : '')); await j.fecha(); process.exit(ruins ? 1 : 0);

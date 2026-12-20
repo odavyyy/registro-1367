@@ -43,7 +43,7 @@ const TOKENS = { E: 'KeyE', H: 'KeyH', C: 'KeyC', T: 'KeyT', Q: 'KeyQ', V: 'KeyV
 const TELAS = [
   '#fimFerro', '#menu', '#pause', '#opts', '#how', '#cred', '#fasesP', '#extrasP', '#end', '#lost',
   '.cxP', '#cxChat.aberto', '#cxVoto', '#cxRes', '#cxMural', '#criaP', '#conqP', '#radioP:not(.bg)',
-  '#invP', '#skinP', '#ctrlEd', '#apP', '#colorir',
+  '#invP', '#skinP', '#ctrlEd', '#apP', '#colorir', '#telP', '#linhaP',
 ];
 const SEL_FOCO = 'button:not(:disabled),a[href],input:not([type=hidden]):not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[role=button],[data-k],[data-c],[data-i],[data-a],[data-id],[data-t],[data-l],.c,.item,.opt,.tog,.mlink';
 const SEL_VOLTA = '.back,.backMenu,#pCont,[data-a="fechar"],[data-x],.fecha,.close,button.nao';

@@ -40,6 +40,7 @@ import { instalarEscolhas } from './escolhas.js';
 import { instalarFerro } from './ferro.js';
 import { criaMusicaProc } from './musica-proc.js';
 import { instalarIdleCam } from './idlecam.js';
+import { instalarTelefone } from './telefone.js';
 
 const FASES = { casa, colinas, amarelas, sonho, brinquedo, upperflags, bicho, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha, escola, pizzaria, fita, arquivo, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
 const $ = id => document.getElementById(id);
@@ -1454,6 +1455,8 @@ const startAt = CAP0 ? CAP0.fase : FASES[params.get('fase')] ? params.get('fase'
 if (window.PX_OK) load(startAt); else (window.PX_PRONTO || Promise.resolve()).then(() => { if (!L) load(startAt); });
 requestAnimationFrame(frame);
 if (DEBUG) $('debug').classList.remove('hidden');
+instalarTelefone(E, { state, player, camera, OPT, CAPS, NOMES, FASES, resume, irPara, load,
+  campanha: save => { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); voltarMenu(); return begin(true); } });
 // atalhos para testes
 window.G = {
   E, renderer, state, player, load, get L() { return L; },
