@@ -21,6 +21,8 @@ export const SECOES = [
     ['Level design, polimento, atualizações e bugs', 'Davy', 'serjao', 'Bug? Que bug?'],
     ['Site e hospedagem', 'Davy'],
     ['Iniciativa, investimento e marketing', 'Davy'],
+    ['Vozes', 'Sintéticas, geradas localmente no VoiceStudio'],
+    ['Voz do Prof. Vitor Hugo e do Prof. Édy', 'A deles mesmos, com autorização'],
     ['Agradecimento', 'Ao Claude', null, null],
   ]],
   ['AGRADECIMENTOS ESPECIAIS', [

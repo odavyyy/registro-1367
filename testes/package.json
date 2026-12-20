@@ -1,1 +1,22 @@
-{ "name": "registro-1367-testes", "private": true, "type": "module", "scripts": { "fases": "node fases.mjs", "audio": "node auditoria-audio.mjs", "regras": "node regras.mjs" }, "devDependencies": { "acorn": "^8", "acorn-walk": "^8", "playwright-core": "^1" } }
+{
+  "name": "registro-1367-testes",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fases": "node fases.mjs",
+    "audio": "node auditoria-audio.mjs",
+    "regras": "node regras.mjs",
+    "memoria": "node memoria.mjs 1 && node memoria.mjs 2",
+    "telas": "node telas.mjs pc && node telas.mjs toque && node telas.mjs dif",
+    "voz": "node voz.mjs",
+    "offline": "node offline.mjs",
+    "finais": "node novas.mjs A && node novas.mjs B && node novas.mjs C && node finald.mjs ilha",
+    "retoma": "node retoma.mjs"
+  },
+  "devDependencies": {
+    "acorn": "^8",
+    "acorn-walk": "^8",
+    "playwright-core": "^1"
+  },
+  "version": "1.0.0"
+}

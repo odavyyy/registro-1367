@@ -159,7 +159,7 @@ Repetição de capítulo e passeio do Clubex rodam com `REPLAY = true`: `E.save(
 A suíte fica em `testes/` (`npm install` lá dentro; usa o Chrome instalado, sem janela). Cada arquivo roda sozinho com `node nome.mjs`:
 - `fases.mjs` abre todas as fases (`TOQUE=1` como celular, `EN=1` em inglês); `memoria.mjs` passa por elas duas vezes e compara memória e quadros;
 - `regras.mjs` confere a regra dos finais; `novas.mjs` e `finald.mjs` jogam os quatro finais; `abandono.mjs` o abandono do Serjão;
-- `ferro.mjs` (Alma de Ferro e Pesadelo), `retoma.mjs` (saves parados no pior momento), `sistemas.mjs` (boné, espeto, inventário, pássaro, montaria), `gamepad.mjs` (controle **simulado**), `multi.mjs` (dois jogadores);
+- `ferro.mjs` (Alma de Ferro e Pesadelo), `retoma.mjs` (saves parados no pior momento), `voz.mjs` (a dublagem tocando), `telas.mjs` (resoluções e dificuldades), `offline.mjs` (cache e caminhos), `sistemas.mjs` (boné, espeto, inventário, pássaro, montaria), `gamepad.mjs` (controle **simulado**), `multi.mjs` (dois jogadores);
 - `upperflags.mjs`, `bicho.mjs`, `vila.mjs`, `plantao.mjs`, `backrooms.mjs`, `navio.mjs`, `tensao.mjs`: uma fase cada;
 - `auditoria-audio.mjs` (toda fala tem voz ou motivo anotado), `falas.mjs` (lê as falas do código) e `ingles.mjs` (o que falta traduzir).
 
