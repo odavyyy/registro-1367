@@ -314,6 +314,7 @@ export function build(E, L) {
   const tmp = new THREE.Vector3();
   let tickT = 0, glitchT = 0;
   L.idle = now => { drawTV(-1, now); tvTex.needsUpdate = true; };
+  L.fitaRodando = () => !!C.tapeIn;
   L.enter = () => {
     E.voice('n_intro', 'Registro 1367. Fita encontrada numa casa em Naviraí. Outubro de 1997.', 'nar');
     E.later(9.5, () => { E.say('(Já passou da meia-noite. Não consigo dormir.)', 4); E.toast('Sala de casa<small>explore · [H] dica</small>'); });
@@ -357,7 +358,7 @@ export function build(E, L) {
     drawTV(C.tapeT, L.t); tvTex.needsUpdate = true;
     tvLight.intensity = tvOn ? 1.6 + Math.random() * .9 : 0;
     tvLight.color.setHex(C.tapeT > 8 ? 0xffd0e0 : 0x9fb4ff);
-    lampLight.intensity = C.lampOn ? 9 : 0;
+    lampLight.intensity = C.lampOn ? 9 * (L.pisca ?? 1) : 0;
     shade.material.color.setHex(C.lampOn ? 0xffd9a0 : 0x4a4038);
     const flick = Math.random() < .015;
     streetLight.intensity = flick ? 10 : 140; poolMat.opacity = cone.material.opacity = flick ? .15 : 1;

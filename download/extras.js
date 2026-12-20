@@ -1,5 +1,6 @@
 import { criarAvatar } from './avatar.js';
 import { instalarMao } from './mao.js';
+import { instalarTensao } from './tensao.js';
 import { instalarPassaro } from './passaro.js';
 import { instalarDialogo } from './dialogo.js';
 // Coisas que valem o jogo inteiro: conversas com caixa de diálogo, moedas, conquistas, skins e a câmera em 3ª pessoa.
@@ -246,6 +247,7 @@ export function instalar(E) {
     META.skin = s.id; salvar(); pintaSkin(); lista.innerHTML = skinsLista(); skinsLista.depois(lista);
   });
   AV.passaros = instalarPassaro(E, { META, salvar });
+  instalarTensao(E);
   E.criarPersonagem = () => AV.abrir(skinsLista);
 
   /* ---------------- painéis do menu: conquistas e skins ---------------- */
@@ -659,7 +661,7 @@ export function instalar(E) {
   /* ---------------- laço ---------------- */
   E.extrasTick = dt => {
     if (S.started && !S.paused && !S.ended) { S.flags.tempo = (S.flags.tempo || 0) + dt; META.tempoTotal = (META.tempoTotal || 0) + dt; }   // tempo de jogo (pra avaliação no fim)
-    E.dlgTick(dt); tickMoedas(dt); tickObj(dt); tickAssombro(dt); E.maoTick(dt, E.third()); E.maoTick2(dt, E.third());
+    E.dlgTick(dt); tickMoedas(dt); tickObj(dt); tickAssombro(dt); E.tensaoTick(dt); E.maoTick(dt, E.third()); E.maoTick2(dt, E.third());
     if (E.L && E.L._portais) for (const f of E.L._portais) f(dt);
     if (E.L && E.L._anims) E.L._anims = E.L._anims.filter(f => f(dt) !== false);   // animações que acabam (devolvem false)
     if (hudT > 0) { hudT -= dt; avHud.style.opacity = Math.min(1, hudT); } else avHud.style.opacity = 0;

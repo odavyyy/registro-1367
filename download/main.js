@@ -391,6 +391,7 @@ E.somGravado = async (n, vol = 1, o = {}) => {
 // música de fundo em loop, com troca suave e abaixando quando alguém fala
 // CALA: motivos pra trilha ficar muda enquanto outra música toca (TV, show, cena...). Vazio = trilha normal.
 const MUS = { name: null, src: null, g: null, base: 0, proc: null, cala: new Set() };
+E.falando = () => !!AC && AC.currentTime < (VOZ.until || 0);
 E.musicaCala = (motivo, liga = true) => { if (liga) MUS.cala.add(motivo); else MUS.cala.delete(motivo); };
 let PROC = null;
 function setMusic(name, vol = .2) {

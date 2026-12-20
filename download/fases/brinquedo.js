@@ -56,7 +56,7 @@ export function build(E, L) {
 
   /* bolinhas (dá pra chutar) */
   const BC = [0xe8505a, 0xf3d84a, 0x8fc8ff, 0x9fe3aa, 0xc79bff, 0xffffff, 0xf39a3a];
-  const balls = [];
+  const balls = []; L.bolas = balls;
   for (let i = 0; i < 18; i++) {
     const r = .18 + rnd() * .16;
     const m = E.add(new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), lam({ color: BC[i % BC.length] })));
