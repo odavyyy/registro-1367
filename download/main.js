@@ -478,6 +478,7 @@ E.sfx = {
 /* ============ HUD ============ */
 let subT = 0, toastT = 0;
 E.say = (text, dur = 3.5, cls = 'eu') => {
+  if (cls === 'npc') falaSolta(text);
   const tag = { tv: '<b>PASSAREX:</b> ', dica: '<b>DICA:</b> ', nar: '<b>ARQUIVO:</b> ' }[cls] || '';
   $('sub').innerHTML = `<span class="${cls}">${tag}${text}</span>`;
   subT = dur;
@@ -550,16 +551,29 @@ async function loadVoices() {
 // voz de uma fala de diálogo: o arquivo se chama 'f_' + uma conta feita com "QUEM|texto" (a mesma do ferramentas/falas_principais.py)
 const idFala = s => { let h = 5381; for (const c of s) h = (Math.imul(h, 33) ^ c.codePointAt(0)) >>> 0; return 'f_' + h.toString(16).padStart(8, '0'); };
 let falaVez = 0, falaSrc = null;
+// v1.0: são centenas de falas. Ficam na memória só as 24 últimas usadas (cada uma decodificada pesa perto de 1 MB)
+const recentes = new Map();
+async function vozDe(id) {
+  if (recentes.has(id)) { const b = recentes.get(id); recentes.delete(id); recentes.set(id, b); return b; }
+  try { const r = await fetch(`audio/voz/${id}.mp3`); if (!r.ok) return null; const b = await AC.decodeAudioData(await r.arrayBuffer()); recentes.set(id, b); if (recentes.size > 24) recentes.delete(recentes.keys().next().value); return b; } catch (e) { return null; }
+}
+E.vozPrepara = (quem, txt) => { const id = idFala(`${quem}|${txt}`); if (AC && VOZ.dur[id]) vozDe(id); };   // a próxima linha da conversa já fica pronta
 E.falaPara = () => { falaVez++; if (falaSrc) { if (VOZ.src === falaSrc) cortaVoz(); falaSrc = null; } };
 E.falaDe = async (quem, txt) => {
   E.falaPara(); cortaVoz();   // a conversa manda: cala narração e comentários na hora, mesmo que a linha nova não tenha voz
   const id = idFala(`${quem}|${txt}`), vez = falaVez;
   if (!AC || !VOZ.dur[id]) return false;
-  try { if (!VOZ.buf[id]) VOZ.buf[id] = await AC.decodeAudioData(await (await fetch(`audio/voz/${id}.mp3`)).arrayBuffer()); } catch (e) { return false; }
+  const buf = await vozDe(id); if (!buf) return false;
   if (vez !== falaVez) return false;   // já passou pra outra fala
-  falaSrc = tocaVoz(VOZ.buf[id], E.gain(1.15, master), PRIO_DLG);
+  falaSrc = tocaVoz(buf, E.gain(1.15, master), PRIO_DLG);
   return true;
 };
+// legenda solta de personagem ('TED: Au.'): toca se houver voz e se ninguém mais importante estiver falando
+function falaSolta(text) {
+  const m = /^([A-ZÀ-Ú][A-ZÀ-Ú .-]{2,30}): (.+)$/s.exec(text), id = m && idFala(`${m[1]}|${m[2]}`);
+  if (!m || !AC || !VOZ.dur[id] || state.dlg || (vozAtiva() && VOZ.prio >= 2)) return;
+  const vez = falaVez; vozDe(id).then(b => { if (b && vez === falaVez && !state.dlg) tocaVoz(b, E.gain(1, master), 2); });
+}
 E.idFala = idFala;
 E.temVoz = (quem, txt) => !!VOZ.dur[idFala(`${quem}|${txt}`)];   // a caixa de diálogo só faz o "bip" de letra em quem não tem voz gravada
 // toca uma fala com legenda; o:{dest, pan, vol, prio}. Devolve a duração (as sequências usam pra marcar a próxima).

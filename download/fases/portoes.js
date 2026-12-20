@@ -220,7 +220,7 @@ export function build(E, L) {
         ['BOLETIM', tx(`Vezes que o Passarex te notou: ${s.notou}. Pistas: ${s.pistas}/3. Penas: ${s.penas}/3.`, `Times the Passarex noticed you: ${s.notou}. Clues: ${s.pistas}/3. Feathers: ${s.penas}/3.`)],
         ['BOLETIM', tx(`Moedas: ${s.moedas}. Segredos do Clubex: ${s.segredos}/12. Cartazes do Cavalo Capinha: ${s.cartazes}/7.`, `Coins: ${s.moedas}. Clubex secrets: ${s.segredos}/12. Cavalo Capinha posters: ${s.cartazes}/7.`)],
         ['BOLETIM', s.luta ? tx(`Luta: nota ${s.luta.nota}, ${s.luta.tempo} segundos, ${s.luta.tentativas} tentativa${N(s.luta.tentativas)}.`, `Fight: grade ${s.luta.nota}, ${s.luta.tempo} seconds, ${s.luta.tentativas} tr${s.luta.tentativas === 1 ? 'y' : 'ies'}.`) : tx('Luta: sem registro.', 'Fight: no record.')],
-        ['BOLETIM', tx(`Conquistas: ${s.conq}. Finais vistos: ${s.finais}/3.`, `Achievements: ${s.conq}. Endings seen: ${s.finais}/3.`)],
+        ['BOLETIM', tx(`Conquistas: ${s.conq}. Finais vistos: ${s.finais}/4.`, `Achievements: ${s.conq}. Endings seen: ${s.finais}/4.`)],
         ['BOLETIM', tx(`NOTA GERAL: ${s.geral}. `, `OVERALL GRADE: ${s.geral}. `) + (s.geral === 'S' ? tx('Aura máxima. O Homem-Distinto já sabia.', 'Maximum aura. The Distinguished Man already knew.') : tx('Fale com cada um da festa: todo mundo tem uma opinião sobre você.', 'Talk to everyone at the party: they all have an opinion about you.')), '#ffd23a'],
       ]);
     } });

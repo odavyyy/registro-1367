@@ -79,6 +79,7 @@ export function instalarDialogo(E) {
   function mostraLinha(l) {
     const [quem, txt, cor, extra] = Array.isArray(l) ? l : [l.quem, l.txt, l.cor, l];
     const o = Array.isArray(l) ? (extra || {}) : l;
+    const seg = fila && fila.linhas[0]; if (seg && E.vozPrepara) Array.isArray(seg) ? E.vozPrepara(seg[0], seg[1]) : E.vozPrepara(seg.quem, seg.txt);
     E.falaDe(quem, txt);   // quem tem voz gravada fala; os outros ficam só na legenda
     bipa = !(E.temVoz && E.temVoz(quem, txt));   // com voz gravada, sem bip de letra por cima
     const nome = tr(quem || '');

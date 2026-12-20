@@ -1,0 +1,758 @@
+{
+ "f_383babf6": {
+  "quem": "MAGO",
+  "txt": "Viajante do Clubex... sozinho? As esferas mostram portões cheios de gente. Chame alguém.",
+  "s": 1,
+  "d": 5.69,
+  "rit": 12.3,
+  "ouviu": "Viajante do Clubex, sozinho, as esferas mostram portões cheios de gente. Chame alguém.",
+  "tent": 1
+ },
+ "f_1ca2b0e4": {
+  "quem": "MAGO",
+  "txt": "Se quiserem um desafio, o caldeirão ali aceita ingredientes. Mas só funciona se cada um colocar o seu.",
+  "s": 1,
+  "d": 6.34,
+  "rit": 12.9,
+  "ouviu": "Se quiserem um desafio, o caldeirão ali aceita ingredientes, mas só funciona se cada um colocar o seu.",
+  "tent": 1
+ },
+ "f_18a87cde": {
+  "quem": "EL ROSENGO",
+  "txt": "Esse assobio veio de fora. El Rosengo conhece esse assobio.",
+  "s": 1,
+  "d": 4.45,
+  "rit": 10.8,
+  "ouviu": "Esse assobio veio de fora. El Rosengo conhece esse assobio.",
+  "tent": 1
+ },
+ "f_2da70c7e": {
+  "quem": "EL ROSENGO",
+  "txt": "¡EL ROSENGO! Bonito sofá. Agora tira essa fita daí!",
+  "s": 1,
+  "d": 3.66,
+  "rit": 10.7,
+  "ouviu": "El Rosengo. Bonito sofá. Agora tira essa fita daí.",
+  "tent": 1
+ },
+ "f_923b0555": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Bem-vindo de volta aos Portões.",
+  "s": 1,
+  "d": 2.08,
+  "rit": 12,
+  "ouviu": "Bem-vindo de volta aos portões.",
+  "tent": 1
+ },
+ "f_00c4398d": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu já sei quem você é. Pode passar.",
+  "s": 1,
+  "d": 2.25,
+  "rit": 11.6,
+  "ouviu": "Eu já sei quem você é. Pode passar.",
+  "tent": 1
+ },
+ "n_bicho_clima": {
+  "quem": "NARRADOR",
+  "txt": "Todas as etiquetas começaram a dizer a mesma coisa.",
+  "s": 1,
+  "d": 2.71,
+  "rit": 15.5,
+  "ouviu": "Todas as etiquetas começaram a dizer a mesma coisa.",
+  "tent": 1
+ },
+ "n_bicho_fim": {
+  "quem": "NARRADOR",
+  "txt": "A palavra continuou sendo uma palavra. O arquivo, pela primeira vez, ficou em silêncio.",
+  "s": 1,
+  "d": 4.89,
+  "rit": 14.3,
+  "ouviu": "A palavra continuou sendo uma palavra. O arquivo, pela primeira vez, ficou em silêncio.",
+  "tent": 1
+ },
+ "f_f01851a7": {
+  "quem": "PROF. VITOR HUGO",
+  "txt": "drawEdy",
+  "s": 0.75,
+  "d": 1.2,
+  "rit": 5.8,
+  "ouviu": "Draw Edge",
+  "tent": 1
+ },
+ "f_34551d02": {
+  "quem": "PROF. VITOR HUGO",
+  "txt": "PROF. EDY",
+  "s": 0.455,
+  "d": 1.22,
+  "rit": 5.8,
+  "ouviu": "Professor Ed.",
+  "tent": 1
+ },
+ "f_f8ae2796": {
+  "quem": "PROF. EDY",
+  "txt": "Comprei um pastel agora há pouco. Estava inteiro. Inteiro! Ele devolveu as pontinhas.",
+  "s": 1,
+  "d": 6.2,
+  "rit": 11.1,
+  "ouviu": "Comprei um pastel agora há pouco. Estava inteiro. Inteiro! Ele devolveu as pontinhas.",
+  "tent": 1
+ },
+ "f_ce9b53b7": {
+  "quem": "PROF. EDY",
+  "txt": "Silêncio, por gentileza. Hoje a oração subordinada vai esperar. O assunto é de segurança nacional: a pontinha do pastel.",
+  "s": 1,
+  "d": 8.46,
+  "rit": 11.5,
+  "ouviu": "Silêncio, por gentileza. Hoje a oração subordinada vai esperar. O assunto é de segurança nacional, a pontinha do pastel.",
+  "tent": 1
+ },
+ "f_e148ba9d": {
+  "quem": "MANUEL DA PADEIRA",
+  "txt": "Pão quente para toda a gente! E deixei uma côdea na chaminé. Nunca se sabe, não é verdade?",
+  "s": 1,
+  "d": 4.67,
+  "rit": 14.8,
+  "ouviu": "Pão quente para toda a gente e deixei uma códea na chaminé. Nunca se sabe, não é verdade?",
+  "tent": 1
+ },
+ "f_c854d14c": {
+  "quem": "MANUEL DA PADEIRA",
+  "txt": "Meia calabresa, meia palmito! Professor Everton!",
+  "s": 1,
+  "d": 2.68,
+  "rit": 14.9,
+  "ouviu": "Meia calabresa, meia palmito, professor Everton.",
+  "tent": 1
+ },
+ "f_7df2b7ac": {
+  "quem": "DOURADEX",
+  "txt": "É por ali, confia!",
+  "s": 1,
+  "d": 1.45,
+  "rit": 9,
+  "ouviu": "É por ali. Confia.",
+  "tent": 1
+ },
+ "f_7f56e861": {
+  "quem": "DOURADEX",
+  "txt": "O Rei do Ouro, o Rei da Expedição. Navegou com o Passarex em 1491 e confiou no pássaro mesmo sem respostas.",
+  "s": 1,
+  "d": 7.59,
+  "rit": 14,
+  "ouviu": "O rei do ouro, o rei da expedição, navegou com o Passarex em 1491 e confiou no pássaro mesmo sem respostas.",
+  "tent": 1
+ },
+ "f_668b4a84": {
+  "quem": "ACEROLITO",
+  "txt": "Que isso?!",
+  "s": 1,
+  "d": 1.4,
+  "rit": 5,
+  "ouviu": "Que isso?",
+  "tent": 2
+ },
+ "f_09551277": {
+  "quem": "SERJÃO",
+  "txt": "Ué, veio pelo Clubex e sozinho? Chama a turma, que espeto bom é espeto dividido.",
+  "s": 0.984,
+  "d": 5.02,
+  "rit": 12.3,
+  "ouviu": "Ué, veio pelo Clubexi sozinho? Chama a turma, que espeto bom é espeto dividido.",
+  "tent": 1
+ },
+ "f_7515ffb0": {
+  "quem": "SERJÃO",
+  "txt": "Regra é regra: cada um pede o seu. Se ninguém pedir, eu fico aqui olhando a brasa com vocês.",
+  "s": 1,
+  "d": 5.68,
+  "rit": 12.3,
+  "ouviu": "Regra é regra, cada um pede o seu. Se ninguém pedir, eu fico aqui olhando a brasa com vocês.",
+  "tent": 1
+ },
+ "f_b6a969ee": {
+  "quem": "SERJÃO",
+  "txt": "E nada de fazer pose de grupo na frente da churrasqueira. A fumaça sai feia na foto.",
+  "s": 1,
+  "d": 5.44,
+  "rit": 12.1,
+  "ouviu": "E nada de fazer pose de grupo na frente da churrasqueira. A fumaça sai feia na foto.",
+  "tent": 1
+ },
+ "f_e3cc8adb": {
+  "quem": "MACACO",
+  "txt": "Só você? Achei que o Clubex vinha com mais gente. Sem plateia eu não monto nada.",
+  "s": 1,
+  "d": 3.71,
+  "rit": 16.7,
+  "ouviu": "Só você? Achei que o Clubex vinha com mais gente. Sem plateia eu não monto nada.",
+  "tent": 1
+ },
+ "f_8e3bc70f": {
+  "quem": "MACACO",
+  "txt": "Brincadeira. Hoje é folga. Até macaco sócio tira folga.",
+  "s": 1,
+  "d": 3.07,
+  "rit": 14.3,
+  "ouviu": "Brincadeira, hoje é folga. Até macaco sócio tira folga.",
+  "tent": 1
+ },
+ "f_eb73341b": {
+  "quem": "PÁSSARO DAS ESFERAS",
+  "txt": "Eu concedo pedidos. Mas só se você pedir.",
+  "s": 1,
+  "d": 2.32,
+  "rit": 13.8,
+  "ouviu": "Eu concedo pedidos, mas só se você pedir.",
+  "tent": 1
+ },
+ "f_d35cb9c9": {
+  "quem": "PÁSSARO COCÔ",
+  "txt": "Boa noite, pessoal do grupo. Ah, é só você.",
+  "s": 1,
+  "d": 3.26,
+  "rit": 9.5,
+  "ouviu": "Boa noite, pessoal do grupo. Ah, é só você.",
+  "tent": 1
+ },
+ "f_b28f5583": {
+  "quem": "PADRE",
+  "txt": "Seja bem-vindo à casa de Deus.",
+  "s": 1,
+  "d": 1.97,
+  "rit": 11.7,
+  "ouviu": "Seja bem-vindo à Casa de Deus!",
+  "tent": 1
+ },
+ "f_581344c6": {
+  "quem": "PADRE",
+  "txt": "Sejam bem-vindos, todos. Aqui dentro, só peço silêncio e respeito. Rezem uns pelos outros.",
+  "s": 1,
+  "d": 6.08,
+  "rit": 11.7,
+  "ouviu": "Sejam bem-vindos, todos. Aqui dentro, só peço silêncio e respeito. Rezem uns pelos outros.",
+  "tent": 1
+ },
+ "f_a4651431": {
+  "quem": "EL LARENJO",
+  "txt": "¡EL LARENJO! Veio do Clubex? Cadê a festa? El Larenjo tem o chapéu pronto.",
+  "s": 0.964,
+  "d": 4.4,
+  "rit": 12.7,
+  "ouviu": "É o Larenjo! Veio do Clubex! Cadê a festa? É o Larenjo, tem o chapéu pronto!",
+  "tent": 1
+ },
+ "f_c4179587": {
+  "quem": "CEROLINO",
+  "txt": "Visita! Cuidado com o bonequinho. Se vir o Homem-Cerolitos por aí, avisa. Eu nunca o encontro. Que azar.",
+  "s": 0.988,
+  "d": 6.31,
+  "rit": 12.7,
+  "ouviu": "Visita! Cuidado com o bonequinho! Se vir o homem serolitos por aí, avisa! Eu nunca o encontro! Que azar!",
+  "tent": 1
+ },
+ "f_0aa39203": {
+  "quem": "HOMEM-CEROLITOS",
+  "txt": "Boa noite, cidadão! Seu amigo e vizinho, à disposição.",
+  "s": 1,
+  "d": 3.4,
+  "rit": 12.4,
+  "ouviu": "Boa noite, cidadão. Seu amigo e vizinho à disposição.",
+  "tent": 1
+ },
+ "f_cd05c40c": {
+  "quem": "ACEROLITO DETETIVE",
+  "txt": "Quem é o Homem-Cerolitos? Ninguém sabe. Eu vou descobrir.",
+  "s": 0.978,
+  "d": 3.42,
+  "rit": 13.1,
+  "ouviu": "Quem é o homem Cerulitos? Ninguém sabe. Eu vou descobrir.",
+  "tent": 1
+ },
+ "f_81bb4c97": {
+  "quem": "ACEROLITO",
+  "txt": "Que isso? Gente do Clubex!",
+  "s": 1,
+  "d": 1.9,
+  "rit": 10.5,
+  "ouviu": "Que isso? Gente do Clubex!",
+  "tent": 1
+ },
+ "f_befef82c": {
+  "quem": "ACEROLITO ANCIÃO",
+  "txt": "Hm. Visitante do portão de lá.",
+  "s": 0.957,
+  "d": 1.78,
+  "rit": 12.9,
+  "ouviu": "Um visitante do portão de lá.",
+  "tent": 1
+ },
+ "f_60280ef7": {
+  "quem": "DONA ACEROLINDA",
+  "txt": "Visita do Clubex! Entra, limpa o pé.",
+  "s": 0.963,
+  "d": 2.13,
+  "rit": 12.7,
+  "ouviu": "Visita do Clubex, entra limpo o pé.",
+  "tent": 1
+ },
+ "f_8864f9ef": {
+  "quem": "SEU CEROLDO",
+  "txt": "Quer medir a aura? Só tem um medidor inteiro.",
+  "s": 0.943,
+  "d": 2.75,
+  "rit": 12.7,
+  "ouviu": "Quer medir a aura? Só tem o medidor inteiro.",
+  "tent": 1
+ },
+ "f_3e54d408": {
+  "quem": "SEU CEROLDO",
+  "txt": "Ninguém encosta nos medidores! Com tanta aura junta aqui dentro, vai estourar a parede inteira.",
+  "s": 1,
+  "d": 5.88,
+  "rit": 13.3,
+  "ouviu": "Ninguém encosta nos medidores. Com tanta aura junta aqui dentro, vai estourar a parede inteira.",
+  "tent": 1
+ },
+ "f_4b702cf6": {
+  "quem": "DJ CEROLITO",
+  "txt": "Que isso? Plateia de um!",
+  "s": 1,
+  "d": 1.61,
+  "rit": 11.2,
+  "ouviu": "Que isso? Plateia de um?",
+  "tent": 1
+ },
+ "f_e0808d57": {
+  "quem": "MC ACEROLETE",
+  "txt": "Traz os amigos do Clubex. A batida pede gente.",
+  "s": 1,
+  "d": 2.74,
+  "rit": 13.1,
+  "ouviu": "Traz os amigos do Clubex, a batida pede gente.",
+  "tent": 1
+ },
+ "f_055f0307": {
+  "quem": "MC ACEROLETE",
+  "txt": "Os tambores são quatro. Vocês podem tocar juntos. Só não pode errar junto.",
+  "s": 1,
+  "d": 4.43,
+  "rit": 13.3,
+  "ouviu": "Os tambores são quatro. Vocês podem tocar juntos, só não pode errar junto.",
+  "tent": 1
+ },
+ "f_a471d1f2": {
+  "quem": "MESTRE ACEROLIUS",
+  "txt": "Hm. Um aluno do Clubex.",
+  "s": 0.842,
+  "d": 1.88,
+  "rit": 9,
+  "ouviu": "Agam, um aluno do Clubex.",
+  "tent": 1
+ },
+ "f_923e0440": {
+  "quem": "PORTEIRO ACEROLITO",
+  "txt": "Do Clubex? Pode entrar. Aura de portão conta.",
+  "s": 1,
+  "d": 2.74,
+  "rit": 12.8,
+  "ouviu": "Do Clubex pode entrar, Aura de Portão conta.",
+  "tent": 1
+ },
+ "f_6438ed02": {
+  "quem": "ZEZÉ",
+  "txt": "Pega-pega? Só você? Fica sem graça.",
+  "s": 1,
+  "d": 1.97,
+  "rit": 13.2,
+  "ouviu": "Pega, pega, só você fica sem graça.",
+  "tent": 1
+ },
+ "f_9cb713bb": {
+  "quem": "PESCADOR DO BREJO",
+  "txt": "Shhh. Sapo tem ouvido.",
+  "s": 0.765,
+  "d": 1.97,
+  "rit": 8.6,
+  "ouviu": "Xã! Sapo tem ouvido.",
+  "tent": 1
+ },
+ "f_10274183": {
+  "quem": "COLOMBO",
+  "txt": "Isso não está no mapa.",
+  "s": 1,
+  "d": 1.42,
+  "rit": 12,
+  "ouviu": "Isso não está no mapa.",
+  "tent": 1
+ },
+ "f_818bbf79": {
+  "quem": "COLOMBO",
+  "txt": "Isso definitivamente não está no mapa. E vocês também não estavam na tripulação.",
+  "s": 1,
+  "d": 5.68,
+  "rit": 11.6,
+  "ouviu": "Isso definitivamente não está no mapa. E vocês também não estavam na tripulação.",
+  "tent": 1
+ },
+ "f_366d00e8": {
+  "quem": "TONHO",
+  "txt": "Quer pegar o leme?",
+  "s": 1,
+  "d": 1.26,
+  "rit": 11.1,
+  "ouviu": "Quer pegar o leme?",
+  "tent": 1
+ },
+ "f_b29a58fb": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu já sei quem cada um de vocês é. Os portões se abrem pra todos. Passem juntos.",
+  "s": 0.984,
+  "d": 5.17,
+  "rit": 11.8,
+  "ouviu": "Eu já sei quem cada um de vocês é. Os portões se abrem para todos. Passem juntos.",
+  "tent": 1
+ },
+ "f_3367285e": {
+  "quem": "ACEROLITO ANCIÃO",
+  "txt": "O primeiro Acerolito plantou a Acerola Mãe com uma semente que ninguém pediu. Por isso ela dá fruta pra todo mundo.",
+  "s": 0.979,
+  "d": 7.36,
+  "rit": 12.6,
+  "ouviu": "O primeiro acerolito plantou a sacerola-mãe com uma semente que ninguém pediu. Por isso ela dá fruta para todo mundo.",
+  "tent": 1
+ },
+ "f_ab3b6788": {
+  "quem": "ACEROLITO ANCIÃO",
+  "txt": "Uma vez o TED passou na vila e todas as acerolas amadureceram de uma vez. O Seu Ceroldo chorou.",
+  "s": 1,
+  "d": 6.13,
+  "rit": 12.2,
+  "ouviu": "Uma vez o Ted passou na vila e todas as acerolas amadureceram de uma vez. O seu Ceroldo chorou.",
+  "tent": 1
+ },
+ "f_a2d0fdbd": {
+  "quem": "ACEROLITO ANCIÃO",
+  "txt": "O Rosengo e o Larenjo apostaram quem falava o próprio nome mais alto. A vila ficou surda três dias.",
+  "s": 1,
+  "d": 6.26,
+  "rit": 12.6,
+  "ouviu": "O Rosengo e o Larenjo apostaram quem falava o próprio nome mais alto. A vila ficou surda três dias.",
+  "tent": 1
+ },
+ "f_ccb59a7a": {
+  "quem": "ACEROLITO ANCIÃO",
+  "txt": "Dizem que o Passarex já foi pedir um espeto pro Serjão. Mas não pediu. Ficou só olhando. Até hoje ninguém sabe o que ele queria.",
+  "s": 0.98,
+  "d": 8.17,
+  "rit": 12.2,
+  "ouviu": "Dizem que o Passarex já foi pedir um espeto para o Serjão, mas não pediu, ficou só olhando. Até hoje, ninguém sabe o que ele queria.",
+  "tent": 1
+ },
+ "f_b1cc79dc": {
+  "quem": "ACEROLITO ANCIÃO",
+  "txt": "A Dona Acerolinda fez um bolo tão grande que precisou de cinco Acerolitos pra carregar. Comeram em quatro.",
+  "s": 0.989,
+  "d": 6.68,
+  "rit": 13,
+  "ouviu": "A dona acerolinda fez um bolo tão grande que precisou de cinco acerolitos para carregar. Comeram em quatro.",
+  "tent": 1
+ },
+ "f_2f9c7458": {
+  "quem": "ACEROLITO ANCIÃO",
+  "txt": "O quinto requisito não está escrito em lugar nenhum. Só aparece quando tem amigo junto. Igual a esta fogueira.",
+  "s": 1,
+  "d": 6.99,
+  "rit": 12.7,
+  "ouviu": "O quinto requisito não está escrito em lugar nenhum. Só aparece quando tem amigo junto, igual a esta fogueira.",
+  "tent": 1
+ },
+ "f_5fdd96d5": {
+  "quem": "ACEROLITO ANCIÃO",
+  "txt": "História de fogueira é pra contar em roda. Traga alguém do Clubex.",
+  "s": 1,
+  "d": 4.17,
+  "rit": 12.7,
+  "ouviu": "História de fogueira é pra contar em roda. Traga alguém do Clubex.",
+  "tent": 1
+ },
+ "f_2614d53e": {
+  "quem": "RATABRUMGA",
+  "txt": "Esse boné é emprestado.",
+  "s": 1,
+  "d": 1.84,
+  "rit": 10.3,
+  "ouviu": "Esse boné é emprestado.",
+  "tent": 1
+ },
+ "f_20f234b6": {
+  "quem": "SERJÃO",
+  "txt": "Não me deixa pra trás!",
+  "s": 1,
+  "d": 1.87,
+  "rit": 9.1,
+  "ouviu": "Não me deixa pra trás.",
+  "tent": 1
+ },
+ "f_95254718": {
+  "quem": "SERJÃO",
+  "txt": "Teve um dia que ninguém pediu. Eu fechei a grelha e fui embora. A Confraria inteira ficou esperando eu voltar...",
+  "s": 1,
+  "d": 7.07,
+  "rit": 12.4,
+  "ouviu": "Teve um dia que ninguém pediu. Eu fechei a grelha e fui embora. A confraria inteira ficou esperando eu voltar.",
+  "tent": 1
+ },
+ "f_7d8a8b0f": {
+  "quem": "SERJÃO",
+  "txt": "...e eu voltei. Hoje a grelha tá acesa. E tem o ESPETÃO, pra quem tiver moeda.",
+  "s": 1,
+  "d": 4.78,
+  "rit": 11.7,
+  "ouviu": "E eu voltei. Hoje a grelha tá acesa. E tem o espetão pra quem tiver moeda.",
+  "tent": 1
+ },
+ "f_1c4c1940": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Ah, é você. O que acreditou nas minhas teorias. Todas as quatro.",
+  "s": 1,
+  "d": 3.47,
+  "rit": 14.1,
+  "ouviu": "Ah, é você, o que acreditou nas minhas teorias. Todas as quatro.",
+  "tent": 1
+ },
+ "f_ddea5937": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Sabe que eu ainda não sei o que é aquela palavra? Falei isso em voz alta e foi leve.",
+  "s": 1,
+  "d": 4.07,
+  "rit": 15.7,
+  "ouviu": "Sabe que eu ainda não sei o que é aquela palavra? Falei isso em voz alta e foi leve.",
+  "tent": 1
+ },
+ "f_49670bf2": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Se ouvir alguém dizer XIMILIXIRULICIMII, me avisa. Eu finjo que já sabia.",
+  "s": 0.885,
+  "d": 3.98,
+  "rit": 14.6,
+  "ouviu": "Se ouvir alguém dizer shimile shirulissimi, me avisa. Eu finjo que já sabia.",
+  "tent": 2
+ },
+ "f_15cf69ba": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Eu sei muito. Demasiado. E agora sei que não sei tudo. Conhecimento novo. Anotei.",
+  "s": 1,
+  "d": 4.7,
+  "rit": 13.4,
+  "ouviu": "Eu sei muito. Demasiado. E agora sei que não sei tudo. Conhecimento novo. Anotei.",
+  "tent": 1
+ },
+ "f_169869a1": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Você de novo. O que investigou sozinho e depois voltou pra contar. Raro. Fiz uma ficha de raridades.",
+  "s": 1,
+  "d": 5.7,
+  "rit": 13.9,
+  "ouviu": "Você de novo. O que investigou sozinho e depois voltou pra contar. Raro. Fiz uma ficha de raridades.",
+  "tent": 1
+ },
+ "f_2d2232ad": {
+  "quem": "BICHO QUE SABE",
+  "txt": "As pistas que você achou, eu guardei todas. Na gaveta das coisas que eu não achei.",
+  "s": 1,
+  "d": 4.43,
+  "rit": 14.5,
+  "ouviu": "As pistas que você achou, eu guardei todas. Na gaveta das coisas que eu não achei.",
+  "tent": 1
+ },
+ "f_420105ff": {
+  "quem": "BICHO QUE SABE",
+  "txt": "A palavra continua sem significado oficial. Tenho umas cinco leituras. Nenhuma ganha.",
+  "s": 0.972,
+  "d": 4.83,
+  "rit": 14.7,
+  "ouviu": "A palavra continua sem significado oficial. Tenham as cinco leituras. Nenhuma ganha.",
+  "tent": 1
+ },
+ "f_1ae4fd63": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Eu sei muito. Demasiado. E uma vez, graças a você, não soube. Foi... agradável?",
+  "s": 1,
+  "d": 4.52,
+  "rit": 12.6,
+  "ouviu": "Eu sei muito. Demasiado. E uma vez, graças a você, não soube. Foi agradável?",
+  "tent": 1
+ },
+ "f_7f4b5781": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Olha quem chegou. O que guardou o que achou. Eu não perguntei. Estou orgulhoso de mim.",
+  "s": 1,
+  "d": 4.74,
+  "rit": 14.1,
+  "ouviu": "Olha quem chegou. O que guardou, o que achou. Eu não perguntei. Estou orgulhoso de mim.",
+  "tent": 1
+ },
+ "f_17d8f045": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Eu sei muita coisa. Demasiado. Menos o que está no seu bolso.",
+  "s": 1,
+  "d": 3.55,
+  "rit": 13.2,
+  "ouviu": "Eu sei muita coisa. Demasiado. Menos o que está no seu bolso.",
+  "tent": 1
+ },
+ "f_e531d2ea": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Tudo bem. Todo arquivo tem uma gaveta trancada. A minha agora tem o formato da sua pista.",
+  "s": 0.986,
+  "d": 4.9,
+  "rit": 14.3,
+  "ouviu": "Tudo bem. Todo o arquivo tem uma gaveta trancada. A minha agora tem o formato da sua pista.",
+  "tent": 1
+ },
+ "f_f5581608": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Se um dia quiser me contar, eu vou dizer que já sabia.",
+  "s": 1,
+  "d": 2.65,
+  "rit": 15.5,
+  "ouviu": "Se um dia quiser me contar, eu vou dizer que já sabia.",
+  "tent": 1
+ },
+ "f_7070442e": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Ontem a ficha amanheceu escrita. XIMILIXIRULICIMII. Eu sei o que é. Eu ia saber.",
+  "s": 0.968,
+  "d": 4.34,
+  "rit": 14.3,
+  "ouviu": "Ontem a ficha amanheceu escrita. Ximili, Xirulissimi, eu sei o que é, eu ia saber.",
+  "tent": 1
+ },
+ "f_c6b3bcc0": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Tem uma escada aqui perto, se você quiser descer. Eu sei aonde ela leva. Não sei. Desce e conta.",
+  "s": 1,
+  "d": 5.22,
+  "rit": 14,
+  "ouviu": "Tem uma escada aqui perto, se você quiser descer. Eu sei aonde ela leva. Não sei. Desce e conta.",
+  "tent": 1
+ },
+ "f_849d0f11": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Lá no alto tem uma porta azul. Ninguém sobe. Eu sei por quê. Não sei por quê.",
+  "s": 1,
+  "d": 4.08,
+  "rit": 14,
+  "ouviu": "Lá no alto tem uma porta azul. Ninguém sobe. Eu sei porquê. Não sei porquê.",
+  "tent": 1
+ },
+ "f_08082994": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Eu sei muito. Eu sei demasiado. Mas falta uma pasta.",
+  "s": 1,
+  "d": 2.82,
+  "rit": 14.2,
+  "ouviu": "Eu sei muito, eu sei demasiado, mas falta uma pasta.",
+  "tent": 1
+ },
+ "f_843fb433": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Assobio! Eu sabia! Está na ficha! Nove sílabas, nove notas! Dez, se contar o silêncio.",
+  "s": 0.954,
+  "d": 4.44,
+  "rit": 14.6,
+  "ouviu": "Ah, subiu. Eu sabia. Está na ficha. Nove sílabas, nove notas. Dez, se contar o silêncio.",
+  "tent": 1
+ },
+ "f_a21b51be": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Teoria: é o nome do Passarex. Ele não tem nome, tem um assobio. E a gente tentou escrever o assobio.",
+  "s": 1,
+  "d": 5.54,
+  "rit": 13.7,
+  "ouviu": "Teoria. É o nome do Passarex. Ele não tem nome, tem um assobio. E a gente tentou escrever o assobio.",
+  "tent": 1
+ },
+ "f_1c8296af": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Ou é um endereço. Ou uma senha. Enfim, assobio.",
+  "s": 1,
+  "d": 2.41,
+  "rit": 14.5,
+  "ouviu": "Ou é um endereço, ou uma senha, enfim, assobio.",
+  "tent": 1
+ },
+ "f_387783c6": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Palavra de criança! Eu já ia chegar nela. Criança inventa, adulto arquiva. Eu sou o arquivo.",
+  "s": 1,
+  "d": 4.99,
+  "rit": 14.4,
+  "ouviu": "Palavra de criança, eu já ia chegar nela. Criança inventa, adulto arquiva. Eu sou o arquivo.",
+  "tent": 1
+ },
+ "f_ec6be851": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Teoria: significa a sensação. A de quando a luz apaga. Ou a de quando acende. Depende do dia.",
+  "s": 1,
+  "d": 5.01,
+  "rit": 14.2,
+  "ouviu": "Teoria significa a sensação, a de quando a luz apaga, ou a de quando acende, depende do dia.",
+  "tent": 1
+ },
+ "f_0267eb25": {
+  "quem": "BICHO QUE SABE",
+  "txt": "A fita! Eu sei qual é. A que não está em nenhuma gaveta. Eu conheço TODAS as fitas.",
+  "s": 0.952,
+  "d": 4.43,
+  "rit": 14,
+  "ouviu": "A fita. Eu sei qual é. Aqui não tá em nenhuma gaveta. Eu conheço todas as fitas.",
+  "tent": 1
+ },
+ "f_90f25f7f": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Teoria: a palavra é o título. O título do Registro que falta. O título disso tudo que a gente está vivendo.",
+  "s": 0.976,
+  "d": 5.85,
+  "rit": 14.2,
+  "ouviu": "Teoria. A palavra é o título. O título do registro que falta. O título disso tudo que a gente tá vivendo.",
+  "tent": 1
+ },
+ "f_d0700134": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Se for isso, estamos dentro de uma fita. Eu já sabia. Eu não sabia, mas já sabia.",
+  "s": 1,
+  "d": 4.29,
+  "rit": 14,
+  "ouviu": "Se for isso, estamos dentro de uma fita. Eu já sabia. Eu não sabia, mas já sabia.",
+  "tent": 1
+ },
+ "f_954782c4": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Mil quatrocentos e noventa e um! Eu estava lá. Não pessoalmente. Pelos autos. Eu sempre estou lá pelos autos.",
+  "s": 0.942,
+  "d": 6.25,
+  "rit": 13.8,
+  "ouviu": "1491. Eu tava lá. Não pessoalmente. Pelos autos. Eu sempre tô lá pelos autos.",
+  "tent": 1
+ },
+ "f_c2d14aac": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Teoria: é mais velha que o Clubex e que o Passarex. Nome de um lugar que ainda não existia.",
+  "s": 1,
+  "d": 4.85,
+  "rit": 14.4,
+  "ouviu": "Teoria. É mais velha que o clubex e que o passarex. Nome de um lugar que ainda não existia.",
+  "tent": 1
+ },
+ "f_0678a641": {
+  "quem": "BICHO QUE SABE",
+  "txt": "Ou um aviso. Marinheiro adora um aviso.",
+  "s": 1,
+  "d": 2.16,
+  "rit": 14.4,
+  "ouviu": "Ou um aviso. Marinheiro adora um aviso.",
+  "tent": 1
+ }
+}

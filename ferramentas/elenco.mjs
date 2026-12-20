@@ -1,0 +1,57 @@
+// Elenco da dublagem: de onde vem a voz de cada personagem.
+//   ref:    falas já gravadas no jogo que servem de amostra (quem já tinha voz continua com a mesma)
+//   perfil: perfil do VoiceStudio (só os dois professores, que autorizaram)
+//   cria:   voz sintética desenhada no VoiceStudio ("instruct" + semente); a amostra fica em ferramentas/vozes/
+// Regra do projeto: nenhuma voz nova imita pessoa real. Só os professores são clonados, com autorização deles.
+export const ELENCO = {
+  'NARRADOR': { ref: ['n_intro'] }, 'PASSAREX': { ref: ['p_vai_pra_casa', 'p_ninguem_vem'] },
+  'SERJÃO': { ref: ['f_5dcb5770'] }, 'MAGO': { ref: ['f_350c335e'] }, 'MACACO': { ref: ['f_0b0bf506'] }, 'EL ROSENGO': { ref: ['f_866ff2da'] },
+  'PÁSSARO DAS ESFERAS': { ref: ['f_1e41fced'] }, 'PÁSSARO COCÔ': { ref: ['f_4b02063c'] }, 'HOMEM-DISTINTO': { ref: ['f_02db315b'] },
+  'PADRE': { ref: ['f_a522f8ae', 'f_d3703638'] }, 'COLOMBO': { ref: ['f_e629e413'] }, 'TONHO': { ref: ['f_da28cc20', 't_terra'] }, 'DOURADEX': { ref: ['d_direita', 'd_eu_falei'] },
+  'RATABRUMGA': { ref: ['f_f60b1c60', 'f_ce65253a'] }, 'ACEROLITO ANCIÃO': { ref: ['f_6236717b'] }, 'ACEROLITO VIGIA': { ref: ['f_24872086'] }, 'ACEROLITO PESCADOR': { ref: ['f_d409f895'] },
+  'PROF. VITOR HUGO': { perfil: '32c8d238' }, 'PROF. EDY': { perfil: '7139dff6' },
+  'BICHO QUE SABE': { cria: 'male, middle-aged, low pitch', seed: 41, amostra: 'Eu sei muito. Eu sei demasiado. Consultei os autos, e os autos me consultaram de volta.' },
+  'EL LARENJO': { cria: 'male, young adult, high pitch', seed: 52, amostra: 'El Larenjo é primo do El Rosengo. Primo favorito, segundo El Larenjo. É festa!' },
+  'MARCÃO DA CALÇARIA': { cria: 'male, elderly, very low pitch', seed: 63, vel: .92, amostra: 'Esta calçada é mais velha do que a rua. Prossegui, meus descendentes, com os pés limpos.' },
+  'FUNGURURURURURUSUSUSUUP': { cria: 'female, young adult, very high pitch', seed: 74, vel: 1.05, amostra: 'Eu sou a guardiã destes tênis. Orgulhosa, sim. Louca, não. Não chegue mais perto!' },
+  'DONA CIDA': { cria: 'female, elderly, moderate pitch', seed: 85, vel: .95, amostra: 'Meu bem, você viu o meu terço por aí? Era da minha avó. Que Deus te acompanhe.' },
+  'DONA ACEROLINDA': { cria: 'female, middle-aged, high pitch', seed: 96, amostra: 'Entra, entra! Limpa o pé. O bolo de acerola acabou de sair do forno, está quentinho.' },
+  'MESTRE ACEROLIUS': { cria: 'male, elderly, moderate pitch', seed: 107, vel: .95, amostra: 'Todo aluno meu sabe os quatro requisitos de cor. Sente-se, por favor, e abra o caderno.' },
+  'SEU CEROLDO': { cria: 'male, elderly, high pitch', seed: 118, amostra: 'Este medidor de aura é de mil novecentos e setenta. Quebrou três vezes, sempre de emoção.' },
+  'CEROLINO': { cria: 'male, teenager, moderate pitch', seed: 129, amostra: 'Ninguém encosta nos meus gibis! Eles estão em ordem alfabética, e depois por cheiro.' },
+  'HOMEM-CEROLITOS': { igual: 'CEROLINO', semitom: -2.5 },   // é o Cerolino fazendo voz de herói (não conte)
+  'MANUEL DA PADEIRA': { cria: 'male, middle-aged, moderate pitch, portuguese accent', seed: 130, amostra: 'Ora pois, entre, que a massa está no ponto. O forno era da padeira, e a padeira mandava.' },
+  'ACEROLITO': { cria: 'child, high pitch', seed: 141, amostra: 'Que isso? Você viu aquilo? Eu vi! Não vi. Mas eu ouvi, e foi enorme!' },
+  'ACEROLITO DESCALÇO': { cria: 'child, very high pitch', seed: 152, amostra: 'Eu perdi o meu tênis na calçada. Só um. O outro eu nunca tive.' },
+  'ZEZÉ': { cria: 'male, child, high pitch', seed: 163, vel: 1.05, amostra: 'Duvido você me pegar! Ninguém nunca me pegou, porque eu sou muito rápido!' },
+  'ACEROLITINHO': { igual: 'ACEROLITO DESCALÇO', semitom: 1.5 }, 'ACEROLITO DA PRAÇA': { igual: 'ACEROLITO ANCIÃO', semitom: -1 },
+  'PORTEIRO ACEROLITO': { cria: 'male, young adult, low pitch', seed: 174, amostra: 'Alto lá! Ninguém passa sem dizer a senha. Se bem que a senha está escrita na placa.' },
+  'ACEROLITO DETETIVE': { cria: 'male, middle-aged, low pitch', seed: 185, vel: .97, amostra: 'O caso é sério. Uma teia na janela, migalhas no chão, e todo mundo com cara de inocente.' },
+  'DJ CEROLITO': { cria: 'male, young adult, moderate pitch', seed: 196, vel: 1.05, amostra: 'Solta o som! Hoje a batida é da boa, e quem errar o passo dança de novo!' },
+  'MC ACEROLETE': { cria: 'female, young adult, moderate pitch', seed: 207, vel: 1.05, amostra: 'Chega mais, que a rima está pronta! Eu rimo acerola com vitrola e ninguém reclama.' },
+  'PESCADOR DO BREJO': { cria: 'male, elderly, low pitch', seed: 218, vel: .93, amostra: 'Fala baixo, que o sapo escuta. Faz quarenta anos que eu pesco neste brejo, e nunca pesquei.' },
+  'POLICIAL': { ref: ['po_cafe', 'po_soro'] },
+};
+// o mesmo personagem com outro nome na tela
+export const APELIDOS = { 'O BICHO QUE SABE': 'BICHO QUE SABE', 'MAGNIFIC CEROLITOS-MAN': 'HOMEM-CEROLITOS', 'SERJÃO DOS ESPETOS': 'SERJÃO', 'RÁDIO CLUBEX FM': 'DJ CEROLITO', 'UPER FLÉGUIS': 'FUNGURURURURURUSUSUSUUP' };
+// Sem voz DE PROPÓSITO. O auditor lista, mas não cobra.
+export const SILENCIO = [
+  [/^VOC[ÊE]$/, 'o protagonista não fala em voz alta (decisão do Davy)'],
+  [/^(PLACA|CARTAZ|MONUMENTO|MEMORIAL|BOLETIM|PERGUNTA|RESPOSTA|O NAVIRAIENSE|ARQUIVO DO CLUBEX|FOLHA)/, 'texto escrito: o jogador lê'],
+  [/^(ORELHA|TED|TUCTUC|CACHORRO)$/, 'cachorros: latido é efeito sonoro, não fala'],
+  [/^(LUIS|GUSTAVO|DAVYY)$/, 'pessoas reais da turma: sem autorização de voz, ficam só na legenda'],
+  [/^(MACARO\?|PERSONAGENS E CRIAÇÃO|FINAL [A-D] ·|W A S D|A {1,2}D|JOYSTICK|PULA|DASH|TROCA|ESPECIAL|ESPAÇO|CLIQUE|SHIFT|SÉPIA|VIVO|GELADO|JÁ TINHA GENTE|FUI BUSCAR)/, 'texto de interface, não é fala'],
+  [/^▒/, 'cidade corrompida do final B: ninguém consegue falar'],
+  [/^\?\?\?$/, 'o ser da bolha tem o som dele (sintetizado no jogo)'],
+];
+const UN = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'catorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'], DZ = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'], CE = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];
+export const extenso = n => n < 20 ? UN[n] : n < 100 ? DZ[n / 10 | 0] + (n % 10 ? ' e ' + UN[n % 10] : '') : n === 100 ? 'cem' : n < 1000 ? CE[n / 100 | 0] + (n % 100 ? ' e ' + extenso(n % 100) : '') : (n < 2000 ? 'mil' : extenso(n / 1000 | 0) + ' mil') + (n % 1000 ? (n % 1000 < 100 || n % 100 === 0 ? ' e ' : ' ') + extenso(n % 1000) : '');
+// o que a voz lê (o texto da tela não muda)
+export function paraVoz(t) {
+  return t.replace(/\([^)]*\)/g, ' ').replace(/\*[^*]*\*/g, ' ').replace(/<[^>]+>/g, ' ').replace(/[“”"¡¿]/g, '').replace(/\[Q\]/g, 'quê').replace(/IFMS/g, 'ífe eme ésse').replace(/\bIF\b/g, 'ífe').replace(/\bTV\b/g, 'tevê').replace(/\bQG\b/g, 'quartel-general').replace(/\bDJ\b/g, 'didjei').replace(/\bMC\b/g, 'ême cê')
+    .replace(/Cerolitos-Man/gi, 'Cerolitos Mén').replace(/(\d+)%/g, '$1 por cento').replace(/\b(\d{1,4})\b/g, (m, n) => extenso(+n)).replace(/Fungurururururusususuup/gi, 'Fungururu sussuúp').replace(/uper fléguis/gi, 'úper fléguis').replace(/upper flégui/gi, 'úper flégui')
+    .replace(/XIMILIXIRULICIMII/gi, 'ximili xirulicimí').replace(/V, i, t, o, r/gi, 'vê, i, tê, ó, erre')
+    .replace(/[A-ZÀ-Ú]{2,}(?:-[A-ZÀ-Ú]+)*/g, m => m.toLowerCase()).replace(/^\s*\.\.\.\s*/, '').replace(/\s*—\s*/g, ', ').replace(/\s+/g, ' ').replace(/\s+([,.!?])/g, '$1').replace(/!\./g, '!').replace(/achou um de/, 'achou uma de').replace(/achou dois de/, 'achou duas de').trim().replace(/^./, c => c.toUpperCase());
+}
+export const motivoSilencio = f => { for (const [re, m] of SILENCIO) if (re.test(f.quem)) return m; if (f.dinamica) return 'tem nome de jogador ou número que só existe na hora'; if (!/[a-zà-ú]{2}/i.test(paraVoz(f.txt))) return 'só descrição de cena, sem fala'; if (f.quem === 'PASSAREX' && /^(fiu ?)+[.!]?$/i.test(paraVoz(f.txt))) return 'o assobio do Passarex é o som original'; return null; };
+export const vozDe = f => f.pedestal ? 'NARRADOR' : APELIDOS[f.quem] || f.quem;

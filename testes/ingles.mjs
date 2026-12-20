@@ -1,0 +1,12 @@
+// Lista textos em português do código que não têm tradução no dicionário.   node ingles.mjs [todos]
+// Sem "todos", mostra só o que é novo em relação à v2.25 (commit c7c4eeb).
+import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process'; import * as acorn from 'acorn'; import * as walk from 'acorn-walk'; import { fileURLToPath } from 'url'; const DL = fileURLToPath(new URL('../download/', import.meta.url));
+const D = {}; globalThis.window = { I18N_EN: D }; for (const f of fs.readFileSync(path.join(DL, 'index.html'), 'utf8').match(/i18n-en[\w-]*\.js/g)) { (0, eval)(fs.readFileSync(path.join(DL, f), 'utf8')); }
+const dic = window.I18N_EN, arqs = [...fs.readdirSync(DL).filter(f => f.endsWith('.js') && !/^(i18n|sw|three)/.test(f)), ...fs.readdirSync(path.join(DL, 'fases')).filter(f => f.endsWith('.js')).map(f => 'fases/' + f)];
+const velho = f => { try { return execFileSync('git', ['show', 'c7c4eeb:download/' + f], { cwd: path.join(DL, '..'), maxBuffer: 1 << 27, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch { return ''; } };
+const tem = s => { const n = s.replace(/\s+/g, ' ').trim().replace(/\d+/g, '#'); return n in dic || (/^(\[[^\]]*\]\s*|[^\wÀ-ÿ\[“"(]+\s*)(.+)$/.exec(n) || [])[2] in dic || (n.includes(' · ') && n.split(' · ').some(p => p in dic)); };
+const PT = /[à-úç]|\b(de|do|da|que|não|um|uma|o|os|as|você|para|com|em|no|na|é|se|eu|ele|ela)\b/i; let tot = 0; const vistos = new Set();
+for (const f of arqs) { const src = fs.readFileSync(path.join(DL, f), 'utf8'), v = process.argv[2] === 'todos' ? '' : velho(f), falta = []; const ve = t => { if (/<\w+/.test(t)) { for (const p of t.split(/<[^>]*>/)) ve(p.replace(/\s+/g, " ").trim()); return; } if (t.length < 4 || !/[a-zà-ú]{3}/i.test(t) || !PT.test(t) || /^[\w./-]+$/.test(t) || vistos.has(t) || tem(t) || (v && v.includes(t.slice(0, 60)))) return; vistos.add(t); falta.push(t); };
+  walk.ancestor(acorn.parse(src, { ecmaVersion: 'latest', sourceType: 'module' }), { Literal(n, a) { const p = a[a.length - 2]; if (typeof n.value !== 'string' || (p.type === 'CallExpression' && /^(tx|E\.conta|console)/.test(src.slice(p.callee.start, p.callee.end))) || (p.type === 'Property' && p.key === n)) return; ve(n.value); }, TemplateLiteral(n) { ve(n.quasis.map(q => q.value.cooked).join('{…}')); } });
+  if (falta.length) { tot += falta.length; console.log('\n## ' + f); for (const t of falta) console.log(JSON.stringify(t)); } }
+console.log('\nsem inglês:', tot);

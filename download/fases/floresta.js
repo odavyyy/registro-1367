@@ -411,7 +411,7 @@ export function build(E, L) {
       ['PÁSSARO DAS ESFERAS', 'Você já mostrou o que faz quando alguém precisa que você volte.', PE], ['VOCÊ', '(As esferas se apagaram. Ele não vai conceder nada. Nem se eu pedir.)']]);
     Q.luzes = Q.luzes || {};
     if (Q.tempo === 2) return E.conversa([['PÁSSARO DAS ESFERAS', 'A máquina está ali, entre os cogumelos. Ela só vai pra um lugar.', PE], ['PÁSSARO DAS ESFERAS', 'Não deixe ninguém machucar eles.', PE]]);
-    if (Q.tempo === 1 && luzAch() < 3) return E.conversa([['PÁSSARO DAS ESFERAS', `Ainda faltam ${3 - luzAch()}. As luzes gostam de se esconder perto da beirada.`, PE]]);
+    if (Q.tempo === 1 && luzAch() < 3) return E.conversa([['PÁSSARO DAS ESFERAS', luzAch() === 2 ? 'Ainda falta 1. Ela gosta de se esconder perto da beirada.' : `Ainda faltam ${3 - luzAch()}. As luzes gostam de se esconder perto da beirada.`, PE]]);
     if (!Q.tempo) {
       await E.conversa([
         ['PÁSSARO DAS ESFERAS', 'Você voltou. E a cidade está pegando fogo.', PE],
