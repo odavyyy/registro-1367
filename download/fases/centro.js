@@ -142,10 +142,10 @@ export function build(E, L) {
     const fxT = nome => E.canvasTex(128, 24, g => { g.fillStyle = '#1a0a1e'; g.fillRect(0, 0, 128, 24); g.strokeStyle = '#ffd23a'; g.strokeRect(1, 1, 126, 22); g.fillStyle = '#ffd23a'; g.font = 'bold 10px monospace'; g.textAlign = 'center'; g.fillText('EL ROSENGO AO VIVO', 64, 11); g.fillStyle = '#ff8fb1'; g.font = 'bold 7px monospace'; g.fillText('“' + nome.toUpperCase() + '”', 64, 20, 122); });
     const BASE = SETLIST.length;
     const faixaTex = SETLIST.map(m => fxT(m.nome));
-    // v1.2.0: quem já zerou o jogo, está no Clubex ou liberou tudo pelo código (META.zerou) pode pedir também as músicas da rádio (audio/radio/lista.json).
+    // v1.2.0: todo jogador pode pedir as músicas da rádio (audio/radio/lista.json), mesmo sem zerar.
     // Elas só baixam quando alguém pede (tocam por <audio>, sem decodificar a faixa inteira na memória).
     const FALAS_PEDIDO = ['¡EL ROSENGO! (Ele estala os dedos e a banda já sabe qual é.)', '¡EL ROSENGO! (Ele pisca pro baterista e puxa o pedido.)', '¡EL ROSENGO! (A praça grita junto: pedido aceito!)', '¡EL ROSENGO! (Ele sorri com o microfone e vira o repertório.)'];
-    const LIVRE = !!(E.META && E.META.zerou) || !!S.clubex || !!(E.clubexLiberado && E.clubexLiberado());
+    const LIVRE = true;   // v1.2.0: o pedido é de todo mundo, sem precisar zerar
     if (LIVRE && E.radioLocal) E.radioLocal().then(l => { if (SHOW.parou || SETLIST.length > BASE) return; l.forEach((m, k) => { SETLIST.push({ arq: m.arquivo, nome: m.titulo, extra: true, fala: FALAS_PEDIDO[k % FALAS_PEDIDO.length] }); faixaTex.push(fxT(m.titulo)); }); }).catch(() => {});
     const faixa = E.add(new THREE.Mesh(new THREE.PlaneGeometry(4.6, .86), basic({ map: faixaTex[0], side: THREE.DoubleSide }))); faixa.position.set(0, 4.45, 3.1);
     Object.assign(SHOW, { banda, luzes, caixas, faixaI: Math.random() < .5 ? 0 : 1 }); faixa.material.map = faixaTex[SHOW.faixaI];

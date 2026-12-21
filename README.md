@@ -15,7 +15,7 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 ## Atualizações
 
 ### 1.2.0 · Músicas e temas de batalha (dezembro de 2026)
-- **Pedidos no show do El Rosengo**: Quem já zerou o jogo (ou está no Clubex ou usou o código) pode pedir 19 músicas novas ao Rosengo, em um caderno de pedidos com páginas.
+- **Pedidos no show do El Rosengo**: Todo mundo pode pedir 19 músicas novas ao Rosengo no show, em um caderno de pedidos com páginas.
 - **Rádio Clubex FM com 19 músicas**: Elas tocam direto do jogo, junto das do Suno, com pausa, próxima faixa e parar.
 - **Temas de batalha**: Upper Flégui, Bicho que Sabe e RataBrumga ganharam música própria na luta.
 - **Carrega só o que precisa**: As músicas novas só baixam quando alguém pede, então o jogo continua leve.

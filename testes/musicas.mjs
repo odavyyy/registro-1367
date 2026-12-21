@@ -21,10 +21,10 @@ async function abreCentro(meta, extra) {
 const acha = j => j.jogo(() => { G.state.dlg = null; const it = G.L.interactables.map(o => o.userData.it).find(i => i && /Pedir uma música/.test(typeof i.label === 'function' ? i.label() : i.label)); G.state.dlg = null; window.__ped = it.act(); return true; });
 const tecla = async (j, n) => { await j.page.keyboard.press('Digit' + n); await j.page.waitForTimeout(150); };
 
-// 1) quem não zerou: só o repertório de antes (2 músicas + deixa tocando)
+// 1) sem zerar: também pode pedir as 19 músicas (o pedido é de todo mundo)
 { const j = await abreCentro({}); await j.page.waitForTimeout(800); await acha(j); await j.espera(() => G.state.choosing, 5000);
-  const o = await opcoes(j); diz(o.length === 3 && !o.some(x => /Mais/.test(x)), 'sem zerar: repertório de sempre (' + o.length + ' opções)'); await tecla(j, 3);
-  diz(await j.jogo(() => G.L.debug.SHOW.faixaI < 2), 'sem zerar: nenhuma faixa extra'); diz(!j.erros.length, 'sem erros: ' + j.erros[0]); await j.fecha(); }
+  const o = await opcoes(j); diz(o.length === 4 && /Mais/.test(o[2]), 'sem zerar: o menu já tem "Mais músicas" (' + o.length + ' opções)'); await tecla(j, 1);
+  diz(!j.erros.length, 'sem erros: ' + j.erros[0]); await j.fecha(); }
 
 // 2) quem zerou (ou usou o código 1367, que marca META.zerou): 19 pedidos em páginas, pelo teclado
 let jz;
