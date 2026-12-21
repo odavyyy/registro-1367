@@ -140,10 +140,23 @@ export function build(E, L) {
       { arq: 'audio/sfx/rosengo_gajo.mp3', nome: 'Quem És El Rosengo Gajo', fala: '¡EL ROSENGO! (Ele estala os dedos pra banda e puxa “Quem És El Rosengo Gajo”.)' },
     ];
     const fxT = nome => E.canvasTex(128, 24, g => { g.fillStyle = '#1a0a1e'; g.fillRect(0, 0, 128, 24); g.strokeStyle = '#ffd23a'; g.strokeRect(1, 1, 126, 22); g.fillStyle = '#ffd23a'; g.font = 'bold 10px monospace'; g.textAlign = 'center'; g.fillText('EL ROSENGO AO VIVO', 64, 11); g.fillStyle = '#ff8fb1'; g.font = 'bold 7px monospace'; g.fillText('“' + nome.toUpperCase() + '”', 64, 20, 122); });
+    const BASE = SETLIST.length;
     const faixaTex = SETLIST.map(m => fxT(m.nome));
+    // v1.2.0: quem já zerou o jogo, está no Clubex ou liberou tudo pelo código (META.zerou) pode pedir também as músicas da rádio (audio/radio/lista.json).
+    // Elas só baixam quando alguém pede (tocam por <audio>, sem decodificar a faixa inteira na memória).
+    const FALAS_PEDIDO = ['¡EL ROSENGO! (Ele estala os dedos e a banda já sabe qual é.)', '¡EL ROSENGO! (Ele pisca pro baterista e puxa o pedido.)', '¡EL ROSENGO! (A praça grita junto: pedido aceito!)', '¡EL ROSENGO! (Ele sorri com o microfone e vira o repertório.)'];
+    const LIVRE = !!(E.META && E.META.zerou) || !!S.clubex || !!(E.clubexLiberado && E.clubexLiberado());
+    if (LIVRE && E.radioLocal) E.radioLocal().then(l => { if (SHOW.parou || SETLIST.length > BASE) return; l.forEach((m, k) => { SETLIST.push({ arq: m.arquivo, nome: m.titulo, extra: true, fala: FALAS_PEDIDO[k % FALAS_PEDIDO.length] }); faixaTex.push(fxT(m.titulo)); }); }).catch(() => {});
     const faixa = E.add(new THREE.Mesh(new THREE.PlaneGeometry(4.6, .86), basic({ map: faixaTex[0], side: THREE.DoubleSide }))); faixa.position.set(0, 4.45, 3.1);
     Object.assign(SHOW, { banda, luzes, caixas, faixaI: Math.random() < .5 ? 0 : 1 }); faixa.material.map = faixaTex[SHOW.faixaI];
     const bufs = E._showBufs || (E._showBufs = {});
+    const tocaFluxo = i => {   // faixa da rádio: <audio> ligado no mesmo filtro/volume do show (a banda continua com a próxima ao acabar)
+      const ac = E.ac(), el = new Audio(); el.preload = 'auto'; el.src = SETLIST[i].arq;
+      let no = null; try { no = ac.createMediaElementSource(el); no.connect(SHOW.lp); } catch (e) {}
+      const h = { stop() { try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {} try { no && no.disconnect(); } catch (e) {} } };
+      el.onended = () => { if (SHOW.src === h && !SHOW.parou) SHOW.toca(0); };   // acabou o pedido: volta pro repertório da banda
+      SHOW.src = h; const p = el.play(); p && p.catch && p.catch(() => {});
+    };
     const carrega = i => bufs[i] ? Promise.resolve(bufs[i]) : fetch(SETLIST[i].arq).then(r => r.arrayBuffer()).then(ab => E.ac().decodeAudioData(ab)).then(b => (bufs[i] = b));
     // toca a música i (desde = segundos); quando acaba, a banda puxa a próxima do repertório
     SHOW.toca = (i, desde = 0) => {
@@ -151,20 +164,40 @@ export function build(E, L) {
       SHOW.faixaI = i; faixa.material.map = faixaTex[i]; faixa.material.needsUpdate = true;
       const velho = SHOW.src; SHOW.src = null; try { velho && velho.stop(); } catch (e) {}
       const pedido = SHOW.pedido = (SHOW.pedido || 0) + 1;
+      if (SETLIST[i].extra) return tocaFluxo(i);
       carrega(i).then(buf => {
         if (SHOW.parou || pedido !== SHOW.pedido) return;
         const src = ac.createBufferSource(); src.buffer = buf; src.connect(SHOW.lp);
-        src.onended = () => { if (SHOW.src === src && !SHOW.parou) SHOW.toca((i + 1) % SETLIST.length); };
+        src.onended = () => { if (SHOW.src === src && !SHOW.parou) SHOW.toca((i + 1) % BASE); };
         src.start(0, Math.min(desde, Math.max(0, buf.duration - 5))); SHOW.src = src;
       }).catch(() => {});
     };
-    E.interact(E.hitbox(1, 1.8, 1, 0, Y + .9, 1.2), { label: () => S.dlg ? '' : '[E] Pedir uma música pro El Rosengo', act: async () => {
-      const ops = SETLIST.map((m, k) => (k === SHOW.faixaI ? '♪ ' : '') + m.nome).concat(['Deixa tocando']);
-      const k = await E.choice('EL ROSENGO! (Ele aponta o microfone pra você. Qual você quer ouvir?)', ops, ops.length - 1, 12);
-      if (k == null || k >= SETLIST.length || SHOW.parou) return;
+    // pedir música: o repertório da banda e, para quem libera, as da rádio em páginas (E.choice: teclado, toque e controle)
+    const marca = k => (k === SHOW.faixaI ? '♪ ' : '') + SETLIST[k].nome;
+    const pedeFaixa = k => {
       if (k === SHOW.faixaI) return E.say('EL ROSENGO! (Ele aponta pro próprio peito: essa já é a que ele tá cantando.)', 3.5, 'npc');
       SHOW.toca(k, 0);
       E.say(SETLIST[k].fala, 4, 'npc');
+    };
+    const POR = 5;
+    E.interact(E.hitbox(1, 1.8, 1, 0, Y + .9, 1.2), { mp: true, label: () => S.dlg ? '' : '[E] Pedir uma música pro El Rosengo', act: async () => {
+      for (let pag = -1; !SHOW.parou;) {   // -1 = repertório da banda; 0.. = páginas da rádio
+        if (pag < 0) {
+          const ops = SETLIST.slice(0, BASE).map((m, k) => marca(k)).concat(SETLIST.length > BASE ? ['Mais músicas ›'] : [], ['Deixa tocando']);
+          const k = await E.choice('EL ROSENGO! (Ele aponta o microfone pra você. Qual você quer ouvir?)', ops, ops.length - 1, 12);
+          if (k == null || k === ops.length - 1 || SHOW.parou) return;
+          if (k < BASE) return pedeFaixa(k);
+          pag = 0; continue;
+        }
+        const npag = Math.ceil((SETLIST.length - BASE) / POR), ids = [];
+        for (let k = BASE + pag * POR; k < Math.min(SETLIST.length, BASE + (pag + 1) * POR); k++) ids.push(k);
+        const ops = ids.map(marca).concat(npag > 1 ? ['Mais músicas ›'] : [], ['‹ Voltar']);
+        const j = await E.choice('EL ROSENGO! (Ele folheia o caderno de pedidos. Página ' + (pag + 1) + ' de ' + npag + '.)', ops, ops.length - 1, 25);
+        if (j == null || SHOW.parou) return;
+        if (j < ids.length) return pedeFaixa(ids[j]);
+        if (npag > 1 && j === ids.length) { pag = (pag + 1) % npag; continue; }
+        pag = -1;
+      }
     } });
     // a música: só dá pra ouvir chegando perto (some com a distância e fica abafada de longe)
     SHOW.som = () => {   // liga o som assim que o áudio do jogo existir
@@ -1112,7 +1145,7 @@ export function build(E, L) {
     }
     return { text: 'Vá até o centro da praça. Ele está esperando.', target: new THREE.Vector3(0, 1.2, 4) };
   };
-  L.debug = { Q, C, SJP, dogs, achou, lutar: () => lutar(E), entregar, falarCao, montar: k => montar(k, dogs[k] ? dogs[k].obj : null) };
+  L.debug = { Q, C, SJP, SHOW, dogs, achou, lutar: () => lutar(E), entregar, falarCao, montar: k => montar(k, dogs[k] ? dogs[k].obj : null) };
   if (FIM) centroFinal(E, L, { Q, C }, FIM);
   else if (ALT) aplicaRealidade(E, L, { Q, C, TRILHA });   // v2.19: por último, pra sobrescrever objetivo, dicas, gatilhos e as falas dos NPCs
 }

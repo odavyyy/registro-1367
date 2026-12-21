@@ -16,7 +16,8 @@ export function lutar(E, opts = {}) {
     E.soltarTeclas && E.soltarTeclas();   // o W/Shift que você segurava antes da luta não fica 'preso'
     // música da luta ("Derrote o Pássaro", em 8 bits); na saída volta a trilha da cidade
     const musAntes = E.MUS && E.MUS.name;
-    E.loadSfx && E.loadSfx(['chefao']).then(() => { if (!acabou) E.setMusic('chefao', .4); });
+    if (RATA && E.tema) E.tema('uma-rata-destemida', .38);   // v1.2.0: tema próprio da RataBrumga
+    else E.loadSfx && E.loadSfx(['chefao']).then(() => { if (!acabou) E.setMusic('chefao', .4); });
     document.exitPointerLock && document.exitPointerLock();
     const W = 480, H = 270, GY = 232;
     const ov = document.createElement('div'); ov.id = 'chefao';
@@ -627,6 +628,7 @@ export function lutar(E, opts = {}) {
     function fim(semVolta) {   // semVolta: Alma de Ferro perdida (fecha a luta, mas a história não continua)
       if (acabou) return; acabou = true;
       if (!semVolta) E.perigo(null);
+      if (RATA && E.temaFim) E.temaFim(!!semVolta);
       if (!semVolta) E.setMusic && E.setMusic(musAntes === 'chefao' ? 'trilha' : (musAntes || 'trilha'), .22);
       cancelAnimationFrame(raf); raf = -1;
       E.soltarTeclas && E.soltarTeclas();

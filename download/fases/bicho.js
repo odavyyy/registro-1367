@@ -875,7 +875,9 @@ export function build(E, L) {
     // a batalha por turnos (estilo Undertale): quem decide o final é você
     const old = L.speed; L.speed = 0; C.batalha = true;
     const bat = L.bat = L.bat || criaBatalha(E, S, F, TEORIAS, { desenhaPassaro, assobio });
+    E.tema && E.tema('ele-sabe', .32);   // v1.2.0: tema da batalha em loop
     const r = await bat.roda();
+    E.temaFim && E.temaFim();
     L.speed = old; C.batalha = false;
     F.bat = { ent: bat.B.ent, golpes: bat.B.golpes, quedas: bat.B.quedas, turnos: bat.B.turno };
     F.fim = r; C.climax = false; C.final = true; S.clues.diario = true;
@@ -984,7 +986,7 @@ export function build(E, L) {
     E.later(1, () => E.voice('n_bicho_entrada', 'O arquivo não tem janelas. Tem escadas, e nenhuma delas chega.', 'nar'));
     E.later(6, () => E.toast('O arquivo do Bicho que Sabe<small>fale com o Bicho · [H] dica</small>'));
   };
-  L.exit = () => { try { L.bat && L.bat.cancela(); } catch (e) {} try { hum && hum.stop(); hum2 && hum2.stop(); } catch (e) {} };
+  L.exit = () => { E.temaFim && E.temaFim(false); try { L.bat && L.bat.cancela(); } catch (e) {} try { hum && hum.stop(); hum2 && hum2.stop(); } catch (e) {} };
 
   /* ---------- laço ---------- */
   const tmp = new THREE.Vector3(), MUT = [
@@ -1045,5 +1047,5 @@ export function build(E, L) {
       if (C.pxLook > .6) { px.visible = false; F.passarex = 1; assobio(); E.say('(Nove sons. Nove sílabas. Contei duas vezes. Ele já não estava lá.)', 5); E.salvaFlags(); }
     }
   };
-  L.debug = { F, C, CLUES, TEORIAS, falar, mesa, intro, get bat() { return L.bat; } };
+  L.debug = { F, C, CLUES, TEORIAS, falar, mesa, intro, fecho, get bat() { return L.bat; } };
 }

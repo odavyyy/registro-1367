@@ -51,5 +51,17 @@ Object.assign(window.I18N_EN, {
   "(Os tênis dormem. A calçada ficou quieta.)": "(The sneakers sleep. The sidewalk went quiet.)",
   "(Alguém no arquivo agora sabe o que é perdão.)": "(Somebody in the archive now knows what forgiveness is.)",
   "(O arquivo ficou quieto demais. Ele ainda está remendado.)": "(The archive went too quiet. He is still patched up.)",
-  "(Ele aponta o santuário com a vassoura. A Upper Flégui espera por uma prova de força, não de olhar.)": "(He points at the shrine with his broom. Upper Flégui expects a test of strength, not of looking.)"
+  "(Ele aponta o santuário com a vassoura. A Upper Flégui espera por uma prova de força, não de olhar.)": "(He points at the shrine with his broom. Upper Flégui expects a test of strength, not of looking.)",
+  // v1.2.0: pedidos no show do Rosengo, rádio local
+  "Mais músicas ›": "More songs ›",
+  "‹ Voltar": "‹ Back",
+  "EL ROSENGO! (Ele folheia o caderno de pedidos. Página # de #.)": "EL ROSENGO! (He flips through the request book. Page # of #.)",
+  "¡EL ROSENGO! (Ele estala os dedos e a banda já sabe qual é.)": "¡EL ROSENGO! (He snaps his fingers and the band already knows which one it is.)",
+  "¡EL ROSENGO! (Ele pisca pro baterista e puxa o pedido.)": "¡EL ROSENGO! (He winks at the drummer and kicks off the request.)",
+  "¡EL ROSENGO! (A praça grita junto: pedido aceito!)": "¡EL ROSENGO! (The whole square cheers: request accepted!)",
+  "¡EL ROSENGO! (Ele sorri com o microfone e vira o repertório.)": "¡EL ROSENGO! (He grins into the microphone and flips the setlist.)",
+  "⏸ PAUSAR": "⏸ PAUSE",
+  "▶ TOCAR": "▶ PLAY",
+  "PRÓXIMA ›": "NEXT ›",
+  "não deu pra carregar essa música (sem internet?)": "could not load this song (offline?)"
 });

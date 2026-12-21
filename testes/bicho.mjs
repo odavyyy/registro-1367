@@ -203,7 +203,7 @@ async function retoma() {
   const save = { fase: 'bicho', noticed: 0, clues: {}, penas: 0, t: Date.now(), pos: { x: 2, z: -6, yaw: 0 },
     flags: { bichoF: { pistas: { ass: 1, inf: 1, fita: 1 }, teoria: null, rota: 'confiou', fim: null, teorias: [], intro: true, passarex: 1 } } };
   const j = await abre({ q: '', tela: TELA, save, meta: { zerou: true, tut: { basico: 1 } } });
-  await j.page.getByText(/continuar/i).first().click({ timeout: 8000 }).catch(() => j.jogo(() => document.getElementById('start') && document.getElementById('start').click()));
+  await j.jogo(() => { document.querySelector('#start [data-k="cont"]').click(); const b = document.querySelector('#start .sm-slot.ativo [data-k^="sl:c:"]') || document.querySelector('#start [data-k^="sl:c:"]'); if (b) b.click(); });
   await j.espera(() => G.state.started && G.L.id === 'bicho', 20000); await j.page.waitForTimeout(1500);
   const r = await j.jogo(() => ({ x: G.player.pos.x, z: G.player.pos.z, np: Object.keys(G.L.debug.F.pistas).length, u: G.L.debug.C.u, intro: G.L.debug.F.intro, busy: G.L.debug.C.busy, dlg: G.state.dlg }));
   diz(Math.abs(r.x - 2) < .3 && Math.abs(r.z + 6) < .3, 'voltou à posição salva ' + JSON.stringify([r.x, r.z]));

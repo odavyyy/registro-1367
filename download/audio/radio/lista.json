@@ -1,1 +1,116 @@
-[]
+[
+ {
+  "id": "arche-arche-socrates-arche",
+  "arquivo": "audio/radio/arche-arche-socrates-arche.mp3",
+  "titulo": "Arche, Arche Sócrates Arche!",
+  "seg": 115
+ },
+ {
+  "id": "boludo-da-aurax",
+  "arquivo": "audio/radio/boludo-da-aurax.mp3",
+  "titulo": "Boludo da Aurax",
+  "seg": 173
+ },
+ {
+  "id": "carta-de-amor-de-um-acerolito",
+  "arquivo": "audio/radio/carta-de-amor-de-um-acerolito.mp3",
+  "titulo": "Carta de amor de um Acerolito",
+  "seg": 184
+ },
+ {
+  "id": "cavalo-capinha",
+  "arquivo": "audio/radio/cavalo-capinha.mp3",
+  "titulo": "Cavalo Capinha",
+  "seg": 275
+ },
+ {
+  "id": "cavalo-faquinha-por-que-correstes-assim",
+  "arquivo": "audio/radio/cavalo-faquinha-por-que-correstes-assim.mp3",
+  "titulo": "Cavalo Faquinha! Por que correstes assim",
+  "seg": 288
+ },
+ {
+  "id": "como-entrar-no-clube-v2",
+  "arquivo": "audio/radio/como-entrar-no-clube-v2.mp3",
+  "titulo": "Como entrar no clube V2 (Confraria Edition)",
+  "seg": 248
+ },
+ {
+  "id": "como-entrar-no-clube",
+  "arquivo": "audio/radio/como-entrar-no-clube.mp3",
+  "titulo": "Como entrar no clube",
+  "seg": 178
+ },
+ {
+  "id": "ele-ja-saba",
+  "arquivo": "audio/radio/ele-ja-saba.mp3",
+  "titulo": "Ele Já Saba (A Lenda do Homem-Distinto)",
+  "seg": 161
+ },
+ {
+  "id": "faquinha-sumiu-de-mim",
+  "arquivo": "audio/radio/faquinha-sumiu-de-mim.mp3",
+  "titulo": "Faquinha Sumiu de Mim",
+  "seg": 176
+ },
+ {
+  "id": "hmmm-ooo-x-he-ye-ye-ye",
+  "arquivo": "audio/radio/hmmm-ooo-x-he-ye-ye-ye.mp3",
+  "titulo": "Hmmm óóó X He-ye-ye-ye",
+  "seg": 228
+ },
+ {
+  "id": "hmmm-ooo",
+  "arquivo": "audio/radio/hmmm-ooo.mp3",
+  "titulo": "Hmmm óóó",
+  "seg": 279
+ },
+ {
+  "id": "ilha-do-atlandido",
+  "arquivo": "audio/radio/ilha-do-atlandido.mp3",
+  "titulo": "Ilha do Atlandido",
+  "seg": 272
+ },
+ {
+  "id": "manuel-da-padeira",
+  "arquivo": "audio/radio/manuel-da-padeira.mp3",
+  "titulo": "Manuel da Padeira",
+  "seg": 212
+ },
+ {
+  "id": "o-passaro-das-esferas-official-theme-music",
+  "arquivo": "audio/radio/o-passaro-das-esferas-official-theme-music.mp3",
+  "titulo": "O Pássaro das Esferas - Official Theme Music",
+  "seg": 98
+ },
+ {
+  "id": "pancadao-do-clubex",
+  "arquivo": "audio/radio/pancadao-do-clubex.mp3",
+  "titulo": "Pancadão do Clubex",
+  "seg": 187
+ },
+ {
+  "id": "passarex-na-rua-das-priquitas",
+  "arquivo": "audio/radio/passarex-na-rua-das-priquitas.mp3",
+  "titulo": "Passarex na Rua das Priquitas",
+  "seg": 366
+ },
+ {
+  "id": "portoes-abertos-do-clubex",
+  "arquivo": "audio/radio/portoes-abertos-do-clubex.mp3",
+  "titulo": "Portões Abertos do Clubex",
+  "seg": 340
+ },
+ {
+  "id": "vamo-pro-corrego",
+  "arquivo": "audio/radio/vamo-pro-corrego.mp3",
+  "titulo": "Vamo pro Córrego",
+  "seg": 250
+ },
+ {
+  "id": "ximilixirulicimii",
+  "arquivo": "audio/radio/ximilixirulicimii.mp3",
+  "titulo": "Ximilixirulicimii",
+  "seg": 246
+ }
+]

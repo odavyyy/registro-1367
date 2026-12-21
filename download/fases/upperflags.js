@@ -587,10 +587,12 @@ export function build(E, L) {
     B.hp = [B.s.hp, B.s.uhp]; B.hpT = [B.s.hp, B.s.uhp];
     try { document.fonts && document.fonts.load('16px VT323'); } catch (e) {}
     L.speed = 0; E.soltarTeclas && E.soltarTeclas();   // (não soltar o mouse: perder o pointer lock pausa o jogo)
+    E.tema && E.tema('manto-sagrado-do-clubex', .32);   // v1.2.0: tema da batalha em loop
     desenha();
   }
   function sai() {
     if (!B.root) return;
+    E.temaFim && E.temaFim();   // volta a música da fase
     B.on = false; B.tw = []; B.parts = [];   // quem estava esperando um tween fica parado de vez (saiu da fase no meio da luta)
     B.root.remove(); B.root = null; document.body.classList.remove('batalhaUF'); L.speed = 3;
     if (S.choosing) { S.choosing = null; ['choice', 'tchoice'].forEach(i => document.getElementById(i).classList.add('hidden')); }

@@ -222,6 +222,13 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 - `SHOW.toca(i, desde)` troca a música e a faixa do palco; quando uma acaba, a banda puxa a próxima. Falar com o Rosengo (`E.choice`) pede uma música. É só local (não sincroniza no multiplayer).
 
 
+## Músicas e temas (v1.2.0)
+
+- **Pedidos no show** (`fases/centro.js`): `SETLIST` tem as 2 músicas da banda (`BASE`) e, se `META.zerou` (também marcado pelo código 1367 = "modo adm"), `state.clubex` ou `E.clubexLiberado()`, as 19 de `audio/radio/lista.json` (`extra: true`). O menu é um `E.choice` em páginas de 5 (teclado 1-9, toque e controle) com "Mais músicas ›" e "‹ Voltar". As extras tocam por `<audio>` + `createMediaElementSource` (sem decodificar a faixa inteira) e, ao acabar, a banda volta ao repertório. A fala é curta, sem voz nova. O pedido tem `mp: true` (vale no passeio do Clubex).
+- **Rádio local** (`main.js`): `lista.json` (id, arquivo, titulo, seg) + `suno.json` formam `RADIO`. Faixa local = `<audio preload="none">` em `E.radioAudio` (play/pausa `#rPlay`, `#rNext`, parar `#rStop`; ao acabar vai à próxima local); Suno continua em iframe. `RADIO_ON` cala a música de fundo e os temas. `E.radioLocal()` entrega a lista ao show.
+- **Temas de batalha** (`audio/batalha/`): `E.tema(nome, vol)` toca em loop (`setMusic('batalha/<nome>')`; `loadSfx` aceita nomes com `/`) e `E.temaFim()` volta à música da fase. Upper Flégui `manto-sagrado-do-clubex` (`entra`/`sai`), Bicho `ele-sabe` (em volta de `bat.roda()`, `L.exit` solta), RataBrumga `uma-rata-destemida` (`boss.js`, `chefe: 'rata'`, no lugar do `chefao`). `krakens-wrath` (Colombo) fica só no disco, sem batalha ligada.
+- **Cache**: `ferramentas/montar-sw.mjs` deixa FORA do `sw.js` `audio/radio/*.mp3` e `krakens-wrath.mp3`; `lista.json`, `suno.json` e as 3 batalhas usadas entram. As músicas baixam sob demanda (HTTP cache do navegador; sem cache extra no SW para não crescer sem limite). Teste: `testes/musicas.mjs`.
+
 ## TUCTUC (v2.23)
 
 - Quadro na parede direita da sala (`fases/casa.js`, arte `download/img/tuctuc-quadro.png`, texto TUCTUC desenhado no canvas).

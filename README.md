@@ -10,9 +10,16 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.1.0: rotas, batalhas e três slots.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.2.0: músicas e temas de batalha.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.2.0 · Músicas e temas de batalha (dezembro de 2026)
+- **Pedidos no show do El Rosengo**: Quem já zerou o jogo (ou está no Clubex ou usou o código) pode pedir 19 músicas novas ao Rosengo, em um caderno de pedidos com páginas.
+- **Rádio Clubex FM com 19 músicas**: Elas tocam direto do jogo, junto das do Suno, com pausa, próxima faixa e parar.
+- **Temas de batalha**: Upper Flégui, Bicho que Sabe e RataBrumga ganharam música própria na luta.
+- **Carrega só o que precisa**: As músicas novas só baixam quando alguém pede, então o jogo continua leve.
+- **Atualizando**: Se você tinha o jogo aberto, recarregue a página.
 
 ### 1.1.0 · Rotas, batalhas e três slots (dezembro de 2026)
 - **Uma rota só na sala de brincar**: Escolha o navio, a Calçada Sagrada ou o Bicho que Sabe. As três seguem direto para o Plantão. As rotas ficaram mais enxutas e com duração próxima.

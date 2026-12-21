@@ -151,6 +151,8 @@
   #radioEmbed{width:min(94%,760px)} #radioEmbed iframe{width:100%;height:200px;border:0;border-radius:8px;background:#111}
   #radioList{display:flex;flex-wrap:wrap;gap:1vmin;justify-content:center;max-width:min(94%,760px);margin:.6em 0}
   #radioList button{font-family:'VT323',monospace;font-size:3.2vmin;color:#ece6cf;background:rgba(255,255,255,.05);border:2px solid rgba(236,230,207,.3);padding:.2em .7em;cursor:pointer}
+  #radioList{max-height:42vh;overflow-y:auto}
+  #radioList small{opacity:.6;font-size:.7em}
   #radioList button.on{border-color:#ffd94a;color:#ffd94a}
   .rbtns{display:flex;gap:1.4vmin}
   #radioP.bg{opacity:0;pointer-events:none}
@@ -228,7 +230,7 @@
       <button id="mOpt">OPÇÕES</button>
       <button id="mHow">COMO JOGAR</button>
     </div>
-    <p class="dim small">Versão 1.1.0 · achou bug? <a href="https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml" target="_blank" rel="noopener" style="color:#ffd94a">relate aqui</a></p>
+    <p class="dim small">Versão 1.2.0 · achou bug? <a href="https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml" target="_blank" rel="noopener" style="color:#ffd94a">relate aqui</a></p>
   </div>
   <div class="overlay hidden menu" id="extrasP">
     <div class="mtitle"><h1>EXTRAS</h1></div>
@@ -259,7 +261,7 @@
     <p class="dim small">O player é do site suno.com. Ao abrir uma música, o Suno recebe dados de acesso (como seu IP) e pode usar cookies, conforme a política dele.</p>
     <div id="radioEmbed"></div>
     <div id="radioList"></div>
-    <div class="rbtns"><button class="tog" id="rStop">PARAR A RÁDIO</button><button class="back" id="rBack">VOLTAR</button></div>
+    <div class="rbtns"><button class="tog hidden" id="rPlay">⏸ PAUSAR</button><button class="tog hidden" id="rNext">PRÓXIMA ›</button><button class="tog" id="rStop">PARAR A RÁDIO</button><button class="back" id="rBack">VOLTAR</button></div>
   </div>
   <div class="overlay hidden panel" id="opts">
     <h2>OPÇÕES</h2>

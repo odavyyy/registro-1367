@@ -49,7 +49,7 @@ const RW = 426, RH = 240;   // 16:9 (era 4:3, 320x240, até a v2.9.1)
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 // v2.25: etiqueta de versão no canto da tela (pra saber qual versão está rodando)
-const VERSAO = 'v1.1.0';
+const VERSAO = 'v1.2.0';
 { const d = document.createElement('div'); d.id = 'versao'; d.textContent = VERSAO; d.style.cssText = 'position:fixed;right:6px;bottom:2px;z-index:99999;font:11px VT323,monospace;letter-spacing:.08em;color:#ece6cf;opacity:.5;pointer-events:none;text-shadow:0 1px 0 #000'; document.body.appendChild(d); }
 
 const E = { THREE, $ };
@@ -373,7 +373,7 @@ const SFX = {};
 async function loadSfx(names) {
   await Promise.all(names.map(async n => {
     if (SFX[n]) return;
-    try { const ab = await (await fetch(`audio/sfx/${n}.mp3`)).arrayBuffer(); SFX[n] = await AC.decodeAudioData(ab); } catch (e) {}
+    try { const ab = await (await fetch(n.includes('/') ? `audio/${n}.mp3` : `audio/sfx/${n}.mp3`)).arrayBuffer(); SFX[n] = await AC.decodeAudioData(ab); } catch (e) {}
   }));
 }
 function playBuf(buf, vol, o = {}) {
@@ -422,8 +422,17 @@ function duckMusic() {   // abaixa a música enquanto uma voz fala
 E.setMusic = setMusic; E.MUS = MUS; E.loadSfx = loadSfx;
 // a trilha toca em loop o jogo inteiro; a floresta e os lugares do sonho têm a música dark fantasy deles
 const MUSICA_FASE = { amarelas: null /* Backrooms: só o zumbido */, navio: () => (L && L.noLeme ? ['proc:navio', .6] : ['trilha', .22]), clubex: ['musica', .1], arvore: ['proc:arvore', .6], matagale: ['proc:matagale', .6], fita: null, arquivo: ['proc:registro', .55], escola: null, pizzaria: ['proc:pizzaria', .5], centro: () => (L && L.musicaFim ? [L.musicaFim === 'A' ? 'proc:aurora' : 'proc:ruina', .6] : L && L.musicaApoc ? ['trilha', .22] : ['proc:centro', .6]), floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
+// v1.2.0: tema de batalha (audio/batalha/<nome>.mp3), em loop no lugar da música da fase; E.temaFim() devolve a da fase.
+// Baixa só quando a batalha começa. Com a rádio ligada a música de fundo continua calada.
+let TEMA = null;
+E.tema = (nome, vol = .35) => {
+  if (!AC) return Promise.resolve();
+  const k = 'batalha/' + nome; TEMA = k;
+  return loadSfx([k]).then(() => { if (TEMA === k && !RADIO_ON && !state.ended) setMusic(k, vol); });
+};
+E.temaFim = (restaura = true) => { if (!TEMA) return; TEMA = null; if (restaura) levelMusic(); };
 function levelMusic() {
-  if (RADIO_ON) return;
+  if (RADIO_ON || TEMA) return;
   const faseM = () => { const m = L && MUSICA_FASE[L.id]; return (typeof m === 'function' ? m() : m) || (m === null ? [null, 0] : ['trilha', .22]); };
   const [nome, vol] = faseM();
   if (!AC) return;
@@ -1003,18 +1012,48 @@ function fimRepeticao() {
   e.classList.remove('hidden'); e.onclick = () => { irPara({}); };
 }
 
-/* ============ rádio Clubex FM: as músicas do Suno pelo player deles ============ */
+/* ============ rádio Clubex FM: as músicas do Suno (player deles) + as do próprio jogo (audio/radio/*.mp3) ============ */
+// v1.2.0: lista.json = faixas locais (tocam num <audio preload="none">: só baixa a que alguém pede). suno.json continua como era.
 let RADIO = [], RADIO_ON = false, radioI = -1;
-fetch('audio/radio/suno.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).then(l => { RADIO = (Array.isArray(l) ? l : []).filter(m => /^[0-9a-f-]{36}$/.test(m.id)); }).catch(() => {});
+const RADIO_SUNO = fetch('audio/radio/suno.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).then(l => (Array.isArray(l) ? l : []).filter(m => /^[0-9a-f-]{36}$/.test(m.id))).catch(() => []);
+const RADIO_LOCAL = fetch('audio/radio/lista.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).then(l => (Array.isArray(l) ? l : []).filter(m => m && /^audio\/radio\/[a-z0-9-]+\.mp3$/.test(m.arquivo || '') && m.titulo)).catch(() => []);
+Promise.all([RADIO_SUNO, RADIO_LOCAL]).then(([a, b]) => { RADIO = a.concat(b); });
+E.radioLocal = () => RADIO_LOCAL;   // o show do El Rosengo (centro.js) usa a mesma lista
+const radioVol = () => Math.min(1, OPT.vol * .85);
+function radioAu() {
+  if (E.radioAudio) return E.radioAudio;
+  const a = E.radioAudio = new Audio(); a.preload = 'none';
+  a.addEventListener('ended', () => proximaRadio());
+  a.addEventListener('play', () => { $('rPlay').textContent = '⏸ PAUSAR'; });
+  a.addEventListener('pause', () => { $('rPlay').textContent = '▶ TOCAR'; });
+  a.addEventListener('error', () => { if (a.getAttribute('src')) $('radioInfo').textContent = 'não deu pra carregar essa música (sem internet?)'; });
+  return a;
+}
+function paraLocal() { const a = E.radioAudio; if (!a) return; try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} }
+const mmss = n => Math.floor(n / 60) + ':' + String(Math.round(n % 60)).padStart(2, '0');
 function buildRadio() {
-  $('radioList').innerHTML = RADIO.length ? RADIO.map((m, i) => `<button data-r="${i}" class="${i === radioI ? 'on' : ''}">${i === radioI ? '♪ ' : ''}${m.titulo}<small> · ${m.autor || ''}</small></button>`).join('') : '<p class="dim">nenhuma música ainda</p>';
+  $('radioList').innerHTML = RADIO.length ? RADIO.map((m, i) => `<button data-r="${i}" class="${i === radioI ? 'on' : ''}">${i === radioI ? '♪ ' : ''}${m.titulo}<small> · ${m.arquivo ? (m.seg ? mmss(m.seg) : 'Clubex FM') : (m.autor || '')}</small></button>`).join('') : '<p class="dim">nenhuma música ainda</p>';
+}
+function proximaRadio() {
+  const n = RADIO.length; if (!n) return;
+  for (let k = 1; k <= n; k++) { const j = (radioI + k) % n; if (RADIO[j].arquivo) return tocarRadio(j); }
 }
 function tocarRadio(i) {
   E.conquista && E.conquista('radio');
   const m = RADIO[i]; if (!m) return;
   radioI = i; RADIO_ON = true; setMusic(null);
-  $('radioEmbed').innerHTML = `<iframe src="https://suno.com/embed/${m.id}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="no-referrer-when-downgrade" title="${m.titulo}"></iframe>`;
-  $('radioInfo').textContent = `tocando: ${m.titulo} · ${m.autor || ''} — aperte o play no player`;
+  const local = !!m.arquivo;
+  $('rPlay').classList.toggle('hidden', !local); $('rNext').classList.toggle('hidden', !local);
+  if (local) {
+    $('radioEmbed').innerHTML = '';
+    const a = radioAu(); a.src = m.arquivo; a.volume = radioVol();
+    $('radioInfo').textContent = `tocando: ${m.titulo}`;
+    const p = a.play(); p && p.catch && p.catch(() => { $('radioInfo').textContent = `${m.titulo} — aperte ▶ TOCAR`; });
+  } else {
+    paraLocal();
+    $('radioEmbed').innerHTML = `<iframe src="https://suno.com/embed/${m.id}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="no-referrer-when-downgrade" title="${m.titulo}"></iframe>`;
+    $('radioInfo').textContent = `tocando: ${m.titulo} · ${m.autor || ''} — aperte o play no player`;
+  }
   buildRadio();
 }
 E.radio = () => {
@@ -1028,11 +1067,14 @@ function fecharRadio() {
   if (state.started && state.painting) { state.painting = false; state.noteOpen = false; if (!IS_TOUCH && !state.paused) lock(); }
 }
 function pararRadio() {
-  $('radioEmbed').innerHTML = ''; radioI = -1; RADIO_ON = false;
+  $('radioEmbed').innerHTML = ''; paraLocal(); radioI = -1; RADIO_ON = false;
+  $('rPlay').classList.add('hidden'); $('rNext').classList.add('hidden');
   $('radioP').classList.add('hidden'); $('radioP').classList.remove('bg');
   if (state.started && state.painting) { state.painting = false; state.noteOpen = false; if (!IS_TOUCH && !state.paused) lock(); }
   if (state.started) levelMusic(); else applyOpt();
 }
+$('rPlay').addEventListener('click', () => { const a = E.radioAudio; if (!a || !a.getAttribute('src')) return; if (a.paused) { const p = a.play(); p && p.catch && p.catch(() => {}); } else a.pause(); });
+$('rNext').addEventListener('click', proximaRadio);
 $('radioList').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) tocarRadio(+b.dataset.r); });
 $('rBack').addEventListener('click', fecharRadio);
 $('rStop').addEventListener('click', pararRadio);
@@ -1046,6 +1088,7 @@ E.salvarOpt = () => saveOpt();
 function saveOpt() { try { localStorage.setItem(OPT_KEY, JSON.stringify(OPT)); } catch (e) {} applyOpt(); }
 function applyOpt() {
   if (master) master.gain.value = OPT.vol;
+  if (E.radioAudio) E.radioAudio.volume = radioVol();
   if (MUS.g && AC) MUS.g.gain.setTargetAtTime(MUS.cala.size ? 0 : MUS.base * OPT.music * (state.paused ? .5 : 1), AC.currentTime, .2);
   if (!state.started && AC && !RADIO_ON) { if (OPT.menuMusic) setMusic('musica', .4); else setMusic(null); }
   document.body.classList.toggle('nosubs', !OPT.subs);
@@ -1354,7 +1397,7 @@ function load(id) {
   if (L && state.started && L.id !== id && !state.clubex) markDone(L.id);
   if (FASES[id] && ['casa', 'colinas', 'amarelas', 'sonho', 'brinquedo', 'upperflags', 'bicho', 'navio', 'salabranca', 'avenida', 'floresta', 'matagale', 'arvore', 'portoes'].includes(id) && !(id === 'casa' && state.flags.final)) E.marcaCap && E.marcaCap(id);
   if (L) {
-    L.exit && L.exit();
+    L.exit && L.exit(); TEMA = null;   // tema de batalha não atravessa a troca de fase (levelMusic de lá assume)
     scene.remove(L.group);
     liberaFase(L.group);   // v2.20: libera também materiais, texturas e sombras (antes só a geometria: a memória da placa de vídeo só crescia a cada fase)
     if (L.bus) { const b = L.bus; b.gain.setTargetAtTime(0, AC.currentTime, .25); setTimeout(() => b.disconnect(), 2500); }
