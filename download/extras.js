@@ -50,6 +50,8 @@ export function instalar(E) {
     ['final_a', 'Fita ejetada', 'Veja o final A.'],
     ['final_b', 'Conexão perdida', 'Veja o final B.'],
     ['final_c', 'Registro 1368', 'Veja o final secreto.'],
+    ['piado', 'O Piado Supremo', 'Vença a forma final do Passarex no final C.'],
+    ['piado_todos', 'Ninguém ficou no chão', 'Vença o Piado Supremo com todos os amigos de pé.'],
     ['colombo', 'Não tá no mapa', 'Um segredo que fica muito longe daqui.'],
     ['final_d', 'Ele nunca foi mau', 'Um final que não acontece em 1997.'],
     ['portoes', 'Portões abertos', 'Entre nos Portões do Clubex (zerar o jogo).'],

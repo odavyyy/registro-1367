@@ -2,13 +2,13 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.3.0** (dezembro de 2026).
+> Última revisão: **1.4.0** (dezembro de 2026).
 
 ## 1. Visão geral
 
 - **Motor**: three.js puro (`download/vendor/three.module.js`), JavaScript em módulos ES, sem build, sem framework. Abre direto no navegador (site, itch.io e versão de download/PWA).
 - **Visual**: render em 426×240 (16:9) com pós-processamento de fita VHS / PS1 (`main.js`, shader `postMat`). Personagens são figurinhas 2D (billboards) dentro do mundo 3D.
-- **Arte**: tudo desenhado por código (canvas e SVG). Os personagens do elenco vêm de `clubex.js` (SVG), menos o TED e o El Rosengo (com e sem boné), que são PNG em `download/img/` (tabela `CLUB_PNG` em `main.js`), e de `personagens.js` (canvas, Passarex/Tonho/Colombo). Texturas são `E.canvasTex(...)`.
+- **Arte**: tudo desenhado por código (canvas e SVG). Os personagens do elenco vêm de `clubex.js` (SVG), menos o TED e o El Rosengo (com e sem boné), que são PNG em `download/img/` (e o El Larenjo, v1.4.0; tabela `CLUB_PNG` em `main.js`), e de `personagens.js` (canvas, Passarex/Tonho/Colombo). Texturas são `E.canvasTex(...)`.
 - **Som**: sintetizado na hora (`E.tone`, `E.noiseHit`) + poucos MP3 em `download/audio` (vozes, música, efeitos).
 - **Save**: `localStorage` (veja a seção 6).
 - **Multiplayer**: WebRTC (PeerJS) ou servidor Cloudflare (`servidor/`), topologia em estrela: o anfitrião repassa tudo e decide o que é disputado.
@@ -51,6 +51,7 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 | `fases/upperflags.js`, `fases/bicho.js` (1.0) | A Calçada Sagrada e o arquivo do Bicho que Sabe (portas da sala de brincar) |
 | `fases/escola.js`, `escola-dados.js`, `pizzaria.js` (1.0) | IFMS e Pizzaria do Manuel (opcionais, pelo centro) |
 | `fases/finais.js`, `fita.js`, `arquivo.js` (1.0) | Casa e cidade dos finais A e B, a fita em chamas (B) e o arquivo 1368 (C) |
+| `fases/despertar.js`, `fases/ruinas.js`, `fases/piado.js`, `fases/aliados.js` (1.4) | A sequência do final C antes da gravação: o café absorvido, a sala escura, Naviraí em ruínas, a batalha (modelos de cubinhos em `piado.js`) e a regra pura de quem aparece (`amigos(S, META)`) |
 | `natal.js` | Decoração de Natal automática (gorros, árvores, neve), só na época: `natalLigado(OPT)`. `?natal` força, `?semnatal` tira. A fase `arvore` não recebe enfeites |
 | `atmosfera.js` (1.3) | Passes de tela do modo realista: ar iluminado e névoa, sombra de contato, reflexo no chão molhado e brilho. Ajuste por fase na tabela `CLIMA` ou em `L.clima` |
 | `espaco.js` (1.3) | O eco de cada lugar (tabela `LUGAR`), ligado no `L.bus`. Voz e música ficam secas |
@@ -179,6 +180,7 @@ A suíte fica em `testes/` (`npm install` lá dentro; usa o Chrome instalado, se
 - `regras.mjs` confere a regra dos finais; `novas.mjs` e `finald.mjs` jogam os quatro finais; `abandono.mjs` o abandono do Serjão;
 - `ferro.mjs` (Alma de Ferro e Pesadelo), `retoma.mjs` (saves parados no pior momento), `voz.mjs` (a dublagem tocando), `telas.mjs` (resoluções e dificuldades), `offline.mjs` (cache e caminhos), `sistemas.mjs` (boné, espeto, inventário, pássaro, montaria), `gamepad.mjs` (controle **simulado**; LB+RB = V, a troca de perspectiva, para controles sem R3), `slots.mjs` (migração, três slots independentes, sobrescrever com confirmação, meta global intacta), `multi.mjs` (dois jogadores);
 - `upperflags.mjs`, `bicho.mjs`, `vila.mjs`, `plantao.mjs`, `backrooms.mjs`, `navio.mjs`, `tensao.mjs`: uma fase cada;
+- `regras-piado.mjs` confere quem aparece na praça em 1536 campanhas; `piado.mjs luta` joga a batalha com vários grupos e dificuldades, e `piado.mjs rota` vai do café ao arquivo 1368 (v1.4.0);
 - `desempenho.mjs` mede desenhos por quadro e tempo de cada fase, com teto por fase (rode sozinho);
 - `indefinidos.mjs` acha nomes usados e nunca declarados, que só quebrariam quando a linha rodasse;
 - `auditoria-audio.mjs` (toda fala tem voz ou motivo anotado), `falas.mjs` (lê as falas do código) e `ingles.mjs` (o que falta traduzir).
@@ -202,6 +204,15 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 2. `node ferramentas/montar-sw.mjs <versão>` refaz a lista e o nome do cache.
 3. Rode `testes/` e atualize o log em `README.md` e `index.html`.
 4. A publicação é o push na `main` (GitHub Pages). Para o itch.io, compacte o conteúdo de `download/`: todos os caminhos são relativos.
+
+## Final C, o Piado Supremo (v1.4.0)
+
+- Caminho: `centro.js` `entregar()` → se `E.calculaFinal() === 'C'`, `finalC()` → `ruinas` → `casa` (final C, cena original) → `arquivo`. A e B seguem como antes.
+- `S.flags.piado = { st, viu }`: 0 sala escura, 1 arena (ponto de controle; `viu` pula a cena de chegada), 2 venceu. Save parado em qualquer ponto retoma ali.
+- **Amigos**: `amigos()` em `aliados.js`. Como as rotas da sala de brincar se excluem, Douradex, Bicho e Uper Fléguis nunca vêm juntos na campanha. No menu de capítulos (`piadoTodos`) vêm os 11.
+- **Balanço**: tudo na constante `EQ` de `ruinas.js` ([1ª fase, 2ª fase]; dano [bico, corpo]). `node testes/piado.mjs luta` joga com um piloto que mira com erro e mostra tempo, quedas e vida.
+- **Música da batalha**: constante `TEMA_PIADO` (`ruinas.js`), arquivo em `audio/batalha/`. Para trocar: ponha o MP3 lá, mude a constante e rode `montar-sw.mjs`. Depois da luta toca `proc:saudade`.
+- **Vozes**: só o PASSAREX tem voz nesta sequência (feita fora do VoiceStudio, a partir de voz sintética; textos em `ferramentas/falas-piado.json`). As falas dos amigos estão prontas para `node ferramentas/dublagem.mjs gera`.
 
 ## Gráficos (v1.3.0)
 
@@ -240,8 +251,8 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 
 - **Pedidos no show** (`fases/centro.js`): `SETLIST` tem as 2 músicas da banda (`BASE`) e, para todos os jogadores (sem exigir zerar), as 19 de `audio/radio/lista.json` (`extra: true`). O menu é um `E.choice` em páginas de 5 (teclado 1-9, toque e controle) com "Mais músicas ›" e "‹ Voltar". As extras tocam por `<audio>` + `createMediaElementSource` (sem decodificar a faixa inteira) e, ao acabar, a banda volta ao repertório. A fala é curta, sem voz nova. O pedido tem `mp: true` (vale no passeio do Clubex).
 - **Rádio local** (`main.js`): `lista.json` (id, arquivo, titulo, seg) + `suno.json` formam `RADIO`. Faixa local = `<audio preload="none">` em `E.radioAudio` (play/pausa `#rPlay`, `#rNext`, parar `#rStop`; ao acabar vai à próxima local); Suno continua em iframe. `RADIO_ON` cala a música de fundo e os temas. `E.radioLocal()` entrega a lista ao show.
-- **Temas de batalha** (`audio/batalha/`): `E.tema(nome, vol)` toca em loop (`setMusic('batalha/<nome>')`; `loadSfx` aceita nomes com `/`) e `E.temaFim()` volta à música da fase. Uper Fléguis `manto-sagrado-do-clubex` (`entra`/`sai`), Bicho `ele-sabe` (em volta de `bat.roda()`, `L.exit` solta), Ratabrumga `uma-rata-destemida` (`boss.js`, `chefe: 'rata'`, no lugar do `chefao`). `krakens-wrath` (Colombo) fica só no disco, sem batalha ligada.
-- **Cache**: `ferramentas/montar-sw.mjs` deixa FORA do `sw.js` `audio/radio/*.mp3` e `krakens-wrath.mp3`; `lista.json`, `suno.json` e as 3 batalhas usadas entram. As músicas baixam sob demanda (HTTP cache do navegador; sem cache extra no SW para não crescer sem limite). Teste: `testes/musicas.mjs`.
+- **Temas de batalha** (`audio/batalha/`): `E.tema(nome, vol)` toca em loop (`setMusic('batalha/<nome>')`; `loadSfx` aceita nomes com `/`) e `E.temaFim()` volta à música da fase. Uper Fléguis `manto-sagrado-do-clubex` (`entra`/`sai`), Bicho `ele-sabe` (em volta de `bat.roda()`, `L.exit` solta), Ratabrumga `uma-rata-destemida` (`boss.js`, `chefe: 'rata'`, no lugar do `chefao`). `krakens-wrath` toca no Piado Supremo (v1.4.0).
+- **Cache**: `ferramentas/montar-sw.mjs` deixa FORA do `sw.js` `audio/radio/*.mp3`; `lista.json`, `suno.json` e as batalhas entram. As músicas baixam sob demanda (HTTP cache do navegador; sem cache extra no SW para não crescer sem limite). Teste: `testes/musicas.mjs`.
 
 ## TUCTUC (v2.23)
 

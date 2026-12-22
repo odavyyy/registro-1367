@@ -7,7 +7,7 @@ diz(lista.length === 19 && lista.every(m => fs.existsSync(path.join(JOGO, m.arqu
 // o cache offline NÃO leva as músicas da rádio nem o tema do Colombo, mas leva a lista e as 3 batalhas
 const sw = fs.readFileSync(path.join(JOGO, 'sw.js'), 'utf8'), ARQ = JSON.parse(/const ARQUIVOS = (\[[^\n]*\]);/.exec(sw)[1]);
 diz(!ARQ.some(f => /^audio\/radio\/.*\.mp3$/.test(f)), 'sw.js não lista audio/radio/*.mp3');
-diz(!ARQ.includes('audio/batalha/krakens-wrath.mp3'), 'sw.js não lista krakens-wrath.mp3');
+diz(ARQ.includes('audio/batalha/krakens-wrath.mp3'), 'sw.js lista krakens-wrath.mp3 (tema do Piado Supremo)');
 diz(ARQ.includes('audio/radio/lista.json') && ARQ.includes('audio/radio/suno.json'), 'sw.js lista os manifestos da rádio');
 diz(['manto-sagrado-do-clubex', 'ele-sabe', 'uma-rata-destemida'].every(n => ARQ.includes(`audio/batalha/${n}.mp3`)), 'sw.js lista as 3 batalhas usadas');
 

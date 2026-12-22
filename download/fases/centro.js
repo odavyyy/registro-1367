@@ -1,3 +1,4 @@
+import { despertar } from './despertar.js';
 import { img as pxImg } from '../ui.js';
 // FASE 7 · O centro de Naviraí: a praça redonda com a catedral, a Pobresa Conveniência e o IFMS.
 // 1) ache o Passarex escondido nos três lugares; 2) missão do Mago e do Macaco (com o Pássaro Cocô e o Pássaro das Esferas)
@@ -790,6 +791,7 @@ export function build(E, L) {
   function entregar() {
     E.conquista('soro');
     C.deliver = true;
+    if (E.calculaFinal() === 'C') { finalC(); return; }   // v1.4.0: no final neutro o soro nunca fica pronto
     const d = E.voice('po_cafe', 'POLICIAL: É o café de Naviraí? Rápido, me dá isso!', 'npc', { pan: E.pan(DEL) });
     for (let k = 0; k < 5; k++) E.later(d + .3 + k * .4, () => E.tone(300 + k * 120, .2, .04, 'sine'));
     E.later(d + 2.6, () => { police.position.set(0, 0, -3.2); E.noiseHit(.3, .2, 1500); L.glitchT = .3; });
@@ -799,6 +801,13 @@ export function build(E, L) {
         <p>O Mago e o Macaco guardaram as máquinas de goiaba. O Pássaro das Esferas não concedeu mais nada: ninguém pediu.</p>
         <p class="hand">agora sim. vai pra casa.</p>`));
       E.later(d2 + 1.5, () => E.trigger(() => !S.noteOpen, () => irPraCasa())); });
+  }
+  // FINAL C: ele acorda antes, bebe o café e apaga tudo. A sequência segue em ruinas.js e só depois volta pra casa e pro arquivo 1368
+  async function finalC() {
+    C.soro = true;   // para o relógio de "ele acorda em"
+    await despertar(E, L, { police, koPx });
+    if (E.L !== L) return;
+    S.flags.final = 'C'; S.flags.piado = { st: 0 }; E.goTo('ruinas');
   }
   function irPraCasa() {
     S.flags.final = E.calculaFinal();   // escolhas.js

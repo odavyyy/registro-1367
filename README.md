@@ -10,9 +10,20 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.3.0: A noite ficou mais noite.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.4.0: O Piado Supremo.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.4.0 · O Piado Supremo (dezembro de 2026)
+- **Final C, o Registro 1368, com sequência inédita**: O café não vira soro. Ele acorda antes, bebe tudo e apaga a tela. Depois vêm uma sala escura, um telão e uma Naviraí em ruínas. As condições para chegar lá são as mesmas, e o encerramento original continua no fim.
+- **Passarex, o Piado Supremo**: Batalha em 3D e em primeira pessoa com a máquina de goiabas. Ele é feito de cubinhos, gigante, com bico de verdade. O bico é o ponto fraco, e a luta tem duas fases.
+- **Seus amigos vêm (ou não)**: Até nove aparecem para lutar, conforme o que você fez na campanha. Boné não devolvido, Bicho derrotado, Uper Fléguis enganada, Douradex ignorado: quem você decepcionou não vem. Quem cai pode ser reanimado, e dá para vencer sem ninguém.
+- **A praça depois**: Converse com quem lutou, ao som de uma música nova, antes de atravessar o portal.
+- **O Passarex fala**: As falas dele no telão e na derrota são dubladas.
+- **Ponto de controle**: Perdeu a batalha? Você volta para o começo dela, não para o café.
+- **El Larenjo de visual novo**: Agora ele é igual ao primo El Rosengo, só que laranja, com o chapéu de festa e as asas.
+- **Créditos**: Agradecimento ao Cerola nesta atualização.
+- **Atualizando**: Se você tinha o jogo aberto, recarregue a página.
 
 ### 1.3.0 · A noite ficou mais noite (dezembro de 2026)
 - **Luz e clima novos**: Halo nos postes, névoa rente ao chão, asfalto molhado que reflete as placas e sombra nos cantos. A FITA PS1 continua com a cara de sempre.

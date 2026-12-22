@@ -27,7 +27,7 @@ const CLIMA = {
   matagale: { ar: 0.009, brilho: .55, nevoa: .5, corNevoa: 0x3f7a62, frio: [0, .0016, .0012] },
   arvore: { ar: 0.011, brilho: .5, nevoa: .3, corNevoa: 0x5a4030, ao: .95 },
   escola: { ar: 0.009, molhado: .22, frio: [0, .001, .003] },
-  pizzaria: { ar: 0.007 }, fita: { ar: 0.01, brilho: .7 }, arquivo: { ar: 0.013, nevoa: .3, corNevoa: 0x4a5a80, molhado: .3 },
+  pizzaria: { ar: 0.007 }, fita: { ar: 0.01, brilho: .7 }, ruinas: { ar: .0022, brilho: .5, limiar: .86, nevoa: .3, corNevoa: 0x4a5270, molhado: .12, frio: [0, .001, .004] }, arquivo: { ar: 0.013, nevoa: .3, corNevoa: 0x4a5a80, molhado: .3 },
 };
 const N_LUZ = 8;
 

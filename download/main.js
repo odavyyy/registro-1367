@@ -22,6 +22,7 @@ import * as escola from './fases/escola.js';
 import * as pizzaria from './fases/pizzaria.js';
 import * as fita from './fases/fita.js';
 import * as arquivo from './fases/arquivo.js';
+import * as ruinas from './fases/ruinas.js';
 import * as matagale from './fases/matagale.js';
 import * as arvore from './fases/arvore.js';
 import * as clubex from './fases/clubex.js';
@@ -45,13 +46,13 @@ import { instalarIdleCam } from './idlecam.js';
 import { instalarApoio } from './apoio.js';
 import { instalarTelefone } from './telefone.js';
 
-const FASES = { casa, colinas, amarelas, sonho, brinquedo, upperflags, bicho, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha, escola, pizzaria, fita, arquivo, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
+const FASES = { casa, colinas, amarelas, sonho, brinquedo, upperflags, bicho, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha, escola, pizzaria, fita, arquivo, ruinas, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
 const $ = id => document.getElementById(id);
 const RW = 426, RH = 240;   // 16:9 (era 4:3, 320x240, até a v2.9.1)
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 // v2.25: etiqueta de versão no canto da tela (pra saber qual versão está rodando)
-const VERSAO = 'v1.3.0';
+const VERSAO = 'v1.4.0';
 { const d = document.createElement('div'); d.id = 'versao'; d.textContent = VERSAO; d.style.cssText = 'position:fixed;right:6px;bottom:2px;z-index:99999;font:11px VT323,monospace;letter-spacing:.08em;color:#ece6cf;opacity:.5;pointer-events:none;text-shadow:0 1px 0 #000'; document.body.appendChild(d); }
 
 const E = { THREE, $, VERSAO };
@@ -261,7 +262,7 @@ const CLUB_BOX = {
 };
 // quem já vem pronto em pixel art: [arquivo, largura, altura] (o tamanho de verdade do PNG).
 // O TED é o próprio cachorro da foto; o El Rosengo é o sprite dele, com e sem o boné, os dois na mesma moldura (a sola não pula na troca)
-const CLUB_PNG = { ted: ['ted', 178, 344], rosengo: ['rosengo', 70, 194], rosengoSem: ['rosengo-sem-bone', 70, 194] };
+const CLUB_PNG = { ted: ['ted', 178, 344], rosengo: ['rosengo', 70, 194], rosengoSem: ['rosengo-sem-bone', 70, 194], larenjo: ['larenjo', 152, 222] };
 const CLUB_IMG = {};
 E.clubImg = name => {
   if (CLUB_IMG[name]) return CLUB_IMG[name];
@@ -446,7 +447,7 @@ function duckMusic() {   // abaixa a música enquanto uma voz fala
 }
 E.setMusic = setMusic; E.MUS = MUS; E.loadSfx = loadSfx;
 // a trilha toca em loop o jogo inteiro; a floresta e os lugares do sonho têm a música dark fantasy deles
-const MUSICA_FASE = { amarelas: null /* Backrooms: só o zumbido */, navio: () => (L && L.noLeme ? ['proc:navio', .6] : ['trilha', .22]), clubex: ['musica', .1], arvore: ['proc:arvore', .6], matagale: ['proc:matagale', .6], fita: null, arquivo: ['proc:registro', .55], escola: null, pizzaria: ['proc:pizzaria', .5], centro: () => (L && L.musicaFim ? [L.musicaFim === 'A' ? 'proc:aurora' : 'proc:ruina', .6] : L && L.musicaApoc ? ['trilha', .22] : ['proc:centro', .6]), floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
+const MUSICA_FASE = { amarelas: null /* Backrooms: só o zumbido */, navio: () => (L && L.noLeme ? ['proc:navio', .6] : ['trilha', .22]), clubex: ['musica', .1], arvore: ['proc:arvore', .6], matagale: ['proc:matagale', .6], fita: null, arquivo: ['proc:registro', .55], ruinas: () => (L && L.musicaR ? ['proc:saudade', .6] : [null, 0]) /* a batalha tem tema próprio */, escola: null, pizzaria: ['proc:pizzaria', .5], centro: () => (L && L.musicaFim ? [L.musicaFim === 'A' ? 'proc:aurora' : 'proc:ruina', .6] : L && L.musicaApoc ? ['trilha', .22] : ['proc:centro', .6]), floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
 // v1.2.0: tema de batalha (audio/batalha/<nome>.mp3), em loop no lugar da música da fase; E.temaFim() devolve a da fase.
 // Baixa só quando a batalha começa. Com a rádio ligada a música de fundo continua calada.
 let TEMA = null;
@@ -882,7 +883,7 @@ const SAVE_OLD = 'registro1367-save', SAVE_PFX = 'registro1367-save-', SLOT_KEY 
 let SLOT = (() => { try { const n = parseInt(localStorage.getItem(SLOT_KEY), 10); return n >= 1 && n <= N_SLOTS ? n : 1; } catch (e) { return 1; } })();
 const saveKey = (n = SLOT) => SAVE_PFX + n;
 function setSlot(n) { SLOT = n; try { localStorage.setItem(SLOT_KEY, String(n)); } catch (e) {} }
-const NOMES = { escola: 'o IFMS de Naviraí', pizzaria: 'a pizzaria do Manuel', fita: 'a fita se desfazendo', arquivo: 'o arquivo 1368', ilha: 'a ilha dos Passarex', casa: 'a sala de casa', colinas: 'as colinas', amarelas: 'as salas amarelas', sonho: 'a vila do sol que dorme', vilasol: 'a vila do sol que dorme', estrelas: 'a estrada das estrelas', reino: 'o reino adormecido', brinquedo: 'a sala de brincar', upperflags: 'a Calçada Sagrada', bicho: 'o Arquivo do Bicho que Sabe', avenida: 'a avenida de Naviraí', navio: 'o navio de 1491', salabranca: 'a sala branca', centro: 'o centro de Naviraí', floresta: 'a floresta de cogumelos', matagale: 'Matagalé', arvore: 'a árvore do Passarex', portoes: 'os Portões do Clubex' };
+const NOMES = { escola: 'o IFMS de Naviraí', pizzaria: 'a pizzaria do Manuel', fita: 'a fita se desfazendo', arquivo: 'o arquivo 1368', ruinas: 'Naviraí em ruínas', ilha: 'a ilha dos Passarex', casa: 'a sala de casa', colinas: 'as colinas', amarelas: 'as salas amarelas', sonho: 'a vila do sol que dorme', vilasol: 'a vila do sol que dorme', estrelas: 'a estrada das estrelas', reino: 'o reino adormecido', brinquedo: 'a sala de brincar', upperflags: 'a Calçada Sagrada', bicho: 'o Arquivo do Bicho que Sabe', avenida: 'a avenida de Naviraí', navio: 'o navio de 1491', salabranca: 'a sala branca', centro: 'o centro de Naviraí', floresta: 'a floresta de cogumelos', matagale: 'Matagalé', arvore: 'a árvore do Passarex', portoes: 'os Portões do Clubex' };
 function readSaveN(n) {
   try { const s = JSON.parse(localStorage.getItem(saveKey(n))); return s && FASES[s.fase] ? s : null; } catch (e) { return null; }
 }
@@ -917,7 +918,7 @@ function markDone(id) {
   if (REPLAY || !FASE_ORDER.includes(id) || DONE.has(id)) return;
   DONE.add(id); try { localStorage.setItem(DONE_KEY, JSON.stringify([...DONE])); } catch (e) {}
 }
-if (!(params.get('fase') || params.get('cap'))) for (const SV of [1, 2, 3].map(readSaveN).filter(Boolean)) FASE_ORDER.slice(0, Math.max(0, FASE_ORDER.indexOf({ vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', escola: 'centro', pizzaria: 'centro', fita: 'arvore', arquivo: 'arvore' }[SV.fase] || SV.fase))).filter(id => {
+if (!(params.get('fase') || params.get('cap'))) for (const SV of [1, 2, 3].map(readSaveN).filter(Boolean)) FASE_ORDER.slice(0, Math.max(0, FASE_ORDER.indexOf({ vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', escola: 'centro', pizzaria: 'centro', fita: 'arvore', arquivo: 'arvore', ruinas: 'arvore' }[SV.fase] || SV.fase))).filter(id => {
   // v1.1: as três rotas da sala de brincar se excluem; só a rota jogada conta como feita (save antigo: infere pelas portas visitadas, senão o navio)
   if (!['navio', 'upperflags', 'bicho'].includes(id)) return true;
   const f = SV.flags || {}, p = f.portas || {}, r = f.rotaSala || (f.porta === 'escada' ? 'bicho' : f.porta === 'campo' ? 'upperflags' : f.porta ? 'navio' : p.bicho ? 'bicho' : p.upperflags ? 'upperflags' : 'navio');   // v1.0 gravava flags.porta = a última porta escolhida (escada/campo = lembranças, o resto = navio)
@@ -946,12 +947,13 @@ const CAPS = [
   { id: 'portoes', nome: 'Os Portões do Clubex', fase: 'portoes', flags: { final: 'A' } },
   { id: 'volta', nome: '★ A outra Naviraí', fase: 'centro', secreto: true, Q: { ...ACHOU, st: 4, plano: 1, doces: 1, azedas: 1, armas: 1, mata: 6, alt: 1 }, flags: { final: 'D' } },   // v2.19: o final alternativo (depois do Colombo)
   { id: 'ilha', nome: '★ A ilha dos Passarex', fase: 'ilha', secreto: true },   // só aparece com o final D ou com o código
+  { id: 'piado', nome: '★ O Piado Supremo', fase: 'ruinas', secreto: true, Q: { ...ACHOU, st: 3, plano: 1, doces: 1, azedas: 1, armas: 1, mata: 6 }, flags: { final: 'C', piadoTodos: 1, piado: { st: 1 } } },   // v1.4.0: a batalha do final C, com todos os amigos (só depois de chegar lá na campanha)
 ];
 E.CAPS = CAPS;
 let CAP0 = CAPS.find(c => c.id === params.get('cap')) || null;
 E.marcaCap = id => { if (REPLAY || !E.META) return; E.META.caps = E.META.caps || {}; if (!E.META.caps[id]) { E.META.caps[id] = 1; E.salvarMeta(); } };
 const finalD = () => { try { return (JSON.parse(localStorage.getItem('registro1367-finais')) || []).includes('D'); } catch (e) { return false; } };
-const capLiberado = c => (E.META && E.META.caps && E.META.caps[c.id]) || (c.secreto ? finalD() : DONE.has(c.fase)) || (c.id === 'casa') || (c.id === 'sonho' && ['vilasol', 'estrelas', 'reino'].some(k => E.META && E.META.caps && E.META.caps[k]));
+const capLiberado = c => (E.META && E.META.caps && E.META.caps[c.id]) || (c.id === 'piado' ? false : c.secreto ? finalD() : DONE.has(c.fase)) || (c.id === 'casa') || (c.id === 'sonho' && ['vilasol', 'estrelas', 'reino'].some(k => E.META && E.META.caps && E.META.caps[k]));
 E.buildFases = () => buildFases();
 E.nomeFase = id => NOMES[id] || id;
 function buildFases() {
@@ -973,7 +975,7 @@ function irPara(novos) {
   if (!c) return;
   REPLAY = true; CAP0 = c; SAVE0 = null;
   if (c.Q) state.flags.centro = JSON.parse(JSON.stringify(c.Q));
-  if (c.flags) Object.assign(state.flags, c.flags);
+  if (c.flags) Object.assign(state.flags, JSON.parse(JSON.stringify(c.flags)));
   if (!state.flags.rota) state.flags.rota = 'noite';
   load(c.fase); begin(false);
 }
@@ -987,6 +989,7 @@ function voltarMenu() {
   if (state.choosing) { state.choosing = null; $('choice').classList.add('hidden'); $('tchoice').classList.add('hidden'); }
   for (const id of ['end', 'pause', 'note', 'lost', 'loading', 'scare', 'gtext']) $(id).classList.add('hidden');
   for (const el of document.querySelectorAll('.panel')) if (el.id !== 'radioP') el.classList.add('hidden');
+  $('escuro') && $('escuro').remove();   // a cortina preta do final C não pode sobrar por cima do menu
   postU.fade.value = 0; postU.pull.value = 0; postU.red.value = 0; postU.glitch.value = 0;
   Object.assign(state, { noticed: 0, clues: {}, penas: 0, flags: {}, rota: null });
   REPLAY = false; CAP0 = null; starting = false; resumePos = null; touch.run = false;
@@ -1474,7 +1477,7 @@ function load(id) {
 E.goTo = id => {
   if (REPLAY && L && !state.clubex) {
     const Q = state.flags.centro || {};
-    const segue = CAP0 && ((CAP0.id === 'floresta' && id === 'centro' && (Q.st || 0) < 2) || (CAP0.id === 'floresta' && id === 'floresta') || (['matagale', 'arvore'].includes(CAP0.id) && ['matagale', 'arvore'].includes(id)) || (id === L.id && !(CAP0.id === 'luta' && Q.st >= 3)) || (CAP0.id === 'apoc' && ['floresta', 'centro', 'ilha'].includes(id)) || (CAP0.id === 'ilha' && id === 'portoes'));
+    const segue = CAP0 && ((CAP0.id === 'floresta' && id === 'centro' && (Q.st || 0) < 2) || (CAP0.id === 'floresta' && id === 'floresta') || (['matagale', 'arvore'].includes(CAP0.id) && ['matagale', 'arvore'].includes(id)) || (id === L.id && !(CAP0.id === 'luta' && Q.st >= 3)) || (CAP0.id === 'apoc' && ['floresta', 'centro', 'ilha', 'ruinas'].includes(id)) || (CAP0.id === 'ilha' && id === 'portoes'));
     if (!segue && (id !== L.id || CAP0)) { fimRepeticao(); return; }
   }
   if (state.trans) { if (state.trans.swapped && L) E.later(.4, () => E.goTo(id)); return; }   // a tela ainda está abrindo: espera e vai (antes o pedido se perdia)
@@ -1588,7 +1591,7 @@ instalarCursor(E, { state, cv, lock, toque: IS_TOUCH });
 if (E.somaAtualiza && !$('start').classList.contains('hidden')) E.somaAtualiza();   // a lista nasceu antes do progresso (META/convite) carregar
 instalarUI(E, { state, OPT, temSave: () => false,   // NOVO JOGO agora passa pela tela de slots, que pede a confirmação de sobrescrever
   pausar: () => { state.paused = true; document.exitPointerLock && document.exitPointerLock(); $('pause').classList.remove('hidden'); } });
-if (CAP0) { if (CAP0.Q) state.flags.centro = JSON.parse(JSON.stringify(CAP0.Q)); if (CAP0.flags) Object.assign(state.flags, CAP0.flags); if (!state.flags.rota) state.flags.rota = 'noite'; }
+if (CAP0) { if (CAP0.Q) state.flags.centro = JSON.parse(JSON.stringify(CAP0.Q)); if (CAP0.flags) Object.assign(state.flags, JSON.parse(JSON.stringify(CAP0.flags))); if (!state.flags.rota) state.flags.rota = 'noite'; }
 const startAt = CAP0 ? CAP0.fase : FASES[params.get('fase')] ? params.get('fase') : 'casa';
 // a primeira fase só monta depois que a imagem do Passarex está pronta (senão as figurinhas dele ficariam vazias)
 // (se a pessoa já entrou em algum lugar antes da imagem ficar pronta — Clubex, capítulo — não carrega a casa por cima)

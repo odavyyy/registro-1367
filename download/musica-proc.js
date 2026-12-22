@@ -182,6 +182,17 @@ const FAIXAS = {
       if (p % 4 === 0) c.rui(B, t, .02, { f: 5200, v: .012 }); if (p === 0) c.nota(B, hz(29), t, 3, { v: .08, a: .3, r: 1.6 });
     } }],
   },
+  // ---------- FINAL C, a praça depois da batalha (v1.4.0): piano devagar, um acorde que respira, o "tema de Naviraí" quase esquecido ----------
+  saudade: {
+    eco: .6, ecoT: .58,
+    init(c) { c.drone(c.calma, hz(38), 'sine', .03, { lp: 260, trem: .07 }); c.drone(c.calma, hz(50) * 1.002, 'triangle', .008, { lp: 420, trem: .11 }); },
+    grades: [{ bpm: 54, fn(c, i, t) {
+      const B = c.calma, p = i % 16, k = Math.floor(i / 16) % 8, AC_ = [[50, 57, 60, 65], [46, 53, 58, 62], [53, 57, 60, 64], [48, 55, 60, 64], [50, 57, 60, 65], [46, 53, 58, 65], [43, 55, 58, 62], [45, 52, 57, 61]][k];
+      const T = [[[69, 0], [67, 6], [65, 10]], [[65, 2], [62, 10]], [[64, 0], [65, 4], [69, 8]], [[67, 0]], [[69, 0], [72, 6], [74, 10]], [[70, 0], [69, 8]], [[65, 0], [67, 6], [62, 10]], [[64, 0], [61, 8]]][k];
+      if (p === 0) c.nota(B, hz(AC_[0] - 12), t, 2.4, { v: .1, a: .02, r: 2 }); if (p % 4 === 0) { const m = AC_[(p / 4) % 4]; c.nota(B, hz(m), t, 1.4, { tipo: 'triangle', lp: 900, v: .035, a: .01, r: 1.6, eco: .5 }); }
+      for (const [m, s] of T) if (s === p) { c.nota(B, hz(m), t, 1.8, { v: .065, a: .005, r: 2, eco: .8 }); c.nota(B, hz(m) * 2, t, .8, { v: .012, a: .003, eco: .5 }); }
+    } }],
+  },
   // ---------- A PIZZARIA DO MANUEL: o rádio do balcão, um fado preguiçoso ----------
   pizzaria: {
     eco: .25, ecoT: .22,
