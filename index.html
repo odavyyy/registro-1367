@@ -237,10 +237,10 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
       <div><p class="osd vhs">▶ PLAY · ARQUIVO PASSAREX<br>OUT. 24 1997 · NAVIRAÍ — MS</p><h1 id="titulo"><em>Registro</em> 1367 <small class="sub">o jogo do Passarex</small></h1></div>
       <div class="bio">
         <p class="lead">O jogo de terror do <b>Passarex</b>: grátis, curto, <b>dreamcore</b> e em primeira pessoa, no estilo PS1 e fita VHS. Já passou da meia-noite. Na estante tem uma fita que você nunca viu. <i>Ele não fala. Só assobia.</i></p>
-        <div class="crono" id="crono" data-hora="2026-12-20T17:00:00-03:00">
-          <p class="cr-tit" id="cronoTit">Lançamento oficial da 1.0</p>
-          <p class="cr-num" id="cronoNum" role="timer" aria-labelledby="cronoTit">20/12 · 17h</p>
-          <p class="cr-sub" id="cronoSub">Hoje, 20 de dezembro, às 17h de Brasília. A versão nova já está liberada: pode jogar.</p>
+        <div class="crono" id="crono">
+          <p class="cr-tit">Versão nova no ar</p>
+          <p class="cr-num">1.3.0</p>
+          <p class="cr-sub"><b>A noite ficou mais noite</b>: luz, som e imagem novos no jogo inteiro. <a href="#atualizacoes">Veja o que mudou</a></p>
         </div>
         <div class="btns">
           <a class="btn main grande" id="jogar" href="#jogo" data-joga>▶ JOGAR AGORA<small>grátis · aqui no navegador · PC e celular</small></a>
@@ -264,7 +264,7 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
   <section id="trailer" class="reveal">
     <h2>Trailer</h2>
     <div class="video"><button id="tocaTrailer" style="position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:#000 url(imagens/capa.jpg) center/cover;color:#ffe9a8;font-family:VT323,monospace;font-size:clamp(22px,5vw,34px)" aria-label="Tocar o trailer (carrega o player do YouTube)"><span style="background:rgba(0,0,0,.72);padding:.25em .7em;border-radius:6px">▶ TOCAR O TRAILER<br><small style="font-size:.5em;font-family:Inter,system-ui,sans-serif">ao tocar, o vídeo carrega do YouTube</small></span></button></div>
-    <p class="card" style="margin-top:14px;border-color:#ffd94a">✅ <b>Versão 1.2.2: El Rosengo de visual novo.</b> O sprite dele, com e sem o boné, no jogo inteiro. <a href="#atualizacoes">Ver o que mudou</a>. Achou um bug? <a href="https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml" target="_blank" rel="noopener"><b>Relate aqui</b></a> (é só um formulário).</p>
+    <p class="card" style="margin-top:14px;border-color:#ffd94a">✅ <b>Versão 1.3.0: A noite ficou mais noite.</b> Luz, clima e som novos, textos legíveis e opções de conforto. <a href="#atualizacoes">Ver o que mudou</a>. Achou um bug? <a href="https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml" target="_blank" rel="noopener"><b>Relate aqui</b></a> (é só um formulário).</p>
   </section>
 
   <section id="atualizacoes" class="reveal">
@@ -961,15 +961,6 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
 (() => {
   const $ = s => document.querySelector(s);
   // hora em Naviraí (MS)
-  // cronômetro do lançamento (a hora fica no data-hora do #crono); quando zera, vira o aviso de lançado
-  { const cr = $('#crono'), alvo = Date.parse(cr.dataset.hora), d2 = n => String(n).padStart(2, '0');
-    const passo = () => {
-      const s = Math.ceil((alvo - Date.now()) / 1000);
-      if (s <= 0) { $('#cronoTit').textContent = 'Registro 1367 · versão 1.3'; $('#cronoNum').textContent = 'LANÇADO'; $('#cronoSub').textContent = 'A fita está completa. É só apertar o play.'; return; }
-      $('#cronoNum').textContent = [s / 3600, s / 60 % 60, s % 60].map(n => d2(Math.floor(n))).join(':');
-      setTimeout(passo, 1000 - Date.now() % 1000 + 5);
-    };
-    passo(); }
   // pop-up do apoio: aparece com 5 s de site visível, libera o fechar depois de 2 s e, fechado, só volta no outro dia
   { const pop = $('#popApoio'), fecha = $('#popFecha'), CH = 'r1367-site-apoio', raiz = document.documentElement; let visto = 0, seg = 0, falta = 2;
     try { visto = +localStorage.getItem(CH) || 0; } catch (e) {}
