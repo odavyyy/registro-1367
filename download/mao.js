@@ -14,7 +14,7 @@ export function instalarMao(E, api) {   // api: { temComida(), comer(), elemento
   /* ---------------- o modelo 3D: copa de gomos, aba curva, botão e o símbolo do Douradex ---------------- */
   function modelo() {
     const g = new THREE.Group(), m = (c, e = .34) => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: e, flatShading: true });
-    const LJ = m(0xe0782e), ES = m(0xc25e1e), MR = m(0x8a4a20), OU = m(0xffd24a, .5);
+    const LJ = m(0xe4a53b), ES = m(0xd5922e), MR = m(0xc18b35), OU = m(0xffd24a, .5);
     const copa = new THREE.Group(); g.add(copa);
     for (let k = 0; k < 6; k++) copa.add(new THREE.Mesh(new THREE.SphereGeometry(1, 3, 6, k * Math.PI / 3, Math.PI / 3, 0, Math.PI / 2), k % 2 ? LJ : ES));
     copa.scale.set(1, .86, 1.08);
@@ -26,7 +26,7 @@ export function instalarMao(E, api) {   // api: { temComida(), comer(), elemento
     const f = (N + 1) * (M + 1);
     for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + N + 1; idx.push(a, b, a + 1, b, b + 1, a + 1, f + a, f + a + 1, f + b, f + b, f + a + 1, f + b + 1); }
     const ult = M * (N + 1); for (let i = 0; i < N; i++) idx.push(ult + i, f + ult + i, ult + i + 1, f + ult + i, f + ult + i + 1, ult + i + 1);
-    const ab = new THREE.BufferGeometry(); ab.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ab.setIndex(idx); ab.computeVertexNormals(); const abaM = m(0x8a4a20); abaM.side = THREE.DoubleSide; g.add(new THREE.Mesh(ab, abaM));
+    const ab = new THREE.BufferGeometry(); ab.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ab.setIndex(idx); ab.computeVertexNormals(); const abaM = m(0xe4a53b); abaM.side = THREE.DoubleSide; g.add(new THREE.Mesh(ab, abaM));
     const sim = new THREE.Mesh(new THREE.CircleGeometry(.24, 12), OU); sim.position.set(0, .46, 1.02); sim.rotation.x = -.5; g.add(sim);   // o medalhão dourado, com o bico
     const bico = new THREE.Mesh(new THREE.ConeGeometry(.08, .2, 4), m(0xe8701c, .5)); bico.position.set(.1, .46, 1.06); bico.rotation.z = -Math.PI / 2; g.add(bico);
     return g;

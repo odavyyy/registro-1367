@@ -116,10 +116,10 @@ export function montaVila(E, L, ctx) {
     const parede = new THREE.Mesh(new THREE.CylinderGeometry(r, r, o.h || 2.6, 24), lam({ map: E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = o.cor; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 90, [o.cor2 || 'rgba(0,0,0,.15)', 'rgba(255,255,255,.12)']); }) }));
     parede.position.y = (o.h || 2.6) / 2; grp.add(parede); occ.push(parede); E.circle(x, z, r + .1);   // v2.26: parede reta (24 lados): antes ela afunilava e as facetas cortavam a porta e as janelas
     let teto;
-    if (o.bone) {   // o telhado do Rosengo é um boné laranja, com a aba virada pra porta
-      teto = new THREE.Mesh(new THREE.SphereGeometry(r * 1.08, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), lam({ color: 0xe0782e })); teto.position.y = o.h || 2.6; grp.add(teto);
-      const aba = new THREE.Mesh(new THREE.CylinderGeometry(r * .9, r * .9, .12, 16, 1, false, -Math.PI / 2.6, Math.PI / 1.3), lam({ color: 0xb85a1e })); aba.position.set(sx * r * .55, (o.h || 2.6) + .05, sz * r * .55); aba.rotation.y = a + Math.PI / 2; grp.add(aba);
-      const bot = new THREE.Mesh(new THREE.SphereGeometry(.28, 8, 6), lam({ color: 0x8a4a20 })); bot.position.y = (o.h || 2.6) + r * 1.05; grp.add(bot);
+    if (o.bone) {   // o telhado do Rosengo é um boné caramelo, com a aba virada pra porta
+      teto = new THREE.Mesh(new THREE.SphereGeometry(r * 1.08, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), lam({ color: 0xe4a53b })); teto.position.y = o.h || 2.6; grp.add(teto);
+      const aba = new THREE.Mesh(new THREE.CylinderGeometry(r * .9, r * .9, .12, 16, 1, false, -Math.PI / 2.6, Math.PI / 1.3), lam({ color: 0xd5922e })); aba.position.set(sx * r * .55, (o.h || 2.6) + .05, sz * r * .55); aba.rotation.y = a + Math.PI / 2; grp.add(aba);
+      const bot = new THREE.Mesh(new THREE.SphereGeometry(.28, 8, 6), lam({ color: 0xc18b35 })); bot.position.y = (o.h || 2.6) + r * 1.05; grp.add(bot);
     } else if (o.cartola) {   // v2.21: o telhado da casa do Homem-Cerolitos é a cartola preta dele, com a faixa vermelha e a aranha
       const h0 = o.h || 2.6, preto = lam({ color: 0x121014 });
       const aba = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.3, r * 1.3, .12, 16), preto); aba.position.y = h0 + .06; grp.add(aba);
@@ -147,9 +147,9 @@ export function montaVila(E, L, ctx) {
   {
     const R = sR;
     R.janela('n', -2.6, '#3a2a6a'); R.janela('n', 2.6, '#3a2a6a');
-    // o quarto do Rosengo: cama rosa com coberta laranja (cor do boné)
-    R.cama(-3.6, -2.6, { lencol: 0xffd8ec, coberta: 0xe0782e, travesseiro: 0xff8fb1, madeira: 0x8a3a6a });
-    R.tapete(-1.2, .4, 3.4, 2.4, (g, w, h) => { g.fillStyle = '#f06bc8'; g.fillRect(0, 0, w, h); g.fillStyle = '#e0782e'; g.beginPath(); g.arc(16, 18, 9, Math.PI, 0); g.fill(); g.fillRect(16, 16, 12, 3); g.fillStyle = '#fff'; g.font = 'bold 5px monospace'; g.textAlign = 'center'; g.fillText('EL ROSENGO', 16, 29); });
+    // o quarto do Rosengo: cama rosa com coberta caramelo (cor do boné)
+    R.cama(-3.6, -2.6, { lencol: 0xffd8ec, coberta: 0xe4a53b, travesseiro: 0xff8fb1, madeira: 0x8a3a6a });
+    R.tapete(-1.2, .4, 3.4, 2.4, (g, w, h) => { g.fillStyle = '#f06bc8'; g.fillRect(0, 0, w, h); g.fillStyle = '#e4a53b'; g.beginPath(); g.arc(16, 18, 9, Math.PI, 0); g.fill(); g.fillRect(16, 16, 12, 3); g.fillStyle = '#fff'; g.font = 'bold 5px monospace'; g.textAlign = 'center'; g.fillText('EL ROSENGO', 16, 29); });
     ponto(R.hit(1.3, .6, 2.1, -3.6, .3, -2.6), 'Olhar embaixo da cama', async () => {
       await E.conversa([['VOCÊ', '(Embaixo da cama: uma caixinha de sapato escrito “NÃO ABRIR · NEM O PRIMO”.)'], ['VOCÊ', '(Dentro, um palito de espeto sozinho, num saquinho. A etiqueta diz: “Nº 68 · reservado pro próximo espeto do Serjão”.)']]);
       segredo('palito68', 'o palito nº 68');
@@ -165,7 +165,7 @@ export function montaVila(E, L, ctx) {
     ]));
     void quadro;
     // a coleção de bonés numa prateleira (um espaço vazio enquanto o boné está com você)
-    const bones = [0xe0782e, 0x4a8ae8, 0x4ac85a, 0xf0c838, 0xe84a4a, 0x8a4ae8, 0x1a1a1a, 0xffffff];
+    const bones = [0xe4a53b, 0x4a8ae8, 0x4ac85a, 0xf0c838, 0xe84a4a, 0x8a4ae8, 0x1a1a1a, 0xffffff];
     R.caixa(3, .08, .45, lam({ color: 0x8a3a6a }), R.cx + 4.7, 1.25, R.cz - 1.4, false).rotation.y = Math.PI / 2;
     R.caixa(3, .08, .45, lam({ color: 0x8a3a6a }), R.cx + 4.7, 1.95, R.cz - 1.4, false).rotation.y = Math.PI / 2;
     const emprestado = () => Q.mata >= 2 && Q.mata < 6;
@@ -178,11 +178,11 @@ export function montaVila(E, L, ctx) {
     if (vaga) vaga.visible = !emprestado();
     ponto(R.hit(.5, 1.2, 3.2, 4.7, 1.6, -1.4), 'A coleção de bonés', () => E.conversa([
       ['VOCÊ', '(Oito bonés, um de cada cor. Cada um com uma etiqueta: “segunda”, “terça”, “show”, “velório (respeito)”, “chuva”, “Natal”, “aura máxima”...)'],
-      emprestado() ? ['VOCÊ', '(O primeiro lugar está vazio. A etiqueta: “O BONÉ. Emprestado. Volta logo.” É o que está na minha cabeça.)'] : ['VOCÊ', '(O primeiro, o laranja, tem uma etiqueta nova: “O BONÉ. Esteve do outro lado. Voltou.”)'],
+      emprestado() ? ['VOCÊ', '(O primeiro lugar está vazio. A etiqueta: “O BONÉ. Emprestado. Volta logo.” É o que está na minha cabeça.)'] : ['VOCÊ', '(O primeiro, o caramelo, tem uma etiqueta nova: “O BONÉ. Esteve do outro lado. Voltou.”)'],
       ['EL LARENJO', 'Ele nunca deixou El Larenjo nem encostar. El Larenjo encostou uma vez. Com o cotovelo. Foi o melhor dia.', LJ],
     ]));
     // decoração das aventuras
-    const posterT = E.canvasTex(48, 64, g => { g.fillStyle = '#1a0a2a'; g.fillRect(0, 0, 48, 64); g.fillStyle = '#ff8fb1'; g.font = 'bold 7px monospace'; g.textAlign = 'center'; g.fillText('¡EL ROSENGO!', 24, 10); g.fillStyle = '#ffd23a'; g.font = '5px monospace'; g.fillText('& BANDA DOS', 24, 19); g.fillText('ACEROLITOS', 24, 25); g.fillStyle = '#f06bc8'; g.beginPath(); g.ellipse(24, 42, 7, 10, 0, 0, 7); g.fill(); g.fillStyle = '#e0782e'; g.beginPath(); g.arc(24, 33, 6, Math.PI, 0); g.fill(); g.fillStyle = '#ece6cf'; g.font = '4px monospace'; g.fillText('AO VIVO NO CORETO', 24, 58); });
+    const posterT = E.canvasTex(48, 64, g => { g.fillStyle = '#1a0a2a'; g.fillRect(0, 0, 48, 64); g.fillStyle = '#ff8fb1'; g.font = 'bold 7px monospace'; g.textAlign = 'center'; g.fillText('¡EL ROSENGO!', 24, 10); g.fillStyle = '#ffd23a'; g.font = '5px monospace'; g.fillText('& BANDA DOS', 24, 19); g.fillText('ACEROLITOS', 24, 25); g.fillStyle = '#f06bc8'; g.beginPath(); g.ellipse(24, 42, 7, 10, 0, 0, 7); g.fill(); g.fillStyle = '#e4a53b'; g.beginPath(); g.arc(24, 33, 6, Math.PI, 0); g.fill(); g.fillStyle = '#ece6cf'; g.font = '4px monospace'; g.fillText('AO VIVO NO CORETO', 24, 58); });
     R.naParede('o', -1.6, 1.6, 1, 1.35, posterT);
     ponto(R.hit(.3, 1.4, 1, -4.85, 1.6, -1.6), 'Pôster do show', () => E.conversa([['VOCÊ', '(“¡EL ROSENGO! & BANDA DOS ACEROLITOS · AO VIVO NO CORETO DA PRAÇA”. Autografado. Por ele mesmo. Três vezes.)'], ['EL LARENJO', 'El Larenjo estava na primeira fila. Com o chapéu. Todo mundo achou que era aniversário de alguém.', LJ]]));
     // o fliperama do Pega a Ratabrumga
@@ -193,7 +193,7 @@ export function montaVila(E, L, ctx) {
       ponto(R.hit(.9, 1.7, .9, -4.3, .85, 1.6), 'Fliperama', () => E.conversa([['VOCÊ', '(Uma miniatura do fliperama da Pobresa. Recorde: EL ROSENGO, 67.000. Segundo lugar: EL LARENJO, 3.)'], ['VOCÊ', '(Tem um adesivo na lateral: “Aqui a Ratabrumga roubou o boné. Aqui a gente pegou de volta.”)']])); }
     // a foto com o Serjão
     const fotoT = () => E.canvasTex(40, 32, g => { g.fillStyle = '#f4efdc'; g.fillRect(0, 0, 40, 32); g.fillStyle = Q.mata >= 6 ? '#3a5a8a' : '#d8d0c0'; g.fillRect(3, 3, 34, 22);
-      if (Q.mata >= 6) { g.fillStyle = '#f06bc8'; g.fillRect(9, 10, 8, 14); g.fillStyle = '#e0782e'; g.fillRect(8, 8, 10, 3); g.fillStyle = '#7a4a2a'; g.fillRect(23, 9, 9, 15); g.fillStyle = '#fff'; g.fillRect(23, 15, 9, 8); g.fillStyle = '#8a4a22'; g.fillRect(17, 16, 7, 1); }
+      if (Q.mata >= 6) { g.fillStyle = '#f06bc8'; g.fillRect(9, 10, 8, 14); g.fillStyle = '#e4a53b'; g.fillRect(8, 8, 10, 3); g.fillStyle = '#7a4a2a'; g.fillRect(23, 9, 9, 15); g.fillStyle = '#fff'; g.fillRect(23, 15, 9, 8); g.fillStyle = '#8a4a22'; g.fillRect(17, 16, 7, 1); }
       g.fillStyle = '#2a1a14'; g.font = '4px monospace'; g.textAlign = 'center'; g.fillText(Q.mata >= 6 ? 'EU E O SERJÃO' : 'RESERVADO PRO SERJÃO', 20, 30); });
     R.naParede('o', 1.4, 1.7, .9, .72, fotoT());
     ponto(R.hit(.3, .8, 1, -4.85, 1.7, 1.4), 'Porta-retrato', () => E.conversa(Q.mata >= 6 ? [['VOCÊ', '(Uma foto nova: o Rosengo e o Serjão comendo espeto, os dois de olhos fechados.)'], ['EL LARENJO', 'El Larenjo que tirou. Saiu tremida porque El Larenjo também chorou.', LJ]] : [['VOCÊ', '(Uma moldura sem foto. Embaixo, a letra do Rosengo: “RESERVADO PRO SERJÃO”.)']]));

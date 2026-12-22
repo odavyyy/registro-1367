@@ -10,20 +10,26 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.2.0: músicas e temas de batalha.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.2.2: El Rosengo de visual novo.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.2.2 · El Rosengo de visual novo (dezembro de 2026)
+- **El Rosengo de visual novo**: O sprite dele, com e sem o boné, aparece no jogo inteiro: Matagalé, show, Plantão, fliperama, Portões e retratos das conversas.
+- **O boné em 3D**: Na mão, na cabeça e na casa dele, agora no mesmo caramelo do sprite.
+- **Acerolitos**: O que parecia um bico é a mão deles. A placa dos Portões (com voz) e o diário foram corrigidos.
+- **Atualizando**: Se você tinha o jogo aberto, recarregue a página.
 
 ### 1.2.0 · Músicas e temas de batalha (dezembro de 2026)
 - **Pedidos no show do El Rosengo**: Todo mundo pode pedir 19 músicas novas ao Rosengo no show, em um caderno de pedidos com páginas.
 - **Rádio Clubex FM com 19 músicas**: Elas tocam direto do jogo, junto das do Suno, com pausa, próxima faixa e parar.
-- **Temas de batalha**: Upper Flégui, Bicho que Sabe e RataBrumga ganharam música própria na luta.
+- **Temas de batalha**: Uper Fléguis, Bicho que Sabe e Ratabrumga ganharam música própria na luta.
 - **Carrega só o que precisa**: As músicas novas só baixam quando alguém pede, então o jogo continua leve.
 - **Atualizando**: Se você tinha o jogo aberto, recarregue a página.
 
 ### 1.1.0 · Rotas, batalhas e três slots (dezembro de 2026)
 - **Uma rota só na sala de brincar**: Escolha o navio, a Calçada Sagrada ou o Bicho que Sabe. As três seguem direto para o Plantão. As rotas ficaram mais enxutas e com duração próxima.
-- **Batalha com a Upper Flégui**: Em turnos, com o passarinho ao seu lado. Dá para fugir, e isso muda o desfecho.
+- **Batalha com a Uper Fléguis**: Em turnos, com o passarinho ao seu lado. Dá para fugir, e isso muda o desfecho.
 - **Batalha com o Bicho**: Estilo Undertale: Batalhar, Falar ou Perdoar. Tem final bom e final ruim.
 - **Ignorar o Douradex tem consequências**: Tempestade, mais jacarés, falas novas e um final diferente. A fala "É por ali, confia" voltou.
 - **Victor Hugo e Edy redesenhados**: Victor Hugo com barba, cabelo longo e forte. Edy de boné e óculos.
@@ -34,9 +40,9 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 ### 1.0.0 · O lançamento oficial (dezembro de 2026)
 As versões de v1.0 a v2.25 abaixo foram o desenvolvimento, aberto e quase diário. Esta é a primeira versão completa.
 - **Quatro finais de verdade**: O final agora depende da campanha inteira: o que você decide nas conversas, quantas vezes ele te nota, as pistas, as penas, as promessas e o boné. Cada final tem cena, lugar e música próprios. Dá até para abandonar o Serjão na árvore, e isso não tem volta.
-- **A Calçada Sagrada**: Uma fase nova atrás de uma das oito portas: a Upper Flégui, o Marcão da Calçaria, uma vigília em que desviar o olhar é perigoso, e uma promessa que você pode quebrar.
+- **A Calçada Sagrada**: Uma fase nova atrás de uma das oito portas: a Uper Fléguis, o Marcão da Calçaria, uma vigília em que desviar o olhar é perigoso, e uma promessa que você pode quebrar.
 - **O Bicho que Não Sabe**: Outra fase nova: o arquivo do Bicho que Sabe tem uma ficha que ele não consegue preencher.
-- **IFMS e Pizzaria do Manuel**: No centro de Naviraí, duas aulas no meio da noite (História com o Prof. Victor Hugo, Português com o Prof. Édy) e uma pizzaria onde ninguém acerta um nome.
+- **IFMS e Pizzaria do Manuel**: No centro de Naviraí, duas aulas no meio da noite (História com o Prof. Victor Hugo, Português com o Prof. Edy) e uma pizzaria onde ninguém acerta um nome.
 - **Dublagem no jogo inteiro**: Todos os personagens principais falam, com uma voz para cada um. Uma fala nova corta a anterior, a música baixa quando precisa e nada continua tocando na fase seguinte.
 - **Modo Alma de Ferro**: Uma vida só. Qualquer derrota apaga a campanha; conquistas, skins e moedas ficam.
 - **Dificuldade Pesadelo**: Três corações, chefes maiores e nenhuma ajuda depois de perder.
@@ -181,7 +187,7 @@ As versões de v1.0 a v2.25 abaixo foram o desenvolvimento, aberto e quase diár
 - **Matagalé**: Fase de investigação em Acerolândia: converse com os Acerolitos, ache os rastros e ajude o **El Rosengo**, que empresta o boné.
 - **O boné do Rosengo**: Aperte **Q** (no celular, o botão 🧢) pra trocar de lado: paredes somem, outras aparecem e surgem pontes. Mas o Passarex percebe.
 - **A árvore do Passarex**: Terror com furtividade: ele ronda, escuta, persegue e procura. Esconda-se nas raízes e nos troncos ocos e resolva os puzzles.
-- **Chefe nova: RataBrumga**: Ela entra na terra (a rachadura com “!” avisa onde vai sair), arremessa queijos e tem três fases. Suas máquinas de goiaba vão junto.
+- **Chefe nova: Ratabrumga**: Ela entra na terra (a rachadura com “!” avisa onde vai sair), arremessa queijos e tem três fases. Suas máquinas de goiaba vão junto.
 - **A fuga**: Saia correndo com o Serjão, que só aguenta um golpe. Ele avisa quando o Passarex está chegando.
 - **Recompensa**: **Espetinhos infinitos do Serjão**, pra sempre no inventário.
 - **Capítulos**: Dois capítulos novos no menu. Quem já tinha passado desse ponto pode jogar a história nova por eles.
@@ -228,7 +234,7 @@ As versões de v1.0 a v2.25 abaixo foram o desenvolvimento, aberto e quase diár
 - Termos de Uso, Privacidade e Avisos; aviso de sustos e luzes piscando na tela inicial; botão pra apagar os seus dados do jogo em Opções.
 
 ### v2.4 · A festa nos Portões (23/11/2026)
-- No final, todo mundo na festa: Clubex, Arquivo Passarex, o novo Magnific Cerolitos-Man e os Bacanos (Davy, Luis e Gustavo)
+- No final, todo mundo na festa: Clubex, Arquivo Passarex, o novo Homem-Cerolitos e os Bacanos (Davy, Luis e Gustavo)
 - Cada personagem avalia a sua partida, e o Boletim do Clubex dá a nota geral
 
 ### v2.3 · O jogo em inglês (23/11/2026)
@@ -336,7 +342,7 @@ Feito por **oDavyy** com o **Claude Code** (Anthropic): o Davy dirigia (referên
 
 - Visual PS1 + VHS: render em 320×240, vértices tremendo, névoa e filtro de TV de tubo
 - O Passarex é o desenho 2D original da série, como figurinha dentro do mundo 3D
-- Vozes geradas localmente no VoiceStudio: personagens com voz sintética criada para o jogo, e os professores Victor Hugo e Édy com a própria voz, autorizada por eles
+- Vozes geradas localmente no VoiceStudio: personagens com voz sintética criada para o jogo, e os professores Victor Hugo e Edy com a própria voz, autorizada por eles
 - Sons sintetizados na hora pelo navegador
 - Dica com um passarinho guia, controles de toque e publicação no itch.io
 
@@ -390,7 +396,7 @@ Depois abra http://localhost:8080. Para os testes e a dublagem, veja as seções
 O jogo salva sozinho a cada lugar novo, pista e pena. Dá para **continuar** de onde parou, e se ele te pegar na fuga você volta do ponto onde ela começou. O save fica só no navegador de quem joga.
 
 ## Créditos e direitos
-**Passarex, o Arquivo Passarex, os personagens e a lore pertencem a Os Bacanos ([@os_bacanos67](https://www.instagram.com/os_bacanos67/)).** Todos os direitos reservados. Projeto de fã, sem fins lucrativos.
+**Passarex, o Arquivo Passarex, os personagens e a lore pertencem a Os Bacanos ([@os_bacanos67](https://www.instagram.com/os_bacanos67/)).** O El Rosengo é personagem de Gustavo. Todos os direitos reservados. Projeto de fã, sem fins lucrativos.
 
 Feito por [oDavyy](https://www.instagram.com/odavyyy1/) com Claude Code. Veja também: [Passarex · Fiu Fiu, 1491](https://github.com/odavyyy/passarex) · [Elenco do Clubex](https://github.com/odavyyy/elenco-clubex)
 

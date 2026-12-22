@@ -2771,15 +2771,6 @@
   "ouviu": "Todo mundo pergunta que isso? Eu não preciso perguntar. Eu já sei.",
   "tent": 1
  },
- "f_60997166": {
-  "quem": "ACEROLITOS",
-  "txt": "Pequenos, de mini cartola torta e bico laranja. Vivem em Acerolândia, dão pulinhos e perguntam pra tudo: “Que isso?”",
-  "s": 1,
-  "d": 6.52,
-  "rit": 14,
-  "ouviu": "Pequenos, de mini cartola torta e bico laranja. Vivem em Acerolândia, dão pulinhos e perguntam pra tudo. Que isso?",
-  "tent": 1
- },
  "f_144a9279": {
   "quem": "ACEROLITOS",
   "txt": "Se ajoelham quando o Homem-Distinto passa.",
@@ -5658,6 +5649,15 @@
   "d": 0.96,
   "rit": 6.2,
   "ouviu": "Victor.",
+  "tent": 1
+ },
+ "f_c696d9a0": {
+  "quem": "ACEROLITOS",
+  "txt": "Pequenos, de mini cartola torta e mão laranja. Vivem em Acerolândia, dão pulinhos e perguntam pra tudo: “Que isso?”",
+  "s": 1,
+  "d": 6.63,
+  "rit": 13.6,
+  "ouviu": "Pequenos de mini cartola, torta e mão laranja. Vivem em acerolândia, dão pulinhos e perguntam pra tudo. Que isso?",
   "tent": 1
  }
 }

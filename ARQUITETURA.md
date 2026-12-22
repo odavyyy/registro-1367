@@ -2,13 +2,13 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.1.0** (dezembro de 2026).
+> Última revisão: **1.2.2** (dezembro de 2026).
 
 ## 1. Visão geral
 
 - **Motor**: three.js puro (`download/vendor/three.module.js`), JavaScript em módulos ES, sem build, sem framework. Abre direto no navegador (site, itch.io e versão de download/PWA).
 - **Visual**: render em 426×240 (16:9) com pós-processamento de fita VHS / PS1 (`main.js`, shader `postMat`). Personagens são figurinhas 2D (billboards) dentro do mundo 3D.
-- **Arte**: tudo desenhado por código (canvas e SVG). Não existe pasta de sprites: os personagens do elenco vêm de `clubex.js` (SVG) e `personagens.js` (canvas, Passarex/Tonho/Colombo). Texturas são `E.canvasTex(...)`.
+- **Arte**: tudo desenhado por código (canvas e SVG). Os personagens do elenco vêm de `clubex.js` (SVG), menos o TED e o El Rosengo (com e sem boné), que são PNG em `download/img/` (tabela `CLUB_PNG` em `main.js`), e de `personagens.js` (canvas, Passarex/Tonho/Colombo). Texturas são `E.canvasTex(...)`.
 - **Som**: sintetizado na hora (`E.tone`, `E.noiseHit`) + poucos MP3 em `download/audio` (vozes, música, efeitos).
 - **Save**: `localStorage` (veja a seção 6).
 - **Multiplayer**: WebRTC (PeerJS) ou servidor Cloudflare (`servidor/`), topologia em estrela: o anfitrião repassa tudo e decide o que é disputado.
@@ -33,7 +33,7 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 | `fases/praca-serjao.js` (v2.18) | O Serjão na praça e a cutscene do sequestro |
 | `fases/vila.js` (v2.18) | A vila dos Acerolitos, o Brejo das Acerolas e a casa do Rosengo (com o El Larenjo) |
 | `musica-proc.js` (v2.21) | Trilhas geradas na hora (`arvore`, `matagale`, `centro`): `criaMusicaProc(AC).toca(nome, saida)`. Uma fase escolhe a faixa em `MUSICA_FASE` (main.js, nome `proc:...`) e pode definir `L.musicaK()` (0..1) pra subir a camada de perseguição por volume |
-| `cerolitos-man.js` (v2.21) | O desenho original do Magnific Cerolitos-Man, usado nos Portões do Clubex, na vila e no retrato |
+| `cerolitos-man.js` (v2.21) | O desenho original do Homem-Cerolitos, usado nos Portões do Clubex, na vila e no retrato |
 | `idlecam.js` (v2.20) | Câmera de cinema ao ficar parado (`E.idleCam`; opção `OPT.idleCam`; reaproveita `body.cine`/faixas de `cena.js`) |
 | `diario.js` (v2.19) | O Diário (aba do inventário): `META.diario`, `E.diario.ver/desbloqueia`, registros por personagem/lugar/acontecimento, rabiscos procedurais |
 | `fases/cenas-novas.js` (v2.19) | Cutscenes de chegada: `cenaCentro`, `cenaMatagale`, `cenaIlha` (uma vez por save em `S.flags.cenas`, nunca no passeio; todas puláveis) |
@@ -83,7 +83,7 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 
 ## 4. Fases e história
 
-Ordem da campanha (`CAPS` em `main.js`): casa → colinas → amarelas → sonho → brinquedo → **uma rota** (navio, `upperflags` ou `bicho`) → sala branca → avenida → **centro** (3 esconderijos) → **floresta** (goiabas, máquinas) → *sequestro do Serjão na praça* → **floresta** (o Mago conta) → **Matagalé** (pistas, boné do Rosengo) → **árvore** (furtividade, RataBrumga, resgate, fuga) → Matagalé (devolver o boné) → **centro** (luta) → centro destruído (café) → casa (finais) / Portões do Clubex.
+Ordem da campanha (`CAPS` em `main.js`): casa → colinas → amarelas → sonho → brinquedo → **uma rota** (navio, `upperflags` ou `bicho`) → sala branca → avenida → **centro** (3 esconderijos) → **floresta** (goiabas, máquinas) → *sequestro do Serjão na praça* → **floresta** (o Mago conta) → **Matagalé** (pistas, boné do Rosengo) → **árvore** (furtividade, Ratabrumga, resgate, fuga) → Matagalé (devolver o boné) → **centro** (luta) → centro destruído (café) → casa (finais) / Portões do Clubex.
 
 O estado da segunda metade fica em `state.flags.centro` (apelido `Q` nas fases):
 
@@ -92,7 +92,7 @@ O estado da segunda metade fica em `state.flags.centro` (apelido `Q` nas fases):
 | `st` | 0 achando o Passarex · 1 missão do Mago · 2 luta · 3 depois da luta |
 | `plano, doces, azedas, refri, pediuRefri, armas` | missão das goiabas |
 | `sjLevado` (v2.18) | a cutscene do sequestro já tocou |
-| `mata` | 1 rumo a Matagalé · 2 tem o boné · 3 RataBrumga vencida · 4 fuga · 5 saiu da árvore · 6 devolveu o boné |
+| `mata` | 1 rumo a Matagalé · 2 tem o boné · 3 Ratabrumga vencida · 4 fuga · 5 saiu da árvore · 6 devolveu o boné |
 | `pistas` | pistas de Matagalé |
 | `arv` | progresso dentro da árvore: `p1 p2 p3` portões, `manivela`, `selos`, `cp` (checkpoint), `arco`, `alvo`, `marcas`, `diario` (v2.18) |
 | `sjPraca, sjN, sjVoltaPraca` (v2.18) | conversas do Serjão na praça |
@@ -100,7 +100,7 @@ O estado da segunda metade fica em `state.flags.centro` (apelido `Q` nas fases):
 **Rota única (v1.1).** Na sala de brincar a pessoa escolhe uma porta e `S.flags.rotaSala` guarda a rota (`'navio'` | `'upperflags'` | `'bicho'`). As três terminam direto na sala branca (e dali o Plantão); as outras duas não ficam mais disponíveis na mesma campanha. As rotas foram ajustadas para durações parecidas.
 
 **Batalhas (v1.1).**
-- *Upper Flégui* (`fases/upperflags.js`): batalha por turnos com o passarinho. `S.flags.upper.bat` = `''` | `'venceu'` (leva à escolha dos tênis) | `'fugiu'` (a fase acaba sem a escolha); `bats`, `bhp`, `bt` guardam tentativas, vida restante e turnos. Decisão `upper_batalha` ao fugir. Save antigo em `st 4` sem `bat` retoma direto na batalha.
+- *Uper Fléguis* (`fases/upperflags.js`): batalha por turnos com o passarinho. `S.flags.upper.bat` = `''` | `'venceu'` (leva à escolha dos tênis) | `'fugiu'` (a fase acaba sem a escolha); `bats`, `bhp`, `bt` guardam tentativas, vida restante e turnos. Decisão `upper_batalha` ao fugir. Save antigo em `st 4` sem `bat` retoma direto na batalha.
 - *Bicho que Sabe* (`fases/bicho.js`): batalha estilo Undertale com Batalhar / Falar / Perdoar; devolve `'perdao'` ou `'batalha'` (finais bom e ruim). O texto passa por `I18N.T`.
 
 **Douradex ignorado (v1.1).** No navio, não seguir o rumo do Douradex grava `S.flags.douradexIgnorou = true` e a decisão `dour_ignorou` (-2, uma vez por campanha). Efeitos: tempestade, mais jacarés, falas de legenda (sem voz nova), página do diário e o final. A fala "É por ali, confia" foi restaurada.
@@ -226,7 +226,7 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 
 - **Pedidos no show** (`fases/centro.js`): `SETLIST` tem as 2 músicas da banda (`BASE`) e, para todos os jogadores (sem exigir zerar), as 19 de `audio/radio/lista.json` (`extra: true`). O menu é um `E.choice` em páginas de 5 (teclado 1-9, toque e controle) com "Mais músicas ›" e "‹ Voltar". As extras tocam por `<audio>` + `createMediaElementSource` (sem decodificar a faixa inteira) e, ao acabar, a banda volta ao repertório. A fala é curta, sem voz nova. O pedido tem `mp: true` (vale no passeio do Clubex).
 - **Rádio local** (`main.js`): `lista.json` (id, arquivo, titulo, seg) + `suno.json` formam `RADIO`. Faixa local = `<audio preload="none">` em `E.radioAudio` (play/pausa `#rPlay`, `#rNext`, parar `#rStop`; ao acabar vai à próxima local); Suno continua em iframe. `RADIO_ON` cala a música de fundo e os temas. `E.radioLocal()` entrega a lista ao show.
-- **Temas de batalha** (`audio/batalha/`): `E.tema(nome, vol)` toca em loop (`setMusic('batalha/<nome>')`; `loadSfx` aceita nomes com `/`) e `E.temaFim()` volta à música da fase. Upper Flégui `manto-sagrado-do-clubex` (`entra`/`sai`), Bicho `ele-sabe` (em volta de `bat.roda()`, `L.exit` solta), RataBrumga `uma-rata-destemida` (`boss.js`, `chefe: 'rata'`, no lugar do `chefao`). `krakens-wrath` (Colombo) fica só no disco, sem batalha ligada.
+- **Temas de batalha** (`audio/batalha/`): `E.tema(nome, vol)` toca em loop (`setMusic('batalha/<nome>')`; `loadSfx` aceita nomes com `/`) e `E.temaFim()` volta à música da fase. Uper Fléguis `manto-sagrado-do-clubex` (`entra`/`sai`), Bicho `ele-sabe` (em volta de `bat.roda()`, `L.exit` solta), Ratabrumga `uma-rata-destemida` (`boss.js`, `chefe: 'rata'`, no lugar do `chefao`). `krakens-wrath` (Colombo) fica só no disco, sem batalha ligada.
 - **Cache**: `ferramentas/montar-sw.mjs` deixa FORA do `sw.js` `audio/radio/*.mp3` e `krakens-wrath.mp3`; `lista.json`, `suno.json` e as 3 batalhas usadas entram. As músicas baixam sob demanda (HTTP cache do navegador; sem cache extra no SW para não crescer sem limite). Teste: `testes/musicas.mjs`.
 
 ## TUCTUC (v2.23)

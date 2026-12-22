@@ -82,7 +82,7 @@ export function jogarArcade(E) {
     // a rata com o boné
     const ry = GY - Math.abs(Math.sin(t * 12)) * 4;
     img('ratabrumga', ratX, ry, 26, true);
-    g.fillStyle = '#d8a020'; g.fillRect(ratX - 6, ry - 30, 12, 5); g.fillRect(ratX - 10, ry - 27, 6, 2);
+    g.fillStyle = '#e4a53b'; g.fillRect(ratX - 6, ry - 30, 12, 5); g.fillRect(ratX - 10, ry - 27, 6, 2);
     // você
     if (!(P.inv > 0 && Math.floor(P.inv * 10) % 2)) img(heroi, 62, P.y + (P.chao ? Math.abs(Math.sin(t * 14)) * -2 : 0), heroi === 'acerolito' ? 40 : 56);
     // HUD

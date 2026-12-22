@@ -135,7 +135,7 @@ Object.assign(window.I18N_EN = window.I18N_EN || {}, {
   "A coleção de bonés": "The cap collection",
   "(Oito bonés, um de cada cor. Cada um com uma etiqueta: “segunda”, “terça”, “show”, “velório (respeito)”, “chuva”, “Natal”, “aura máxima”...)": "(Eight caps, one of each color. Each with a label: “monday”, “tuesday”, “show”, “funeral (respect)”, “rain”, “Christmas”, “maximum aura”...)",
   "(O primeiro lugar está vazio. A etiqueta: “O BONÉ. Emprestado. Volta logo.” É o que está na minha cabeça.)": "(The first spot is empty. The label: “THE CAP. On loan. Back soon.” It's the one on my head.)",
-  "(O primeiro, o laranja, tem uma etiqueta nova: “O BONÉ. Esteve do outro lado. Voltou.”)": "(The first one, the orange one, has a new label: “THE CAP. Went to the other side. Came back.”)",
+  "(O primeiro, o caramelo, tem uma etiqueta nova: “O BONÉ. Esteve do outro lado. Voltou.”)": "(The first one, the caramel one, has a new label: “THE CAP. Went to the other side. Came back.”)",
   "Ele nunca deixou El Larenjo nem encostar. El Larenjo encostou uma vez. Com o cotovelo. Foi o melhor dia.": "He never let El Larenjo even touch it. El Larenjo touched it once. With the elbow. Best day ever.",
   "& BANDA DOS": "& THE ACEROLITO",
   "ACEROLITOS": "BAND",

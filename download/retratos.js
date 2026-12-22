@@ -14,7 +14,7 @@ export function instalarRetratos(E) {
   // ajustados olhando os retratos lado a lado (ferramenta: ?retratos na URL)
   const RECORTE = {
     mago: { cx: .44, topo: .0, lado: .78 }, macaco: { cx: .5, topo: .02, lado: .92 }, passaroEsferas: { cx: .5, topo: .02, lado: .62 },
-    serjao: { cx: .5, topo: .0, lado: .72 }, rosengo: { cx: .56, topo: .0, lado: .9 }, rosengoSem: { cx: .56, topo: .0, lado: .9 }, larenjo: { cx: .55, topo: .0, lado: .66 },
+    serjao: { cx: .5, topo: .0, lado: .72 }, rosengo: { cx: .62, topo: .0, lado: .9 }, rosengoSem: { cx: .64, topo: .0, lado: .86 }, larenjo: { cx: .55, topo: .0, lado: .66 },
     acerolito: { cx: .5, topo: .0, lado: 1 }, homemDistinto: { cx: .5, topo: .0, lado: .82 }, ratabrumga: { cx: .5, topo: 0, lado: 1 },
     douradex: { cx: .5, topo: .02, lado: .56 }, passarex: { cx: .5, topo: .0, lado: .66 }, orelha: { cx: .3, topo: 0, lado: .62 },
     ted: { cx: .5, topo: .0, lado: 1 }, bicho: { cx: .5, topo: .0, lado: .72 }, uperFleguis: { cx: .5, topo: .0, lado: .7 },

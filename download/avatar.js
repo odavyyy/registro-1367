@@ -71,7 +71,7 @@ export function criarAvatar(E, META, salvar, aoMudar) {
     }
     const c = L.chapeu, alto = E_ === 'black' ? .12 : 0;
     if (c === 'bone' || c === 'dourado') { const cor = c === 'bone' ? '#c8302c' : '#d8a020'; p('t', cor, 0, 1.96 + alto, 0, .31, .15, .31); p('c', cor, 0, 1.91 + alto, .33, .34, .04, .24); if (c === 'dourado') p('c', '#fff2a0', 0, 1.97 + alto, .31, .14, .07, .02); }
-    if (c === 'rosengo') { p('t', '#e0782e', 0, 1.97 + alto, 0, .315, .17, .315); p('e', '#c25e1e', 0, 2.05 + alto, 0, .3, .13, .3); p('t', '#8a4a20', 0, 1.9 + alto, 0, .325, .05, .325); p('c', '#8a4a20', 0, 1.9 + alto, .36, .4, .04, .3); p('e', '#ffd24a', 0, 2 + alto, .31, .06, .06, .02); p('e', '#8a4a20', 0, 2.18 + alto, 0, .04); }   // o boné do Rosengo, emprestado
+    if (c === 'rosengo') { p('t', '#e4a53b', 0, 1.97 + alto, 0, .315, .17, .315); p('e', '#d5922e', 0, 2.05 + alto, 0, .3, .13, .3); p('t', '#c18b35', 0, 1.9 + alto, 0, .325, .05, .325); p('c', '#e4a53b', 0, 1.9 + alto, .36, .4, .04, .3); p('e', '#ffd24a', 0, 2 + alto, .31, .06, .06, .02); p('e', '#c18b35', 0, 2.18 + alto, 0, .04); }   // o boné do Rosengo, emprestado
     if (c === 'gorro') { p('t', '#ffffff', 0, 1.92 + alto, 0, .32, .09, .32); const k = p('k', '#d0201a', .05, 2.15 + alto, 0, .27, .4, .27); k.rotation.z = -.25; p('e', '#ffffff', .11, 2.35 + alto, 0, .085); }
     if (c === 'cartola') { p('t', '#17151c', 0, 1.95 + alto, 0, .33, .04, .33); p('t', '#17151c', 0, 2.15 + alto, 0, .2, .38, .2); p('t', '#c8202c', 0, 2.02 + alto, 0, .205, .07, .205); }
     if (c === 'aureola') { const r = p('r', '#ffe97a', 0, 2.22 + alto, 0, .25); r.rotation.x = Math.PI / 2; }

@@ -49,7 +49,7 @@ const RW = 426, RH = 240;   // 16:9 (era 4:3, 320x240, até a v2.9.1)
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 // v2.25: etiqueta de versão no canto da tela (pra saber qual versão está rodando)
-const VERSAO = 'v1.2.1';
+const VERSAO = 'v1.2.2';
 { const d = document.createElement('div'); d.id = 'versao'; d.textContent = VERSAO; d.style.cssText = 'position:fixed;right:6px;bottom:2px;z-index:99999;font:11px VT323,monospace;letter-spacing:.08em;color:#ece6cf;opacity:.5;pointer-events:none;text-shadow:0 1px 0 #000'; document.body.appendChild(d); }
 
 const E = { THREE, $ };
@@ -245,12 +245,15 @@ const CLUB_BOX = {
   passaroEsferas: [-161, -210, 323, 223], ratabrumga: [-111, -100, 215, 113], rosengo: [-70, -401, 166, 414], larenjo: [-156, -475, 312, 488], rosengoSem: [-70, -401, 166, 414], serjao: [-100, -406, 300, 420], ted: [-89, -344, 178, 344],
   uperFleguis: [-132, -400, 264, 413],
 };
+// quem já vem pronto em pixel art: [arquivo, largura, altura] (o tamanho de verdade do PNG).
+// O TED é o próprio cachorro da foto; o El Rosengo é o sprite dele, com e sem o boné, os dois na mesma moldura (a sola não pula na troca)
+const CLUB_PNG = { ted: ['ted', 178, 344], rosengo: ['rosengo', 70, 194], rosengoSem: ['rosengo-sem-bone', 70, 194] };
 const CLUB_IMG = {};
 E.clubImg = name => {
   if (CLUB_IMG[name]) return CLUB_IMG[name];
-  if (name === 'ted') {   // o TED é o próprio cachorro da foto, recortado e em pixel art (img/ted.png)
-    const img = new Image(), r = { img, W: 178, H: 344, aspect: 178 / 344, ready: null };
-    r.ready = new Promise(res => { img.onload = () => res(r); img.onerror = () => res(r); }); img.src = 'img/ted.png';
+  if (CLUB_PNG[name]) {
+    const [arq, W, H] = CLUB_PNG[name], img = new Image(), r = { img, W, H, aspect: W / H, ready: null };
+    r.ready = new Promise(res => { img.onload = () => res(r); img.onerror = () => res(r); }); img.src = `img/${arq}.png`;
     return (CLUB_IMG[name] = r);
   }
   if (name === 'passarex' && window.drawPassarex) {   // o Passarex é um só (design 2.7): o mesmo desenho do jogo também na skin e nos Portões

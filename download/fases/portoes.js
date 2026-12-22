@@ -81,7 +81,7 @@ export function build(E, L) {
 
   /* o salão dos segredos: o elenco em pedestais, cada um com a sua história */
   const SALA = [
-    ['acerolito', 1, 'ACEROLITOS', ['Pequenos, de mini cartola torta e bico laranja. Vivem em Acerolândia, dão pulinhos e perguntam pra tudo: “Que isso?”', 'Se ajoelham quando o Homem-Distinto passa.']],
+    ['acerolito', 1, 'ACEROLITOS', ['Pequenos, de mini cartola torta e mão laranja. Vivem em Acerolândia, dão pulinhos e perguntam pra tudo: “Que isso?”', 'Se ajoelham quando o Homem-Distinto passa.']],
     ['bicho', 1.9, 'O BICHO QUE SABE', ['O oráculo do Clubex. Consulta os autos e conhece o roteiro do universo.', '“Ele sabe. Ele sabe muito. Ele sabe demasiado.”', 'Uma vez, pela primeira vez, ele não soube. Mas era “QUE NADA!”.']],
     ['douradex', 1.9, 'DOURADEX', ['O Rei do Ouro, o Rei da Expedição. Navegou com o Passarex em 1491 e confiou no pássaro mesmo sem respostas.', '“É por ali, confia!”']],
     ['rosengo', 1.8, 'EL ROSENGO', ['Ser rosado, de boné Douradex e vestes verdolengas. Mora no matagalé.', 'A resposta pra tudo é o próprio nome: “¡EL ROSENGO!”', 'A Ratabrumga roubou o boné dele. Com a ajuda de um Acerolito caído, ele recuperou. E o Acerolito foi perdoado.']],

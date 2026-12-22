@@ -47,8 +47,8 @@ export function instalarDiario(E) {
       [() => visto('requisitos'), 'O Mestre Acerolius contou: ele cumpriu os quatro requisitos antes de existir prova. Os outros estudaram. Ele só foi andando.'],
       [() => S.flags.fimHD, 'Apareceu depois da fita e falou mais de duas palavras. Eu preferia o "Eu sei".'],
       [() => alt(), 'Ele é o único que lembra de tudo. Sabe que eu voltei no tempo. Eu sei que ele sabe.'] ] },
-    { id: 'acerolito', tipo: 'pessoa', nome: 'Os Acerolitos', rabisco: ['gente', '#ffd23a', 'minicartola bico baixo'], textos: [
-      [() => true, 'Pequenos, de mini cartola torta e bico laranja. Perguntam tudo com "Que isso?".'],
+    { id: 'acerolito', tipo: 'pessoa', nome: 'Os Acerolitos', rabisco: ['gente', '#ffd23a', 'minicartola maoRosto baixo'], textos: [
+      [() => true, 'Pequenos, de mini cartola torta e mão laranja. Perguntam tudo com "Que isso?".'],
       [() => Q().mata >= 1, 'Vivem em Matagalé e em Acerolândia. Cochicham sobre o Passarex.'],
       [() => visto('acerolandia'), 'Cada um tem um ofício: bolo, medidor de aura, batida, aula. Todos querem ser distintos. Nenhum concorda sobre o que é isso.'],
       [() => visto('requisitos'), 'A Acerola Mãe foi plantada pelo primeiro deles. Dizem que ela só dá fruta pra quem pergunta "Que isso?" com sinceridade.'],
@@ -293,7 +293,7 @@ export function instalarDiario(E) {
     const linha = pts => contorno(() => tremida(pts, false), 2.4);
     const olho = (x, y, rr, cheio) => { forma2(oval(x, y, rr, rr * (.8 + R() * .4))); g.fillStyle = cheio ? '#fff' : '#2a2230'; g.beginPath(); g.arc(j(x * k, 1), j(y * k, 1), rr * .55 * k, 0, 7); g.fill(); if (cheio) { g.fillStyle = '#2a2230'; g.beginPath(); g.arc(j((x + 1) * k, 1), j((y + 1) * k, 1), rr * .28 * k, 0, 7); g.fill(); } };
     const cena = {
-      gente() { forma2([[44, 66], [78, 66], [84, 104], [40, 104]]); forma2(oval(60, 40, 20, 22)); linha([[44, 74], [28, 92]]); linha([[78, 74], [96, 88]]); linha([[50, 104], [48, 116]]); linha([[72, 104], [74, 116]]);
+      gente() { forma2([[44, 66], [78, 66], [84, 104], [40, 104]]); forma2(oval(60, 40, 20, 22)); linha(T.has('maoRosto') ? [[44, 74], [24, 72], [26, 60]] : [[44, 74], [28, 92]]); linha([[78, 74], [96, 88]]); linha([[50, 104], [48, 116]]); linha([[72, 104], [74, 116]]);
         olho(52, 38, 3.4); olho(68, 40, 4.2); linha([[52, 50], [60, 53], [70, 49]]);
         if (T.has('cartola')) { forma2([[44, 22], [76, 22], [72, 2], [48, 2]]); linha([[38, 22], [82, 22]]); }
         if (T.has('minicartola')) { forma2([[52, 22], [68, 22], [66, 10], [55, 10]]); }
@@ -303,6 +303,7 @@ export function instalarDiario(E) {
         if (T.has('barba')) forma2([[46, 52], [74, 52], [70, 74], [60, 80], [50, 74]]);
         if (T.has('bigode')) linha([[50, 50], [60, 54], [70, 50]]);
         if (T.has('bico')) forma2([[58, 44], [74, 50], [58, 54]]);
+        if (T.has('maoRosto')) { forma2(oval(27, 52, 8, 7)); for (const [x, y] of [[16, 42], [24, 37], [32, 37], [39, 44]]) linha([[27 + (x - 27) * .55, 52 + (y - 52) * .5], [x, y]]); }   // a mão do Acerolito, levantada do lado do rosto
         if (T.has('espeto')) { linha([[96, 70], [112, 24]]); forma2(oval(101, 56, 5, 7)); forma2(oval(106, 40, 5, 7)); }
         if (T.has('asas')) { linha([[44, 70], [20, 62], [30, 78]]); linha([[78, 70], [102, 62], [92, 78]]); }
         if (T.has('festa')) forma2([[50, 22], [70, 22], [60, -4]]);
