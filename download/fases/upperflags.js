@@ -110,7 +110,7 @@ export function build(E, L) {
 
   /* ---------- céu, luz e névoa (entardecer que vira noite) ---------- */
   let night = 0;
-  const C_DUSK = new THREE.Color(0xe9a6ba), C_NIGHT = new THREE.Color(0x15102b), tmpC = new THREE.Color();
+  const C_DUSK = new THREE.Color(0xe9a6ba), C_NIGHT = new THREE.Color(0x15102b), tmpC = new THREE.Color(), tmpV = new THREE.Vector3();
   E.scene.background = new THREE.Color(C_DUSK); E.scene.fog = new THREE.FogExp2(C_DUSK.getHex(), .0165);
   const skyT = E.canvasTex(4, 64, g => { const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, '#4a3270'); gr.addColorStop(.38, '#b6709c'); gr.addColorStop(.52, '#f4a8a8'); gr.addColorStop(.56, '#ffd2b4'); gr.addColorStop(1, '#e9a6ba'); g.fillStyle = gr; g.fillRect(0, 0, 4, 64); });
   skyT.magFilter = skyT.minFilter = THREE.LinearFilter;
@@ -501,7 +501,7 @@ export function build(E, L) {
   const chip = (g, x, y, t, c) => { g.font = '11px VT323, monospace'; const w = Math.ceil(g.measureText(t).width) + 6; g.fillStyle = c; g.fillRect(x, y, w, 10); g.fillStyle = '#10081a'; g.fillText(t, x + 3, y + 8); return w + 2; };
   function desenha() {
     const g = B.g, s = B.s; g.imageSmoothingEnabled = false;
-    const sk = B.shake > 0 ? Math.min(1, B.shake * 3) * 6 : 0, sx = Math.round((Math.random() - .5) * sk), sy = Math.round((Math.random() - .5) * sk);
+    const sk = B.shake > 0 ? Math.min(1, B.shake * 3) * 6 * E.calma() : 0, sx = Math.round((Math.random() - .5) * sk), sy = Math.round((Math.random() - .5) * sk);
     g.save(); g.translate(sx, sy); g.drawImage(B.bg, 0, 0);
     if (s && s.furia) { g.fillStyle = 'rgba(200,30,60,.16)'; g.fillRect(0, 0, W, 124); }
     plat(g, BP.x, BP.y + 3, 78, 11); plat(g, UP.x, UP.y + 2, 62, 9);

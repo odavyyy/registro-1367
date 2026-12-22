@@ -4,8 +4,15 @@
 //   E.rosengo()          → nome do desenho do Rosengo: com boné ('rosengo') ou sem ('rosengoSem')
 //   E.usarSegurando(on)  → segurar pra usar o item da mão (mouse, F, botão COMER no celular, X/□ no controle)
 // O estado mora em S.flags.centro (mata, boneRos, boneCabeca) e vai junto no save da campanha.
+import * as THREE from 'three';
+// o que está na mão fica a um palmo da lanterna: a cor vai até a cor de verdade do objeto e para (antes o boné virava um clarão amarelo)
+function naMao(o) {
+  const m = new THREE.MeshLambertMaterial(o); m.customProgramCacheKey = () => 'na-mao';
+  m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = min(outgoingLight, diffuseColor.rgb * 1.05);\n#include <opaque_fragment>'); };
+  return m;
+}
 export function instalarMao(E, api) {   // api: { temComida(), comer(), elemento (o canvas da mão) }
-  const { THREE, $ } = E, S = E.state;
+  const { $ } = E, S = E.state;
   const Q = () => S.flags.centro || {};
   E.boneComVoce = () => { const q = Q(); return !S.clubex && q.mata >= 2 && (q.mata < 6 || q.boneRos === 'ficou'); };
   E.boneNaCabeca = () => E.boneComVoce() && !!Q().boneCabeca;
@@ -13,7 +20,7 @@ export function instalarMao(E, api) {   // api: { temComida(), comer(), elemento
 
   /* ---------------- o modelo 3D: copa de gomos, aba curva, botão e o símbolo do Douradex ---------------- */
   function modelo() {
-    const g = new THREE.Group(), m = (c, e = .34) => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: e, flatShading: true });
+    const g = new THREE.Group(), m = (c, e = .34) => naMao({ color: c, emissive: c, emissiveIntensity: e, flatShading: true });
     const LJ = m(0xe4a53b), ES = m(0xd5922e), MR = m(0xc18b35), OU = m(0xffd24a, .5);
     const copa = new THREE.Group(); g.add(copa);
     for (let k = 0; k < 6; k++) copa.add(new THREE.Mesh(new THREE.SphereGeometry(1, 3, 6, k * Math.PI / 3, Math.PI / 3, 0, Math.PI / 2), k % 2 ? LJ : ES));
@@ -32,7 +39,7 @@ export function instalarMao(E, api) {   // api: { temComida(), comer(), elemento
     return g;
   }
   const mao = new THREE.Group(); { const b = modelo(); b.scale.setScalar(.037); b.rotation.set(.35, -.55, .16); b.position.set(0, .035, 0); mao.add(b);
-    const pele = new THREE.MeshLambertMaterial({ color: 0xe8b48c, emissive: 0xe8b48c, emissiveIntensity: .25, flatShading: true }), manga = new THREE.MeshLambertMaterial({ color: 0x3a4a6a, emissive: 0x3a4a6a, emissiveIntensity: .25, flatShading: true });
+    const pele = naMao({ color: 0xe8b48c, emissive: 0xe8b48c, emissiveIntensity: .25, flatShading: true }), manga = naMao({ color: 0x3a4a6a, emissive: 0x3a4a6a, emissiveIntensity: .25, flatShading: true });
     const palma = new THREE.Mesh(new THREE.SphereGeometry(.034, 8, 6), pele); palma.scale.set(1.15, .7, 1); palma.position.set(-.012, .008, .012); mao.add(palma); mao.userData.pele = pele; mao.userData.manga = manga;
     for (let k = 0; k < 4; k++) { const d = new THREE.Mesh(new THREE.BoxGeometry(.013, .013, .036), pele); d.position.set(-.034 + k * .016, .02, .05); d.rotation.x = -.9; mao.add(d); }
     const br = new THREE.Mesh(new THREE.CylinderGeometry(.028, .036, .2, 8), manga); br.position.set(-.045, -.075, .075); br.rotation.set(.7, 0, -.4); mao.add(br); }

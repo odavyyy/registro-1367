@@ -31,6 +31,8 @@ import { explorarFase, instalarExplorar } from './explorar.js';
 import { instalarDesafio, fmt as fmtT } from './desafio.js';
 import { instalarFoto } from './foto.js';
 import { instalarGrafico, detalhe } from './grafico.js';
+import { criaAtmosfera } from './atmosfera.js';
+import { criaEspaco } from './espaco.js';
 import { instalar as instalarExtras } from './extras.js';
 import { instalarUI, img as pxImg } from './ui.js';
 import { instalarCursor } from './cursor.js';
@@ -49,10 +51,10 @@ const RW = 426, RH = 240;   // 16:9 (era 4:3, 320x240, até a v2.9.1)
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 // v2.25: etiqueta de versão no canto da tela (pra saber qual versão está rodando)
-const VERSAO = 'v1.2.2';
+const VERSAO = 'v1.3.0';
 { const d = document.createElement('div'); d.id = 'versao'; d.textContent = VERSAO; d.style.cssText = 'position:fixed;right:6px;bottom:2px;z-index:99999;font:11px VT323,monospace;letter-spacing:.08em;color:#ece6cf;opacity:.5;pointer-events:none;text-shadow:0 1px 0 #000'; document.body.appendChild(d); }
 
-const E = { THREE, $ };
+const E = { THREE, $, VERSAO };
 const state = E.state = {
   noticed: 0, clues: {}, penas: 0, flags: {}, rota: null,
   started: false, paused: false, ended: false, noteOpen: false, choosing: null, trans: null
@@ -69,6 +71,7 @@ const camera = new THREE.PerspectiveCamera(62, 16 / 9, .1, 90);
 camera.rotation.order = 'YXZ';
 E.scene = scene; E.camera = camera;
 const rt = new THREE.WebGLRenderTarget(RW, RH, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+rt.depthTexture = new THREE.DepthTexture(RW, RH);   // v1.3.0: a profundidade alimenta a atmosfera (atmosfera.js)
 
 const postU = E.post = {
   tDiffuse: { value: rt.texture }, time: { value: 0 }, glitch: { value: 0 }, pull: { value: 0 },
@@ -78,10 +81,21 @@ const postMat = new THREE.ShaderMaterial({
   uniforms: postU,
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform float time, glitch, pull, red, fade, real; uniform vec2 res; varying vec2 vUv;
+    uniform sampler2D tDiffuse, tAr, tPoca, tBrilho; uniform float time, glitch, pull, red, fade, real, uBrilho; uniform vec2 res; uniform vec3 uFrio; varying vec2 vUv;
     #define VHS (mix(.85, .28, real))   // intensidade do visual de fita (1.0 = como era até a v2.8); sustos e transições não mudam
     float rnd(vec2 c){ return fract(sin(dot(c, vec2(12.9898,78.233))) * 43758.5453); }
     vec2 curve(vec2 uv){ uv = uv*2.-1.; vec2 o = abs(uv.yx)/vec2(5.5,4.5); uv += uv*o*o; return uv*.5+.5; }
+    // a cena com a atmosfera por cima (atmosfera.js); na fita é só a cena
+    vec3 cena(vec2 p){
+      vec3 c = texture2D(tDiffuse, p).rgb; if(real < .5) return c;
+      vec4 a = texture2D(tAr, p), w = texture2D(tPoca, p);
+      c *= mix(a.a, 1., smoothstep(.5, 1.1, max(c.r, max(c.g, c.b))));   // o que brilha sozinho não ganha sombra
+      return c*(1. - w.a*.45) + w.rgb*w.a + a.rgb + texture2D(tBrilho, p).rgb*uBrilho;
+    }
+    vec3 ombro(vec3 c){   // o que passa do branco dobra devagar em vez de cortar, e o excesso clareia a cor
+      float m = max(c.r, max(c.g, c.b)); if(m <= .82) return c;
+      float n = .82 + .2*(1. - exp((.82 - m)/.2)); return mix(c*n/m, vec3(n), smoothstep(1.5, 9., m)*.35);
+    }
     void main(){
       vec2 uv = curve(vUv);
       if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.){ gl_FragColor = vec4(0.,0.,0.,1.); return; }
@@ -93,15 +107,13 @@ const postMat = new THREE.ShaderMaterial({
       uv.x += band*(.006*VHS + glitch*.03);
       float ca = .0022*VHS + glitch*.008;
       vec3 col;
-      col.r = texture2D(tDiffuse, uv + vec2(ca,0.)).r;
-      col.g = texture2D(tDiffuse, uv).g;
-      col.b = texture2D(tDiffuse, uv - vec2(ca,0.)).b;
-      col += texture2D(tDiffuse, uv - vec2(.006,0.)).rgb*(.12*VHS);
+      col.r = cena(uv + vec2(ca,0.)).r;
+      col.g = cena(uv).g;
+      col.b = cena(uv - vec2(ca,0.)).b;
+      col += min(texture2D(tDiffuse, uv - vec2(.006,0.)).rgb, 1.)*(.12*VHS);
       col *= 1. - .1*VHS;
-      if(real > .5){   // imagem de filme: brilho que vaza das luzes e um pouco mais de contraste
-        vec3 halo = vec3(0.);
-        for(int i=0;i<8;i++){ float an = float(i)*.785398; vec3 s = texture2D(tDiffuse, uv + vec2(cos(an), sin(an)*1.7778)*(i<4?.006:.0075)).rgb; halo += max(s - .5, 0.); }
-        col += halo*.12*pow(1. - clamp(dot(col, vec3(.299,.587,.114)), 0., 1.), 1.6);
+      if(real > .5){   // imagem de filme: um pouco mais de contraste, sombras com a cor do lugar
+        col = ombro(col); col += uFrio*(1. - smoothstep(0., .12, dot(col, vec3(.299,.587,.114))));
         vec3 curva = clamp(col,0.,1.); col = mix(col, curva*curva*(3.-2.*curva), .22);
         col = mix(vec3(dot(col, vec3(.299,.587,.114))), col, 1.14);
       }
@@ -115,11 +127,13 @@ const postMat = new THREE.ShaderMaterial({
       col = mix(col, vec3(.95), smoothstep(.82, 1., pull));
       gl_FragColor = vec4(col, 1.);
       #include <colorspace_fragment>
+      if(real > .5) gl_FragColor.rgb += (rnd(uv*res + 7.) + rnd(uv*res + 19.) - 1.)/255.;   // pontilhado: céu e parede escura sem faixas
     }`
 });
 const postScene = new THREE.Scene();
 const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
+const postMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat); postScene.add(postMesh);
+const atmosfera = criaAtmosfera(E, { renderer, rt, camera, postMesh, postU });
 function resize() {
   const h = Math.min(innerHeight, innerWidth * 9 / 16), w = h * 16 / 9;
   renderer.setSize(w, h);
@@ -339,7 +353,8 @@ E.trigger = (test, fn, once = true) => L.triggers.push({ test, fn, once, done: f
 E.later = (sec, fn) => L.events.push({ at: L.t + sec, fn });
 
 /* ============ áudio (tudo sintetizado) ============ */
-let AC = null, master, noiseBuf;
+let AC = null, master, noiseBuf, quadroN = 0;
+const espaco = criaEspaco(E, { leve: matchMedia('(pointer: coarse)').matches });
 E.ac = () => AC;
 function initAudio() {
   if (AC) return;
@@ -379,9 +394,16 @@ async function loadSfx(names) {
     try { const ab = await (await fetch(n.includes('/') ? `audio/${n}.mp3` : `audio/sfx/${n}.mp3`)).arrayBuffer(); SFX[n] = await AC.decodeAudioData(ab); } catch (e) {}
   }));
 }
+// v1.3.0: quem pergunta E.pan(posição) logo antes de tocar ganha som com direção de verdade (frente, costas, lados) e mais abafado de longe.
+function naDirecao(o, out) {
+  if (o.pan === undefined || o.pan !== PAN.v || PAN.q !== quadroN) return null;
+  const p = AC.createPanner(); p.panningModel = 'HRTF'; p.rolloffFactor = 0; p.positionX.value = PAN.x; p.positionY.value = PAN.y; p.positionZ.value = PAN.z;
+  const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = Math.max(1500, 17000 * Math.exp(-PAN.d / 16)); f.connect(p).connect(out); return f;
+}
 function playBuf(buf, vol, o = {}) {
-  let out = dest(o.dest);
-  if (o.pan !== undefined) { const p = AC.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, o.pan)); p.connect(out); out = p; }
+  let out = dest(o.dest); const dir = naDirecao(o, out);
+  if (dir) out = dir;
+  else if (o.pan !== undefined) { const p = AC.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, o.pan)); p.connect(out); out = p; }
   const s = AC.createBufferSource(); s.buffer = buf; s.playbackRate.value = o.rate || 1;
   const g = AC.createGain(); g.gain.value = vol; s.connect(g).connect(out); s.start(AC.currentTime + (o.delay || 0));
   return s;
@@ -458,8 +480,9 @@ E.whistle = (vol, o = {}) => {
   if (!AC) return;
   if (vol >= .04) capSom('[♪ whistling: “fiu fiu” ♪]');
   if (SFX.fiufiu) { playBuf(SFX.fiufiu, Math.min(1.2, vol * 9), { ...o, rate: o.pitch ? Math.min(1.3, Math.max(.8, o.pitch)) : 1 }); return; }
-  let out = dest(o.dest);
-  if (o.pan !== undefined) { const p = AC.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, o.pan)); p.connect(out); out = p; }
+  let out = dest(o.dest); const dir = naDirecao(o, out);
+  if (dir) out = dir;
+  else if (o.pan !== undefined) { const p = AC.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, o.pan)); p.connect(out); out = p; }
   const t0 = AC.currentTime + (o.delay || 0), k = o.pitch || 1;
   [[1500, 2700, 2300], [2600, 2000, 1500]].forEach(([a, b, c], i) => {
     const t = t0 + i * .36, osc = AC.createOscillator(); osc.type = 'sine';
@@ -471,7 +494,12 @@ E.whistle = (vol, o = {}) => {
 };
 const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), fwd = new THREE.Vector3();
 E.fwd = fwd;
-E.pan = p => { tmpA.copy(p).sub(camera.position).setY(0).normalize(); return tmpA.x * Math.cos(player.yaw) - tmpA.z * Math.sin(player.yaw); };
+const PAN = { v: null, q: -1, x: 0, y: 0, z: 0, d: 0 };
+E.pan = p => {
+  tmpA.copy(p).sub(camera.position); PAN.d = tmpA.length(); PAN.y = Math.max(-1, Math.min(1, tmpA.y / (PAN.d || 1)));
+  tmpA.setY(0).normalize(); const c = Math.cos(player.yaw), s = Math.sin(player.yaw);
+  PAN.x = tmpA.x * c - tmpA.z * s; PAN.z = tmpA.x * s + tmpA.z * c; PAN.q = quadroN; return (PAN.v = PAN.x);
+};
 E.near = (p, ref = 1.5, max = 1) => Math.min(max, ref / (1 + camera.position.distanceTo(p)));
 E.sfx = {
   click: () => E.noiseHit(.04, .35, 3500, null, 'highpass'),
@@ -482,10 +510,11 @@ E.sfx = {
   boing: () => E.tone(260, .25, .08, 'triangle', null, 0, 0, 520),
   chime: () => { E.tone(1320, .9, .06, 'triangle'); E.tone(1980, .7, .03, 'sine', null, .08); },
   step: () => {
-    const f = L.floor;
-    if (f === 'grass') E.noiseHit(.14, .06, 1400, null, 'bandpass');
-    else if (f === 'carpet') E.noiseHit(.1, .09, 260);
-    else E.noiseHit(.09, .12, 380);
+    const f = L.floor, v = .85 + Math.random() * .3, k = player.run ? 1.35 : 1;   // nenhum passo é igual ao outro
+    if (f === 'grass') { E.noiseHit(.14 * v, .06 * k, 1400 * v, null, 'bandpass'); E.noiseHit(.05, .02 * k, 3800 * v, null, 'highpass'); }
+    else if (f === 'carpet') E.noiseHit(.1 * v, .09 * k, 260 * v);
+    else { E.noiseHit(.09 * v, .12 * k, 380 * v); E.noiseHit(.025, .035 * k, 1900 * v, null, 'bandpass'); }
+    if (OPT.grafico !== 'fita' && atmosfera.clima.molhado > .4 && !(L.zonaCalma && L.zonaCalma(player.pos.x, player.pos.z))) E.noiseHit(.16 * v, .028 * k, 2600 * v, null, 'highpass');   // rua molhada
   }
 };
 
@@ -665,21 +694,22 @@ E.gritoOutro = (vol = .5) => {
 };
 // susto grande (rosto na tela inteira, grito, tremida)
 E.scare = (dur = .9, vol = .5) => {
+  if (OPT.calmo) dur = Math.max(dur, .7);   // com CONFORTO ligado o rosto aparece parado, sem piscar nem tremer
   scareT = dur; scareDur = dur; drawScare(); $('scare').classList.remove('hidden'); E.scream(vol);
 };
 // susto pequeno (um quadro do rosto, quase subliminar)
-E.flash = () => { scareT = .13; scareDur = .13; drawScare(); $('scare').classList.remove('hidden'); E.noiseHit(.25, .3, 3000, master, 'highpass'); };
+E.flash = () => { E.noiseHit(.25, .3, 3000, master, 'highpass'); if (OPT.calmo) return; scareT = .13; scareDur = .13; drawScare(); $('scare').classList.remove('hidden'); };
 // falha de tela com texto
 E.glitchText = (txt, dur = .35) => { glitchTxtT = dur; $('gtext').textContent = txt; $('gtext').classList.remove('hidden'); E.noiseHit(dur, .25, 2000, master, 'bandpass'); };
 function updateScare(dt) {
   if (scareT > 0) {
     scareT -= dt;
-    if (Math.random() < .5) drawScare(1 - scareT / scareDur);
-    wrap.style.transform = `translate(calc(-50% + ${(Math.random() - .5) * 24}px), calc(-50% + ${(Math.random() - .5) * 24}px))`;
+    if (!OPT.calmo && Math.random() < .5) drawScare(1 - scareT / scareDur);
+    if (!OPT.calmo) wrap.style.transform = `translate(calc(-50% + ${(Math.random() - .5) * 24}px), calc(-50% + ${(Math.random() - .5) * 24}px))`;
     if (scareT <= 0) { $('scare').classList.add('hidden'); wrap.style.transform = ''; }
   }
   if (glitchTxtT > 0) {
-    glitchTxtT -= dt; $('gtext').style.transform = `translate(${(Math.random() - .5) * 14}px, ${(Math.random() - .5) * 6}px)`;
+    glitchTxtT -= dt; $('gtext').style.transform = OPT.calmo ? '' : `translate(${(Math.random() - .5) * 14}px, ${(Math.random() - .5) * 6}px)`;
     if (glitchTxtT <= 0) $('gtext').classList.add('hidden');
   }
 }
@@ -1084,10 +1114,12 @@ $('rStop').addEventListener('click', pararRadio);
 
 /* ============ menu principal, opções, pausa ============ */
 const OPT_KEY = 'registro1367-opcoes';
-const OPT = Object.assign({ vol: .9, music: .7, menuMusic: true, subs: true, sens: 1 }, (() => { try { return JSON.parse(localStorage.getItem(OPT_KEY)) || {}; } catch (e) { return {}; } })());
+const OPT = Object.assign({ vol: .9, music: .7, menuMusic: true, subs: true, sens: 1, qualidade: 'auto', natal: 'auto', legenda: 1, legFundo: false, balanco: true, calmo: matchMedia('(prefers-reduced-motion:reduce)').matches }, (() => { try { return JSON.parse(localStorage.getItem(OPT_KEY)) || {}; } catch (e) { return {}; } })());
 E.OPT = OPT;
 if (OPT.cam === undefined) OPT.cam = OPT.third ? 1 : 0;
 E.salvarOpt = () => saveOpt();
+// CONFORTO: quanto das tremidas e falhas de tela passa (1 = tudo). Quem desenha tremida própria multiplica por isto
+E.calma = () => OPT.calmo ? .15 : 1;
 function saveOpt() { try { localStorage.setItem(OPT_KEY, JSON.stringify(OPT)); } catch (e) {} applyOpt(); }
 function applyOpt() {
   if (master) master.gain.value = OPT.vol;
@@ -1095,6 +1127,8 @@ function applyOpt() {
   if (MUS.g && AC) MUS.g.gain.setTargetAtTime(MUS.cala.size ? 0 : MUS.base * OPT.music * (state.paused ? .5 : 1), AC.currentTime, .2);
   if (!state.started && AC && !RADIO_ON) { if (OPT.menuMusic) setMusic('musica', .4); else setMusic(null); }
   document.body.classList.toggle('nosubs', !OPT.subs);
+  document.body.classList.toggle('calmo', !!OPT.calmo); document.body.classList.toggle('legFundo', !!OPT.legFundo);
+  document.documentElement.style.setProperty('--leg', OPT.legenda);
 }
 function show(id) { for (const x of ['start', 'menu', 'opts', 'how', 'cred', 'fasesP', 'extrasP']) $(x).classList.toggle('hidden', x !== id); }
 let optBack = 'menu';
@@ -1330,7 +1364,7 @@ E.looking = (p, minDot = .96) => {
 function startAmb() {
   if (!AC || !L || L.bus) return;
   L.bus = AC.createGain(); L.bus.gain.value = 0; L.bus.connect(master);
-  L.bus.gain.setTargetAtTime(1, AC.currentTime, .4);
+  L.bus.gain.setTargetAtTime(1, AC.currentTime, .4); espaco.liga(L, AC, master);
   L.ambience && L.ambience(L.bus);
 }
 const HIST = {
@@ -1449,11 +1483,11 @@ E.goTo = id => {
 };
 
 /* ============ laço ============ */
-let last = performance.now(), gameT = 0;
+let last = performance.now(), gameT = 0, quadrosMenu = 0;
 // pausado = true: menu aberto numa fase online (Clubex com amigos). O mundo segue (partida, rede, física),
 // só o SEU boneco fica parado e sem atirar, como em jogo online de verdade.
 function update(dt, pausado = false) {
-  gameT += dt; L.t += dt;
+  gameT += dt; L.t += dt; quadroN++; espaco.tick(L, player.pos);
   const tr = state.trans;
   if (tr) {
     tr.t += dt;
@@ -1470,10 +1504,10 @@ function update(dt, pausado = false) {
   player.camY += (gy - player.camY) * Math.min(1, dt * (L.vert ? 40 : 12));
   // correndo: a câmera balança bem mais (sobe e desce, vai de um lado pro outro, inclina) e o campo de visão abre um pouco
   const rk = player.runK = (player.runK || 0) + ((player.run ? 1 : 0) - (player.runK || 0)) * Math.min(1, dt * 6);
-  const lado = Math.cos(player.bob * .5) * rk * .06;
-  camera.position.set(p.x + Math.cos(player.yaw) * lado, player.camY + Math.sin(player.bob) * (.022 + rk * .055), p.z - Math.sin(player.yaw) * lado);
-  camera.rotation.set(player.pitch - Math.abs(Math.sin(player.bob)) * rk * .012, player.yaw, (L.roll || 0) + Math.sin(player.bob * .5) * rk * .028);
-  const fovAlvo = 62 + rk * 7; if (Math.abs(camera.fov - fovAlvo) > .05) { camera.fov = fovAlvo; camera.updateProjectionMatrix(); }
+  const bal = OPT.balanco ? 1 : 0, lado = Math.cos(player.bob * .5) * rk * .06 * bal;
+  camera.position.set(p.x + Math.cos(player.yaw) * lado, player.camY + Math.sin(player.bob) * (.022 + rk * .055) * bal, p.z - Math.sin(player.yaw) * lado);
+  camera.rotation.set(player.pitch - Math.abs(Math.sin(player.bob)) * rk * .012 * bal, player.yaw, (L.roll || 0) * (L.shake > 0 ? E.calma() : 1) + Math.sin(player.bob * .5) * rk * .028 * bal);
+  const fovAlvo = 62 + rk * 7 * bal; if (Math.abs(camera.fov - fovAlvo) > .05) { camera.fov = fovAlvo; camera.updateProjectionMatrix(); }
   camera.getWorldDirection(fwd);
   E.cameraTerceira && E.cameraTerceira();
   E.extrasTick && E.extrasTick(dt);
@@ -1508,7 +1542,7 @@ function update(dt, pausado = false) {
 
   postU.pull.value = L.pull || 0;
   postU.red.value = L.red || 0;
-  postU.glitch.value = Math.max(L.glitch || 0, (L.pull || 0) * .5);
+  postU.glitch.value = Math.max(L.glitch || 0, (L.pull || 0) * .5) * E.calma();
 
   if (!$('debug').classList.contains('hidden'))
     $('debug').textContent = `${L.id} · notou ${state.noticed}/5 · pistas ${Object.keys(state.clues).length} · penas ${state.penas}/3 · x ${p.x.toFixed(1)} z ${p.z.toFixed(1)}`;
@@ -1520,7 +1554,7 @@ function frame(now) {
   const real = Math.min(1, Math.max(0, (now - last) / 1000));
   const dt = Math.min(.05, real); last = now;
   E.sr && E.sr.tick(real);
-  E.grafico && E.grafico.tick(player.pos);
+  E.grafico && E.grafico.tick(player.pos, real);
   postU.time.value = now / 1000;
   updateTouchUI(); E.ferroTick(); E.padTick && E.padTick(dt);
   if (rodaMundo()) update(dt, state.paused);
@@ -1530,14 +1564,16 @@ function frame(now) {
     L.idle && L.idle(now / 1000);
     L.natal && L.natal(dt);
   } else E.idleFimJa && E.idleFimJa();   // pausado: a câmera de cinema não fica ligada por trás do menu
-  renderer.setRenderTarget(rt); renderer.render(scene, camera);
-  renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+  if (state.started || !$('start').classList.contains('soma') || $('start').classList.contains('hidden') || quadrosMenu++ < 4) {   // atrás da tela inicial (opaca) só os primeiros quadros, que já preparam a primeira fase
+    renderer.setRenderTarget(rt); renderer.render(scene, camera);
+    renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+  }
   requestAnimationFrame(frame);
 }
 
-E.render = { renderer, scene, camera, rt, postScene, postCam, postU };
+E.render = { renderer, scene, camera, rt, postScene, postCam, postU, atmosfera };
 instalarDesafio(E, { state, OPT, nomes: NOMES, repetindo: () => REPLAY });
-instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque: IS_TOUCH });
+instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque: IS_TOUCH, atmosfera });
 instalarFoto(E, { state, player, nomes: NOMES });
 instalarExtras(E);
 instalarEscolhas(E);

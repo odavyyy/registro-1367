@@ -26,7 +26,7 @@ export function instalarDialogo(E) {
     font-size:clamp(15px,3.1vmin,26px);letter-spacing:.08em;padding:0 .55em;line-height:1.25;white-space:nowrap;max-width:80%;overflow:hidden;text-overflow:ellipsis;
     box-shadow:3px 3px 0 rgba(0,0,0,.5)}
   #dlg .q:empty{display:none}
-  #dlg .t{font-size:clamp(16px,3.55vmin,30px);line-height:1.22;min-height:2.5em;letter-spacing:.02em;text-shadow:2px 2px 0 rgba(0,0,0,.55);word-wrap:break-word;margin-top:.15em}
+  #dlg .t{font-size:calc(clamp(16px,3.55vmin,30px)*var(--leg,1));line-height:1.22;min-height:2.5em;letter-spacing:.02em;text-shadow:2px 2px 0 rgba(0,0,0,.55);word-wrap:break-word;margin-top:.15em}
   #dlg .n{position:absolute;right:.7em;bottom:.25em;font-size:clamp(12px,2.3vmin,18px);color:var(--cor);opacity:0}
   #dlg.fim .n{opacity:.9;animation:dlgb .8s steps(2) infinite}
   @keyframes dlgb{50%{transform:translateY(3px);opacity:.35}}
@@ -49,7 +49,7 @@ export function instalarDialogo(E) {
   @keyframes dlgSusto{25%{transform:translate(-6px,0)}75%{transform:translate(6px,0)}}
   #dlg.icone .rt .fr::before{opacity:.12}
   body.touch #dlg{bottom:3%;width:min(74%,760px)}
-  @media (max-height:500px){#dlg{bottom:2.5%}#dlg .t{font-size:clamp(14px,4.2vmin,22px);min-height:2.3em}#dlg .rt{width:clamp(62px,22vmin,108px)}}
+  @media (max-height:500px){#dlg{bottom:2.5%}#dlg .t{font-size:calc(clamp(14px,4.2vmin,22px)*min(var(--leg,1),1.2));min-height:2.3em}#dlg .rt{width:clamp(62px,22vmin,108px)}}
   @media (max-width:560px){#dlg .rt{width:clamp(56px,18vw,80px)}}
   #wrap:has(#dlg.on) #prompt{opacity:0}
   body:not(.touch):has(#cxBar:not(.off)) #dlg{left:46%;width:min(78%,820px)}   /* PC no Clubex: os botões de chat/emote/amigos ficam no canto de baixo */`;

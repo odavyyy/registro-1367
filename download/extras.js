@@ -213,7 +213,7 @@ export function instalar(E) {
     dSuave += (d - dSuave) * .25; if (hit) dSuave = Math.min(dSuave, d);
     cam.position.copy(head).addScaledVector(dir, dSuave);
     cam.position.y = Math.max(cam.position.y, by + .25);
-    if (m === 1) cam.rotation.set(pitch, yaw, E.L.roll || 0);
+    if (m === 1) cam.rotation.set(pitch, yaw, (E.L.roll || 0) * (E.L.shake > 0 ? E.calma() : 1));
     else { cam.lookAt(head); }
     // andando: passinhos, balanço e um pulinho a cada passo (em vez de deslizar flutuando)
     const mov = ultimo ? Math.hypot(p.x - ultimo.x, p.z - ultimo.z) : 0; ultimo = { x: p.x, z: p.z };
@@ -264,10 +264,10 @@ export function instalar(E) {
   /* ---------------- tutoriais, objetivo na tela e cartão de capítulo ---------------- */
   const css2 = document.createElement('style');
   css2.textContent = `
-    #obj{position:absolute;left:2.4%;top:11%;max-width:44%;font-family:'VT323',monospace;font-size:2.9vmin;color:#ffe9a8;text-shadow:1px 1px 0 #000,0 0 4px #000;z-index:4;pointer-events:none;line-height:1.1;opacity:.92}
+    #obj{position:absolute;left:8%;top:12.6%;max-width:44%;font-family:'VT323',monospace;font-size:max(3.1vmin,14px);color:#ffe9a8;text-shadow:1px 1px 0 #000,0 0 4px #000;z-index:4;pointer-events:none;line-height:1.1;opacity:.92}
     #obj b{color:#ff8f6a;font-weight:normal;letter-spacing:.08em}
     /* v2.18: missão (fases com L.objetivo): painel com nome da missão, progresso e aviso de objetivo concluído / novo */
-    #obj.missao{background:linear-gradient(90deg,rgba(13,10,22,.78),rgba(13,10,22,.35) 85%,rgba(13,10,22,0));border-left:4px solid #ffd23a;padding:.35em 1.2em .45em .6em;max-width:40%;opacity:1;transition:transform .25s steps(3)}
+    #obj.missao{background:linear-gradient(90deg,rgba(13,10,22,.78),rgba(13,10,22,.35) 85%,rgba(13,10,22,0));border-left:4px solid #ffd23a;padding:.35em 1.2em .45em .6em;margin-left:-.75em;max-width:42%;opacity:1;transition:transform .25s steps(3)}
     #obj.missao .mn{display:block;font-size:.78em;color:#ffd23a;letter-spacing:.14em;margin-bottom:.1em}
     #obj.missao .pg{display:inline-flex;gap:.25em;margin-left:.4em;vertical-align:middle}
     #obj.missao .pg i{width:.5em;height:.5em;border:1px solid #ffd23a;display:inline-block}

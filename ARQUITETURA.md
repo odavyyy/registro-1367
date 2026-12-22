@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.2.2** (dezembro de 2026).
+> Última revisão: **1.3.0** (dezembro de 2026).
 
 ## 1. Visão geral
 
@@ -51,7 +51,9 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 | `fases/upperflags.js`, `fases/bicho.js` (1.0) | A Calçada Sagrada e o arquivo do Bicho que Sabe (portas da sala de brincar) |
 | `fases/escola.js`, `escola-dados.js`, `pizzaria.js` (1.0) | IFMS e Pizzaria do Manuel (opcionais, pelo centro) |
 | `fases/finais.js`, `fita.js`, `arquivo.js` (1.0) | Casa e cidade dos finais A e B, a fita em chamas (B) e o arquivo 1368 (C) |
-| `natal.js` | Decoração de Natal automática em todas as fases (gorros, árvores, neve) |
+| `natal.js` | Decoração de Natal automática (gorros, árvores, neve), só na época: `natalLigado(OPT)`. `?natal` força, `?semnatal` tira. A fase `arvore` não recebe enfeites |
+| `atmosfera.js` (1.3) | Passes de tela do modo realista: ar iluminado e névoa, sombra de contato, reflexo no chão molhado e brilho. Ajuste por fase na tabela `CLIMA` ou em `L.clima` |
+| `espaco.js` (1.3) | O eco de cada lugar (tabela `LUGAR`), ligado no `L.bus`. Voz e música ficam secas |
 | `i18n.js`, `i18n-en.js` | Tradução PT→EN por dicionário (texto em português é a chave) |
 | `sw.js` | Cache offline (lista de arquivos; troque o nome do `CACHE` a cada versão) |
 
@@ -166,6 +168,10 @@ Repetição de capítulo e passeio do Clubex rodam com `REPLAY = true`: `E.save(
 - **Tradução**: textos novos só aparecem em inglês se estiverem no dicionário. O `i18n-en.js` é gerado por uma ferramenta local; textos da v2.18 ficam em `i18n-en-v218.js` (carregado logo depois). Falas montadas com nome de jogador (template) não traduzem por dicionário.
 - **Cache offline**: ao publicar, gere a lista de `sw.js` de novo (todos os arquivos de `download/` menos o próprio `sw.js`) e troque o nome do `CACHE`.
 
+- **Natal e desenho**: `natal.js` junta os enfeites parados numa malha só por material (`junta`). Enfeite que se mexe precisa ficar fora dela.
+- **Som com direção**: `E.pan(pos)` logo antes de tocar dá direção de verdade (HRTF) ao som daquele quadro. Guardar o valor para depois cai no estéreo simples.
+- **Conforto**: tremida ou falha de tela nova multiplica por `E.calma()`.
+
 ## 9. Testes
 
 A suíte fica em `testes/` (`npm install` lá dentro; usa o Chrome instalado, sem janela). Cada arquivo roda sozinho com `node nome.mjs`:
@@ -173,6 +179,8 @@ A suíte fica em `testes/` (`npm install` lá dentro; usa o Chrome instalado, se
 - `regras.mjs` confere a regra dos finais; `novas.mjs` e `finald.mjs` jogam os quatro finais; `abandono.mjs` o abandono do Serjão;
 - `ferro.mjs` (Alma de Ferro e Pesadelo), `retoma.mjs` (saves parados no pior momento), `voz.mjs` (a dublagem tocando), `telas.mjs` (resoluções e dificuldades), `offline.mjs` (cache e caminhos), `sistemas.mjs` (boné, espeto, inventário, pássaro, montaria), `gamepad.mjs` (controle **simulado**; LB+RB = V, a troca de perspectiva, para controles sem R3), `slots.mjs` (migração, três slots independentes, sobrescrever com confirmação, meta global intacta), `multi.mjs` (dois jogadores);
 - `upperflags.mjs`, `bicho.mjs`, `vila.mjs`, `plantao.mjs`, `backrooms.mjs`, `navio.mjs`, `tensao.mjs`: uma fase cada;
+- `desempenho.mjs` mede desenhos por quadro e tempo de cada fase, com teto por fase (rode sozinho);
+- `indefinidos.mjs` acha nomes usados e nunca declarados, que só quebrariam quando a linha rodasse;
 - `auditoria-audio.mjs` (toda fala tem voz ou motivo anotado), `falas.mjs` (lê as falas do código) e `ingles.mjs` (o que falta traduzir).
 
 Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock). Outras formas de testar à mão:
@@ -194,6 +202,12 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 2. `node ferramentas/montar-sw.mjs <versão>` refaz a lista e o nome do cache.
 3. Rode `testes/` e atualize o log em `README.md` e `index.html`.
 4. A publicação é o push na `main` (GitHub Pages). Para o itch.io, compacte o conteúdo de `download/`: todos os caminhos são relativos.
+
+## Gráficos (v1.3.0)
+
+- `OPT.qualidade`: `auto`, `alta`, `media` ou `leve`. Os tamanhos ficam em `PC` e `CEL` (`grafico.js`). No `auto`, a queda de nível fica salva em `OPT.qAuto`.
+- Os passes da atmosfera rodam no `onBeforeRender` da malha de tela: quem desenha `E.render.postScene` já recebe tudo, sem chamar nada.
+- A FITA PS1 não usa atmosfera e continua em 426×240, 8 bits.
 
 ## v2.19 · Notas rápidas
 - **Final alternativo**: `ilha.js final()` grava `S.flags.centro = {st:4, alt:1, mata:6}` e vai pro `centro`; `centro.js` usa `ALT = !!Q.alt` (`APOC` fica falso) e chama `aplicaRealidade` no fim do build. A passagem do centro leva ao `portoes`. Capítulo `volta` em `CAPS`.

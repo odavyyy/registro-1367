@@ -364,7 +364,7 @@ function criaBatalha(E, S, F, TEORIAS, opts) {
   function barra(x, y, w, h, p, cor, fundo = '#2a2a38') { g.fillStyle = fundo; g.fillRect(x, y, w, h); g.fillStyle = cor; g.fillRect(x, y, Math.round(w * clamp(p, 0, 1)), h); g.strokeStyle = CR; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, w - 1, h - 1); }
   function desenha() {
     const b = B.box; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#05080a'; g.fillRect(0, 0, BW, BH);
-    const sh = B.shake > 0 ? Math.round((rnd() - .5) * 6 * Math.min(1, B.shake * 4)) : 0; g.translate(sh, 0);
+    const sh = B.shake > 0 ? Math.round((rnd() - .5) * 6 * Math.min(1, B.shake * 4) * E.calma()) : 0; g.translate(sh, 0);
     // fundo de fita: grade tênue e riscos de tracking
     g.fillStyle = 'rgba(125,255,176,.05)'; for (let y = 0; y < 110; y += 6) g.fillRect(0, y, BW, 1);
     if (rnd() < .25) { g.fillStyle = 'rgba(236,230,207,.12)'; g.fillRect(0, Math.floor(rnd() * BH), BW, 1); }

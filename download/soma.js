@@ -1,6 +1,7 @@
 // Menu principal estilo "jogo de verdade" (inspirado no menu do SOMA): título que treme no canto,
 // lista de opções à esquerda com barra de destaque, arte animada do jogo à direita.
 // O 1º clique em qualquer opção já libera o áudio (some o "clique para entrar").
+import { natalLigado } from './natal.js';
 export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave, slots, escolhe }) {
   const st = document.getElementById('start'); if (!st || st.dataset.soma) return; st.dataset.soma = '1'; st.classList.add('soma'); document.body.appendChild(st);
   const css = document.createElement('style'); css.textContent = `
@@ -19,8 +20,11 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave, slots,
   #start.soma .sm-lista button.on::before,#start.soma .sm-lista button:hover::before{transform:scaleX(1)}
   #start.soma .sm-lista button.trava{opacity:.45}
   #start.soma .sm-rod{font-family:'VT323',monospace;font-size:clamp(13px,2.4vmin,18px);color:#6f6890;max-width:420px;line-height:1.05}
-  #start.soma .sm-rod a{color:#8a7fb0}
-  #start.soma .sm-rod .langs{margin:.6em 0 0;display:flex;gap:8px}
+  #start.soma .sm-rod a{color:#a79fcc}
+  #start.soma .sm-rod .legal{font-size:1em;margin:.5em 0 0;opacity:1}
+  body:has(#start.soma:not(.hidden)) #versao{display:none}
+  #start.soma .sm-rod .langs{margin:.6em 0 0;display:flex;gap:8px;justify-content:flex-start}
+  @media (max-width:700px){#start.soma .sm-ver{display:none}}
   #start.soma .sm-rod .langs button{font-family:'VT323',monospace;font-size:clamp(15px,3vmin,22px);color:#cfc8e8;background:rgba(255,255,255,.05);border:1px solid #3d3468;border-radius:8px;padding:2px 10px;cursor:pointer}
   #start.soma .sm-rod .langs button.on{border-color:#3cc8be;color:#fff}
   #start.soma .sm-arte{position:absolute;inset:0;z-index:1}
@@ -64,7 +68,7 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave, slots,
   if (legal) { legal.style.display = 'block'; legal.className = 'sm-leg'; lg.appendChild(legal); }
   if (langs) { langs.style.display = 'flex'; langs.className = 'langs'; lg.appendChild(langs); }
   const arte = document.createElement('div'); arte.className = 'sm-arte'; const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180; arte.appendChild(cv); st.insertBefore(arte, esq);
-  const ver = document.createElement('div'); ver.className = 'sm-ver'; ver.innerHTML = 'versão 1.0<br>github.com/odavyyy/registro-1367'; st.appendChild(ver);
+  const ver = document.createElement('div'); ver.className = 'sm-ver'; ver.innerHTML = 'Arquivo Passarex · ' + E.VERSAO + '<br>github.com/odavyyy/registro-1367'; st.appendChild(ver);
 
   let btns = [...esq.querySelectorAll('.sm-lista button')], sel = 0;
   const marca = i => { sel = (i + btns.length) % btns.length; btns.forEach((b, j) => b.classList.toggle('on', j === sel)); try { btns[sel].scrollIntoView({ block: 'nearest' }); } catch (e) {} };
@@ -136,8 +140,8 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave, slots,
     g.fillStyle = '#f2e9c4'; g.beginPath(); g.arc(238, 48, 21, 0, 6.3); g.fill(); g.fillStyle = '#d6cc9f'; g.fillRect(230, 40, 5, 4); g.fillRect(244, 55, 6, 4); g.fillRect(236, 58, 3, 3);
     g.fillStyle = '#12082a'; g.beginPath(); g.moveTo(0, 140); for (let x = 0; x <= W; x += 20) g.lineTo(x, 128 + Math.sin(x * .05) * 8); g.lineTo(W, H); g.lineTo(0, H); g.fill();
     g.fillStyle = '#0a0518'; g.beginPath(); g.moveTo(0, 156); for (let x = 0; x <= W; x += 16) g.lineTo(x, 150 + Math.sin(x * .09 + 1) * 5); g.lineTo(W, H); g.lineTo(0, H); g.fill();
-    // árvore de natal
-    const tx = 262, ty = 150; g.fillStyle = '#06210f'; for (let i = 0; i < 4; i++) { const w = 12 + i * 11, y = ty - 62 + i * 15; g.beginPath(); g.moveTo(tx, y - 18); g.lineTo(tx - w, y + 8); g.lineTo(tx + w, y + 8); g.fill(); }
+    // árvore de natal (só na temporada: a opção pode mudar com a tela aberta)
+    const tx = natalLigado(E.OPT) ? 262 : -900, ty = 150; g.fillStyle = '#06210f'; for (let i = 0; i < 4; i++) { const w = 12 + i * 11, y = ty - 62 + i * 15; g.beginPath(); g.moveTo(tx, y - 18); g.lineTo(tx - w, y + 8); g.lineTo(tx + w, y + 8); g.fill(); }
     for (let i = 0; i < 16; i++) { const a = i * 2.4, yy = ty - 62 + (i * 4.2) % 52, xx = tx + Math.sin(a) * (4 + yy % 20 * .5); g.fillStyle = luz[i % 4]; g.globalAlpha = .45 + .55 * Math.abs(Math.sin(t * 2.2 + i)); g.fillRect(xx | 0, yy | 0, 2, 2); } g.globalAlpha = 1;
     // Passarex (silhueta) com olho vermelho e balanço lento
     const bx = 120 + Math.sin(t * .7) * 3, by = 100 + Math.sin(t * 1.3) * 2; g.fillStyle = '#05020c';

@@ -51,7 +51,7 @@ export function instalarFoto(E, { state, player, nomes }) {
     document.body.classList.add('fotografando');
     const antes = { pos: camera.position.clone(), rot: camera.rotation.clone(), fov: camera.fov, rw: rt.width, rh: rt.height, fade: postU.fade.value, red: postU.red.value, glitch: postU.glitch.value, pull: postU.pull.value };
     Object.assign(postU.pull, { value: 0 }); postU.fade.value = postU.red.value = postU.glitch.value = 0;
-    rt.setSize(1280, 720);   // a foto sai nítida
+    const fino = !E.isTouch && E.OPT.grafico !== 'fita' && E.grafico.qualidade() === 'alta'; rt.setSize(fino ? 1920 : 1280, fino ? 1080 : 720);   // a foto sai nítida
     let yaw = camera.rotation.y, pitch = camera.rotation.x, roll = 0, fov = antes.fov, mol = 0, fmtI = 0, fil = 0, raf = 0, arr = null;
     const aperta = {};
     ov = document.createElement('div'); ov.id = 'foto';

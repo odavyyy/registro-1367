@@ -140,7 +140,7 @@ export function instalarCena(E) {
     segue(fn, o = {}) { if (c.morta) return; cam.para = null; cam.segue = { fn, dist: o.dist ?? 4, alt: o.alt ?? 1.8, lado: o.lado ?? 0, olhaY: o.olhaY ?? 1.2, suave: o.suave ?? 3 }; },
     espera: s => c.morta ? new Promise(() => {}) : c.pulou ? Promise.resolve() : new Promise(r => { let ok = false; const fim = () => { if (!ok) { ok = true; r(); } }; E.later(s, fim); c.skipFns.add(fim); }),
     get pulou() { return c.pulou; },
-    treme(k = .3) { if (!c.morta) cam.treme = Math.max(cam.treme, k); },
+    treme(k = .3) { if (!c.morta) cam.treme = Math.max(cam.treme, k * E.calma()); },
     titulo(t) { if (c.morta) return; tit.textContent = t || ''; tit.classList.toggle('on', !!t); },
     get pos() { return cam.pos; },
   });

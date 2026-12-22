@@ -139,7 +139,14 @@ export function instalarMenu(E, api) {
       ${escolha('cheia', 'Tela cheia', [[1, 'LIGADA'], [0, 'DESLIGADA']], cheia() ? 1 : 0, E.isTouch ? 'Fica ligada até você desligar aqui.' : 'Tecla G. Se o Esc tirar, CONTINUAR volta sozinho.')}
       ${escolha('cam', 'Câmera', [[0, '1ª PESSOA'], [1, 'POR TRÁS'], [2, 'DE FRENTE']], (OPT.cam | 0) % 3)}
       ${passo('sens', 'Sensibilidade da câmera', .4, 2, .2, OPT.sens.toFixed(1) + 'x')}
-      ${escolha('grafico', 'Gráficos', [['real', 'REALISTA'], ['fita', 'FITA PS1']], OPT.grafico === 'fita' ? 'fita' : 'real', 'Se travar, use FITA PS1.')}
+      ${escolha('grafico', 'Gráficos', [['real', 'REALISTA'], ['fita', 'FITA PS1']], OPT.grafico === 'fita' ? 'fita' : 'real', 'FITA PS1 é o visual original e o mais leve.')}
+      ${OPT.grafico === 'fita' ? '' : escolha('qualidade', 'Qualidade', [['auto', 'AUTOMÁTICA'], ['alta', 'ALTA'], ['media', 'MÉDIA'], ['leve', 'LEVE']], OPT.qualidade, OPT.qualidade === 'auto' ? 'Diminui sozinha se o jogo ficar lento.' : '')}
+      ${escolha('natal', 'Enfeites de Natal', [['auto', 'NA ÉPOCA'], ['sim', 'SEMPRE'], ['nao', 'NUNCA']], OPT.natal, 'De 1º de dezembro a 6 de janeiro. Muda na próxima fase.')}
+      <h3>Conforto</h3>
+      ${escolha('calmo', 'Reduzir tremidas e telas piscando', [[1, 'LIGADO'], [0, 'DESLIGADO']], OPT.calmo ? 1 : 0, 'Os sustos continuam, com a imagem parada.')}
+      ${escolha('balanco', 'Balanço da câmera ao andar', [[1, 'LIGADO'], [0, 'DESLIGADO']], OPT.balanco ? 1 : 0)}
+      ${escolha('legenda', 'Tamanho das legendas', [[1, 'NORMAL'], [1.25, 'GRANDE'], [1.5, 'ENORME']], OPT.legenda)}
+      ${escolha('legFundo', 'Fundo escuro nas legendas', [[1, 'LIGADO'], [0, 'DESLIGADO']], OPT.legFundo ? 1 : 0)}
       <h3>Som</h3>
       ${passo('vol', 'Volume geral', 0, 1, .1, pct(OPT.vol))}
       ${passo('music', 'Música', 0, 1, .1, pct(OPT.music))}
@@ -155,6 +162,10 @@ export function instalarMenu(E, api) {
     if (k) { const [min, max] = LIMITES[k]; OPT[k] = Math.round(Math.max(min, Math.min(max, OPT[k] + +d)) * 100) / 100; E.salvarOpt(); }
     if (campo === 'cheia') { if ((v === '1') !== cheia()) E.telaCheia(); setTimeout(opcoes, 350); return; }
     if (campo === 'grafico') { OPT.grafico = v; E.salvarOpt(); E.grafico.aplica(); }
+    if (campo === 'qualidade') { OPT.qualidade = v; delete OPT.qAuto; E.salvarOpt(); E.grafico.aplica(); }   // AUTOMÁTICA de novo: volta a medir do começo
+    if (campo === 'natal') { OPT.natal = v; E.salvarOpt(); }
+    if (campo === 'legenda') { OPT.legenda = +v; E.salvarOpt(); }
+    if (campo === 'calmo' || campo === 'balanco' || campo === 'legFundo') { OPT[campo] = v === '1'; E.salvarOpt(); }
     if (campo === 'cam') { OPT.cam = +v; OPT.third = OPT.cam > 0; E.salvarOpt(); }
     if (campo === 'menuMusic' || campo === 'subs') { OPT[campo] = v === '1'; E.salvarOpt(); }
     if (campo === 'lang') { if (window.I18N && v !== I18N.lang) I18N.set(v); return; }

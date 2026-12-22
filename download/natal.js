@@ -1,6 +1,16 @@
 // Decoração de Natal: aplicada por cima de cada fase depois que ela é montada.
-// Nada aqui tem colisão, então missões e puzzles continuam iguais. Para desligar: abrir o jogo com ?semnatal
+// Nada aqui tem colisão, então missões e puzzles continuam iguais.
+// v1.3.0: tem temporada (1º de dezembro a 6 de janeiro, Dia de Reis) e uma opção no menu. ?natal liga e ?semnatal desliga, para testes.
 import * as THREE from 'three';
+
+export function natalLigado(OPT = {}) {
+  const q = new URLSearchParams(location.search);
+  if (q.has('semnatal')) return false; if (q.has('natal')) return true;
+  if (OPT.natal === 'sim') return true; if (OPT.natal === 'nao') return false;
+  const d = new Date(), m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() <= 6);
+}
+// a árvore do Passarex é a fase de furtividade: pinheiro aceso e presente no chão entregavam o clima
+const SEM_ENFEITE = new Set(['arvore']);
 
 const CORES = [0xff3b30, 0x34d058, 0xffd60a, 0x3aa0ff, 0xff7ad9];
 const G = {
@@ -22,15 +32,17 @@ function enfeitaLuta() {
 }
 
 export function decorar(E, L) {
-  if (new URLSearchParams(location.search).has('semnatal')) return;
+  if (!natalLigado(E.OPT)) return;
   enfeitaLuta();
+  if (SEM_ENFEITE.has(L.id)) return;
   let sm = 2512;
   const R = () => (sm = (sm * 16807) % 2147483647) / 2147483647;
   const mats = {};
   const lam = c => mats['l' + c] || (mats['l' + c] = E.lam({ color: c, emissive: c, emissiveIntensity: .25 }));
   const luz = c => mats['b' + c] || (mats['b' + c] = E.basic({ color: c, fog: false }));
+  let feitas = [];   // as peças paradas: no fim viram poucas malhas (junta). Antes cada lâmpada era um objeto: 85% das chamadas de desenho da avenida
   const peca = (pai, geo, mat, x, y, z, sx, sy = sx, sz = sx) => {
-    const m = new THREE.Mesh(G[geo], mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); pai.add(m); return m;
+    const m = new THREE.Mesh(G[geo], mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); pai.add(m); if (feitas) feitas.push(m); return m;
   };
   const piscas = [];   // [material, fase]
   const matPisca = i => {
@@ -81,7 +93,43 @@ export function decorar(E, L) {
   function fio(pai, a, b, caida = .18) {
     const n = Math.max(3, Math.ceil(a.distanceTo(b) / .22)), pts = [];
     for (let i = 0; i <= n; i++) { const k = i / n, p = a.clone().lerp(b, k); p.y -= Math.sin(k * Math.PI) * caida; pts.push(p); if (i < n) peca(pai, 'bola', matPisca(nLuz++), p.x, p.y - .04, p.z, .035); }
-    pai.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mats.fio || (mats.fio = new THREE.LineBasicMaterial({ color: 0x14401f }))));
+    fios.push([pai, pts]);
+  }
+  const fios = [];   // [pai, pontos] de cada fio de luz
+
+  /* ---------- junta as peças paradas: uma malha por tipo de material em cada trecho ---------- */
+  function junta() {
+    const raizes = new Set([L.group, ...(L.trechos || []).map(t => t.g)]), lotes = new Map();
+    const raizDe = o => { while (o && !raizes.has(o)) o = o.parent; return o || L.group; };
+    const inv = new THREE.Matrix4(), M = new THREE.Matrix4(), N = new THREE.Matrix3(), v = new THREE.Vector3();
+    L.group.updateMatrixWorld(true);
+    for (const m of feitas) {
+      const r = raizDe(m.parent), pinta = m.material.isMeshLambertMaterial, tipo = pinta ? 'e' + m.material.emissiveIntensity : m.material.uuid, k = r.uuid + tipo;
+      if (!lotes.has(k)) lotes.set(k, { r, pinta, mat: m.material, p: [], n: [], c: [], i: [] });
+      const g = lotes.get(k), pos = m.geometry.attributes.position, nor = m.geometry.attributes.normal, ix = m.geometry.index, base = g.p.length / 3, cor = m.material.color;
+      M.multiplyMatrices(inv.copy(r.matrixWorld).invert(), m.matrixWorld); N.getNormalMatrix(M);
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(M); g.p.push(v.x, v.y, v.z);
+        v.fromBufferAttribute(nor, i).applyMatrix3(N).normalize(); g.n.push(v.x, v.y, v.z); if (pinta) g.c.push(cor.r, cor.g, cor.b);
+      }
+      for (let i = 0; i < (ix ? ix.count : pos.count); i++) g.i.push(base + (ix ? ix.getX(i) : i));
+      m.removeFromParent();
+    }
+    for (const g of lotes.values()) {
+      const geo = new THREE.BufferGeometry(); let mat = g.mat;
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(g.n, 3)); geo.setIndex(g.i);
+      if (g.pinta) {   // a cor (e o brilho próprio, que é a mesma cor) vem do vértice: um material só para todas
+        const forca = g.mat.emissiveIntensity.toFixed(3); geo.setAttribute('color', new THREE.Float32BufferAttribute(g.c, 3));
+        mat = E.lam({ vertexColors: true }); const antes = mat.onBeforeCompile; mat.customProgramCacheKey = () => 'natal' + forca;
+        mat.onBeforeCompile = sh => { antes(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vColor * ' + forca + ';'); };
+      }
+      const m = new THREE.Mesh(geo, mat); m.userData.sombra = g.pinta; g.r.add(m);
+    }
+    const cabos = new Map();
+    for (const [pai, pts] of fios) { if (!cabos.has(pai)) cabos.set(pai, []); const c = cabos.get(pai); for (let i = 1; i < pts.length; i++) c.push(pts[i - 1], pts[i]); }
+    const matFio = new THREE.LineBasicMaterial({ color: 0x14401f });
+    for (const [pai, pts] of cabos) pai.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), matFio));
+    feitas = null;
   }
 
   /* ---------- presépio na catedral (com respeito: lá dentro não entra gorro, neve nem outro enfeite) ---------- */
@@ -273,6 +321,8 @@ export function decorar(E, L) {
     const sementes = [[L.spawn.x, L.spawn.z], ...(L.sementesNatal || [])];
     enfeita(L.group, zero, sementes, (x, z) => Math.abs(x) < 80 && Math.abs(z) < 80 && !E.blocked(x, z), E.ground);
   }
+
+  junta();
 
   /* ---------- neve caindo (só onde não tem teto) ---------- */
   const N = 650, pos = new Float32Array(N * 3);

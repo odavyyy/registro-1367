@@ -413,7 +413,7 @@ export function abrirPlantao(E, fim) {
   // cada um assusta do seu jeito (posição relativa à sua cadeira); luz sempre firme, sem piscar
   function susto(dt) {
     if (morto) return;
-    G.jT += dt; const t = G.jT, n = G.jump, m = F[n], k = Math.min(1, t / .55), treme = a => (Math.random() - .5) * a;
+    G.jT += dt; const t = G.jT, n = G.jump, m = F[n], k = Math.min(1, t / .55), treme = a => (Math.random() - .5) * a * E.calma();
     m.visible = true; m.rotation.set(0, 0, 0); const h = ALT[n]; let x = 0, y = 1.3, z = -1.1, e = 1, tr = .08;
     lampada.color.setHex(0xffd8a0); lampada.intensity = 9;
     if (n === 'acerolito') { y = .1 + k * 1.1 + Math.abs(Math.sin(t * 9)) * .3 * (1 - t / 2); z = -1.3 + k * .45; e = .8 + k * .5; m.rotation.z = Math.sin(t * 14) * .18; lampada.color.setHex(0xffb060); lampada.intensity = 14; }

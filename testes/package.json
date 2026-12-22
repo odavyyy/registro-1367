@@ -10,6 +10,8 @@
     "telas": "node telas.mjs pc && node telas.mjs toque && node telas.mjs dif",
     "voz": "node voz.mjs",
     "offline": "node offline.mjs",
+    "desempenho": "node desempenho.mjs",
+    "indefinidos": "node indefinidos.mjs",
     "finais": "node novas.mjs A && node novas.mjs B && node novas.mjs C && node finald.mjs ilha",
     "retoma": "node retoma.mjs"
   },

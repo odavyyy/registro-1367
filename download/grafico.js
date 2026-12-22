@@ -19,21 +19,33 @@ export function detalhe(sh) {
     }`);
 }
 
-export function instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque }) {
+// v1.3.0: níveis de qualidade dos gráficos realistas: [largura, altura, suavização de borda, atmosfera (atmosfera.js), sombras por segundo]
+const PC = { alta: [1280, 720, 4, 3, 30], media: [960, 540, 0, 2, 30], leve: [640, 360, 0, 1, 15] };
+const CEL = { alta: [960, 540, 0, 2, 30], media: [854, 480, 0, 2, 30], leve: [640, 360, 0, 1, 15] };
+const ORDEM = ['alta', 'media', 'leve'];
+
+export function instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque, atmosfera }) {
+  const { HalfFloatType, UnsignedByteType } = E.THREE, gl = renderer.getContext();
+  const hdr = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));   // sem isso a imagem fica em 8 bits e sem atmosfera, como antes
+  // AUTOMÁTICA: começa na melhor (celular: na leve) e desce sozinha se o jogo ficar abaixo de ~45 quadros por segundo
+  const nivelQ = () => ORDEM.includes(OPT.qualidade) ? OPT.qualidade : ORDEM.includes(OPT.qAuto) ? OPT.qAuto : toque ? 'leve' : 'alta';
+  const preset = () => (toque ? CEL : PC)[nivelQ()];
   if (!toque) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = E.THREE.PCFShadowMap; }
   let luzes = [], nivel = null;
   const ligado = () => OPT.grafico !== 'fita';
   function aplica() {
     const r = ligado(); E.mip = r; realU.value = r ? 1 : 0; postU.real.value = r ? 1 : 0;
-    const [w, h] = r ? (toque ? [640, 360] : [960, 540]) : [426, 240];
+    const [w, h, bordas, ar] = r ? preset() : [426, 240, 0, 0], tipo = r && hdr ? HalfFloatType : UnsignedByteType;
+    if (rt.samples !== bordas || rt.texture.type !== tipo) { rt.samples = bordas; rt.texture.type = tipo; rt.dispose(); }
     if (!E.state.foto && (rt.width !== w || rt.height !== h)) rt.setSize(w, h);
+    atmosfera.nivel(hdr ? ar : 0);
     rt.texture.magFilter = rt.texture.minFilter = r ? E.THREE.LinearFilter : E.THREE.NearestFilter; rt.texture.needsUpdate = true;
     snapU.value.set(r ? 4000 : 213, r ? 4000 : 120);
     for (const l of luzes) l.castShadow = r;
   }
   // chamado depois que a fase monta: escolhe as luzes que fazem sombra e marca quem projeta e quem recebe
   function fase(L) {
-    nivel = L; luzes = []; if (toque) return aplica();
+    nivel = L; luzes = []; atmosfera.fase(L); folga = 4; if (toque) return aplica();
     const sol = [], pontos = [], v = new E.THREE.Vector3();
     L.group.updateMatrixWorld(true);
     L.group.traverse(o => {
@@ -42,7 +54,7 @@ export function instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque }) {
         o.receiveShadow = true;
         if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
         o.geometry.boundingBox.getSize(v); o.getWorldScale(new E.THREE.Vector3()).toArray().forEach((s, i) => { v.setComponent(i, v.getComponent(i) * Math.abs(s)); });
-        o.castShadow = Math.max(v.x, v.y, v.z) < 3.5 && !/Plane|Circle/.test(o.geometry.type);
+        o.castShadow = o.userData.sombra !== undefined ? o.userData.sombra : Math.max(v.x, v.y, v.z) < 3.5 && !/Plane|Circle/.test(o.geometry.type);
       }
     });
     pontos.sort((a, b) => b.intensity * (b.distance || 20) - a.intensity * (a.distance || 20));
@@ -51,10 +63,26 @@ export function instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque }) {
       l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -.002; l.shadow.normalBias = .03; l.shadow.radius = 3;
       if (l.isDirectionalLight) { const c = l.shadow.camera; c.left = c.bottom = -14; c.right = c.top = 14; c.near = .5; c.far = 70; c.updateProjectionMatrix(); l.userData.dir = l.position.clone().sub(l.target.position).normalize(); L.group.add(l.target); }
       else { l.shadow.mapSize.set(512, 512); l.shadow.camera.near = .15; }
+      l.shadow.autoUpdate = false; l.shadow.needsUpdate = true;
     }
     aplica();
   }
-  function tick(p) { const l = luzes[0]; if (l && l.isDirectionalLight && nivel) { l.target.position.set(p.x, 0, p.z); l.position.copy(l.userData.dir).multiplyScalar(30).add(l.target.position); } }
-  E.grafico = { aplica, fase, tick, luzes: () => luzes };
+  // as sombras são redesenhadas a 30 por segundo, uma luz de cada vez (cada lâmpada custa 6 desenhos da fase inteira)
+  let relogio = 0, vez = 0, folga = 4, soma = 0, quadros = 0;
+  // mede o jogo de verdade (nunca o menu, a pausa ou os primeiros segundos da fase) em janelas de 3 s
+  function mede(dt) {
+    const S = E.state; if (!ligado() || ORDEM.includes(OPT.qualidade) || !S.started || S.paused || S.trans || S.cine || document.hidden || dt > .25) { soma = quadros = 0; return; }
+    if (folga > 0) { folga -= dt; return; }
+    soma += dt; quadros++; if (soma < 3) return;
+    const media = soma / quadros; soma = quadros = 0; const i = ORDEM.indexOf(nivelQ());
+    if (media > 1 / 45 && i < ORDEM.length - 1) { OPT.qAuto = ORDEM[i + 1]; E.salvarOpt(); folga = 3; aplica(); }
+  }
+  function tick(p, dt = 0) {
+    mede(dt);
+    const agora = performance.now(), espera = 1000 / preset()[4] / Math.max(1, luzes.length);
+    if (luzes.length && agora - relogio > espera - 2) { relogio = agora; luzes[vez++ % luzes.length].shadow.needsUpdate = true; }
+    const l = luzes[0]; if (l && l.isDirectionalLight && nivel) { l.target.position.set(p.x, 0, p.z); l.position.copy(l.userData.dir).multiplyScalar(30).add(l.target.position); }
+  }
+  E.grafico = { aplica, fase, tick, luzes: () => luzes, qualidade: nivelQ };
   aplica();
 }

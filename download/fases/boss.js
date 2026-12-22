@@ -558,7 +558,7 @@ export function lutar(E, opts = {}) {
     }
     function draw() {
       g.setTransform(1, 0, 0, 1, 0, 0);
-      const sh = wob > 0 ? (Math.random() - .5) * 8 : 0;
+      const sh = wob > 0 ? (Math.random() - .5) * 8 * E.calma() : 0;
       g.translate(sh, sh * .5);
       g.drawImage(bg, 0, 0);
       drawCena();

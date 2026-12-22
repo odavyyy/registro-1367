@@ -105,6 +105,7 @@ main b{color:#fff}
 .log.novo{border-color:#ffd94a88;box-shadow:inset 0 0 22px #ffd94a1a}
 .log.novo h3::before{content:"NOVO ";color:var(--red)}
 details.card>summary{cursor:pointer;list-style:none}
+details.dev{margin-top:18px}details.dev>summary{font:400 24px/1.15 var(--display);color:var(--yel);min-height:44px;display:flex;align-items:center;gap:.35em}details.dev>.card{margin-top:14px}
 details.card>summary::-webkit-details-marker{display:none}
 details.card>summary::before{content:"▸ ";color:var(--red)}
 details.card[open]>summary::before{content:"▾ "}
@@ -180,8 +181,9 @@ dialog footer{display:flex;align-items:center;justify-content:space-between;gap:
  .home h1 .sub{display:inline-block;max-width:9.5em;vertical-align:middle;margin:0 0 4px 12px;font-size:19px;line-height:1.05}
  .home h1{font-size:clamp(54px,14vw,90px)}
  .home h1 em{font-size:clamp(42px,11vw,76px)}
- .bio{padding:14px 0 0;margin-top:clamp(90px,17svh,200px);max-width:100%;font-size:13px;background:linear-gradient(#0000,#000d 14%)}
+ .bio{padding:14px 0 0;margin-top:clamp(64px,11svh,200px);max-width:100%;font-size:13px;background:linear-gradient(#0000,#000d 14%)}
  .btns{margin-top:14px}
+ .home .aviso{padding-left:58px}
  .hfoot{grid-template-columns:1fr auto 1fr;bottom:15px;font-size:11px}
  .stamp{font-size:14px}
  .grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
@@ -220,6 +222,7 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
 </head>
 <body>
 <div class="natal" aria-hidden="true"><i class="neve"></i><i class="neve2"></i><i class="fio"></i><i class="luzes"></i><i class="luzes2"></i><b>🎄 Especial de Natal · Boas festas! 🎅</b></div>
+<script>/* só na época, igual ao jogo: 1º de dezembro a 6 de janeiro */(d=>{if(d.getMonth()!==11&&!(d.getMonth()===0&&d.getDate()<7))document.querySelector('.natal').remove()})(new Date())</script>
 <div class="bg" aria-hidden="true"><canvas id="scene"></canvas></div>
 <div class="vhs-fx" aria-hidden="true"></div>
 <header class="header">
@@ -248,7 +251,7 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
         <p class="aviso">Contém sustos repentinos, luzes piscando e sons altos.</p>
       </div>
     </div>
-    <div class="hfoot"><div>Hora em Naviraí <strong id="clock">MS</strong></div><a class="scroll" href="#jogo">▼ rolar a fita</a><span class="stamp">● REC<br>v1.2.2</span></div>
+    <div class="hfoot"><div>Hora em Naviraí <strong id="clock">MS</strong></div><a class="scroll" href="#jogo">▼ rolar a fita</a><span class="stamp">● REC<br>v1.3.0</span></div>
   </section>
 
   <section id="jogo" aria-labelledby="jogoTit">
@@ -269,6 +272,21 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
     <p>O que mudou em cada versão. A mais nova fica em cima.</p>
 
     <div class="card log novo">
+      <h3>1.3.0 · A noite ficou mais noite</h3>
+      <div class="when">dezembro de 2026</div>
+      <ul>
+        <li><b>Luz e clima novos</b>: Halo nos postes, névoa rente ao chão, asfalto molhado que reflete as placas e sombra nos cantos. A FITA PS1 continua com a cara de sempre.</li>
+        <li><b>Mais leve</b>: As fases abertas desenham muito menos coisas por quadro, e a qualidade diminui sozinha se o aparelho não acompanhar. Dá para escolher à mão em OPÇÕES.</li>
+        <li><b>Som com lugar</b>: Cada fase tem o seu eco, e o assobio vem do lado e da distância certos. Use fones.</li>
+        <li><b>Calçada Sagrada</b>: As marcas de garra voltaram a mudar de lugar quando você não olha.</li>
+        <li><b>Conforto</b>: Reduzir tremidas e telas piscando, desligar o balanço da câmera, aumentar as legendas e pôr fundo nelas.</li>
+        <li><b>Textos legíveis</b>: Objetivo, relógio e legendas ganharam contorno e não somem mais no céu claro.</li>
+        <li><b>Natal na época</b>: Os enfeites aparecem de 1º de dezembro a 6 de janeiro. Em OPÇÕES dá para deixar sempre ou nunca.</li>
+        <li><b>Atualizando</b>: Se você tinha o jogo aberto, recarregue a página.</li>
+      </ul>
+    </div>
+
+    <div class="card log">
       <h3>1.2.2 · El Rosengo de visual novo</h3>
       <div class="when">dezembro de 2026</div>
       <ul>
@@ -328,45 +346,43 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
       </ul>
     </div>
 
-    <div class="card log">
-      <h3>v2.25 · Versão na tela</h3>
-      <div class="when">15 de dezembro de 2026</div>
+    <details class="card dev">
+      <summary>O desenvolvimento, versão por versão (43)</summary>
+
+    <details class="card log old">
+      <summary><span><h3>v2.25 · Versão na tela</h3><span class="when">15 de dezembro de 2026</span></span></summary>
       <ul>
         <li><b>Etiqueta de versão</b>: um número pequeno no canto de baixo da tela mostra qual versão do jogo está rodando.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.24 · TUCTUC fala e os jacarés seguem o barco</h3>
-      <div class="when">15 de dezembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.24 · TUCTUC fala e os jacarés seguem o barco</h3><span class="when">15 de dezembro de 2026</span></span></summary>
       <ul>
         <li><b>Quadro do TUCTUC</b> mudou de lugar na sala: agora fica livre, ao lado do quadro do passarinho, sem a estante na frente.</li>
         <li><b>Áudio do TUCTUC</b>: ao interagir com ele no navio, ele solta a voz dele.</li>
         <li><b>Jacarés</b>: seis jacarés nadam junto do navio, indo e voltando, e pulam mais seguido pra levar soco. Eles ficam maiores também.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.23 · TUCTUC chegou</h3>
-      <div class="when">15 de dezembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.23 · TUCTUC chegou</h3><span class="when">15 de dezembro de 2026</span></span></summary>
       <ul>
         <li><b>Quadro do TUCTUC</b> na parede da sala de casa (fase 1): a foto engraçada dele em pixel art cartoon, com o nome escrito embaixo.</li>
         <li><b>TUCTUC no navio de 1491</b>: de colete laranja e boné, ele fica no convés mostrando o músculo e defendendo o barco dos jacarés que pulam do mar. Fale com ele pra ver ele se exibir.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.22 · Música nova no show do El Rosengo</h3>
-      <div class="when">11 de dezembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.22 · Música nova no show do El Rosengo</h3><span class="when">11 de dezembro de 2026</span></span></summary>
       <ul>
         <li><b>“Quem És El Rosengo Gajo”</b>: música nova no show do coreto, no centro da praça. A banda toca as duas, uma depois da outra.</li>
         <li><b>Peça uma música</b>: fale com o El Rosengo no palco e escolha entre “O Peso de Existir” e “Quem És El Rosengo Gajo”. A faixa do palco mostra o que está tocando.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.21 · Correções, trilhas novas e a outra Naviraí livre</h3>
-      <div class="when">11 de dezembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.21 · Correções, trilhas novas e a outra Naviraí livre</h3><span class="when">11 de dezembro de 2026</span></span></summary>
       <ul>
         <li><b>Diário e inventário</b> consertados: clique num personagem pra abrir a página dele, com ANTERIOR / PRÓXIMA / VOLTAR.</li>
         <li><b>Pular cutscenes</b> funciona no celular e no PC (mouse ou tecla X).</li>
@@ -375,32 +391,29 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
         <li><b>Cutscene da ilha</b> só na viagem do navio, com o Douradex. <b>O terço perdido</b> agora é pedido pela Dona Cida, na Naviraí original.</li>
         <li><b>Trilhas novas</b>: Árvore do Passarex (com uma versão de perseguição), Matagalé calmo e o centro de Naviraí.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.20 · Câmera de cinema, texturas mais limpas e trocas de fase sem travar</h3>
-      <div class="when">11 de dezembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.20 · Câmera de cinema, texturas mais limpas e trocas de fase sem travar</h3><span class="when">11 de dezembro de 2026</span></span></summary>
       <ul>
         <li><b>Câmera de cinema</b>: parado uns 14 segundos, a câmera faz takes em volta de você.</li>
         <li><b>Texturas</b> mais limpas de longe e <b>trocas de fase</b> sem travar (a fase anterior é liberada da memória).</li>
         <li><b>v2.20.1</b>: o jogo agora atualiza na hora, sem precisar fechar todas as abas.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.19 · Diário, final alternativo, Backrooms em 3 versões e o Homem-Cerolitos</h3>
-      <div class="when">11 de dezembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.19 · Diário, final alternativo, Backrooms em 3 versões e o Homem-Cerolitos</h3><span class="when">11 de dezembro de 2026</span></span></summary>
       <ul>
         <li><b>Diário no inventário</b> com desenhos mal feitos, que se preenche sozinho conforme você joga.</li>
         <li><b>Final alternativo</b>: de volta a uma Naviraí onde ninguém lembra do Passarex. Só o Homem-Distinto sabe de tudo.</li>
         <li><b>Cutscenes puláveis</b>: chegada em Naviraí, Matagalé de cima e a ilha dos Passarex.</li>
         <li><b>Backrooms em 3 versões</b> sorteadas a cada jogo novo, o <b>Homem-Cerolitos</b> na vila e a missão secreta <b>O Terço Perdido</b>.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.18 · Acerolândia, o sequestro do Serjão e o passeio com amigos</h3>
-      <div class="when">10 de dezembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.18 · Acerolândia, o sequestro do Serjão e o passeio com amigos</h3><span class="when">10 de dezembro de 2026</span></span></summary>
       <ul>
         <li><b>Diálogos com retrato</b>: pixel art de quem fala, nome, texto digitando e animações.</li>
         <li><b>Cutscene do sequestro</b>: o Serjão assa na praça e o Passarex desce da catedral pra levar ele. O Mago reage na floresta.</li>
@@ -409,26 +422,23 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
         <li><b>Árvore refeita</b>: visual de árvore de verdade, ocos de onde ele sai, arco, alvo e marcas que só o boné mostra.</li>
         <li><b>Passeio com amigos</b>: NPCs com falas próprias, Orelha em qualquer fase, goiabas douradas e lugares só do multiplayer.</li>
       </ul>
-    </div>
-    <div class="card log">
-      <h3>v2.17.2 · Ajustes de usabilidade no PC e no celular</h3>
-      <div class="when">10 de dezembro de 2026</div>
+    </details>
+    <details class="card log old">
+      <summary><span><h3>v2.17.2 · Ajustes de usabilidade no PC e no celular</h3><span class="when">10 de dezembro de 2026</span></span></summary>
       <ul>
         <li><b>Menu</b>: cada seta andava dois itens; agora anda um.</li>
         <li><b>Começo</b>: o título do capítulo não aparece mais por cima do tutorial.</li>
         <li><b>Celular</b>: tutorial cabe inteiro na tela deitada; legenda e aviso de "salvo" não ficam mais embaixo dos botões.</li>
       </ul>
-    </div>
-    <div class="card log">
-      <h3>v2.17.1 · O menu não congela mais a partida</h3>
-      <div class="when">10 de dezembro de 2026</div>
+    </details>
+    <details class="card log old">
+      <summary><span><h3>v2.17.1 · O menu não congela mais a partida</h3><span class="when">10 de dezembro de 2026</span></span></summary>
       <ul>
         <li><b>Clubex com amigos</b>: abrir o menu não para mais o jogo de todo mundo (antes, se o anfitrião pausava, a partida congelava pra todos). O jogo segue; só o seu boneco fica parado. Sozinho, a pausa continua parando tudo.</li>
       </ul>
-    </div>
-    <div class="card log">
-      <h3>v2.17 · Atire no Passarex, menus unificados e multiplayer estável</h3>
-      <div class="when">9 de dezembro de 2026</div>
+    </details>
+    <details class="card log old">
+      <summary><span><h3>v2.17 · Atire no Passarex, menus unificados e multiplayer estável</h3><span class="when">9 de dezembro de 2026</span></span></summary>
       <ul>
         <li><b>Modo novo: 🎯 Atire no Passarex</b> (no lugar do Parkour Médio): ondas de Passarex cada vez maiores, 6 tipos e o Rei a cada 5 ondas, recarga, combo, corações, caixas de cobertura. Levante os amigos que caírem; pódio com pontos, abates e onda de cada um.</li>
         <li><b>Não cai mais ao "Voltar para o Clubex"</b>: a conexão segue viva com o jogo pausado, carregando fase ou em segundo plano, e reconecta na mesma sala se a rede piscar.</li>
@@ -438,10 +448,9 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
         <li><b>Menus unificados</b>: abas e pausa com o visual da tela inicial, <b>◀ VOLTAR</b> pra tela inicial, sem telas antigas no meio; pausa com 🏠 Voltar ao Clubex.</li>
         <li><b>Celular</b>: placar, vida, objetivo e botões não se encavalam mais; HUD não cobre a pausa; listas cabem no celular deitado.</li>
       </ul>
-    </div>
-    <div class="card log">
-      <h3>v2.16 · Clubex reformulado e menu novo</h3>
-      <div class="when">9 de dezembro de 2026</div>
+    </details>
+    <details class="card log old">
+      <summary><span><h3>v2.16 · Clubex reformulado e menu novo</h3><span class="when">9 de dezembro de 2026</span></span></summary>
       <ul>
         <li><b>Menu principal novo</b>: opções à esquerda, arte animada à direita, sem o "clique para entrar".</li>
         <li><b>Votação no lobby</b>: todo mundo vota na atividade (tecla J ou botão 🎮).</li>
@@ -454,10 +463,9 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
         <li><b>PC</b>: chat na tecla <b>T</b> (ou Enter); <b>Tab</b> solta o mouse nos menus; Esc fecha o chat sem sair da tela cheia.</li>
         <li>Espectador removido.</li>
       </ul>
-    </div>
-    <div class="card log">
-      <h3>v2.15 · O sonho encurtou</h3>
-      <div class="when">9 de dezembro de 2026</div>
+    </details>
+    <details class="card log old">
+      <summary><span><h3>v2.15 · O sonho encurtou</h3><span class="when">9 de dezembro de 2026</span></span></summary>
       <ul>
         <li><b>Sonho em uma fase só</b>: as 3 fases de caminhada depois das salas amarelas (vila do sol, estrada das estrelas e reino adormecido, 11 trechos) viraram uma fase curta, com 4 lugares que misturam as estéticas: a vila do sol, a cidade do gigante, a praia da lua e o vale da lua vermelha.</li>
         <li><b>Clubex mais fácil</b>: um mural só, em passos, para jogar com amigos: seu código, entrar na sala de um amigo, seu nome e amigos. Fica no Portal do Clubex, na praça e no menu.</li>
@@ -465,10 +473,9 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
         <li><b>Pulo no celular</b>: o botão de pular não aparecia no toque. Corrigido.</li>
         <li><b>Saves antigos</b>: quem estava numa das fases antigas recomeça o sonho novo do início. Capítulos liberados continuam liberados.</li>
       </ul>
-    </div>
-    <div class="card log">
-      <h3>v2.14 · CLUBEX: o multiplayer</h3>
-      <div class="when">9 de dezembro de 2026</div>
+    </details>
+    <details class="card log old">
+      <summary><span><h3>v2.14 · CLUBEX: o multiplayer</h3><span class="when">9 de dezembro de 2026</span></span></summary>
       <ul>
         <li><b>Clubex</b>: depois de zerar o jogo, abre o hub multiplayer. Salas com os amigos pelo código ou link de convite, lista de amigos com “online/offline” e convite direto. Sem servidor: os jogadores se ligam direto (WebRTC).</li>
         <li><b>Parkour</b>: 3 percursos (fácil, médio, difícil) com plataformas móveis, que piscam, molas e checkpoints. Treino livre ou corrida valendo, com cronômetro, recordes e placar ao vivo.</li>
@@ -478,33 +485,30 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
         <li><b>Arquivo</b>: passeie livremente pelas fases que já jogou, com os amigos. Não é cooperativo e não mexe no save.</li>
         <li><b>Eventos</b>: chuva de goiabas na praça, sino, patinho e uma goiaba dourada secreta.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.13 · Speedrun, modo foto e gráficos</h3>
-      <div class="when">4 de dezembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.13 · Speedrun, modo foto e gráficos</h3><span class="when">4 de dezembro de 2026</span></span></summary>
       <ul>
         <li><b>Modo speedrun</b>: Cronômetro na tela, melhor tempo por capítulo e recordes do jogo inteiro.</li>
         <li><b>Dificuldades</b>: Ao zerar: Fácil demais, Normal, Difícil e Pesadelo.</li>
         <li><b>Modo foto</b>: Tecla <b>O</b> ou pela pausa: câmera solta, molduras (fita VHS, TV de tubo, Polaroid), filtros, formatos pro Instagram e salvar a imagem.</li>
         <li><b>Gráficos realistas</b>: Mais resolução, sombras, textura nas superfícies e luzes com brilho. O visual antigo continua em Opções › Fita PS1.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.12.1 · Menu refeito</h3>
-      <div class="when">3 de dezembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.12.1 · Menu refeito</h3><span class="when">3 de dezembro de 2026</span></span></summary>
       <ul>
         <li><b>Uma tela só</b>: Botões e abas à esquerda, conteúdo à direita. Opções, capítulos, controles e créditos abrem ali mesmo.</li>
         <li><b>Pausa</b>: A tecla <b>P</b> pausa e volta ao jogo sem sair da tela cheia.</li>
         <li><b>Tela cheia</b>: Se o Esc tirar a tela cheia, o <b>Continuar</b> devolve.</li>
         <li><b>Opções</b>: Mudam na hora, com botões Ligada/Desligada e − / +.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.12 · Plantão em 3D, novo criador e créditos</h3>
-      <div class="when">3 de dezembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.12 · Plantão em 3D, novo criador e créditos</h3><span class="when">3 de dezembro de 2026</span></span></summary>
       <ul>
         <li><b>Plantão no Clubex</b>: Agora em 3D: uma noite rápida, 8 câmeras e seis visitantes, cada um com um jeito próprio e um susto próprio. Tem eventos aleatórios.</li>
         <li><b>Criador de personagem</b>: Boneco 3D que gira, novas roupas e acessórios, itens por desafios e segredos.</li>
@@ -512,21 +516,19 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
         <li><b>Créditos</b>: Rolagem depois da porta final, com música e o elenco aprontando. Também no menu e no site.</li>
         <li><b>Corrigido</b>: Voltar ao menu e trocar de capítulo não recarregam mais a página.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.11 · Especial de Natal</h3>
-      <div class="when">3 de dezembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.11 · Especial de Natal</h3><span class="when">3 de dezembro de 2026</span></span></summary>
       <ul>
         <li><b>Fases decoradas</b>: Árvores, presentes, bonecos de neve, luzes, gorros e neve.</li>
         <li><b>Presépio</b>: Montado na catedral.</li>
         <li><b>Site</b>: Também entrou no clima de Natal.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.10 · Dragões e lugares de sonho</h3>
-      <div class="when">28 de novembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.10 · Dragões e lugares de sonho</h3><span class="when">28 de novembro de 2026</span></span></summary>
       <ul>
         <li><b>Três fases novas</b>: Depois das salas amarelas, a porta do arco-íris leva a <b>A vila do sol que dorme</b>, <b>A estrada das estrelas</b> e <b>O reino adormecido</b>: dez lugares pra andar e explorar, no clima dark fantasy.</li>
         <li><b>Floresta refeita</b>: A floresta do Mago e do Macaco ganhou céu em espiral, castelo, <b>dragões</b>, um vale com vila e um mirante. As missões continuam as mesmas.</li>
@@ -536,39 +538,35 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
         <li><b>Mais leve</b>: O áudio foi comprimido: mesmo com tudo isso, o jogo ficou um pouco menor.</li>
         <li><b>Capítulos</b>: Três capítulos novos no menu (os de depois mudaram de número). Quem já tinha passado da sala de brincar recebe os três liberados.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>Jogue aqui no site</h3>
-      <div class="when">28 de novembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>Jogue aqui no site</h3><span class="when">28 de novembro de 2026</span></span></summary>
       <ul>
         <li>Agora dá pra <b><a href="#jogo" data-joga>jogar numa janela aqui mesmo</a></b>, com botão de tela cheia. No celular o jogo abre na página inteira.</li>
         <li>Quem já jogava pelo itch.io: o progresso salvo lá não passa pro site.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>Download · jogue sem internet</h3>
-      <div class="when">28 de novembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>Download · jogue sem internet</h3><span class="when">28 de novembro de 2026</span></span></summary>
       <ul>
         <li><b><a href="download/">Versão de download</a></b>: instala no celular ou no PC, abre sem a barra do navegador e funciona <b>sem internet</b> (só a rádio precisa de rede).</li>
         <li><b>iPhone</b>: abra o link no Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”. Abra pelo ícone uma vez com internet.</li>
         <li>O progresso é separado do que está salvo no itch.io.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.9.1 · Fuga consertada e lanterna</h3>
-      <div class="when">27 de novembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.9.1 · Fuga consertada e lanterna</h3><span class="when">27 de novembro de 2026</span></span></summary>
       <ul>
         <li><b>Corrigido</b>: na <b>fuga</b> com o Serjão, morrer parecia travar o jogo (no celular o botão de tentar de novo não aparecia; no PC o clique não funcionava). Agora é tocar ou clicar pra recomeçar.</li>
         <li><b>Lanterna</b>: na árvore do Passarex, uma luz fraca acompanha pra onde você olha.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.9 · O resgate do Serjão</h3>
-      <div class="when">27 de novembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.9 · O resgate do Serjão</h3><span class="when">27 de novembro de 2026</span></span></summary>
       <ul>
         <li><b>História nova antes da luta final</b>: Depois das goiabas, o Mago e o Macaco contam que o Passarex sequestrou o <b>Serjão dos Espetos</b>. A luta na praça só abre depois do resgate.</li>
         <li><b>Matagalé</b>: Fase de investigação em Acerolândia: converse com os Acerolitos, ache os rastros e ajude o <b>El Rosengo</b>, que empresta o boné.</li>
@@ -579,30 +577,27 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
         <li><b>Recompensa</b>: <b>Espetinhos infinitos do Serjão</b>, pra sempre no inventário.</li>
         <li><b>Capítulos</b>: Dois capítulos novos no menu. Quem já tinha passado desse ponto pode jogar a história nova por eles.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.8.1 · Imagem mais limpa</h3>
-      <div class="when">27 de novembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.8.1 · Imagem mais limpa</h3><span class="when">27 de novembro de 2026</span></span></summary>
       <ul>
         <li>O efeito de <b>fita VHS</b> no jogo ficou cerca de 15% mais fraco: dá pra enxergar melhor, com a mesma cara de fita. Os sustos continuam iguais.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.8 · TED chegou, o navio voltou</h3>
-      <div class="when">27 de novembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.8 · TED chegou, o navio voltou</h3><span class="when">27 de novembro de 2026</span></span></summary>
       <ul>
         <li><b>TED</b>, o cachorro do Kaiky e ser lendário do Clubex, está sentado na frente da igreja. Fale com ele pra desbloquear: vira montaria (como o Orelha) e fica salvo. <b>T</b> (ou TROCAR no celular) alterna entre os dois. Ele também está nos Portões.</li>
         <li>Corrigido: a fase do <b>navio</b> ficava branca e travada. Erro nosso da versão anterior.</li>
         <li>Lutas rebalanceadas: o especial não devolve mais carta (ele quase se pagava sozinho), e a goiaba azeda ficou um pouco mais fraca.</li>
         <li>Menu de <b>Capítulos</b> arrumado no celular: nenhum capítulo fica mais cortado e a lista rola com o dedo.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.7 · Melhorias e correções (por Gustavo)</h3>
-      <div class="when">26 de novembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.7 · Melhorias e correções (por Gustavo)</h3><span class="when">26 de novembro de 2026</span></span></summary>
       <ul>
         <li><b>Passarex com visual novo</b>: o desenho de referência do Gustavo virou o Passarex oficial do jogo inteiro. Ele aparece nas fases, na luta, nos sustos, nas skins, nos Portões, na capa e aqui no site.</li>
         <li><b>O Douradex de antes voltou</b> (o dourado, de óculos e corrente), e agora é o mesmo no navio, nos Portões e nas skins.</li>
@@ -611,11 +606,10 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
         <li>Lutas: sumiu o quadrado branco que aparecia quando o chefe levava dano. Agora ele mesmo pisca em branco a cada acerto.</li>
         <li>Site com visual novo, com o Passarex animado no fundo.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.6 · Correções e jogo mais justo</h3>
-      <div class="when">24 de novembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.6 · Correções e jogo mais justo</h3><span class="when">24 de novembro de 2026</span></span></summary>
       <ul>
         <li>Câmera: agora só o <b>V</b> troca (o F5 saiu).</li>
         <li><b>Inventário pelo teclado</b>: TAB ou I abre e fecha, as setas escolhem, Enter usa.</li>
@@ -629,11 +623,10 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
         <li>O Passarex em cima da catedral agora aparece de verdade, e o sino toca mais vezes e mais alto.</li>
         <li><b>Corrigido</b>: escada do navio ao contrário, telhado torto da casa, TVs da locadora fora da parede, moedas 67 deitadas, boneco torto no supino, placas tortas nos pedestais do Clubex, Douradex com dois desenhos diferentes, menu de Opções maior que a tela e o texto do objetivo por cima dos menus.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.5 · O final secreto</h3>
-      <div class="when">24 de novembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.5 · O final secreto</h3><span class="when">24 de novembro de 2026</span></span></summary>
       <ul>
         <li><b>Um final secreto</b> 🤫 Ninguém vai te contar onde fica. Dica: quando o Passarex cai, nem tudo precisa ser café.</li>
         <li><b>Uma luta nova</b>, com mecânicas próprias (luneta, rede, barris, maré...). Quem é o chefe? Descubra.</li>
@@ -645,21 +638,19 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
         <li><b>Corrigido</b>: no itch.io, abrir uma fase em CAPÍTULOS dava erro 404.</li>
         <li>Termos de Uso, Privacidade e Avisos; aviso de sustos e luzes piscando na tela inicial; botão pra apagar os seus dados do jogo em Opções.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.4 · A festa nos Portões</h3>
-      <div class="when">23 de novembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.4 · A festa nos Portões</h3><span class="when">23 de novembro de 2026</span></span></summary>
       <ul>
         <li><b>Festa nos Portões do Clubex</b>: no final, todo mundo está lá. O elenco do Clubex, o do Arquivo Passarex (Passarex, Douradex, Colombo e Tonho), o Pássaro Cocô e o novo herói <b>Homem-Cerolitos</b>.</li>
         <li><b>Os Bacanos no jogo</b>: Davy, Luis e Gustavo estão na festa, de braços cruzados.</li>
         <li><b>Cada personagem avalia a sua partida</b>: tempo de jogo, quantas vezes o Passarex te notou, moedas, segredos, a nota da luta, conquistas, cartazes do Cavalo Capinha e finais. E o <b>Boletim do Clubex</b> junta tudo numa nota geral (S, A, B ou C).</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.3 · O jogo em inglês (English version)</h3>
-      <div class="when">23 de novembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.3 · O jogo em inglês (English version)</h3><span class="when">23 de novembro de 2026</span></span></summary>
       <ul>
         <li><b>Agora em inglês!</b> Escolha <b>ENGLISH</b> na tela inicial ou em Opções → Idioma. Menus, diálogos, legendas, dicas, placas, cartazes, o jornal e a luta: tudo traduzido. As vozes continuam em português, com legenda em inglês.</li>
         <li>Quem abre o jogo com o navegador em outro idioma já começa em inglês.</li>
@@ -667,11 +658,10 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
         <li><b>Now in English!</b> Pick ENGLISH on the start screen or in Options → Language. Voices stay in Portuguese, with English subtitles.</li>
         <li>Novo: 7 cartazes de PROCURA-SE do Cavalo Capinha e o show do El Rosengo na praça.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.2 · O jornal, o desejo e a luta sem travar</h3>
-      <div class="when">23 de novembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.2 · O jornal, o desejo e a luta sem travar</h3><span class="when">23 de novembro de 2026</span></span></summary>
       <ul>
         <li><b>Corrigido</b>: depois da luta contra o Passarex o jogo podia ficar parado na tela de NOCAUTE ou com o personagem andando sozinho. Agora sai sozinho e solta as teclas.</li>
         <li><b>A banca de jornal</b> na praça: “PÁSSARO COM ROSTO DE GENTE ASSUSTA NAVIRAÍ”. O padre e o Serjão contam que a cidade está com medo.</li>
@@ -684,11 +674,10 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
         <li><b>O sino da catedral</b> toca de vez em quando na praça (2 a 4 badaladas, mais alto perto da igreja).</li>
         <li><b>Correr ficou mais evidente</b>: a câmera balança, inclina e abre um pouco; o boneco em 3ª pessoa dá passos maiores.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.1 · Crie o seu personagem</h3>
-      <div class="when">23 de novembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.1 · Crie o seu personagem</h3><span class="when">23 de novembro de 2026</span></span></summary>
       <ul>
         <li><b>Crie o seu personagem</b> no começo do jogo: menino ou menina, cor da pele e cor do cabelo (dá pra mudar depois em Skins).</li>
         <li><b>3ª pessoa com animação</b>: o boneco anda com passinhos e balanço, sem flutuar, e fica sempre no meio da tela (por trás e de frente).</li>
@@ -701,11 +690,10 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
         <li>Celular: os botões CHAMAR e MARCHA não ficam mais um em cima do outro.</li>
         <li>Dá pra ler a placa da academia e o ♥IFMS NV (o portão verde tampava as letras).</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v2.0 · Inventário, academia e o memorial da Rosinha</h3>
-      <div class="when">23 de novembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v2.0 · Inventário, academia e o memorial da Rosinha</h3><span class="when">23 de novembro de 2026</span></span></summary>
       <ul>
         <li><b>Inventário</b> (I ou Tab no PC, 🎒 no celular): o espeto do Serjão dá pra comer ou segurar.</li>
         <li><b>O ESPETÃO do Serjão</b>: compra com 5 moedas e carrega na mão (aparece até na 3ª pessoa).</li>
@@ -715,11 +703,10 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
         <li><b>Versão ALFA</b> e botão <b>🐞 Relatar um bug</b> no menu Extras, no final do jogo e aqui na página.</li>
         <li>No PC, as escolhas agora aceitam as teclas 1 a 9.</li>
       </ul>
-    </div>
+    </details>
 
-    <div class="card log">
-      <h3>v1.9 · Tutoriais, câmera F5 e mais sustos</h3>
-      <div class="when">23 de novembro de 2026</div>
+    <details class="card log old">
+      <summary><span><h3>v1.9 · Tutoriais, câmera F5 e mais sustos</h3><span class="when">23 de novembro de 2026</span></span></summary>
       <ul>
         <li><b>Tutoriais</b>: o básico na primeira vez, um pra cada capítulo novo (navio, salas amarelas, avenida, centro) e a tela de controles antes da luta. O <b>objetivo</b> de cada parte fica sempre no canto da tela.</li>
         <li><b>Câmera estilo F5</b>: 1ª pessoa, 3ª por trás (sobre o ombro, você de costas) e 3ª de frente pra ver a sua skin. F5 ou V no PC, 👁 no celular.</li>
@@ -731,7 +718,7 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
         <li><b>Plantão no Clubex</b>: o Homem-Distinto liga explicando a primeira noite, tem ventilador, luz falhando, chiado na troca de câmera e confete às 6h.</li>
         <li>Menos moedas e preços menores nas skins e roupas.</li>
       </ul>
-    </div>
+    </details>
 
     <details class="card log old">
       <summary><span><h3>v1.8 · Capítulos, o Orelha de verdade e o helicóptero</h3><span class="when">23 de novembro de 2026</span></span></summary>
@@ -846,6 +833,7 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
     <div class="card soon">
       <b>Vem aí:</b> as próximas partes saem sempre que possível. Segue o <a href="https://www.instagram.com/odavyyy1/">@odavyyy1</a> para ver primeiro.
     </div>
+    </details>
   </section>
 
   <section id="oque" class="reveal">
@@ -977,7 +965,7 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
   { const cr = $('#crono'), alvo = Date.parse(cr.dataset.hora), d2 = n => String(n).padStart(2, '0');
     const passo = () => {
       const s = Math.ceil((alvo - Date.now()) / 1000);
-      if (s <= 0) { $('#cronoTit').textContent = 'Registro 1367 · versão 1.0'; $('#cronoNum').textContent = 'LANÇADO'; $('#cronoSub').textContent = 'A fita está completa. É só apertar o play.'; return; }
+      if (s <= 0) { $('#cronoTit').textContent = 'Registro 1367 · versão 1.3'; $('#cronoNum').textContent = 'LANÇADO'; $('#cronoSub').textContent = 'A fita está completa. É só apertar o play.'; return; }
       $('#cronoNum').textContent = [s / 3600, s / 60 % 60, s % 60].map(n => d2(Math.floor(n))).join(':');
       setTimeout(passo, 1000 - Date.now() % 1000 + 5);
     };

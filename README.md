@@ -10,9 +10,19 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.2.2: El Rosengo de visual novo.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.3.0: A noite ficou mais noite.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.3.0 · A noite ficou mais noite (dezembro de 2026)
+- **Luz e clima novos**: Halo nos postes, névoa rente ao chão, asfalto molhado que reflete as placas e sombra nos cantos. A FITA PS1 continua com a cara de sempre.
+- **Mais leve**: As fases abertas desenham muito menos coisas por quadro, e a qualidade diminui sozinha se o aparelho não acompanhar. Dá para escolher à mão em OPÇÕES.
+- **Som com lugar**: Cada fase tem o seu eco, e o assobio vem do lado e da distância certos. Use fones.
+- **Calçada Sagrada**: As marcas de garra voltaram a mudar de lugar quando você não olha.
+- **Conforto**: Reduzir tremidas e telas piscando, desligar o balanço da câmera, aumentar as legendas e pôr fundo nelas.
+- **Textos legíveis**: Objetivo, relógio e legendas ganharam contorno e não somem mais no céu claro.
+- **Natal na época**: Os enfeites aparecem de 1º de dezembro a 6 de janeiro. Em OPÇÕES dá para deixar sempre ou nunca.
+- **Atualizando**: Se você tinha o jogo aberto, recarregue a página.
 
 ### 1.2.2 · El Rosengo de visual novo (dezembro de 2026)
 - **El Rosengo de visual novo**: O sprite dele, com e sem o boné, aparece no jogo inteiro: Matagalé, show, Plantão, fliperama, Portões e retratos das conversas.
