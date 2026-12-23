@@ -10,9 +10,15 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.7.0: O Pesadelo e a Conexão Perdida.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.7.1: O Blaster de Goiaba.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.7.1 · O Blaster de Goiaba (dezembro de 2026)
+- **Blaster de Goiaba**: As duas batalhas contra o Piado Supremo (finais B e C) têm especial. Acertar enche as cartas, e às vezes uma aparece no chão. Uma carta solta o Blaster; cinco soltam o Super Blaster, com você invencível enquanto dura. Botão direito do mouse (ou X), Y no controle, ESPEC. no celular.
+- **Conexão Perdida mais justa**: A luta agora tem duas fases. No Fácil e no Médio vem um ataque por vez, com mais descanso e avisos mais longos. O Difícil é rápido, e o Pesadelo continua cruel.
+- **Dá para ler os ataques**: Faixas com borda e fundo escuro, mureta em volta dos alvos, a sombra de cada bala no chão, o nome de cada ataque dizendo o que fazer e um aviso quando você está no lugar errado (menos no Pesadelo).
+- **Atualizando**: Se você tinha o jogo aberto, recarregue a página.
 
 ### 1.7.0 · O Pesadelo e a Conexão Perdida (dezembro de 2026)
 - **Dificuldade em cada campanha**: Todo NOVO JOGO pergunta: Fácil, Médio, Difícil, Pesadelo ou Alma de Ferro. Não precisa mais zerar para escolher. A Alma de Ferro é sempre no Pesadelo.

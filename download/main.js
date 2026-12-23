@@ -55,7 +55,7 @@ const RW = 426, RH = 240;   // 16:9 (era 4:3, 320x240, até a v2.9.1)
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 // v2.25: etiqueta de versão no canto da tela (pra saber qual versão está rodando)
-const VERSAO = 'v1.7.0';
+const VERSAO = 'v1.7.1';
 { const d = document.createElement('div'); d.id = 'versao'; d.textContent = VERSAO; d.style.cssText = 'position:fixed;right:6px;bottom:2px;z-index:99999;font:11px VT323,monospace;letter-spacing:.08em;color:#ece6cf;opacity:.5;pointer-events:none;text-shadow:0 1px 0 #000'; document.body.appendChild(d); }
 
 const E = { THREE, $, VERSAO };
@@ -873,8 +873,9 @@ addEventListener('mousemove', e => {
   player.yaw -= e.movementX * .0022 * OPT.sens; player.pitch -= e.movementY * .0022 * OPT.sens;
   player.pitch = Math.max(-1.35, Math.min(1.35, player.pitch));
 });
-cv.addEventListener('mousedown', () => {
+cv.addEventListener('mousedown', e => {
   if (!state.started) return;
+  if (e.button === 2 && L.especial) { if (document.pointerLockElement !== cv) lock(); return; }   // v1.7.1: o botão direito é o especial (fases/blaster.js)
   if (state.dlg) E.dlgNext(); else if (state.noteOpen) closeNote(); else doInteract();
   if (document.pointerLockElement !== cv) lock();
 });

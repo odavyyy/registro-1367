@@ -4,6 +4,7 @@
 import { amigos, ALIADOS, desenhaCida } from './aliados.js';
 import { criaPiado, criaMaquina, criaArmas, blocos, vox } from './piado.js';
 import { escuro } from './despertar.js';
+import { criaBlaster } from './blaster.js';
 export const TEMA_PIADO = 'run';   // audio/batalha/<nome>.mp3 (trocou o arquivo: mude aqui)
 export const EQ = { vida: 1500, amigo: .7, cad: .15, voa: [1.2, .35], pousa: [2.2, .6], tonto: [3.2, 1.2], medidor: [16, 21], tontoT: [5.2, 4.2], pousaT: [4.4, 2.9], voaT: [2.3, 1.25], ataques: [2, 3], pena: [11, 14.5] };   // balanço: [1ª fase, 2ª fase]; dano: [bico, corpo]
 const TX = 'PASSAREX', CT = '#ff6f5e';
@@ -131,14 +132,16 @@ export function build(E, L) {
   const fogo = v => () => { R.fogo = v; }, onK = v => e => { if (e.code === 'KeyF') R.fogo = v; }, md = e => { if (e.button === 0) R.fogo = true; }, on = [[$('wrap'), 'mousedown', md], [window, 'mouseup', fogo(false)], [window, 'keydown', onK(true)], [window, 'keyup', onK(false)], [window, 'blur', fogo(false)]]; on.forEach(([a, e, f]) => a.addEventListener(e, f));
   let bT = null; if (E.isTouch) { bT = document.createElement('button'); bT.id = 'bTiro'; bT.setAttribute('aria-label', 'Atirar goiaba'); const c = ARM.goiaba.m.map.userData.canvas; const k = document.createElement('canvas'); k.width = k.height = 16; k.style.cssText = 'width:64%;height:64%;image-rendering:pixelated;pointer-events:none;display:block;margin:auto'; k.getContext('2d').drawImage(c, 0, 0, 16, 16); bT.appendChild(k); bT.style.display = 'none'; $('touch').appendChild(bT); bT.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); R.fogo = true; bT.classList.add('on'); }, { passive: false }); for (const ev of ['touchend', 'touchcancel']) bT.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); R.fogo = false; bT.classList.remove('on'); }, { passive: false }); }
   const espeto = E.segurando; L.miraPose = () => R.luta ? E.player.pitch : null;   // em 3ª pessoa o boneco aponta a máquina de goiabas
-  L.exit = () => { hud.remove(); bT && bT.remove(); on.forEach(([a, e, f]) => a.removeEventListener(e, f)); E.temaFim && E.temaFim(false); if (R.guardou) E.segurando = espeto; if (document.getElementById('escuro') && !S.trans) escuro(false, 0); };
+  L.exit = () => { bl.sai(); hud.remove(); bT && bT.remove(); on.forEach(([a, e, f]) => a.removeEventListener(e, f)); E.temaFim && E.temaFim(false); if (R.guardou) E.segurando = espeto; if (document.getElementById('escuro') && !S.trans) escuro(false, 0); };
+
+  const bl = R.bl = criaBlaster(E, L, R, { pai: rui, hud, vB, vC, vH, estoura, da: () => b.hp > 0 && b.st !== 'furia', acerta: d => fere(d, false, 0, true) });   // v1.7.1: o especial por cartas
 
   /* ================= A BATALHA ================= */
   const limpa = () => { [tiros, joga, inim, avisos, itens].forEach(p => p.forEach(some)); onda.on = false; onda.carga = 0; onda.g.visible = onda.s.visible = faixa.visible = false; R.aliados.forEach(a => { a.arma = false; if (a.f2) { a.f.visible = true; a.f2.visible = false; } }); };
   function comeca() {
     const D = E.dif(), pes = E.difId() === 'pesadelo'; R.max = R.hp = pes ? 3 : Math.max(3, 6 + D.vida) + (R.aliados.length ? 0 : 2);   // sozinho: dois corações a mais
     b.max = b.hp = R.EQ.vida * D.chefe * (pes ? 1 : 1 - Math.min(3, R.tries) * .1); if (R.vidaTeste) b.max = b.hp = R.vidaTeste;
-    limpa(); Object.assign(b, { st: 'voa', t: 0, y: 3, x: 0, z: -10, ang: Math.PI, fase: 0, med: 0, n: 0, esq: 1, dx: 0, cad: 1.4, ult: '', dir: 1 }); R.luta = true; R.inv = 1.5; R.rean = null; R.it = 9; R.tL = 0; px.g.visible = true; R.guardou = true; E.segurando = null;
+    limpa(); Object.assign(b, { st: 'voa', t: 0, y: 3, x: 0, z: -10, ang: Math.PI, fase: 0, med: 0, n: 0, esq: 1, dx: 0, cad: 1.4, ult: '', dir: 1 }); R.luta = true; bl.zera(); R.inv = 1.5; R.rean = null; R.it = 9; R.tL = 0; px.g.visible = true; R.guardou = true; E.segurando = null;
     formacao(); R.aliados.forEach(a => { a.hp = a.A.vida; a.cai = false; a.g.visible = true; a.gira.rotation.z = 0; }); P.set(0, 0, 15); E.player.yaw = 0; E.player.pitch = .12; if (bT) bT.style.display = '';
     E.perigo && E.perigo('luta'); E.tema && E.tema(TEMA_PIADO, .34).then(() => ritmo(1)); E.toast(E.isTouch && !(E.padLigado && E.padLigado()) ? 'Mire no BICO<small>segure o botão da goiaba para atirar</small>' : 'Mire no BICO<small>segure o clique ou [F] para atirar · Shift corre · [E] reanima um amigo</small>');
   }
@@ -162,12 +165,12 @@ export function build(E, L) {
   }
   function tontear() { b.med = 0; poe('tonto'); limpaAtq(); E.noiseHit(.8, .45, 160); E.tone(520, 1.1, .1, 'square', null, 0, 0, 60); R.shake = .5; L.glitchT = .25; E.gritoOutro && E.gritoOutro(.16); }
   const limpaAtq = () => { inim.forEach(some); avisos.forEach(some); faixa.visible = false; onda.carga = 0; onda.on = false; onda.g.visible = onda.s.visible = false; };
-  function fere(d, bico, forte = 1) {   // acertou nele
-    if (!R.luta || b.hp <= 0) return; const e = b.st === 'tonto' ? EQ.tonto : b.st === 'pousa' ? EQ.pousa : EQ.voa; b.hp -= d * e[bico ? 0 : 1]; if (bico) { px.pisca(); if (b.st !== 'tonto') b.med += forte; }
+  function fere(d, bico, forte = 1, esp) {   // acertou nele (esp: o Blaster, com dano fixo e sem devolver carta)
+    if (!R.luta || b.hp <= 0) return; const e = b.st === 'tonto' ? EQ.tonto : b.st === 'pousa' ? EQ.pousa : EQ.voa; d *= esp ? 1 : e[bico ? 0 : 1]; b.hp -= d; if (forte === 1) bl.ganha(d); if (bico) { px.pisca(); if (b.st !== 'tonto') b.med += forte; }
     if (b.hp <= 0) { b.hp = 0; derrota(); return; } if (!b.fase && b.hp <= b.max * .5) { segunda(); return; } if (b.med >= EQ.medidor[b.fase] && b.st !== 'tonto') tontear();
   }
   async function segunda() {
-    b.fase = 1; b.med = 0; limpaAtq(); tiros.forEach(some); poe('furia'); R.inv = 9;
+    b.fase = 1; b.med = 0; limpaAtq(); bl.para(); tiros.forEach(some); poe('furia'); R.inv = 9;
     await E.cena(async c => { px.cabeca(vH); c.corta({ x: vH.x * .3 + P.x * .5, y: 2.2, z: vH.z * .3 + P.z * .5 }, vH); E.noiseHit(1, .3, 300); await c.espera(.7); E.scream(.4); L.glitchT = 1.2; c.treme(1.6); c.titulo('SEGUNDA FASE'); ritmo(1.12); await c.espera(1.6); });
     ritmo(1.12); L.red = 0; if (b.st === 'furia') { poe('voa'); } R.inv = 1.2; E.toast('Ele ficou furioso<small>mais rápido, mais penas, menos descanso</small>');
   }
@@ -290,7 +293,7 @@ export function build(E, L) {
   };
   L.missaoNome = () => 'O PIADO SUPREMO';
   L.objetivo = () => S.cine ? null : R.onde === 'sala' ? 'Ande até o fim da sala.' : R.luta ? (vivos().length < R.aliados.length ? 'Acerte o bico e reanime quem caiu.' : 'Acerte o bico do Passarex.') : PI.st === 2 ? 'Converse com quem ficou e atravesse o portal.' : 'Prepare-se.';
-  L.hint = () => R.onde === 'sala' ? { text: 'Siga a luzinha vermelha até o fim da sala.', target: V3(X0, 1.4, FZ + 6) } : R.luta ? { text: 'O bico é o ponto fraco. Espere ele pousar de bico aberto ou acerte sem parar até ele cair tonto.', target: vB.clone() } : PI.st < 2 ? { text: 'Ele está vindo. Mire no bico.', target: V3(0, 4, 0) } : { text: 'O portal está no centro da praça.', target: V3(0, 1.4, 0) };
+  L.hint = () => R.onde === 'sala' ? { text: 'Siga a luzinha vermelha até o fim da sala.', target: V3(X0, 1.4, FZ + 6) } : R.luta ? { text: 'O bico é o ponto fraco. Espere ele pousar de bico aberto ou acerte sem parar até ele cair tonto. Acertar enche as cartas do Blaster de Goiaba.', target: vB.clone() } : PI.st < 2 ? { text: 'Ele está vindo. Mire no bico.', target: V3(0, 4, 0) } : { text: 'O portal está no centro da praça.', target: V3(0, 1.4, 0) };
   L.update = dt => {
     if (R.onde === 'sala') {
       R.pe.position.set(P.x, .02, P.z); led.visible = Math.floor(L.t * 1.2) % 2 === 0 || R.viuTela; if (!R.viuTela && P.z < FZ + 11) telaoLiga(); if (telao.visible) { R.tela = Math.min(1, R.tela + dt * 1.6); R.pt = (R.pt || 0) - dt; if (R.pt <= 0) { R.pt = .07; pintaTela(); } }
@@ -299,10 +302,10 @@ export function build(E, L) {
       if (R.vento) R.vento.gain.value = .05 + Math.sin(L.t * .4) * .025; { const a = po.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * .5; if (y < 0) y += 14; a.setY(i, y); a.setX(i, a.getX(i) + dt * .5 * (i % 3 - .4)); if (a.getX(i) > 25) a.setX(i, -25); } a.needsUpdate = true; }
       if (b.st === 'cena') { if (R.desce) b.y += (0 - b.y) * Math.min(1, dt * 1.6); if (R.fuga) { R.fuga += dt; b.y += dt * 9 * Math.min(1.6, R.fuga); b.z -= dt * 13 * Math.min(1.4, R.fuga); b.x -= dt * 4; b.yaw += (Math.PI - b.yaw) * Math.min(1, dt * 3); } px.g.position.set(b.x, b.y, b.z); px.g.rotation.y = b.yaw; px.pose(dt, { ...R.cenaPose, fala: R.boca && E.vozAtiva() }); }
       if (R.luta && !S.dead) {
-        if (!S.cine) R.tL += dt; R.inv -= dt; if (!S.cine || b.st === 'furia') chefe(dt); if (R.luta && !S.cine) { R.cdT = (R.cdT || 0) - dt; if (R.fogo && R.cdT <= 0 && !S.dlg) { R.cdT = EQ.cad; atira(); }
+        if (!S.cine) R.tL += dt; R.inv -= dt; if (!S.cine || b.st === 'furia') chefe(dt); if (R.luta && !S.cine) { R.cdT = (R.cdT || 0) - dt; if (R.fogo && R.cdT <= 0 && !S.dlg && !(bl.on && bl.sup)) { R.cdT = EQ.cad; atira(); }
           if (R.rean) { const q = R.rean.a.g.position; R.rean.t += dt; if (Math.hypot(q.x - P.x, q.z - P.z) > 3.2) R.rean = null; else if (R.rean.t >= 1.3) { const a = R.rean.a; a.cai = false; a.hp = Math.ceil(a.A.vida * .7); a.inv = 2; R.rean = null; E.sfx.chime(); estoura(q.clone().setY(1), 6, 0x6aff9a, 4); } } }
       }
-      amigosTick(dt); if (!S.dead && !S.cine) voam(dt); maq.tick(dt, !!(R.arma && !S.cine && !S.dead && !(E.third && E.third()) && PI.st < 2)); pintaHud(dt);
+      amigosTick(dt); if (!S.dead && !S.cine) voam(dt); bl.tick(dt); maq.tick(dt, !!(R.arma && !S.cine && !S.dead && !(E.third && E.third()) && PI.st < 2)); pintaHud(dt);
       if (R.shake > 0) { R.shake -= dt; E.camera.position.x += (U() - .5) * R.shake * .3 * E.calma(); E.camera.position.y += (U() - .5) * R.shake * .3 * E.calma(); }
       if (R.po && !S.trans) R.po.rotation.y = Math.atan2(P.x, P.z);
     }

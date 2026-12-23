@@ -1,0 +1,23 @@
+// Textos novos da v1.7.1 em inglês (mesma regra dos outros: a chave é o texto em português, números trocados por '#').
+Object.assign(window.I18N_EN = window.I18N_EN || {}, {
+ "BLASTER DE GOIABA!": "GUAVA BLASTER!",
+ "SUPER BLASTER DE GOIABA!": "SUPER GUAVA BLASTER!",
+ "Blaster de Goiaba": "Guava Blaster",
+ "Carta cheia: Blaster de Goiaba": "Card full: Guava Blaster",
+ "o clique direito solta · junte cinco para o Super Blaster": "right click to fire · collect five for the Super Blaster",
+ "o botão ESPEC. solta · junte cinco para o Super Blaster": "the SPEC. button fires · collect five for the Super Blaster",
+ "Y solta · junte cinco para o Super Blaster": "Y fires · collect five for the Super Blaster",
+ "△ solta · junte cinco para o Super Blaster": "△ fires · collect five for the Super Blaster",
+ "X solta · junte cinco para o Super Blaster": "X fires · collect five for the Super Blaster",
+ "[clique direito]": "[right click]",
+ "ESPEC.": "SPEC.",
+ "sem carta de especial": "no special card",
+ "▼ SAIA DAÍ ▼": "▼ GET OUT ▼",
+ "LOOP INFINITO: PASSE ENTRE AS BALAS": "INFINITE LOOP: SLIP BETWEEN THE BULLETS",
+ "EXCEÇÃO FATAL: SAIA DO ALVO E DA LINHA": "FATAL EXCEPTION: LEAVE THE TARGET AND THE LINE",
+ "FALHA DE COORDENADAS: SAIA DO ALVO": "COORDINATE FAILURE: LEAVE THE TARGET",
+ "ENTIDADE DUPLICADA: SAIA DAS TRÊS FAIXAS": "DUPLICATED ENTITY: LEAVE THE THREE LANES",
+ "ele se copia e os defeitos vêm juntos": "he copies himself and the glitches come together",
+ "Rosa machuca, verde é seguro. O bico é o ponto fraco: espere ele pousar ou acerte sem parar até ele travar. Acertar enche as cartas do Blaster de Goiaba.": "Pink hurts, green is safe. The beak is the weak spot: wait for him to land or keep hitting it until he freezes. Hits fill the Guava Blaster cards.",
+ "O bico é o ponto fraco. Espere ele pousar de bico aberto ou acerte sem parar até ele cair tonto. Acertar enche as cartas do Blaster de Goiaba.": "The beak is the weak spot. Wait for him to land with it open or keep hitting it until he falls dizzy. Hits fill the Guava Blaster cards.",
+});

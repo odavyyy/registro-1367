@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.7.0** (dezembro de 2026).
+> Última revisão: **1.7.1** (dezembro de 2026).
 
 ## 1. Visão geral
 
@@ -215,6 +215,11 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 2. `node ferramentas/montar-sw.mjs <versão>` refaz a lista e o nome do cache.
 3. Rode `testes/` e atualize o log em `README.md` e `index.html`.
 4. A publicação é o push na `main` (GitHub Pages). Para o itch.io, compacte o conteúdo de `download/`: todos os caminhos são relativos.
+
+## v1.7.1 · Notas rápidas
+- **Blaster de Goiaba** (`fases/blaster.js`): `criaBlaster(E, L, R, {...})` serve `ruinas.js` e `conexao.js` (`corrupto: true` troca o visual). Balanço em `EQB`. `bl.ganha(dano)` enche as cartas; o dano do Blaster entra por `fere(..., esp)` e não devolve carta. `L.especial()` é o gancho do Y (`gamepad.js`).
+- **Conexão Perdida**: duas fases. Tudo o que muda com a dificuldade está em `NIVEL` (`conexao.js`), sempre `[1ª fase, 2ª fase]`; `EQ` guarda o que é igual em todas. `junto` (dois ataques ao mesmo tempo) é zero no Fácil e no Médio.
+- **Teste**: `node testes/v171.mjs` (regras, mouse, controle, toque, fases); pilotos: `DIF=normal:3 node testes/v170.mjs piloto` (`LENTO=1` para reação lenta e mira ruim) e `node testes/piado.mjs luta sozinho normal` (`SEM_BLASTER=1` compara). Fotos: `testes/foto171.mjs`.
 
 ## v1.7.0 · Notas rápidas
 - **Dificuldade por campanha**: `flags.modo` (`facil`, `normal`, `dificil`, `pesadelo`), escolhida na tela `df:` do `soma.js`. `flags.ferro` sempre devolve `pesadelo` em `E.difId()`. `OPT.dif` só vale para capítulos avulsos, Clubex e saves antigos.

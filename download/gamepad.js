@@ -551,7 +551,7 @@ export function instalarGamepad(E, { state, player, keys, touch, OPT, fechaNota 
     if (P(B.B) && Lv.podePular && Lv.podePular() && Lv.descer) Lv.descer();   // v1.5.1: sai do barril
     if (P(B.B) && (Lv.montaria || (Lv.montado && Lv.montado())) && Lv.onEmpty) Lv.onEmpty();
     if (P(B.X)) { if (partida) toca('KeyR'); else usar(true); } if (Rl(B.X)) usar(false);
-    if (P(B.Y)) toca('KeyI');
+    if (P(B.Y) && !(Lv.especial && Lv.especial())) toca('KeyI');   // v1.7.1: nas batalhas 3D o Y solta o especial, como nas 2D
     if (P(B.LB)) lbUsou = false;
     if (Rl(B.LB) && !lbUsou) toca('KeyH');
     if (P(B.RB)) { if (H(B.LB)) { lbUsou = true; toca('KeyV'); } else toca('KeyC'); }   // LB+RB = trocar a perspectiva (atalho pra controle sem R3 acessível)

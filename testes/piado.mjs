@@ -11,21 +11,21 @@ const GRUPOS = {
   todos: { fl: { rotaSala: 'navio', dec: { navio_rumo: { v: 1, q: 'douradex' }, vila_distinto: { v: 1, q: 'distinto' }, cida_terco: { v: 1, q: 'cida' } }, centro: Q }, n: 9, vila: { larenjo: 1 } },
 };
 export async function piloto(j, { erro = .035, atraso = .35, max = 900 } = {}) {   // roda dentro do jogo, sem desenhar cada quadro
-  return j.jogo(async ({ erro, atraso, max }) => {
+  return j.jogo(async ({ erro, atraso, max, semBlaster }) => {
     const R = G.L.debug, P = G.player.pos, E = G.E, fila = []; let t = 0, ex = 0, ey = 0, n = 0, quedas = 0, vivo = true, cai = 0, fase2 = 0, lado = 1; const L = G.L;
     const raf = window.requestAnimationFrame, des = G.renderer.render; let volta = null; window.requestAnimationFrame = f => { volta = f; return 0; }; G.renderer.render = () => {};   // sem desenhar e sem o laço da tela: só a regra do jogo, bem mais rápido
     while (t < max && G.L === L && R.PI.st < 2) {
       if (!R.luta || G.state.cine || G.state.dead) { if (vivo && G.state.dead) { quedas++; vivo = false; } if (G.state.dlg) E.dlgNext(); G.step(1, 1 / 30); await new Promise(r => setTimeout(r, 4)); if (R.luta && !G.state.dead) vivo = true; if (R.PI.st >= 2) break; continue; }
       const dt = 1 / 30; t += dt; if (n++ % 12 === 0) { ex = (Math.random() + Math.random() - 1) * erro * 2; ey = (Math.random() + Math.random() - 1) * erro * 2; if (Math.random() < .06) lado *= -1; await new Promise(r => setTimeout(r, 0)); }
-      const c = E.camera.position, a = R.vB, dx = a.x - c.x, dz = a.z - c.z; G.player.yaw = Math.atan2(-dx, -dz) + ex; G.player.pitch = Math.atan2(a.y - c.y, Math.hypot(dx, dz)) + ey; R.fogo = true;
+      const c = E.camera.position, a = R.vB, dx = a.x - c.x, dz = a.z - c.z; G.player.yaw = Math.atan2(-dx, -dz) + ex; G.player.pitch = Math.atan2(a.y - c.y, Math.hypot(dx, dz)) + ey; R.fogo = true; if (!semBlaster && R.bl.cartas >= 1 && n % 40 === 0 && (R.bl.cartas >= 5 || R.b.st === 'tonto' || R.b.st === 'pousa' || Math.random() < .2)) R.bl.usa();
       let f = R.foge(P), v = 3.3 * E.dif().vel * (f ? 1.5 : 1); const cd = R.aliados.find(k => k.cai); if (!f && cd) { const q = cd.g.position; f = [q.x - P.x, q.z - P.z]; if (Math.hypot(...f) < 1.6) { if (!R.rean) R.rean = { a: cd, t: 0 }; f = [0, 0]; } }
       if (!f) { const l = Math.hypot(P.x - R.b.x, P.z - R.b.z), rx = (P.x - R.b.x) / l, rz = (P.z - R.b.z) / l; f = [rz * lado + rx * (10 - l) * .4, -rx * lado + rz * (10 - l) * .4]; }
       fila.push(f); f = fila.length > atraso * 30 ? fila.shift() : [0, 0]; const l = Math.hypot(...f); if (l > .05) { const nx = P.x + f[0] / l * v * dt, nz = P.z + f[1] / l * v * dt; let ok = 0; if (!E.blocked(nx, P.z)) { P.x = nx; ok = 1; } if (!E.blocked(P.x, nz)) { P.z = nz; ok = 1; } if (!ok) lado *= -1; }
       G.step(1, dt); cai = Math.max(cai, R.aliados.filter(k => k.cai).length); if (R.b.fase && !fase2) fase2 = t;
     }
     window.requestAnimationFrame = raf; G.renderer.render = des; if (volta) raf(volta);
-    R.fogo = false; return { venceu: R.PI.st === 2, t: Math.round(t), fase2: Math.round(fase2), quedas, vida: R.hp, amigos: R.aliados.length, caidos: cai, erro: !!L.erroLogado };
-  }, { erro, atraso, max });
+    R.fogo = false; return { venceu: R.PI.st === 2, t: Math.round(t), fase2: Math.round(fase2), quedas, vida: R.hp, amigos: R.aliados.length, caidos: cai, blaster: [R.bl.usos, R.bl.supers, R.bl.dano], erro: !!L.erroLogado };
+  }, { erro, atraso, max, semBlaster: !!process.env.SEM_BLASTER });
 }
 const q = process.argv[2] || 'luta';
 if (q === 'luta') for (const [nome, dif] of (process.argv[3] ? [[process.argv[3], process.argv[4] || 'normal']] : [['sozinho', 'normal'], ['um', 'normal'], ['tres', 'normal'], ['todos', 'normal'], ['sozinho', 'facil'], ['todos', 'pesadelo']])) {
