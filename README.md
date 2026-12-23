@@ -10,9 +10,17 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.6.0: Chefes vivos, corpo inteiro e Marivalda.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.7.0: O Pesadelo e a Conexão Perdida.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.7.0 · O Pesadelo e a Conexão Perdida (dezembro de 2026)
+- **Dificuldade em cada campanha**: Todo NOVO JOGO pergunta: Fácil, Médio, Difícil, Pesadelo ou Alma de Ferro. Não precisa mais zerar para escolher. A Alma de Ferro é sempre no Pesadelo.
+- **O Pesadelo virou terror**: Todas as fases ficam de noite, e só a lanterna (L no teclado, direcional para a direita no controle, botão no celular) mostra o caminho. Cartazes, riscos nas paredes, velas, uma lua que não é lua e alguém que chega mais perto quando você não olha. São 10 dicas por fase.
+- **Final B, Conexão Perdida**: A fita não deixa mais você sair. O Passarex engole o código do jogo e vira um Piado Supremo corrompido, numa batalha sem nenhum amigo. Sete defeitos viram ataques, a sua arma é uma linha de código e a música é nova. Vencer não salva ninguém.
+- **O boné do Rosengo**: Saiu da árvore? Pode ir direto para o centro. Devolver o boné é escolha sua, a qualquer hora, até você escolher começar a luta final.
+- **Seu personagem**: O boneco 3D voltou ao tamanho certo e ganhou pixels e contorno, para combinar com a fita. Acerolito, Serjão e o resto do elenco voltaram a ser os desenhos de sempre.
+- **Atualizando**: Se você tinha o jogo aberto, recarregue a página.
 
 ### 1.6.0 · Chefes vivos, corpo inteiro e Marivalda (dezembro de 2026)
 - **Batalhas em tela cheia**: As lutas contra o Passarex, o Colombo e a RataBrumga ocupam a tela inteira, no PC e no celular. No celular o chão sobe, para o polegar não cobrir você, e há um botão de pausa.

@@ -1,5 +1,5 @@
 // O seu personagem em 3D: o mesmo boneco (boneco3d.js) aparece no criador, anda pelo mundo e luta nas batalhas 2D.
-import { criaBoneco, criaFigura, matVivo } from './boneco3d.js';
+import { criaBoneco, criaFigurinha, matVivo } from './boneco3d.js';
 const PELES = ['#f6d6b8', '#eec29a', '#d6a072', '#b07a4e', '#8a5634', '#5e3a22'];
 const CABELOS = ['#1a1412', '#4a2a18', '#8a5a2a', '#d8b060', '#c8502a', '#e8e4dc', '#4a7ad8', '#d85a9a', '#4aa860', '#8a5ad8'];
 const TECIDOS = ['#e8e0d0', '#c8302c', '#2a3a6a', '#2a7a4a', '#d8a020', '#7a3a6a', '#222028', '#e88aa8', '#3aa0c8'];
@@ -59,11 +59,19 @@ export function criarAvatar(E, META, salvar, aoMudar) {
     if (estado) r.poe(estado); else r.forca({ p0: -passo * .45, p1: passo * .45, b0: passo * .4, b1: -passo * .4 });
     fotografa(r, g, w, h, ang);
   }
+  // v1.7.0: a figurinha do elenco, de frente e de costas (a silhueta sombreada de sempre)
+  const PLANAS = {};
+  function figurinha(nome, ci) {
+    const p = PLANAS[nome] || (PLANAS[nome] = (() => {
+      const tela = () => { const c = document.createElement('canvas'); c.width = 96; c.height = 128; return c; }, f = tela(), b = tela(), g = f.getContext('2d'), k = b.getContext('2d'), w = Math.min(96, 128 * ci.aspect), h = w / ci.aspect;
+      g.drawImage(ci.img, (96 - w) / 2, 128 - h, w, h); k.translate(96, 0); k.scale(-1, 1); k.drawImage(f, 0, 0); k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'source-atop'; k.fillStyle = 'rgba(26,18,22,.55)'; k.fillRect(0, 0, 96, 128); return [f, b]; })());
+    return criaFigurinha(THREE, p[0], p[1], E.texFrom);
+  }
   // rigs para o mundo: o seu e o dos outros jogadores (a = { s: skin, l: roupa, c: corpo })
   let vivo = null; const matMundo = () => vivo || (vivo = matVivo(THREE, E.snapU));
   function rigDe(a, mat = matMundo()) {
     const sk = (E.SKINS || []).find(s => s.id === (a && a.s));
-    if (sk && sk.club) { const ci = E.clubImg(sk.club); if (ci.img.complete !== false && (ci.img.naturalWidth || ci.img.width)) return criaFigura(THREE, ci.img, mat); return null; }   // null: o desenho ainda está carregando, tente de novo
+    if (sk && sk.club) { const ci = E.clubImg(sk.club); if (ci.img.complete !== false && (ci.img.naturalWidth || ci.img.width)) return figurinha(sk.club, ci); return null; }   // null: o desenho ainda está carregando, tente de novo
     const c = Object.assign({}, CORPO, (a && a.c) || {}); if (!c.estilo) c.estilo = c.genero === 'menina' ? 'comprido' : 'curto';
     return criaBoneco(THREE, c, Object.assign({}, PADRAO, (a && a.l) || {}), mat);
   }
@@ -93,7 +101,6 @@ export function criarAvatar(E, META, salvar, aoMudar) {
   #criaP .ok{background:#ffd94a;color:#1a1300;border-color:#ffd94a;align-self:center;min-height:42px!important}`;
   document.head.appendChild(css);
   const P = document.createElement('div'); P.className = 'overlay hidden panel'; P.id = 'criaP'; P.style.zIndex = 48; document.body.appendChild(P);
-  let rigSk = { id: null, r: null };
   let aba = 'corpo', rasc = null, ang = .35, vel = .6, raf = 0, arrasta = null, voltas = 0, resolve = null, skinsDe = null;
   const bolas = (campo, cores) => cores.map(c => `<button class="bola ${rasc[campo] === c ? 'sel' : ''}" data-f="${campo}" data-v="${c}" style="background:${c}" aria-label="${campo}"></button>`).join('');
   function pinta() {
@@ -121,11 +128,7 @@ export function criarAvatar(E, META, salvar, aoMudar) {
     if (!arrasta) { ang += vel / 60; vel += (.6 - vel) * .02; }
     if (aba === 'passaro' && api.passaros) { api.passaros.palco(cv.getContext('2d'), 144, 192, performance.now() / 1000); return; }
     if (META.skin === 'voce') desenha(cv.getContext('2d'), 144, 192, META.look, rasc, ang, 0, { t: performance.now() / 1000 });
-    else {   // os personagens do elenco também giram em 3D
-      if (rigSk.id !== META.skin) { const r = rigDe({ s: META.skin }, matTela); if (r) { if (rigSk.r) rigSk.r.fim(); rigSk = { id: META.skin, r }; } }
-      if (rigSk.id === META.skin) { rigSk.r.poe({ t: performance.now() / 1000 }); fotografa(rigSk.r, cv.getContext('2d'), 144, 192, ang, 2.2); }
-      else { const g = cv.getContext('2d'); g.clearRect(0, 0, 144, 192); g.drawImage(E.skinCanvas(), 0, 0, 144, 192); }
-    }
+    else { const g = cv.getContext('2d'); g.clearRect(0, 0, 144, 192); g.drawImage(E.skinCanvas(), 0, 0, 144, 192); }   // o elenco é figurinha: aparece parado, como nos cartões
     if (Math.abs(voltas) > 31.4 && !(META.egg && META.egg.giro)) { META.egg = Object.assign({}, META.egg, { giro: 1 }); salvar(); E.sfx && E.sfx.chime(); pinta(); P.querySelector('.conta').textContent = 'SEGREDO! O boneco ficou tonto: GOIABONA liberada.'; }
   }
   P.addEventListener('pointerdown', e => { if (e.target.tagName === 'CANVAS' && e.target.closest('.palco')) { arrasta = { x: e.clientX }; e.target.setPointerCapture(e.pointerId); } });

@@ -3,14 +3,14 @@
 // Estados (em S.flags.centro = Q):
 //   antes do sequestro  → Q.armas e Q.sjLevado vazios: ele assa e conversa
 //   sequestro           → Q.armas e nem Q.sjLevado nem Q.mata: a cena toca uma vez e marca Q.sjLevado = 1
-//   levado              → Q.sjLevado ou 1 ≤ Q.mata < 6: a churrasqueira abandonada, ainda acesa
-//   de volta            → Q.mata ≥ 6 (e depois da luta): ele assa de novo, com falas novas
+//   levado              → Q.sjLevado ou 1 ≤ Q.mata < 5: a churrasqueira abandonada, ainda acesa
+//   de volta            → Q.mata ≥ 5 (e depois da luta): ele assa de novo, com falas novas
 import { montaChurrasqueira, pedido, SJ } from './serjao.js';
 
 export function montaSerjaoPraca(E, L, ctx) {
   const { THREE } = E, S = E.state, { Q, C } = ctx;
   const APOC = Q.st === 3 && !Q.alt && !Q.fim;
-  const levado = () => (Q.sjLevado || Q.mata >= 1) && !(Q.mata >= 6);
+  const levado = () => (Q.sjLevado || Q.mata >= 1) && !(Q.mata >= 5);
   // na frente da Pobresa, do lado da porta (a porta fica livre: z entre -1,1 e 1,1)
   const G = montaChurrasqueira(E, L, { x: -16.7, z: 3.1 });
   if (levado() || ctx.semSerjao) G.some();
@@ -32,12 +32,13 @@ export function montaSerjaoPraca(E, L, ctx) {
         return E.conversa([['VOCÊ', '(A brasa ainda está acesa. Um espeto ficou pela metade e o avental dele ficou pendurado na grelha.)'], ['VOCÊ', Q.mata >= 1 ? '(Ele está em algum lugar depois de Matagalé. Eu vou trazer ele de volta.)' : '(O Mago precisa saber disso. A trilha da floresta fica no leste da praça.)']]);
       }
       if (APOC) return E.conversa([['SERJÃO', 'Nem o fim do mundo apaga essa brasa. Mas olha: o café tá na Pobresa. Corre que ele acorda!', SJ]]);
-      if (Q.mata >= 6) {   // de volta depois do resgate
+      if (Q.mata >= 5) {   // de volta depois do resgate
         if (!Q.sjVoltaPraca) {
           Q.sjVoltaPraca = 1; E.save();
           await E.conversa([
             ['SERJÃO', 'Olha quem chegou! O herói da árvore!', SJ, { anim: 'pulo' }],
             ['SERJÃO', 'Voltei pro meu ponto. Quem é de espeto não abandona a calçada.', SJ],
+            ...(E.bonePendente() ? [['SERJÃO', 'O rosado perguntou do boné. Não brigou, não. Só perguntou. Ele tá lá em Acerolândia, se você quiser voltar.', SJ]] : []),
             ['SERJÃO', 'E aquele pássaro tá ali, no meio da praça, esperando. Eu fico daqui torcendo. E assando.', SJ],
             ['VOCÊ', 'Tem espeto da vitória?'],
             ['SERJÃO', 'Se pedir, tem. É a regra.', SJ],
@@ -145,7 +146,7 @@ export function montaSerjaoPraca(E, L, ctx) {
       if (APOC || Q.st !== 1 || !Q.armas) return null;
       if (!Q.sjLevado && !Q.mata) return 'Vá até a praça com as máquinas de goiaba.';
       if (!Q.mata) return 'Volte à floresta e conte ao Mago que o Passarex levou o Serjão.';
-      return Q.mata >= 5 ? 'Devolva o boné ao Rosengo, em Matagalé (pela floresta).' : 'Siga até Matagalé pela floresta e descubra pra onde ele levou o Serjão.';
+      return 'Siga até Matagalé pela floresta e descubra pra onde ele levou o Serjão.';
     },
   };
 }

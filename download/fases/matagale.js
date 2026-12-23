@@ -108,7 +108,7 @@ export function build(E, L) {
     const s0 = M.marca('S'), pl2 = E.add(new THREE.Mesh(new THREE.PlaneGeometry(2.2, .55), E.basic({ map: plT }))); pl2.position.set(s0.x + 2.9, 2.2, s0.z - .2); pl2.rotation.y = -Math.PI / 2; }
   cortina();
   L.missaoNome = () => Q.mata < 6 ? 'O RESGATE DO SERJÃO' : '';
-  L.objetivo = () => Q.alt ? null : Q.mata >= 6 ? 'Volte pela floresta e vá até o centro da praça.' : Q.mata === 5 ? 'Leve o boné ao El Rosengo, na porta da casa dele em Acerolândia (portão leste do labirinto).' : Q.mata < 2 ? 'Siga os rastros. Alguém de boné está chamando no meio do mato.' : 'Atravesse a cortina de cipós, no norte, até a árvore.';
+  L.objetivo = () => Q.alt ? null : Q.mata >= 6 ? 'Volte pela floresta e vá até o centro da praça.' : Q.mata === 5 ? 'Volte pela floresta até o centro. Se quiser devolver o boné, El Rosengo está em Acerolândia (portão leste).' : Q.mata < 2 ? 'Siga os rastros. Alguém de boné está chamando no meio do mato.' : 'Atravesse a cortina de cipós, no norte, até a árvore.';
 
   /* ---------------- falar sem repetir clique ---------------- */
   let falando = false;
@@ -219,9 +219,10 @@ export function build(E, L) {
   let serjao = null;
   const poeSerjao = () => { if (serjao || Q.mata < 5) return; const sx = emCasa ? RX + 1.7 : rp.x, sz = emCasa ? RZ + .2 : rp.z - .75; serjao = E.add(E.club('serjao', 1.85)); serjao.position.set(sx, 0, sz); E.circle(sx, sz, .35); };
   poeSerjao();
-  ponto(E.hitbox(1.2, 1.9, 1.4, RX, .95, RZ), () => Q.mata === 5 || (Q.mata >= 6 && E.boneComVoce()) ? 'Falar com o El Rosengo sobre o boné' : 'El Rosengo', async () => {
+  ponto(E.hitbox(1.2, 1.9, 1.4, RX, .95, RZ), () => E.bonePendente() ? 'Falar com o El Rosengo sobre o boné' : 'El Rosengo', async () => {
     if (Q.mata === 5) return recompensa();
-    if (Q.mata >= 6 && E.boneComVoce()) {   // ficou com o boné, mas ainda dá pra voltar atrás
+    if (Q.mata >= 6 && E.boneComVoce() && (Q.st >= 3 || Q.boneFim)) return E.conversa([['EL ROSENGO', 'El Rosengo não pede de novo. El Rosengo já entendeu.', RO], ['VOCÊ', '(Eu lutei com o boné dele no bolso. Agora é meu, e pesa.)']]);   // a luta começou sem devolver: a decisão está tomada
+    if (Q.mata >= 6 && E.boneComVoce()) {   // ainda não devolveu: dá pra entregar quando quiser, até a luta
       if (await E.choice('El Rosengo olha pra sua mão.', ['Devolver o boné', 'Ainda não'], 1, 15) !== 0) return E.conversa([['EL ROSENGO', 'El Rosengo entende. El Rosengo não gosta, mas entende.', RO]]);
       devolve(); return E.conversa([['EL ROSENGO', 'Voltou! Está quentinho. El Rosengo perdoa. ¡EL ROSENGO!', RO]]);
     }
@@ -255,9 +256,9 @@ export function build(E, L) {
       ['SERJÃO', 'Boa noite, boa noite! Voltei de novo, hein. Já tô ficando bom nisso.', SJ],
     ]);
     // v1.0: devolver o boné é um compromisso, e quebrar pesa (escolhas.js)
-    const fica = await E.choice('O boné do Rosengo ainda está com você.', ['Devolver o boné', 'Ficar com o boné'], 0, 25) === 1;
+    const fica = await E.choice('O boné do Rosengo ainda está com você.', ['Devolver o boné', 'Ainda não'], 0, 25) === 1;
     if (!fica) { await E.conversa([['VOCÊ', 'E isto aqui é seu. Obrigado por emprestar.'], ['VOCÊ', '(Você devolve o boné. O Rosengo ajeita na cabeça com muito cuidado.)']]); devolve(); }
-    else { Q.boneRos = 'ficou'; await E.conversa([['VOCÊ', '(Você não fala nada do boné. O Rosengo olha pra sua mão e espera.)'], ['EL ROSENGO', 'El Rosengo... emprestou. Emprestar é diferente de dar.', RO], ['SERJÃO', 'Rapaz. Devolve o boné do homem.', SJ]]); }
+    else { Q.boneRos = 'pendente'; await E.conversa([['VOCÊ', '(Você não fala nada do boné. O Rosengo olha pra sua mão e espera.)'], ['EL ROSENGO', 'El Rosengo... emprestou. Emprestar é diferente de dar.', RO], ['SERJÃO', 'Rapaz. Devolve o boné do homem.', SJ]]); }
     await E.conversa([
       ['EL ROSENGO', 'El Rosengo agradece. De coração. Três noites sem o Serjão. El Rosengo ficou cheirando palito vazio.', RO],
       ['SERJÃO', 'Isso é... bonito. Esquisito, mas bonito.', SJ],
@@ -310,8 +311,8 @@ export function build(E, L) {
   L.ambience = bus => { E.loopNoise('bandpass', 4600, 10, .016, bus); E.loopNoise('lowpass', 220, 0, .035, bus); E.loopNoise('bandpass', 900, 2, .008, bus); };
   L.enter = () => {
     if (Q.mata === 1) cenaMatagale(E, M);   // v2.19: apresentação aérea (o céu e a paisagem), só na primeira chegada
-    E.later(1, () => E.toast(Q.mata >= 6 ? 'Matagalé<small>Acerolândia</small>' : Q.mata === 5 ? 'Matagalé<small>devolva o boné ao Rosengo · [H] dica</small>' : 'Matagalé<small>siga o rastro de palitos · [H] dica</small>'));
-    if (Q.mata === 5) { E.later(4, () => E.say('SERJÃO: Vou na frente avisar o rosado. Te espero lá na casa dele, em Acerolândia.', 4, 'npc')); E.later(9, () => E.toast('Acerolândia<small>El Rosengo espera na porta da casa dele · a vila fica pelo portão leste do labirinto</small>')); }
+    E.later(1, () => E.toast(Q.mata >= 6 ? 'Matagalé<small>Acerolândia</small>' : Q.mata === 5 ? 'Matagalé<small>a floresta e o centro ficam ao sul · [H] dica</small>' : 'Matagalé<small>siga o rastro de palitos · [H] dica</small>'));
+    if (Q.mata === 5) { E.later(4, () => E.say('SERJÃO: Vou na frente avisar o rosado. Se quiser devolver o boné, a gente tá na casa dele. Senão, te vejo na praça.', 5, 'npc')); E.later(10, () => E.toast('O boné do Rosengo<small>devolver é escolha sua: dá para voltar aqui até a luta final começar</small>')); }
   };
   let fiuT = 25;
   L.update = dt => {
@@ -334,8 +335,7 @@ export function build(E, L) {
   L.hint = () => {
     const nv = vila.dica(E.player.pos); if (nv) return nv;   // na vila, no brejo ou numa casa: dica de lá
     if (Q.alt) return { text: 'Matagalé está livre: o labirinto, a vila dos Acerolitos (portão leste) e o brejo. Pra voltar, é só seguir pelo sul até a floresta.', target: null };   // v2.21: a outra Naviraí continua toda explorável
-    if (Q.mata >= 6) return rumo('Volte pela floresta e vá até o centro da praça.', ...em('S'));
-    if (Q.mata === 5) return rumo('Leve o boné ao El Rosengo: ele espera na porta da casa dele, em Acerolândia. A vila fica pelo portão leste do labirinto.', ...em('L'));
+    if (Q.mata >= 5) return rumo(E.bonePendente() ? 'A saída para a floresta é pelo sul. Para devolver o boné antes, El Rosengo está na porta da casa dele, pelo portão leste.' : 'Volte pela floresta e vá até o centro da praça.', ...em('S'));
     if (Q.mata < 2) return rumo('Os palitos com farofa vão pro norte. No meio do caminho, um rosado de boné está chamando.', ...em('R'));
     if (!bone.dim) return rumo('A cortina de cipós fica no fim do caminho do norte. Chegue perto e vire o boné.', 6, 4);
     return rumo('Atravesse o vão dos cipós até a árvore.', ...em('A'));

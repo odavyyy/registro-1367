@@ -66,6 +66,7 @@ export function build(E, L) {
   ceu.add(new THREE.Mesh(new THREE.SphereGeometry(120, 16, 12), new THREE.MeshBasicMaterial({ map: ceuT, side: THREE.BackSide, fog: false, depthWrite: false })));
   const lua = new THREE.Mesh(new THREE.CircleGeometry(APOC ? 9 : 5, 20), new THREE.MeshBasicMaterial({ color: APOC ? 0xff6a3a : 0xf2eedc, fog: false, depthWrite: false })); lua.position.set(-30, 52, -90); lua.lookAt(0, 0, 0); ceu.add(lua);
   const halo2 = new THREE.Mesh(new THREE.CircleGeometry(APOC ? 22 : 13, 20), new THREE.MeshBasicMaterial({ color: APOC ? 0xff4a1a : 0xc8d0ff, transparent: true, opacity: .18, fog: false, depthWrite: false })); halo2.position.copy(lua.position).multiplyScalar(1.01); halo2.lookAt(0, 0, 0); ceu.add(halo2);
+  L.luaVelha = [lua, halo2];   // no Pesadelo a lua é outra (pesadelo.js)
   const nuvT2 = E.canvasTex(64, 32, g => { g.fillStyle = APOC ? 'rgba(40,20,16,.9)' : 'rgba(60,70,110,.85)'; for (const [x, y, r] of [[18, 20, 10], [30, 14, 13], [44, 19, 11], [52, 23, 8], [10, 24, 7]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } });
   const nuvs = []; for (let k = 0; k < 10; k++) { const n = new THREE.Mesh(new THREE.PlaneGeometry(36 + Math.random() * 24, 12 + Math.random() * 6), new THREE.MeshBasicMaterial({ map: nuvT2, transparent: true, fog: false, depthWrite: false })); n.userData = { a: k / 10 * Math.PI * 2, h: 38 + Math.random() * 25 }; ceu.add(n); nuvs.push(n); }
   ceu.children.forEach(m => m.renderOrder = -1);
@@ -152,7 +153,7 @@ export function build(E, L) {
     Object.assign(SHOW, { banda, luzes, caixas, faixaI: Math.random() < .5 ? 0 : 1 }); faixa.material.map = faixaTex[SHOW.faixaI];
     const bufs = E._showBufs || (E._showBufs = {});
     const tocaFluxo = i => {   // faixa da rádio: <audio> ligado no mesmo filtro/volume do show (a banda continua com a próxima ao acabar)
-      const ac = E.ac(), el = new Audio(); el.preload = 'auto'; el.src = SETLIST[i].arq;
+      const ac = E.ac(), el = new Audio(); el.preload = 'auto'; el.src = SETLIST[i].arq; if (E.pesadelo && E.pesadelo()) { el.preservesPitch = false; el.playbackRate = .74; }
       let no = null; try { no = ac.createMediaElementSource(el); no.connect(SHOW.lp); } catch (e) {}
       const h = { stop() { try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {} try { no && no.disconnect(); } catch (e) {} } };
       el.onended = () => { if (SHOW.src === h && !SHOW.parou) SHOW.toca(0); };   // acabou o pedido: volta pro repertório da banda
@@ -168,7 +169,7 @@ export function build(E, L) {
       if (SETLIST[i].extra) return tocaFluxo(i);
       carrega(i).then(buf => {
         if (SHOW.parou || pedido !== SHOW.pedido) return;
-        const src = ac.createBufferSource(); src.buffer = buf; src.connect(SHOW.lp);
+        const src = ac.createBufferSource(); src.buffer = buf; src.connect(SHOW.lp); if (E.pesadelo && E.pesadelo()) src.playbackRate.value = .74;   // no Pesadelo a banda toca arrastada
         src.onended = () => { if (SHOW.src === src && !SHOW.parou) SHOW.toca((i + 1) % BASE); };
         src.start(0, Math.min(desde, Math.max(0, buf.duration - 5))); SHOW.src = src;
       }).catch(() => {});
@@ -581,9 +582,16 @@ export function build(E, L) {
     const luz = E.add(new THREE.PointLight(0xffe2b0, 60, 22, 1.4)); luz.position.copy(C.cathTop).add(new THREE.Vector3(0, 3, 6)); C.pxLuz = luz;   // um holofote nele: dá pra ver lá de baixo
   }
   // ele fica pousado na torre; depois de levar o Serjão (v2.18) ele está na árvore, e só volta pra luta
-  const naArvore = () => Q.st === 1 && (Q.sjLevado || (Q.mata >= 1 && Q.mata < 6));
+  const naArvore = () => Q.st === 1 && (Q.sjLevado || (Q.mata >= 1 && Q.mata < 5));
   if (Q.st >= 1 && Q.st < 3 && !naArvore()) pousaGigante();
 
+  // v1.7.0: a luta só começa quando você escolhe. É aqui, e só aqui, que ficar com o boné do Rosengo vira decisão (escolhas.js)
+  async function chamaLuta() {
+    descer(); const bone = E.bonePendente();
+    if (bone) await E.conversa([['VOCÊ', '(O Passarex está esperando. E o boné do Rosengo ainda está comigo.)'], ['VOCÊ', '(Dá tempo de voltar em Matagalé e devolver. Se eu lutar agora, não volto mais atrás.)']]);
+    if (await E.choice(bone ? 'O boné ainda está com você.' : 'Ele está esperando.', ['Ainda não', bone ? 'Lutar sem devolver o boné' : 'Enfrentar o Passarex'], 0, 25) !== 1 || E.L !== L) return false;
+    if (bone) { Q.boneRos = 'ficou'; Q.boneFim = 1; } if (Q.mata === 5) Q.mata = 6; E.save(); return true;
+  }
   async function desafia() {
     descer();
     await E.conversa([['VOCÊ', '(O centro da praça. As máquinas de goiaba estão carregadas. Se eu assobiar, ele vem.)'], ['VOCÊ', '(Mas o Serjão ainda está preso naquela árvore.)']]);
@@ -591,7 +599,7 @@ export function build(E, L) {
     if (await E.choice('O Serjão fica na árvore. Isso não tem volta.', ['Não. Vou buscar ele', 'Abandonar o Serjão'], 0, 25) !== 1) return E.conversa([['VOCÊ', '(Guardei o assobio. Primeiro o Serjão.)']]);
     Q.abandonou = 1; Q.st = 2; E.marcaCap && E.marcaCap('luta'); E.save();
     await E.conversa([['VOCÊ', '(Eu assobiei. Lá longe, depois do mato, alguém parou de gritar.)']]);
-    pousaGigante();
+    pousaGigante(); C.vai = true;
   }
 
   /* ---------------- o Serjão na frente da Pobresa e o sequestro (praca-serjao.js) ---------------- */
@@ -1109,7 +1117,7 @@ export function build(E, L) {
       const moving = Math.abs(E.player.bob - (C.lastBob || 0)) > 0; C.lastBob = E.player.bob;
       if (ehCao(C.mount.kind)) drawHud(C.mount.kind, moving ? Math.abs(Math.sin(E.player.bob * .6)) * 6 : 0); else hudC.style.transform = `translateX(-50%) translateY(${moving ? Math.abs(Math.sin(E.player.bob * .3)) * 6 : 0}px)`;
       if (C.mount.hum) C.mount.hum.g.gain.value = moving ? .035 : .01;
-      const t3 = E.third && E.third(); hudC.style.visibility = t3 ? 'hidden' : 'visible'; C.mount.obj.visible = !!t3 && !ehCao(C.mount.kind); L.montaria = t3 ? C.mount : null;   // 3ª pessoa: você aparece montado
+      const t3 = E.third && E.third(); hudC.style.visibility = t3 ? 'hidden' : 'visible'; C.mount.obj.visible = !!t3 && (!ehCao(C.mount.kind) || !!(E.avatarPlano && E.avatarPlano())); L.montaria = t3 ? C.mount : null;   // 3ª pessoa: você aparece montado
       if (ehCao(C.mount.kind) && moving && Math.random() < dt * .1) E.say(C.mount.kind === 'mari' ? 'MARIVALDA: Au.' : C.mount.kind === 'ted' ? 'TED: Au.' : 'ORELHA: Au.', 1.5, 'npc');
     }
     tickDog(dt);
@@ -1119,7 +1127,10 @@ export function build(E, L) {
     if (!Math.hypot(p.x, p.z) || Math.hypot(p.x, p.z) > 9) C.longe = true;
     if (Q.st === 1 && Q.armas && naArvore() && C.longe && !C.lutando && !S.dlg && !S.choosing && !S.cine && Math.hypot(p.x, p.z) < 6) { C.longe = false; desafia(); }
     // a luta começa no meio da praça
-    if (Q.st === 2 && !C.lutando && !S.dlg && Math.hypot(p.x, p.z) < 6) {
+    if (Q.st === 2 && !C.lutando && !C.chamando && C.longe && !S.dlg && !S.choosing && !S.cine && Math.hypot(p.x, p.z) < 6) {
+      C.chamando = true; C.longe = false; chamaLuta().then(ok => { C.chamando = false; if (ok) C.vai = true; });
+    }
+    if (C.vai && !C.lutando && !S.dlg) {
       C.lutando = true; descer();
       E.whistle(.12); L.glitchT = 1; E.glitchText('ELE DESCEU', .7);
       if (C.pxBig) C.pxBig.visible = false;
@@ -1183,7 +1194,7 @@ export function build(E, L) {
       if (Q.pediuRefri && !Q.refri && !Q.azedas) return { text: 'Pegue um refri gelado nas geladeiras da Pobresa.', target: new THREE.Vector3(-25.5, 1.2, 0) };
       return { text: 'O Mago e o Macaco moram na floresta de cogumelos. A trilha fica no leste da praça, perto da delegacia.', target: TRILHA.clone().setY(1.2) };
     }
-    return { text: 'Vá até o centro da praça. Ele está esperando.', target: new THREE.Vector3(0, 1.2, 4) };
+    return { text: E.bonePendente() ? 'Vá até o centro da praça quando quiser lutar. Para devolver o boné antes, volte a Matagalé pela floresta (trilha no leste).' : 'Vá até o centro da praça. Ele está esperando.', target: new THREE.Vector3(0, 1.2, 4) };
   };
   L.debug = { Q, C, SJP, SHOW, dogs, achou, lutar: () => lutar(E), entregar, falarCao, montar: k => montar(k, dogs[k] ? dogs[k].obj : null) };
   if (FIM) centroFinal(E, L, { Q, C }, FIM);

@@ -1,5 +1,5 @@
 // v1.0 · O que você leva na mão: o BONÉ DO ROSENGO (na sua mão, na sua cabeça ou na dele, nunca em dois lugares) e o ESPETINHO (segurar pra comer).
-//   E.boneComVoce()      → true enquanto o boné está com você (emprestado, ou se você decidiu ficar com ele)
+//   E.boneComVoce()      → true enquanto o boné está com você (emprestado, ou se você ainda não devolveu)
 //   E.boneNaCabeca()     → true se está vestido. Em Matagalé e na Árvore, vestir é trocar de dimensão; no resto do jogo é só vestir
 //   E.rosengo()          → nome do desenho do Rosengo: com boné ('rosengo') ou sem ('rosengoSem')
 //   E.usarSegurando(on)  → segurar pra usar o item da mão (mouse, F, botão COMER no celular, X/□ no controle)
@@ -14,7 +14,9 @@ function naMao(o) {
 export function instalarMao(E, api) {   // api: { temComida(), comer(), elemento (o canvas da mão) }
   const { $ } = E, S = E.state;
   const Q = () => S.flags.centro || {};
-  E.boneComVoce = () => { const q = Q(); return !S.clubex && q.mata >= 2 && (q.mata < 6 || q.boneRos === 'ficou'); };
+  E.boneComVoce = () => { const q = Q(); return !S.clubex && q.mata >= 2 && (q.mata < 6 || q.boneRos === 'ficou' || q.boneRos === 'pendente'); };
+  // v1.7.0: boneRos 'pendente' = já encontrou o Rosengo e ainda não devolveu · 'ficou' = começou a luta final sem devolver (só aí a decisão vale)
+  E.bonePendente = () => E.boneComVoce() && Q().mata >= 5 && !(Q().st >= 3) && !Q().boneFim;
   E.boneNaCabeca = () => E.boneComVoce() && !!Q().boneCabeca;
   E.rosengo = () => E.boneComVoce() ? 'rosengoSem' : 'rosengo';
 

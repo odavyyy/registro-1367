@@ -2,7 +2,7 @@
 import { abrirCreditos } from './creditos.js';
 export const FINAIS = {
   A: ['FINAL A · FITA EJETADA', 'A fita saiu. Eles também. E, lá longe, alguém assobiou.'],
-  B: ['FINAL B · CONEXÃO PERDIDA', 'Ele te notou demais. A fita foi consumida, e todo mundo que estava nela.'],
+  B: ['FINAL B · CONEXÃO PERDIDA', 'Você venceu, e não sobrou nada. O mundo desta fita foi APAGADO, com todo mundo que estava nele.'],
   C: ['FINAL C · REGISTRO 1368', 'Você desligou a TV. Alguém continua gravando.'],
   D: ['FINAL D · ELE NUNCA FOI MAU', 'Final secreto do tempo. Você voltou a 1491 e salvou o bando. Agora o fiu fiu é só um oi.'],
 };
@@ -27,7 +27,7 @@ export function terminaCampanha(E, F, o = {}) {
     <h1>■ ${T[0]}</h1><p>${T[1]}</p>${o.texto ? `<p class="dim">${o.texto}</p>` : ''}${ferro ? '<p><b>⛓ ALMA DE FERRO</b></p>' : ''}
     <div class="stats"><span>⏱ ${Math.floor(tempo / 60)}:${(tempo % 60).toFixed(2).padStart(5, '0')}${corrida && corrida.novo ? ' · RECORDE' : ''}</span><span>${E.dif().nome}</span><span>Pistas ${pistas}/3</span><span>Penas ${S.penas}/3</span><span>Ele te notou ${S.noticed}x</span><span>Segredos ${E.ovosAchados()}/${E.OVOS_TOTAL}</span><span>🪙 ${E.totalMoedas()}</span><span>🏆 ${nConq}/${E.CONQ.length}</span></div>
     <p>Finais encontrados: ${got.filter(f => f !== 'D').length}/3${got.includes('D') ? ' + ★ o final do tempo' : ''}</p>
-    <p class="dim"><b>DIFICULDADES LIBERADAS</b>: escolha no menu, em “Desafios”.</p>
+    <p class="dim"><b>QUER MAIS?</b> Cada campanha nova pergunta a dificuldade. O PESADELO é outro jogo.</p>
     <p class="dim"><b>SKINS LIBERADAS</b>: troque no menu em “Skins e roupas”.</p>
     <p class="codigo">🔑 Perdeu o save? No menu, vá em <b style="font-size:1em;letter-spacing:0">CAPÍTULOS</b> → <b style="font-size:1em;letter-spacing:0">TENHO UM CÓDIGO</b> e digite <b>1367</b>. Libera tudo de novo.</p>
     ${E.promo}

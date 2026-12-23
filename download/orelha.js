@@ -51,7 +51,7 @@ export function criaOrelha(E, L, o = {}) {
     tick(dt) {
       marcaEl.style.display = C.montado ? 'block' : 'none'; if (C.montado) marcaEl.textContent = `🐕 MARCHA ${C.marcha + 1}`;
       hud.style.visibility = E.third && E.third() ? 'hidden' : 'visible';
-      if (C.montado) { L.speed = MARCHAS[C.marcha]; L.montaria = E.third && E.third() ? { kind: 'orelha', obj: cao } : null; cao.visible = false; return; }   // em 3ª pessoa quem aparece é o cachorro 3D (avatar-mundo.js)
+      if (C.montado) { L.speed = MARCHAS[C.marcha]; L.montaria = E.third && E.third() ? { kind: 'orelha', obj: cao } : null; cao.visible = !!L.montaria && !!(E.avatarPlano && E.avatarPlano()); return; }   // em 3ª pessoa: o cachorro 3D com o boneco 3D, a figurinha com quem é figurinha (avatar-mundo.js)
       if (!cao.visible) return;
       const p = E.player.pos, d = Math.hypot(cao.position.x - p.x, cao.position.z - p.z);
       C.t -= dt;

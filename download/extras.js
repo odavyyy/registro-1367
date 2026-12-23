@@ -52,6 +52,7 @@ export function instalar(E) {
     ['final_b', 'Conexão perdida', 'Veja o final B.'],
     ['final_c', 'Registro 1368', 'Veja o final secreto.'],
     ['piado', 'O Piado Supremo', 'Vença a forma final do Passarex no final C.'],
+    ['conexao', 'Última linha', 'Vença o Piado Supremo corrompido, sozinho, no final B.'],
     ['piado_todos', 'Ninguém ficou no chão', 'Vença o Piado Supremo com todos os amigos de pé.'],
     ['colombo', 'Não tá no mapa', 'Um segredo que fica muito longe daqui.'],
     ['final_d', 'Ele nunca foi mau', 'Um final que não acontece em 1997.'],
@@ -178,7 +179,7 @@ export function instalar(E) {
   };
   // direção pra onde VOCÊ está olhando (não a câmera): usada pra mirar e interagir em 3ª pessoa
   E.dirOlhar = v => v.set(-Math.sin(E.player.yaw) * Math.cos(E.player.pitch), Math.sin(E.player.pitch), -Math.cos(E.player.yaw) * Math.cos(E.player.pitch));
-  let dSuave = 3, tAv = -1, fAv = null, altC = 1.2;
+  let dSuave = 3, tAv = -1, fAv = null, altC = 1.05;
   const dtAv = () => { const L = E.L, d = fAv === L ? Math.max(0, Math.min(.05, L.t - tAv)) : 0; fAv = L; tAv = L.t; return d; };
   E.avatarMesh = () => av;
   E.avatarObj = () => av;
@@ -190,10 +191,10 @@ export function instalar(E) {
     if (!m) return;
     const p = E.player.pos, cam = E.camera, yaw = E.player.yaw, pitch = E.player.pitch;
     const by = E.L.vert ? E.L.vert.y : E.ground(p.x, p.z);
-    const cavalo = !!(E.L.montaria && E.L.montaria.kind !== 'patinete'); altC += ((cavalo ? 1.75 : 1.2) - altC) * Math.min(1, dt * 6);
+    const cavalo = !!(E.L.montaria && E.L.montaria.kind !== 'patinete'); altC += ((cavalo ? 1.4 : 1.05) - altC) * Math.min(1, dt * 6);
     head.set(p.x, by + altC, p.z);                              // o foco é o peito do boneco: ele fica sempre no meio da tela
     if (m === 1 && E.L.miraPose && E.L.miraPose() !== null) { head.x += Math.cos(yaw) * .8; head.z -= Math.sin(yaw) * .8; }   // mirando: por cima do ombro, para o boneco não tapar o alvo
-    let d = (m === 1 ? 3 : 2.7) + (altC - 1.2) * 1.5, dir;
+    let d = (m === 1 ? 3 : 2.7) + (altC - 1.05) * 1.5, dir;
     if (m === 1) {   // por trás: a câmera orbita atrás de você, na direção contrária de onde você olha
       dir = back.set(Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
     } else {         // de frente: a câmera fica na sua frente, um pouco acima, olhando pra você
@@ -384,7 +385,7 @@ export function instalar(E) {
       return;
     }
     AS.t -= dt; if (AS.t > 0) return;
-    AS.t = 35 + Math.random() * 35;
+    AS.t = (35 + Math.random() * 35) * (E.pesadelo && E.pesadelo() ? .6 : 1);
     const r = Math.random();
     if (r < .45) aparece('atras');
     else if (r < .8) aparece('frente');
@@ -560,11 +561,11 @@ export function instalar(E) {
     if (X.tipo === 'agachamento') {
       av.rotation.set(0, X.yaw, 0);
       av.position.set(X.pos.x, E.ground(X.pos.x, X.pos.z) + .8, X.pos.z);
-      barra.position.set(X.pos.x - fx * .1 * (1 - ciclo), av.position.y + .52 - ciclo * .4, X.pos.z - fz * .1 * (1 - ciclo)); barra.rotation.set(0, X.yaw, 0);
+      barra.position.set(X.pos.x - fx * .1 * (1 - ciclo), av.position.y + .13 - ciclo * .27, X.pos.z - fz * .1 * (1 - ciclo)); barra.rotation.set(0, X.yaw, 0);
       E.camera.position.set(X.pos.x + lx * 3 + fx * .6, X.pos.y + 1.3, X.pos.z + lz * 3 + fz * .6);
     } else {   // supino: deitado no banco, a barra sobe e desce
-      av.position.set(X.pos.x, X.pos.y + .62, X.pos.z); av.rotation.set(-Math.PI / 2, 0, X.yaw);
-      barra.position.set(X.pos.x - fx * .25, X.pos.y + .78 + (1 - ciclo) * .45, X.pos.z - fz * .25); barra.rotation.set(0, X.yaw, 0);
+      av.position.set(X.pos.x - fx * .2, X.pos.y + .62, X.pos.z - fz * .2); av.rotation.set(-Math.PI / 2, 0, X.yaw);
+      barra.position.set(X.pos.x - fx * .25, X.pos.y + .74 + (1 - ciclo) * .32, X.pos.z - fz * .25); barra.rotation.set(0, X.yaw, 0);
       E.camera.position.set(X.pos.x + lx * 2.6, X.pos.y + 1.7, X.pos.z + lz * 2.6);
     }
     E.camera.lookAt(X.pos.x, X.pos.y + .7, X.pos.z);

@@ -366,7 +366,7 @@ export function instalarNet(E, { state, player, OPT }) {
   function visual(p) {
     let v = remotos.get(p.id); if (v) return v;
     const g = new THREE.Group(), a = p.a || {};
-    const rig = E.avatarRemoto(a), mesh = rig.g;   // v1.6.0: o boneco 3D da pessoa, com a roupa dela
+    const rig = E.avatarRemoto(a), mesh = rig.g;   // v1.7.0: o boneco 3D da pessoa (com a roupa dela) ou a figurinha, se ela joga com alguém do elenco
     const tag = sp(etiqueta(p.n || '?', cor(p.id)), 1.9, .4); tag.position.set(0, 1.0, 0);
     g.add(mesh, tag); E.scene.add(g);
     v = { g, mesh, rig, tag, nome: p.n, bal: null, balT: 0, ico: null, icoT: 0, flut: [], t: Math.random() * 9, x: p.x, y: p.y, z: p.z, r: p.r, ly: 0 };

@@ -2,6 +2,7 @@
 // lista de opções à esquerda com barra de destaque, arte animada do jogo à direita.
 // O 1º clique em qualquer opção já libera o áudio (some o "clique para entrar").
 import { natalLigado } from './natal.js';
+import { DIFS } from './desafio.js';
 export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave, slots, escolhe }) {
   const st = document.getElementById('start'); if (!st || st.dataset.soma) return; st.dataset.soma = '1'; st.classList.add('soma'); document.body.appendChild(st);
   const css = document.createElement('style'); css.textContent = `
@@ -44,6 +45,7 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave, slots,
   #start.soma .sm-lista li.sm-slot button{font-size:clamp(17px,3.4vmin,28px)!important;padding:.2em .9em!important}
   #start.soma .sm-lista li.sm-slot button.perigo{color:#ff9a8a}
   #start.soma.slots .sm-tit{display:none}
+  #start.soma .sm-lista button.sm-dif{white-space:normal!important;padding-top:.22em!important;padding-bottom:.22em!important;font-size:clamp(19px,3.7vmin,32px)!important} #start.soma .sm-lista button.sm-dif small{line-height:1.05;font-size:max(.5em,13px);white-space:normal} #start.soma .sm-lista button.sm-dif.mau{color:#ff8a7a} #start.soma .sm-lista button.sm-dif.mau::before{background:linear-gradient(90deg,rgba(190,30,30,.6),rgba(190,30,30,.1))}
   #start.soma .sm-lista li.sm-slot{display:flex;flex-wrap:wrap;gap:0 .3em}
   #start.soma .sm-lista li.sm-slot .sm-sh{flex:1 0 100%}
   #start.soma .sm-lista li.sm-slot button{width:auto!important;flex:1 1 40%}
@@ -59,7 +61,7 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave, slots,
   itens.push(['novo', 'NOVO JOGO'], ['cap', 'CAPÍTULOS'], ['club', E.net && E.net.pendente ? `🎪 ENTRAR NA SALA ${E.net.pendente}` : '🎪 CLUBEX ONLINE', E.clubexLiberado && E.clubexLiberado() ? (E.net && E.net.pendente ? 'convite de um amigo' : 'jogue com amigos') : 'libera ao zerar o jogo'], ['des', 'DESAFIOS'], ['opc', 'OPÇÕES'], ['ctl', 'COMO JOGAR']);
   return itens; };
   const itens = montaItens();
-  let tela = 'menu', modoSlots = 'novo', conf = 0;
+  let tela = 'menu', modoSlots = 'novo', conf = 0, pend = null;   // pend: a campanha nova esperando a dificuldade
   esq.innerHTML = `<h1 class="sm-tit">REGISTRO 1367<small>ARQUIVO PASSAREX</small></h1><ul class="sm-lista">${itens.map(([k, t, s]) => `<li><button type="button" data-k="${k}"${k === 'club' && !(E.clubexLiberado && E.clubexLiberado()) ? ' class="trava"' : ''}>${t}${s ? `<small>${s}</small>` : ''}</button></li>`).join('')}</ul>
     <div class="sm-rod"><div class="sm-av">⚠ Contém sustos, luzes piscando e sons altos. Recomendado 12+. Use fones.</div><div class="sm-lg"></div></div>`;
   st.appendChild(esq);
@@ -80,16 +82,19 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave, slots,
     let corpo, aviso = '', bot;
     if (c.vazio) { corpo = '<span>vazio</span>'; bot = `<button type="button" data-k="sl:n:${c.n}">Nova campanha</button>`; }
     else {
-      corpo = `<span>${c.cap ? 'Cap. ' + c.cap + '/' + c.total + ' · ' : ''}${esc(c.nome)}</span><span>Progresso ${c.pct}%</span><span>Penas ${c.penas}/3 · Pistas ${c.pistas}/3${c.t ? ' · ' + hms(c.t) : ''}</span><span>${esc(dataTxt(c.data))}</span>${c.ferro ? '<span class="av">⛓ ALMA DE FERRO</span>' : ''}`;
+      corpo = `<span>${c.cap ? 'Cap. ' + c.cap + '/' + c.total + ' · ' : ''}${esc(c.nome)}</span><span>Progresso ${c.pct}%</span><span>Penas ${c.penas}/3 · Pistas ${c.pistas}/3${c.t ? ' · ' + hms(c.t) : ''}</span><span>${esc(dataTxt(c.data))}</span>${c.ferro ? '<span class="av">⛓ ALMA DE FERRO</span>' : c.dif ? `<span>${c.dif}</span>` : ''}`;
       if (conf === c.n) { aviso = '<div class="sm-sh"><span class="av">Apagar esta campanha e começar do zero?</span></div>'; bot = `<button type="button" class="perigo" data-k="sl:y:${c.n}">Sim, sobrescrever</button><button type="button" data-k="sl:x:${c.n}">Cancelar</button>`; }
       else bot = `<button type="button" data-k="sl:c:${c.n}">Continuar</button><button type="button" data-k="sl:o:${c.n}">Sobrescrever</button>`;
     }
     return `<li class="sm-slot${c.ativo ? ' ativo' : ''}" data-slot="${c.n}"><div class="sm-sh"><b>CAMPANHA ${c.n}</b>${corpo}</div>${aviso}${bot}</li>`;
   }).join('') + '<li><button type="button" data-k="sl:v">‹ VOLTAR</button></li>';
+  // v1.7.0: toda campanha nova pergunta a dificuldade. Só começa (e só apaga a antiga) depois da escolha
+  const difHTML = () => `<li class="sm-slot ativo"><div class="sm-sh"><b>EM QUAL DIFICULDADE?</b><span>Vale para a campanha inteira.</span></div></li>` + [...Object.entries(DIFS), ['ferro', { nome: '⛓ ALMA DE FERRO', info: 'O Pesadelo com uma vida só. Qualquer derrota apaga a campanha.' }]].map(([k, d]) => `<li><button type="button" class="sm-dif${k === 'pesadelo' || k === 'ferro' ? ' mau' : ''}" data-k="df:${k}">${d.nome}<small>${d.info}</small></button></li>`).join('') + '<li><button type="button" data-k="df:v">‹ VOLTAR</button></li>';
+  const abreDif = (n, modo) => { pend = { n, modo }; tela = 'dif'; conf = 0; renderiza('df:normal'); };
   const renderiza = foco => {
     const ul = esq.querySelector('.sm-lista'), lib = E.clubexLiberado && E.clubexLiberado();
-    st.classList.toggle('slots', tela === 'slots');
-    ul.innerHTML = tela === 'slots' ? slotsHTML() : montaItens().map(([k, t, sub]) => `<li><button type="button" data-k="${k}"${k === 'club' && !lib ? ' class="trava"' : ''}>${t}${sub ? `<small>${sub}</small>` : ''}</button></li>`).join('');
+    st.classList.toggle('slots', tela === 'slots' || tela === 'dif'); st.classList.toggle('dif', tela === 'dif');
+    ul.innerHTML = tela === 'dif' ? difHTML() : tela === 'slots' ? slotsHTML() : montaItens().map(([k, t, sub]) => `<li><button type="button" data-k="${k}"${k === 'club' && !lib ? ' class="trava"' : ''}>${t}${sub ? `<small>${sub}</small>` : ''}</button></li>`).join('');
     btns = [...ul.querySelectorAll('button')]; liga();
     const i = foco ? btns.findIndex(b => b.dataset.k === foco) : -1; marca(i >= 0 ? i : 0);
     if (!raf) raf = requestAnimationFrame(quadro);
@@ -104,12 +109,13 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave, slots,
     const [, a, n] = k.split(':'), num = +n;
     if (a === 'v') { tela = 'menu'; conf = 0; renderiza(); }
     else if (a === 'c') escolhe(num, 'cont');
-    else if (a === 'n') { if (!escolhe(num, 'novo')) renderiza(); }
+    else if (a === 'n') abreDif(num, 'novo');
     else if (a === 'o') { conf = num; renderiza('sl:x:' + num); }   // o foco cai em CANCELAR: dois Enter seguidos nunca apagam nada
     else if (a === 'x') { conf = 0; renderiza('sl:o:' + num); }
-    else if (a === 'y') { if (conf !== num) return; conf = 0; escolhe(num, 'sobrescrever'); }
+    else if (a === 'y') { if (conf !== num) return; abreDif(num, 'sobrescrever'); }
   };
   const acao = k => {
+    if (k.startsWith('df:')) { const d = k.slice(3), p = pend; pend = null; if (d === 'v' || !p) return abreSlots('novo'); if (!escolhe(p.n, p.modo, d)) abreSlots('novo'); return; }
     if (k.startsWith('sl:')) return acaoSlot(k);
     if (k === 'cont') { if (slots) abreSlots('cont'); else continuar(); } else if (k === 'novo') { if (slots) abreSlots('novo'); else novo(); }
     else if (k === 'club') { if (E.clubexLiberado && E.clubexLiberado()) E.clubexEntrar(); else entra('clubex'); }
@@ -123,7 +129,8 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave, slots,
     if (st.classList.contains('hidden') || !st.isConnected || e.target.tagName === 'INPUT') return;
     if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); marca(sel + 1); }
     else if (e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); marca(sel - 1); }
-    else if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); if (e.repeat && tela === 'slots') return; if (btns[sel]) acao(btns[sel].dataset.k); }
+    else if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); if (e.repeat && tela !== 'menu') return; if (btns[sel]) acao(btns[sel].dataset.k); }
+    else if (e.code === 'Escape' && tela === 'dif') { e.preventDefault(); acao('df:v'); }
     else if (e.code === 'Escape' && tela === 'slots') { e.preventDefault(); if (conf) acaoSlot('sl:x:' + conf); else acaoSlot('sl:v'); }
   });
 

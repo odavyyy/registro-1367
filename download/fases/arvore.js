@@ -535,8 +535,8 @@ export function build(E, L) {
       tickSerj(dt); tickObst(dt); tickCaca(dt);
       if (!falhou && Math.hypot(p.x - saida.x, p.z - saida.z) < 1.3) {
         if (dist(sj.position, p) > 4.5) { if (!L.espera) { L.espera = 1; E.say('SERJÃO: Não me deixa pra trás!', 2, 'npc'); } return; }
-        saiu = true; bone.poe(false); Q.mata = 5; E.save(); poeHud('', 0, '#000');
-        E.glitchText('SAÍMOS', .8); E.sfx.chime(); E.toast('Vocês saíram da árvore<small>devolva o boné ao Rosengo</small>');
+        saiu = true; bone.poe(false); Q.mata = 5; Q.st = Math.max(Q.st || 0, 2); E.marcaCap && E.marcaCap('luta'); E.save(); poeHud('', 0, '#000');
+        E.glitchText('SAÍMOS', .8); E.sfx.chime(); E.toast('Vocês saíram da árvore<small>o Passarex desceu para a praça</small>');
         E.later(1.2, () => E.goTo('matagale'));
       }
     };

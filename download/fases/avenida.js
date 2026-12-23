@@ -43,7 +43,7 @@ export function build(E, L) {
   });
   const sky = new THREE.Group(); E.add(sky);
   sky.add(new THREE.Mesh(new THREE.SphereGeometry(115, 16, 12), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false })));   // sem o tremido PS1 (esticava faixas no céu)
-  const orb = new THREE.Mesh(new THREE.CircleGeometry(noite ? 4 : 9, 20), new THREE.MeshBasicMaterial({ color: noite ? 0xf2eedc : 0xffd27a, fog: false, depthWrite: false }));
+  const orb = new THREE.Mesh(new THREE.CircleGeometry(noite ? 4 : 9, 20), new THREE.MeshBasicMaterial({ color: noite ? 0xf2eedc : 0xffd27a, fog: false, depthWrite: false })); L.luaVelha = [orb];
   orb.position.set(noite ? 18 : 0, noite ? 34 : 7, -108); sky.add(orb);
   { const nT = E.canvasTex(64, 32, g => { g.fillStyle = noite ? 'rgba(50,56,90,.85)' : 'rgba(255,214,200,.9)'; for (const [x, y, r] of [[18, 20, 10], [30, 14, 13], [44, 19, 11], [52, 23, 8], [10, 24, 7]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } });
     for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, n = new THREE.Mesh(new THREE.PlaneGeometry(34 + k * 3, 12), new THREE.MeshBasicMaterial({ map: nT, transparent: true, fog: false, depthWrite: false })); n.position.set(Math.sin(a) * 95, 34 + (k % 3) * 8, Math.cos(a) * 95); n.lookAt(0, 20, 0); sky.add(n); } }

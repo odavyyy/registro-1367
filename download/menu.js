@@ -182,22 +182,21 @@ export function instalarMenu(E, api) {
 
   /* ---------- desafios: speedrun, dificuldade e recordes ---------- */
   function desafios() {
-    const livre = !!(E.META && E.META.zerou), rec = E.sr.rec(), atualD = E.difId();
+    const camp = state.started && !E.repetindo() && !state.clubex, preso = camp && !!state.flags.ferro, rec = E.sr.rec(), atualD = E.difId();
     const nomes = E.CAPS ? Object.fromEntries(E.CAPS.map(c => [c.fase || c.id, c.nome])) : {};
     pg.desafios.innerHTML = `<h2>Desafios</h2><h3>Modo speedrun</h3>
       ${escolha('speedrun', 'Cronômetro na tela', [[1, 'LIGADO'], [0, 'DESLIGADO']], OPT.speedrun ? 1 : 0, 'Não conta pausa. Recorde do jogo inteiro: comece em NOVO JOGO.')}
-      <h3>Dificuldade</h3>${livre ? '' : '<p>🔒 Zere o jogo para liberar. (Código 1367 em Capítulos também libera.)</p>'}
-      ${Object.entries(DIFS).map(([id, d]) => `<div class="linha"><span>${d.nome}<small>${d.info}</small></span><span class="escolha"><button data-dif="${id}" class="${atualD === id ? 'sel' : ''}" ${livre || id === 'normal' ? '' : 'disabled style="opacity:.4"'}>${atualD === id ? 'EM USO' : 'ESCOLHER'}</button></span></div>`).join('')}
+      <h3>Dificuldade</h3><p>${preso ? '⛓ A Alma de Ferro é sempre no Pesadelo.' : camp ? 'Vale para esta campanha. No Pesadelo, o cenário muda por inteiro na próxima fase.' : 'Cada campanha nova pergunta a dificuldade. Aqui você escolhe a dos capítulos avulsos.'}</p>
+      ${Object.entries(DIFS).map(([id, d]) => `<div class="linha"><span>${d.nome}<small>${d.info}</small></span><span class="escolha"><button data-dif="${id}" class="${atualD === id ? 'sel' : ''}" ${preso ? 'disabled style="opacity:.4"' : ''}>${atualD === id ? 'EM USO' : 'ESCOLHER'}</button></span></div>`).join('')}
       <h3>Alma de Ferro</h3>
-      ${escolha('ferro', 'Uma vida só', [[1, 'LIGADA'], [0, 'DESLIGADA']], OPT.ferro ? 1 : 0, 'Vale a partir do próximo NOVO JOGO. Qualquer derrota apaga a campanha, e fechar o jogo no meio de uma luta ou perseguição também conta. Conquistas e skins ficam.')}
+      <p>Uma vida só, sempre no Pesadelo. Escolha ao começar uma campanha em NOVO JOGO. Qualquer derrota apaga a campanha, e fechar o jogo no meio de uma luta ou perseguição também conta. Conquistas e skins ficam.</p>
       <h3>Recordes do jogo inteiro</h3>${rec.jogo.length ? rec.jogo.slice(0, 5).map((r, i) => `<p>${i + 1}º · ${fmt(r.t)} · ${(DIFS[r.dif] || DIFS.normal).nome} · ${r.data}</p>`).join('') : '<p>Nenhum ainda.</p>'}
       <h3>Melhores tempos por capítulo</h3>${Object.keys(rec.cap).length ? Object.entries(rec.cap).map(([k, t]) => `<p>${E.nomeFase(k)}: ${fmt(t)}</p>`).join('') : '<p>Nenhum ainda.</p>'}`;
   }
   pg.desafios.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return; e.stopPropagation();
-    if (b.dataset.e === 'ferro') OPT.ferro = b.dataset.v === '1';
     if (b.dataset.e === 'speedrun') OPT.speedrun = b.dataset.v === '1';
-    if (b.dataset.dif) OPT.dif = b.dataset.dif;
+    if (b.dataset.dif) { if (state.started && !E.repetindo() && !state.clubex) { if (state.flags.ferro) return; state.flags.modo = b.dataset.dif; E.salvaFlags(); E.atualizaMusica(); } else OPT.dif = b.dataset.dif; }
     E.salvarOpt(); const sc = conteudo.scrollTop; desafios(); conteudo.scrollTop = sc;
   });
 
@@ -223,8 +222,8 @@ export function instalarMenu(E, api) {
 
   /* ---------- controles ---------- */
   const teclas = l => `<div class="teclas">${l.map(([t, d]) => `<kbd>${t}</kbd><span>${d}</span>`).join('')}</div>`;
-  const pc = [['W A S D', 'andar'], ['Mouse', 'olhar'], ['E', 'interagir e passar diálogo'], ['Shift', 'correr'], ['H', 'dica'], ['P', 'pausar sem sair da tela cheia'], ['O', 'modo foto'], ['G', 'tela cheia'], ['Tab', 'mochila'], ['V', 'trocar a câmera']];
-  const cel = [['Esquerda', 'joystick: andar'], ['Direita', 'arrastar: olhar'], ['Mão', 'interagir'], ['Boneco', 'correr'], ['Lâmpada', 'dica'], ['❚❚', 'menu']];
+  const pc = [['W A S D', 'andar'], ['Mouse', 'olhar'], ['E', 'interagir e passar diálogo'], ['Shift', 'correr'], ['H', 'dica'], ['P', 'pausar sem sair da tela cheia'], ['O', 'modo foto'], ['G', 'tela cheia'], ['Tab', 'mochila'], ['V', 'trocar a câmera'], ['L', 'lanterna (no Pesadelo)']];
+  const cel = [['Esquerda', 'joystick: andar'], ['Direita', 'arrastar: olhar'], ['Mão', 'interagir'], ['Boneco', 'correr'], ['Lâmpada', 'dica'], ['🔦', 'lanterna (no Pesadelo)'], ['❚❚', 'menu']];
   const luta = [...document.querySelectorAll('#how .cols>div')].pop();
   pg.controles.innerHTML = `<h2>Como jogar</h2><h3>${E.isTouch ? 'No celular' : 'No computador'}</h3>${teclas(E.isTouch ? cel : pc)}<h3>Na luta</h3>${luta ? [...luta.querySelectorAll('p')].map(p => `<p>${p.innerHTML}</p>`).join('') : ''}<p style="color:#a99fd0">O objetivo de cada parte aparece no canto de cima. Perdido? Peça uma dica.</p>`;
 

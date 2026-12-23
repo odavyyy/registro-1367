@@ -1,10 +1,10 @@
 // O SEU BONECO EM 3D (v1.6.0): o mesmo modelo da tela QUEM É VOCÊ?, agora com juntas de verdade, andando pelo mundo.
 //   criaBoneco(THREE, C, L, mat)      → rig do personagem montado no criador (C = corpo, L = roupa)
-//   criaFigura(THREE, canvas, mat)    → rig em cubinhos a partir do desenho de uma skin do elenco (Acerolito, Mago...)
+//   criaFigurinha(THREE, frente, costas, texFrom) → a figurinha 2D de quem é do elenco (v1.7.0: o corpo 3D é só do personagem que você cria)
 //   rig = { g, nos, pose(dt, estado), poe(estado), fim() } · o modelo olha para +z, sola em y = 0, uns 2 m de altura
 //   estado = { v, corre, fase, ar: 'sobe'|'desce'|null, pousou, mont: { kind, marcha, fase, v }, gesto: { nome, k }, fala, t }
 // As poses são números com nome (ver NEUTRA): cada estado diz onde quer chegar e o rig vai suavemente até lá, então toda troca de animação já sai emendada.
-import { vox } from './fases/piado.js';
+export const ESCALA = .66;   // v1.7.0: a altura no mundo (a figurinha antiga tinha 1,3 m até o cabelo; o modelo tem 2)
 const PI = Math.PI, S = Math.sin, C_ = Math.cos, mx = Math.max, lim = (v, a, b) => mx(a, Math.min(b, v));
 // y: altura do quadril · t: tronco · c: cabeça · p/k/a: coxa, joelho e abertura (0 = direita, 1 = esquerda) · b/e/z: ombro, cotovelo e abertura do braço · w: capa, asas e mochila
 export const NEUTRA = { y: 0, qx: 0, tx: 0, ty: 0, tz: 0, cx: 0, cy: 0, cz: 0, p0: 0, k0: 0, a0: 0, p1: 0, k1: 0, a1: 0, b0: 0, e0: -.12, z0: .12, b1: 0, e1: -.12, z1: .12, w: 0 };
@@ -94,18 +94,27 @@ export function criaBoneco(THREE, C, L, mat) {
   return rig(THREE, g, { quad, tronco, cab, cst, pernas, bracos, asas, balanca: L.costas === 'capa' ? .75 : .12 }, extras);
 }
 
-// uma skin do elenco (desenho 2D) ganha corpo: cada linha do desenho vira uma fatia redonda de cubinhos. Pés soltos para andar; de costas, sem rosto
-export function criaFigura(THREE, src, mat, alt = 1.85) {
-  const H = 46, W = mx(6, Math.round(H * src.width / src.height)), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, W, H);
-  const d = x.getImageData(0, 0, W, H).data, on = (i, j) => i >= 0 && j >= 0 && i < W && j < H && d[(j * W + i) * 4 + 3] > 120, cor = (i, j) => { const k = (j * W + i) * 4; return (d[k] << 16) | (d[k + 1] << 8) | d[k + 2] || 0x010101; };
-  let y0 = H, y1 = 0; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (on(i, j)) { y0 = Math.min(y0, j); y1 = mx(y1, j); }
-  const u = alt / mx(1, y1 - y0 + 1), pe = Math.round((y1 - y0) * .17), D = 17, prof = new Float32Array(W * H), borda = new Int32Array(W * H);
-  for (let j = 0; j < H; j++) for (let i = 0; i < W;) { if (!on(i, j)) { i++; continue; } let f = i; while (on(f, j)) f++; const n = f - i, m = i + (n - 1) / 2, esc = Math.min(8, .8 + n * .33); for (let k = i; k < f; k++) { const q = n > 1 ? (k - m) / (n / 2) : 0; prof[j * W + k] = mx(.6, esc * Math.sqrt(mx(0, 1 - q * q))); borda[j * W + k] = cor(Math.min(f - 1, i + Math.max(1, Math.round(n * .16))), j); } i = f; }
-  const fatia = (a, b, lado) => { const n = b - a + 1; return vox(THREE, W, n, D, u, (vx, vy, vz, i, j, k) => { const l = b - j; if (!on(i, l) || (lado && (lado < 0 ? i >= W / 2 : i < W / 2))) return 0; if (Math.abs(vz) > prof[l * W + i]) return 0; return vz < -.6 ? borda[l * W + i] : cor(i, l); }, { oy: 0 }); };
-  const g = new THREE.Group(), hp = (pe + .5) * u, quad = new THREE.Group(), tronco = new THREE.Group(); quad.position.y = hp; g.add(quad); quad.add(tronco);
-  const mt = new THREE.Mesh(fatia(y0, y1 - pe, 0), mat); mt.position.y = -u * .5; tronco.add(mt);
-  const pernas = [-1, 1].map(s => { const coxa = new THREE.Group(), m = new THREE.Mesh(fatia(y1 - pe + 1, y1, s), mat); m.position.y = -hp; coxa.add(m); quad.add(coxa); return { coxa, can: null }; });
-  return rig(THREE, g, { quad, tronco, cab: null, cst: null, pernas, bracos: [], base: hp }, []);
+// v1.7.0: quem é do elenco (Acerolito, Serjão, Mago...) é a FIGURINHA de sempre, de frente ou de costas para a câmera, com o passinho de sempre.
+// Mesma interface do rig 3D, para o mundo, o Clubex e as batalhas usarem sem perguntar qual dos dois é. frente e costas: canvas de 96x128
+export function criaFigurinha(THREE, frente, costas, texFrom) {
+  const g = new THREE.Group(), tF = texFrom(frente), tC = texFrom(costas), mat = new THREE.MeshBasicMaterial({ map: tF, transparent: true, alphaTest: .5, side: THREE.DoubleSide }), m = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.6), mat); g.add(m);
+  const A = Object.assign({}, NEUTRA), o = new THREE.Object3D(), pm = new THREE.Vector3(), pc = new THREE.Vector3(), f = new THREE.Vector3(), esc = new THREE.Vector3(), q = new THREE.Quaternion(); let tilt = 0, sobe = 0, sy = 1;
+  m.onBeforeRender = (r, cena, cam) => {   // gira só a figurinha, na hora de desenhar: a direção do corpo continua sendo a do grupo
+    g.matrixWorld.decompose(pm, q, esc); pc.setFromMatrixPosition(cam.matrixWorld); f.set(0, 0, 1).applyQuaternion(q); const dx = pc.x - pm.x, dz = pc.z - pm.z;
+    mat.map = f.x * dx + f.z * dz >= 0 ? tF : tC; const deitado = Math.abs(f.y) > .7;
+    if (deitado) { mat.map = tF; o.position.set(0, .8, 0); o.quaternion.identity(); o.scale.set(1, 1, 1); o.updateMatrix(); m.matrixWorld.multiplyMatrices(g.matrixWorld, o.matrix); return; }   // no supino, deitado no banco
+    o.position.set(pm.x, pm.y + (.8 * sy + sobe) * esc.y, pm.z); o.rotation.set(0, Math.atan2(dx, dz), 0); o.rotateZ(tilt); o.scale.set(esc.x, esc.y * sy, esc.z); o.updateMatrix(); m.matrixWorld.copy(o.matrix);
+  };
+  m.frustumCulled = false;
+  function poe(e) {
+    const v = Math.abs(e.v || 0), k = 1 + (e.corre || 0) * .8, a = (e.fase || 0) * 1.65, s = Math.sin(a), t = e.t || 0; Object.assign(A, alvo(e)); tilt = 0; sobe = 0; sy = 1;
+    if (e.mont) { const and = e.mont.v > .3; tilt = and ? Math.sin((e.mont.fase || 0) * PI * 2) * .05 : 0; }
+    else if (e.ar) { sy = 1.05; tilt = e.ar === 'desce' ? Math.sin(t * 16) * .06 : 0; }
+    else if (v > .15) { tilt = s * .09 * k; sobe = Math.abs(s) * .07 * k; sy = 1 - Math.abs(Math.cos(a)) * .03 * k; }
+    else sy = 1 + Math.sin(t * 2.1) * .006;
+    if (e.pousou > 0) sy *= 1 - .1 * e.pousou; if (e.gesto) tilt += Math.sin(Math.min(1, e.gesto.k) * PI) * .1;
+  }
+  return { g, plano: true, A, nos: { quad: g, tronco: g, cab: null, cst: null, pernas: [], bracos: [] }, poe, pose: (dt, e) => poe(e), forca: p => { Object.assign(A, NEUTRA, p); tilt = sobe = 0; sy = 1 + (p.y || 0) * .9; }, fim() { g.removeFromParent(); m.geometry.dispose(); mat.dispose(); tF.dispose(); tC.dispose(); } };
 }
 
 /* ---------------- as poses ---------------- */
@@ -171,10 +180,10 @@ function montado(P, e, t) {
 }
 
 function rig(THREE, g, N, extras) {
-  const A = Object.assign({}, NEUTRA), base = N.base ?? QUAD, vox3 = !N.cab;
+  const A = Object.assign({}, NEUTRA), base = QUAD;
   function aplica() {
-    N.quad.position.y = base + A.y; N.quad.rotation.x = A.qx; N.tronco.rotation.set(A.tx * (vox3 ? .7 : 1), A.ty * (vox3 ? .6 : 1), A.tz);
-    N.pernas.forEach((p, i) => { const s = i ? 1 : -1; p.coxa.rotation.set(A['p' + i] * (vox3 ? .85 : 1), 0, s * A['a' + i]); if (p.can) p.can.rotation.x = A['k' + i]; });
+    N.quad.position.y = base + A.y; N.quad.rotation.x = A.qx; N.tronco.rotation.set(A.tx , A.ty , A.tz);
+    N.pernas.forEach((p, i) => { const s = i ? 1 : -1; p.coxa.rotation.set(A['p' + i] , 0, s * A['a' + i]); if (p.can) p.can.rotation.x = A['k' + i]; });
     N.bracos.forEach((b, i) => { b.br.rotation.set(A['b' + i], 0, b.s * A['z' + i]); b.ante.rotation.x = A['e' + i]; });
     if (N.cab) N.cab.rotation.set(A.cx, A.cy, A.cz); if (N.cst) N.cst.rotation.x = mx(-.1, A.w) * N.balanca; if (N.asas) for (const w of N.asas) w.a.rotation.y = w.s * (.15 + A.w * .5);
   }

@@ -569,7 +569,7 @@ export function instalarGamepad(E, { state, player, keys, touch, OPT, fechaNota 
     if (P(B.UP)) { if (lb && noClubex) { lbUsou = true; toca('KeyX'); } else toca('KeyQ'); }
     if (P(B.DOWN)) { if (lb && noClubex) { lbUsou = true; toca('KeyM'); } else { marcha = (marcha + 1) % 3; toca('Digit' + (marcha + 1)); } }
     if (P(B.LEFT)) { if (lb && noClubex) { lbUsou = true; toca('KeyZ'); } else toca('KeyT'); }
-    if (P(B.RIGHT)) { if (lb && noClubex) { lbUsou = true; toca('Enter'); } else toca('KeyT'); }
+    if (P(B.RIGHT)) { if (lb && noClubex) { lbUsou = true; toca('Enter'); } else toca(E.pesadelo && E.pesadelo() ? 'KeyL' : 'KeyT'); }   // v1.7.0: direcional → liga e desliga a lanterna no Pesadelo
   }
 
   /* ---------- informações pra depuração e testes ---------- */

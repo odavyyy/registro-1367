@@ -23,16 +23,19 @@ import * as pizzaria from './fases/pizzaria.js';
 import * as fita from './fases/fita.js';
 import * as arquivo from './fases/arquivo.js';
 import * as ruinas from './fases/ruinas.js';
+import * as conexao from './fases/conexao.js';
 import * as matagale from './fases/matagale.js';
 import * as arvore from './fases/arvore.js';
 import * as clubex from './fases/clubex.js';
 import { instalarNet } from './net.js';
 import { mostraVolta } from './fases/clubex.js';
 import { explorarFase, instalarExplorar } from './explorar.js';
-import { instalarDesafio, fmt as fmtT } from './desafio.js';
+import { instalarDesafio, fmt as fmtT, DIFS } from './desafio.js';
 import { instalarFoto } from './foto.js';
 import { instalarGrafico, detalhe } from './grafico.js';
 import { criaAtmosfera } from './atmosfera.js';
+import { criaPixel } from './pixel.js';
+import { criaEscuro, instalarPesadelo } from './pesadelo.js';
 import { criaEspaco } from './espaco.js';
 import { instalar as instalarExtras } from './extras.js';
 import { instalarUI, img as pxImg } from './ui.js';
@@ -46,13 +49,13 @@ import { instalarIdleCam } from './idlecam.js';
 import { instalarApoio } from './apoio.js';
 import { instalarTelefone } from './telefone.js';
 
-const FASES = { casa, colinas, amarelas, sonho, brinquedo, upperflags, bicho, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha, escola, pizzaria, fita, arquivo, ruinas, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
+const FASES = { casa, colinas, amarelas, sonho, brinquedo, upperflags, bicho, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha, escola, pizzaria, fita, arquivo, ruinas, conexao, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
 const $ = id => document.getElementById(id);
 const RW = 426, RH = 240;   // 16:9 (era 4:3, 320x240, até a v2.9.1)
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 // v2.25: etiqueta de versão no canto da tela (pra saber qual versão está rodando)
-const VERSAO = 'v1.6.0';
+const VERSAO = 'v1.7.0';
 { const d = document.createElement('div'); d.id = 'versao'; d.textContent = VERSAO; d.style.cssText = 'position:fixed;right:6px;bottom:2px;z-index:99999;font:11px VT323,monospace;letter-spacing:.08em;color:#ece6cf;opacity:.5;pointer-events:none;text-shadow:0 1px 0 #000'; document.body.appendChild(d); }
 
 const E = { THREE, $, VERSAO };
@@ -82,16 +85,45 @@ const postMat = new THREE.ShaderMaterial({
   uniforms: postU,
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
   fragmentShader: `
-    uniform sampler2D tDiffuse, tAr, tPoca, tBrilho; uniform float time, glitch, pull, red, fade, real, uBrilho; uniform vec2 res; uniform vec3 uFrio; varying vec2 vUv;
+    uniform sampler2D tDiffuse, tAr, tPoca, tBrilho, tFundo, tBoneco, tBonecoP; uniform float time, glitch, pull, red, fade, real, uBrilho; uniform vec2 res; uniform vec3 uFrio; varying vec2 vUv;
+    uniform vec4 uBoneco;   // o personagem em pixels (pixel.js): ligado, tamanho do pixel
+    uniform float uPes, uResto, uGanho, uFeixe; uniform vec3 uFeP, uFeD; uniform vec2 uFeC, uTan, uNF;   // o Pesadelo (pesadelo.js): o escuro e a lanterna
     #define VHS (mix(.85, .28, real))   // intensidade do visual de fita (1.0 = como era até a v2.8); sustos e transições não mudam
     float rnd(vec2 c){ return fract(sin(dot(c, vec2(12.9898,78.233))) * 43758.5453); }
     vec2 curve(vec2 uv){ uv = uv*2.-1.; vec2 o = abs(uv.yx)/vec2(5.5,4.5); uv += uv*o*o; return uv*.5+.5; }
+    // o personagem: pixel quadrado, contorno de 1 pixel, e só onde nada do cenário está na frente
+    vec4 boneco(vec2 p){
+      if(uBoneco.x < .5) return vec4(0.);
+      vec4 b = texture2D(tBoneco, p); float f = texture2D(tFundo, p).r + .00002;
+      if(b.a > .5) return texture2D(tBonecoP, p).r <= f ? vec4(b.rgb, 1.) : vec4(0.);
+      float d = 2.; vec2 o = uBoneco.yz;
+      if(texture2D(tBoneco, p + vec2(o.x, 0.)).a > .5) d = min(d, texture2D(tBonecoP, p + vec2(o.x, 0.)).r);
+      if(texture2D(tBoneco, p - vec2(o.x, 0.)).a > .5) d = min(d, texture2D(tBonecoP, p - vec2(o.x, 0.)).r);
+      if(texture2D(tBoneco, p + vec2(0., o.y)).a > .5) d = min(d, texture2D(tBonecoP, p + vec2(0., o.y)).r);
+      if(texture2D(tBoneco, p - vec2(0., o.y)).a > .5) d = min(d, texture2D(tBonecoP, p - vec2(0., o.y)).r);
+      return d < 1. && d <= f ? vec4(.012, .008, .016, .78) : vec4(0.);
+    }
+    // o escuro do Pesadelo: x = quanto do feixe da lanterna chega neste ponto
+    float feixe(vec2 p){
+      if(uPes < .01) return 0.;
+      float d = texture2D(tFundo, p).r, z = uNF.x*uNF.y/(uNF.y - d*(uNF.y - uNF.x)); vec3 q = vec3((p*2. - 1.)*uTan*z, -z) - uFeP; float l = length(q), c = dot(q/l, uFeD);
+      return (smoothstep(uFeC.x, uFeC.y, c)*.8 + smoothstep(uFeC.y, 1., c)*.45 + .09*smoothstep(uFeC.x - .22, uFeC.y, c)) / (1. + l*l/110.) * smoothstep(48., 26., l) * uFeixe;
+    }
+    float LZ;
+    vec3 noite(vec3 c){
+      if(uPes < .01) return c;
+      float m = max(c.r, max(c.g, c.b)); vec3 cinza = vec3(dot(c, vec3(.299,.587,.114)));
+      vec3 e = mix(cinza, c, .55)*vec3(.74,.84,1.14)*uResto + min(c, 1.15)*vec3(1.05,.98,.84)*uGanho*LZ;
+      return mix(c, mix(e, c*.85, smoothstep(1.04, 1.7, m)), uPes);   // o que tem luz própria (chama, olho) atravessa o escuro
+    }
     // a cena com a atmosfera por cima (atmosfera.js); na fita é só a cena
     vec3 cena(vec2 p){
-      vec3 c = texture2D(tDiffuse, p).rgb; if(real < .5) return c;
+      vec4 b = boneco(p); b.rgb *= mix(1., .3 + .7*min(1., uResto*1.6), uPes);
+      vec3 c = noite(texture2D(tDiffuse, p).rgb); if(real < .5) return mix(c, b.rgb, b.a);
       vec4 a = texture2D(tAr, p), w = texture2D(tPoca, p);
       c *= mix(a.a, 1., smoothstep(.5, 1.1, max(c.r, max(c.g, c.b))));   // o que brilha sozinho não ganha sombra
-      return c*(1. - w.a*.45) + w.rgb*w.a + a.rgb + texture2D(tBrilho, p).rgb*uBrilho;
+      c = c*(1. - w.a*.45) + (w.rgb*w.a + a.rgb + texture2D(tBrilho, p).rgb*uBrilho)*(1. - uPes*.5);
+      return mix(c, b.rgb, b.a);
     }
     vec3 ombro(vec3 c){   // o que passa do branco dobra devagar em vez de cortar, e o excesso clareia a cor
       float m = max(c.r, max(c.g, c.b)); if(m <= .82) return c;
@@ -107,11 +139,11 @@ const postMat = new THREE.ShaderMaterial({
       float band = smoothstep(.0,.02, abs(fract(uv.y*.7 - time*.11) - .5) - .47);
       uv.x += band*(.006*VHS + glitch*.03);
       float ca = .0022*VHS + glitch*.008;
-      vec3 col;
+      vec3 col; LZ = feixe(uv);
       col.r = cena(uv + vec2(ca,0.)).r;
       col.g = cena(uv).g;
       col.b = cena(uv - vec2(ca,0.)).b;
-      col += min(texture2D(tDiffuse, uv - vec2(.006,0.)).rgb, 1.)*(.12*VHS);
+      col += min(texture2D(tDiffuse, uv - vec2(.006,0.)).rgb, 1.)*(.12*VHS)*(1. - uPes*.8);
       col *= 1. - .1*VHS;
       if(real > .5){   // imagem de filme: um pouco mais de contraste, sombras com a cor do lugar
         col = ombro(col); col += uFrio*(1. - smoothstep(0., .12, dot(col, vec3(.299,.587,.114))));
@@ -123,8 +155,8 @@ const postMat = new THREE.ShaderMaterial({
       col += (n-.5)*(.07*VHS + glitch*.25 + pull*.3);
       col += band*(.06*VHS);
       col = mix(col, vec3(.75,.04,.05)*(.6+.4*n), red);
-      col = mix(col, vec3(.97,.95,.93) + (n-.5)*.08, fade);
-      vec2 v = vUv*(1.-vUv.yx); col *= pow(v.x*v.y*18., .28*VHS);
+      col = mix(col, mix(vec3(.97,.95,.93), vec3(.004,.002,.006), uPes) + (n-.5)*.08*(1. - uPes*.9), fade);
+      vec2 v = vUv*(1.-vUv.yx); col *= pow(v.x*v.y*18., .28*VHS + uPes*.16);
       col = mix(col, vec3(.95), smoothstep(.82, 1., pull));
       gl_FragColor = vec4(col, 1.);
       #include <colorspace_fragment>
@@ -135,6 +167,7 @@ const postScene = new THREE.Scene();
 const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const postMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat); postScene.add(postMesh);
 const atmosfera = criaAtmosfera(E, { renderer, rt, camera, postMesh, postU });
+criaPixel(E, { renderer, scene, camera, rt, postMesh, postU }); criaEscuro(E, { camera, postMesh, postU });
 function resize() {
   const h = Math.min(innerHeight, innerWidth * 9 / 16), w = h * 16 / 9;
   renderer.setSize(w, h);
@@ -447,10 +480,12 @@ function duckMusic() {   // abaixa a música enquanto uma voz fala
 }
 E.setMusic = setMusic; E.MUS = MUS; E.loadSfx = loadSfx;
 // a trilha toca em loop o jogo inteiro; a floresta e os lugares do sonho têm a música dark fantasy deles
-const MUSICA_FASE = { amarelas: null /* Backrooms: só o zumbido */, navio: () => (L && L.noLeme ? ['proc:navio', .6] : ['trilha', .22]), clubex: ['musica', .1], arvore: ['proc:arvore', .6], matagale: ['proc:matagale', .6], fita: null, arquivo: ['proc:registro', .55], ruinas: () => (L && L.musicaR ? ['proc:saudade', .6] : [null, 0]) /* a batalha tem tema próprio */, escola: null, pizzaria: ['proc:pizzaria', .5], centro: () => (L && L.musicaFim ? [L.musicaFim === 'A' ? 'proc:aurora' : 'proc:ruina', .6] : L && L.musicaApoc ? ['trilha', .22] : ['proc:centro', .6]), floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
+const MUSICA_FASE = { amarelas: null /* Backrooms: só o zumbido */, navio: () => (L && L.noLeme ? ['proc:navio', .6] : ['trilha', .22]), clubex: ['musica', .1], arvore: ['proc:arvore', .6], matagale: ['proc:matagale', .6], fita: null, arquivo: ['proc:registro', .55], conexao: null, ruinas: () => (L && L.musicaR ? ['proc:saudade', .6] : [null, 0]) /* a batalha tem tema próprio */, escola: null, pizzaria: ['proc:pizzaria', .5], centro: () => (L && L.musicaFim ? [L.musicaFim === 'A' ? 'proc:aurora' : 'proc:ruina', .6] : L && L.musicaApoc ? ['trilha', .22] : ['proc:centro', .6]), floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
 // v1.2.0: tema de batalha (audio/batalha/<nome>.mp3), em loop no lugar da música da fase; E.temaFim() devolve a da fase.
 // Baixa só quando a batalha começa. Com a rádio ligada a música de fundo continua calada.
 let TEMA = null;
+// v1.7.0: no Pesadelo as trilhas de passeio dão lugar ao silêncio com alguma coisa dentro (musica-proc.js). Perseguição, leme e finais continuam com a trilha deles
+const noPesadelo = m => E.pesadelo && E.pesadelo() && m[0] && ['trilha', 'fantasia', 'musica', 'proc:centro', 'proc:matagale', 'proc:pizzaria'].includes(m[0]) ? ['proc:pesadelo', .62] : m;
 E.tema = (nome, vol = .35) => {
   if (!AC) return Promise.resolve();
   const k = 'batalha/' + nome; TEMA = k;
@@ -460,11 +495,11 @@ E.temaFim = (restaura = true) => { if (!TEMA) return; TEMA = null; if (restaura)
 function levelMusic() {
   if (RADIO_ON || TEMA) return;
   const faseM = () => { const m = L && MUSICA_FASE[L.id]; return (typeof m === 'function' ? m() : m) || (m === null ? [null, 0] : ['trilha', .22]); };
-  const [nome, vol] = faseM();
+  const [nome, vol] = noPesadelo(faseM());
   if (!AC) return;
   if (!nome) { setMusic(null); return; }   // fase sem música (o silêncio faz parte)
   if (nome.startsWith('proc:')) { setMusic(nome, vol); return; }   // gerada na hora: não tem arquivo pra carregar
-  loadSfx([nome]).then(() => { const [agora] = faseM(); if (agora === nome && !state.ended && !RADIO_ON) setMusic(nome, vol); });
+  loadSfx([nome]).then(() => { const [agora] = noPesadelo(faseM()); if (agora === nome && !state.ended && !RADIO_ON) setMusic(nome, vol); });
 }
 E.atualizaMusica = levelMusic;   // a fase mudou de momento (ex.: o leme do navio): reavalia a trilha
 
@@ -768,6 +803,7 @@ function hint() {
   if (!L.hint || hintCd > 0 || !state.started || state.paused || state.ended) return;
   hintCd = 3;
   const h = L.hint(); if (!h) return;
+  if (!E.dicaGasta()) return;   // no Pesadelo: 10 por fase (pesadelo.js)
   L.aoDica && L.aoDica();
   E.say(h.text, 5, 'dica');
   const pts = h.path || (h.target ? [h.target] : null);
@@ -883,7 +919,7 @@ const SAVE_OLD = 'registro1367-save', SAVE_PFX = 'registro1367-save-', SLOT_KEY 
 let SLOT = (() => { try { const n = parseInt(localStorage.getItem(SLOT_KEY), 10); return n >= 1 && n <= N_SLOTS ? n : 1; } catch (e) { return 1; } })();
 const saveKey = (n = SLOT) => SAVE_PFX + n;
 function setSlot(n) { SLOT = n; try { localStorage.setItem(SLOT_KEY, String(n)); } catch (e) {} }
-const NOMES = { escola: 'o IFMS de Naviraí', pizzaria: 'a pizzaria do Manuel', fita: 'a fita se desfazendo', arquivo: 'o arquivo 1368', ruinas: 'Naviraí em ruínas', ilha: 'a ilha dos Passarex', casa: 'a sala de casa', colinas: 'as colinas', amarelas: 'as salas amarelas', sonho: 'a vila do sol que dorme', vilasol: 'a vila do sol que dorme', estrelas: 'a estrada das estrelas', reino: 'o reino adormecido', brinquedo: 'a sala de brincar', upperflags: 'a Calçada Sagrada', bicho: 'o Arquivo do Bicho que Sabe', avenida: 'a avenida de Naviraí', navio: 'o navio de 1491', salabranca: 'a sala branca', centro: 'o centro de Naviraí', floresta: 'a floresta de cogumelos', matagale: 'Matagalé', arvore: 'a árvore do Passarex', portoes: 'os Portões do Clubex' };
+const NOMES = { escola: 'o IFMS de Naviraí', pizzaria: 'a pizzaria do Manuel', fita: 'a fita se desfazendo', conexao: 'o fim da fita', arquivo: 'o arquivo 1368', ruinas: 'Naviraí em ruínas', ilha: 'a ilha dos Passarex', casa: 'a sala de casa', colinas: 'as colinas', amarelas: 'as salas amarelas', sonho: 'a vila do sol que dorme', vilasol: 'a vila do sol que dorme', estrelas: 'a estrada das estrelas', reino: 'o reino adormecido', brinquedo: 'a sala de brincar', upperflags: 'a Calçada Sagrada', bicho: 'o Arquivo do Bicho que Sabe', avenida: 'a avenida de Naviraí', navio: 'o navio de 1491', salabranca: 'a sala branca', centro: 'o centro de Naviraí', floresta: 'a floresta de cogumelos', matagale: 'Matagalé', arvore: 'a árvore do Passarex', portoes: 'os Portões do Clubex' };
 function readSaveN(n) {
   try { const s = JSON.parse(localStorage.getItem(saveKey(n))); return s && FASES[s.fase] ? s : null; } catch (e) { return null; }
 }
@@ -918,7 +954,7 @@ function markDone(id) {
   if (REPLAY || !FASE_ORDER.includes(id) || DONE.has(id)) return;
   DONE.add(id); try { localStorage.setItem(DONE_KEY, JSON.stringify([...DONE])); } catch (e) {}
 }
-if (!(params.get('fase') || params.get('cap'))) for (const SV of [1, 2, 3].map(readSaveN).filter(Boolean)) FASE_ORDER.slice(0, Math.max(0, FASE_ORDER.indexOf({ vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', escola: 'centro', pizzaria: 'centro', fita: 'arvore', arquivo: 'arvore', ruinas: 'arvore' }[SV.fase] || SV.fase))).filter(id => {
+if (!(params.get('fase') || params.get('cap'))) for (const SV of [1, 2, 3].map(readSaveN).filter(Boolean)) FASE_ORDER.slice(0, Math.max(0, FASE_ORDER.indexOf({ vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', escola: 'centro', pizzaria: 'centro', fita: 'arvore', conexao: 'arvore', arquivo: 'arvore', ruinas: 'arvore' }[SV.fase] || SV.fase))).filter(id => {
   // v1.1: as três rotas da sala de brincar se excluem; só a rota jogada conta como feita (save antigo: infere pelas portas visitadas, senão o navio)
   if (!['navio', 'upperflags', 'bicho'].includes(id)) return true;
   const f = SV.flags || {}, p = f.portas || {}, r = f.rotaSala || (f.porta === 'escada' ? 'bicho' : f.porta === 'campo' ? 'upperflags' : f.porta ? 'navio' : p.bicho ? 'bicho' : p.upperflags ? 'upperflags' : 'navio');   // v1.0 gravava flags.porta = a última porta escolhida (escada/campo = lembranças, o resto = navio)
@@ -948,12 +984,13 @@ const CAPS = [
   { id: 'volta', nome: '★ A outra Naviraí', fase: 'centro', secreto: true, Q: { ...ACHOU, st: 4, plano: 1, doces: 1, azedas: 1, armas: 1, mata: 6, alt: 1 }, flags: { final: 'D' } },   // v2.19: o final alternativo (depois do Colombo)
   { id: 'ilha', nome: '★ A ilha dos Passarex', fase: 'ilha', secreto: true },   // só aparece com o final D ou com o código
   { id: 'piado', nome: '★ O Piado Supremo', fase: 'ruinas', secreto: true, Q: { ...ACHOU, st: 3, plano: 1, doces: 1, azedas: 1, armas: 1, mata: 6 }, flags: { final: 'C', piadoTodos: 1, piado: { st: 1 } } },   // v1.4.0: a batalha do final C, com todos os amigos (só depois de chegar lá na campanha)
+  { id: 'conexao', nome: '★ Conexão Perdida', fase: 'conexao', secreto: true, Q: { ...ACHOU, st: 3, plano: 1, doces: 1, azedas: 1, armas: 1, mata: 6, fim: 'B' }, flags: { final: 'B', conexao: { st: 0 } } },   // v1.7.0: a batalha do final B (só depois de chegar lá na campanha)
 ];
 E.CAPS = CAPS;
 let CAP0 = CAPS.find(c => c.id === params.get('cap')) || null;
 E.marcaCap = id => { if (REPLAY || !E.META) return; E.META.caps = E.META.caps || {}; if (!E.META.caps[id]) { E.META.caps[id] = 1; E.salvarMeta(); } };
 const finalD = () => { try { return (JSON.parse(localStorage.getItem('registro1367-finais')) || []).includes('D'); } catch (e) { return false; } };
-const capLiberado = c => (E.META && E.META.caps && E.META.caps[c.id]) || (c.id === 'piado' ? false : c.secreto ? finalD() : DONE.has(c.fase)) || (c.id === 'casa') || (c.id === 'sonho' && ['vilasol', 'estrelas', 'reino'].some(k => E.META && E.META.caps && E.META.caps[k]));
+const capLiberado = c => (E.META && E.META.caps && E.META.caps[c.id]) || (c.id === 'piado' || c.id === 'conexao' ? false : c.secreto ? finalD() : DONE.has(c.fase)) || (c.id === 'casa') || (c.id === 'sonho' && ['vilasol', 'estrelas', 'reino'].some(k => E.META && E.META.caps && E.META.caps[k]));
 E.buildFases = () => buildFases();
 E.nomeFase = id => NOMES[id] || id;
 function buildFases() {
@@ -1214,7 +1251,7 @@ function slotsInfo() {
     const sv = readSaveN(n); if (!sv) return { n, vazio: true, ativo: n === SLOT };
     const i = FASE_ORDER.indexOf(MAPA_FASE[sv.fase] || sv.fase), f = sv.flags || {}, c = sv.clues || {};
     return { n, vazio: false, ativo: n === SLOT, fase: sv.fase, nome: NOMES[sv.fase] || sv.fase, cap: i >= 0 ? i + 1 : 0, total: FASE_ORDER.length, pct: i >= 0 ? Math.round((i + 1) / FASE_ORDER.length * 100) : 0,
-      penas: sv.penas || 0, pistas: ['recorte', 'diario', 'colorir'].filter(k => c[k]).length, t: f.t || 0, data: sv.t || 0, ferro: !!f.ferro };
+      penas: sv.penas || 0, pistas: ['recorte', 'diario', 'colorir'].filter(k => c[k]).length, t: f.t || 0, data: sv.t || 0, ferro: !!f.ferro, dif: f.ferro ? '' : (DIFS[f.modo] || {}).nome || '' };
   });
 }
 function atualizaCont() {
@@ -1222,13 +1259,13 @@ function atualizaCont() {
   if (o.length) $('mCont').querySelector('small').textContent = o.length === 1 ? o[0].nome : o.length + ' campanhas salvas';
 }
 // modo: 'cont' (continua o slot), 'novo' (slot vazio) ou 'sobrescrever' (o pedido de confirmação já foi feito na tela de slots)
-function escolheSlot(n, modo) {
+function escolheSlot(n, modo, dif) {
   if (!(n >= 1 && n <= N_SLOTS) || starting) return false;
   const ocupado = !!readSaveN(n);
   if (modo === 'cont' && !ocupado) return false;
   if (modo === 'novo' && ocupado) return false;   // nunca apaga sem passar por 'sobrescrever'
   setSlot(n); SAVE0 = readSave();
-  begin(modo === 'cont');
+  begin(modo === 'cont', dif);
   return true;
 }
 function continuarMenu() {
@@ -1237,7 +1274,7 @@ function continuarMenu() {
   else if (o.length > 1) { show('start'); E.somaSlots ? E.somaSlots('cont') : begin(true); }
 }
 let starting = false;
-async function begin(cont) {
+async function begin(cont, dif) {   // dif: 'facil' | 'normal' | 'dificil' | 'pesadelo' | 'ferro', escolhida ao criar a campanha
   if (starting) return; starting = true;
   initAudio(); AC.resume();
   show(null); $('loading').classList.remove('hidden');
@@ -1246,7 +1283,10 @@ async function begin(cont) {
     state.noticed = SAVE0.noticed || 0; state.clues = SAVE0.clues || {}; state.penas = SAVE0.penas || 0; state.flags = SAVE0.flags || {};
     resumePos = ['vilasol', 'estrelas', 'reino'].includes(SAVE0.fase) ? null : SAVE0.pos; load(SAVE0.fase);   // save antigo de um sonho começa o sonho novo do início
   } else if (SAVE0) { E.clearSave(); load(L.id); }
-  if (!cont && !REPLAY && OPT.ferro) state.flags.ferro = 1;   // Alma de Ferro vale pra campanha inteira, desde o começo
+  if (!cont && !REPLAY && dif) {   // a dificuldade vale pra campanha inteira, desde o começo. Alma de Ferro é sempre no Pesadelo
+    if (dif === 'ferro') state.flags.ferro = 1; state.flags.modo = dif === 'ferro' ? 'pesadelo' : DIFS[dif] ? dif : 'normal';
+    if (state.flags.modo === 'pesadelo') load(L.id);   // monta a sala de novo, já de noite
+  }
   await Promise.race([Promise.all([loadVoices(), loadSfx(['fiufiu', 'jumpscare']), window.PX_PRONTO]), new Promise(r => setTimeout(r, 8000))]);
   setMusic(null);
   loadSfx(['trilha', 'musica']).then(() => { if (!state.ended) levelMusic(); });   // a trilha toca em loop o jogo inteiro
@@ -1260,7 +1300,7 @@ async function begin(cont) {
   if (E.ferroConfere()) return;
   L.enter && L.enter();
   capituloEntra();
-  setTimeout(() => E.tutorialBasico && E.tutorialBasico(), 2500);
+  setTimeout(() => { E.tutorialBasico && E.tutorialBasico(); E.pesadeloAviso && setTimeout(() => { if (!state.noteOpen && !state.cine && !state.dlg) E.pesadeloAviso(); }, 6000); }, 2500);
 }
 // pausa: continuar, opções, menu principal
 function resume() { AC && AC.resume(); $('pause').classList.add('hidden'); $('opts').classList.add('hidden'); state.paused = false; applyOpt(); if (!IS_TOUCH) lock(); }
@@ -1391,7 +1431,7 @@ const HIST = {
   portoes: [12, 'O Clubex. Uma Confraria que só abre os portões pra quem tem aura.'],
 };
 function capituloAtual() {
-  if ((L.id === 'casa' && state.flags.final) || (L.id === 'centro' && (state.flags.centro || {}).fim)) return null;
+  if ((L.id === 'casa' && state.flags.final) || (L.id === 'centro' && (state.flags.centro || {}).fim) || L.id === 'conexao') return null;
   if (L.id === 'centro') { const st = (state.flags.centro || {}).st || 0; return (st >= 3 && (state.flags.centro || {}).alt) ? 'volta' : st >= 3 ? 'apoc' : st >= 2 ? 'luta' : 'centro'; }
   return L.id;
 }
@@ -1431,6 +1471,7 @@ function aquecerFase() {
 }
 function load(id) {
   state.prevId = L ? L.id : null;
+  { const q = state.flags.centro; if (q && q.mata === 5 && (q.st || 0) === 1) q.st = 2; }   // v1.7.0: saiu da árvore = a luta já está aberta, com ou sem o boné devolvido (vale para saves antigos)
   E.dlgFechar && E.dlgFechar();
   // nada da fase anterior continua soando: vozes, sons avulsos e músicas especiais
   E.falaPara(); cortaVoz(); SOLTOS.forEach(s => { try { s.stop(); } catch (e) {} }); SOLTOS.clear(); MUS.cala.clear();
@@ -1454,7 +1495,7 @@ function load(id) {
   scene.fog = null; scene.background = new THREE.Color(0); camera.far = 90;
   FASES[id].build(E, L);
   if (state.clubex && id !== 'clubex') explorarFase(E, L);
-  if (!['clubex', 'amarelas', 'upperflags', 'bicho', 'fita', 'arquivo'].includes(id) && !state.flags.final) try { decorarNatal(E, L); } catch (e) { console.error('natal ' + id, e); }
+  if (!['clubex', 'amarelas', 'upperflags', 'bicho', 'fita', 'arquivo'].includes(id) && !state.flags.final && !(E.pesadelo && E.pesadelo() && OPT.natal !== 'sim')) try { decorarNatal(E, L); } catch (e) { console.error('natal ' + id, e); }
   // chão em camadas (rua, calçada, caminho, tapete...) piscava: cada camada plana perto do chão ganha um "empurrão" de profundidade
   L.group.updateMatrixWorld(true);
   const up = new THREE.Vector3(), nq = new THREE.Quaternion();
@@ -1467,7 +1508,8 @@ function load(id) {
     const orig = o.material; o.material = orig.clone(); o.material.onBeforeCompile = orig.onBeforeCompile; o.material.customProgramCacheKey = orig.customProgramCacheKey; o.material.polygonOffset = true; o.material.polygonOffsetFactor = -lvl; o.material.polygonOffsetUnits = -lvl * 4;
   });
   camera.updateProjectionMatrix();
-  E.grafico && E.grafico.fase(L);
+  if (E.pesadeloFase) try { E.pesadeloFase(L); } catch (e) { console.error('pesadelo ' + id, e); }
+  E.grafico && E.grafico.fase(L); E.pixel.fase(L);
   if (state.started && E.sr && !state.clubex) E.sr.entrou(L.id, !resumePos);
   player.pos.set(L.spawn.x, 0, L.spawn.z); player.yaw = L.spawn.yaw || 0; player.pitch = L.spawn.pitch || 0;
   if (resumePos) { if (!L.semRetoma && !blocked(resumePos.x, resumePos.z)) { player.pos.set(resumePos.x, 0, resumePos.z); player.yaw = resumePos.yaw || 0; } resumePos = null; }   // v1.5.0: mapa mudou e o lugar salvo virou parede? começa do ponto da fase
@@ -1478,7 +1520,7 @@ function load(id) {
 E.goTo = id => {
   if (REPLAY && L && !state.clubex) {
     const Q = state.flags.centro || {};
-    const segue = CAP0 && ((CAP0.id === 'floresta' && id === 'centro' && (Q.st || 0) < 2) || (CAP0.id === 'floresta' && id === 'floresta') || (['matagale', 'arvore'].includes(CAP0.id) && ['matagale', 'arvore'].includes(id)) || (id === L.id && !(CAP0.id === 'luta' && Q.st >= 3)) || (CAP0.id === 'apoc' && ['floresta', 'centro', 'ilha', 'ruinas'].includes(id)) || (CAP0.id === 'ilha' && id === 'portoes'));
+    const segue = CAP0 && ((CAP0.id === 'floresta' && id === 'centro' && (Q.st || 0) < 2) || (CAP0.id === 'floresta' && id === 'floresta') || (['matagale', 'arvore'].includes(CAP0.id) && ['matagale', 'arvore'].includes(id)) || (id === L.id && !(CAP0.id === 'luta' && Q.st >= 3)) || (CAP0.id === 'apoc' && ['floresta', 'centro', 'ilha', 'ruinas'].includes(id)) || (CAP0.id === 'ilha' && id === 'portoes') || (CAP0.id === 'conexao' && id === 'fita'));
     if (!segue && (id !== L.id || CAP0)) { fimRepeticao(); return; }
   }
   if (state.trans) { if (state.trans.swapped && L) E.later(.4, () => E.goTo(id)); return; }   // a tela ainda está abrindo: espera e vai (antes o pedido se perdia)
@@ -1514,7 +1556,7 @@ function update(dt, pausado = false) {
   const fovAlvo = 62 + rk * 7 * bal; if (Math.abs(camera.fov - fovAlvo) > .05) { camera.fov = fovAlvo; camera.updateProjectionMatrix(); }
   camera.getWorldDirection(fwd);
   E.cameraTerceira && E.cameraTerceira();
-  E.extrasTick && E.extrasTick(dt);
+  E.extrasTick && E.extrasTick(dt); E.pesadeloTick && E.pesadeloTick(dt);
   E.netTick && E.netTick(dt);
 
   for (const b of L.billboards) b.rotation.y = Math.atan2(camera.position.x - b.position.x, camera.position.z - b.position.z);
@@ -1580,6 +1622,7 @@ instalarDesafio(E, { state, OPT, nomes: NOMES, repetindo: () => REPLAY });
 instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque: IS_TOUCH, atmosfera });
 instalarFoto(E, { state, player, nomes: NOMES });
 instalarExtras(E);
+instalarPesadelo(E, { state });
 instalarEscolhas(E);
 instalarFerro(E, { state, repetindo: () => REPLAY, apagaSave: () => { try { localStorage.removeItem(saveKey()); } catch (e) {} SAVE0 = null; }, voltarMenu });
 instalarCena(E);

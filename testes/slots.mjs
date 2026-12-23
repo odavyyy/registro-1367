@@ -73,13 +73,13 @@ const erros = (j, t) => { if (j.erros.length) diz(false, t + ': ' + j.erros[0]);
     await j.page.keyboard.press('ArrowDown');   // sai de Sobrescrever pra VOLTAR/outro e prova que o Esc volta ao menu
     await j.page.keyboard.press('Escape'); await j.espera(() => document.querySelector('#start [data-k="cont"]'), 5000); diz(true, 'teclado: Esc volta ao menu principal');
     await clica(j, 'novo'); await j.espera(() => document.querySelectorAll('#start .sm-slot').length === 3, 5000); }
-  await clica(j, 'sl:o:2'); await j.espera(() => document.querySelector('#start [data-k="sl:y:2"]'), 5000); await clica(j, 'sl:y:2'); await j.espera(() => G.state.started, 30000);
+  await clica(j, 'sl:o:2'); await j.espera(() => document.querySelector('#start [data-k="sl:y:2"]'), 5000); await clica(j, 'sl:y:2'); await j.espera(() => document.querySelector('#start [data-k="df:normal"]'), 5000); diz(JSON.stringify(await cru(j)) === JSON.stringify(antes), 'a dificuldade é perguntada antes de apagar qualquer coisa'); await clica(j, 'df:normal'); await j.espera(() => G.state.started, 30000);
   const d = await cru(j);
   diz(await j.jogo(() => G.L.id === 'casa' && G.state.penas === 0 && localStorage.getItem('registro1367-slot') === '2'), 'confirmar: slot 2 recomeça do zero (casa, 0 penas)');
   diz(JSON.parse(d[1]).fase === 'casa' && d[0] === antes[0] && d[2] === null, 'só o slot 2 foi substituído; o slot 1 ficou idêntico e o 3 vazio');
   diz(await metaCrua(j) === m0, 'meta intacta depois de sobrescrever');
   await j.jogo(() => G.E.voltarMenu()); await j.espera(() => !G.state.started);
-  await clica(j, 'novo'); await j.espera(() => document.querySelectorAll('#start .sm-slot').length === 3, 5000); await clica(j, 'sl:n:3'); await j.espera(() => G.state.started, 30000);
+  await clica(j, 'novo'); await j.espera(() => document.querySelectorAll('#start .sm-slot').length === 3, 5000); await clica(j, 'sl:n:3'); await j.espera(() => document.querySelector('#start [data-k="df:normal"]'), 5000); await clica(j, 'df:normal'); await j.espera(() => G.state.started, 30000);
   const e = await cru(j); diz(e[2] && JSON.parse(e[2]).fase === 'casa' && e[0] === antes[0], 'Nova campanha no slot 3 grava só no slot 3'); erros(j, 'sobrescrever'); await j.fecha(); }
 
 // 4) CONTINUAR sempre abre a tela de slots (v1.1); repetição de capítulo não grava

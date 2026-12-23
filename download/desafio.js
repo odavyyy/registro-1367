@@ -1,9 +1,9 @@
-// Dificuldade (liberada ao zerar) e modo speedrun: cronômetro, tempo por capítulo e recordes.
+// Dificuldade (v1.7.0: escolhida ao começar cada campanha e guardada nela, em flags.modo; a Alma de Ferro é sempre Pesadelo) e modo speedrun: cronômetro, tempo por capítulo e recordes.
 export const DIFS = {
-  facil: { nome: 'FÁCIL DEMAIS', info: 'Você mais rápido, chefes com pouca vida e muito mais coração. Plantão lento e bateria sobrando.', vel: 1.25, vida: 6, chefe: .6, ia: .6, dreno: .6 },
-  normal: { nome: 'NORMAL', info: 'Do jeito que a fita foi gravada.', vel: 1, vida: 0, chefe: 1, ia: 1, dreno: 1 },
+  facil: { nome: 'FÁCIL', info: 'Você mais rápido, chefes com pouca vida e muito mais coração. Plantão lento e bateria sobrando.', vel: 1.25, vida: 6, chefe: .6, ia: .6, dreno: .6 },
+  normal: { nome: 'MÉDIO', info: 'Do jeito que a fita foi gravada.', vel: 1, vida: 0, chefe: 1, ia: 1, dreno: 1 },
   dificil: { nome: 'DIFÍCIL', info: 'Chefes mais fortes, menos vida, visitantes mais apressados.', vel: .95, vida: -2, chefe: 1.3, ia: 1.3, dreno: 1.15 },
-  pesadelo: { nome: 'PESADELO', info: 'Três corações, chefes enormes e um Plantão sem descanso. Sem ajuda depois de perder.', vel: .92, vida: -4, chefe: 1.5, ia: 1.6, dreno: 1.3 },
+  pesadelo: { nome: 'PESADELO', info: 'Sempre noite, só você e a lanterna. Dez dicas por fase, três corações, chefes enormes. E ele olhando.', vel: .92, vida: -4, chefe: 1.5, ia: 1.6, dreno: 1.3 },
 };
 const KEY = 'registro1367-recordes';
 export const fmt = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, '0')}`;
@@ -12,7 +12,10 @@ export function instalarDesafio(E, { state, OPT, nomes, repetindo }) {
   let rec = { jogo: [], cap: {} };
   try { rec = Object.assign(rec, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
   const guarda = () => { try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch (e) {} };
-  const chave = () => (OPT.dif && E.META && E.META.zerou && DIFS[OPT.dif]) ? OPT.dif : 'normal';
+  const chave = () => {
+    const F = state.flags || {}; if (!repetindo() && !state.clubex) { if (F.ferro) return 'pesadelo'; if (DIFS[F.modo]) return F.modo; }
+    return DIFS[OPT.dif] ? OPT.dif : 'normal';   // capítulos avulsos, Clubex e saves de antes da v1.7.0
+  };
   E.dif = () => DIFS[chave()];
   E.difId = chave;
 

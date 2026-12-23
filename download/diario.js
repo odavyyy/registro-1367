@@ -56,7 +56,7 @@ export function instalarDiario(E) {
     { id: 'rosengo', tipo: 'pessoa', nome: 'El Rosengo', rabisco: ['gente', '#ff8fb1', 'bone verde'], textos: [
       [() => true, 'Rosado, boné Douradex, vestes verdolengas. A resposta pra tudo é o próprio nome.'],
       [() => Q().mata >= 2, 'Me emprestou o boné: ele vira o mundo do avesso. Guarda sessenta e sete palitos do Serjão, numerados.'],
-      [() => Q().boneRos === 'ficou', 'O boné continua comigo. Ele não pediu de novo. Só olha.'],
+      [() => Q().boneRos === 'ficou' || Q().boneRos === 'pendente', 'O boné continua comigo. Ele não pediu de novo. Só olha.'],
       [() => Q().boneRos === 'devolvido', 'Devolvi o boné. Ele conferiu a aba, o botão e o cheiro. Aprovou os três.'],
       [() => Q().mata >= 6, 'Foi esperar o Serjão na porta de casa. Chorou dois segundos. Depois pediu espeto.'],
       [() => alt(), 'Na Naviraí nova ele é um dos poucos que lembram do Passarex como criatura boa. Sorriu quando falei dele.'] ] },

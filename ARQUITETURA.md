@@ -2,12 +2,12 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.6.0** (dezembro de 2026).
+> Última revisão: **1.7.0** (dezembro de 2026).
 
 ## 1. Visão geral
 
 - **Motor**: three.js puro (`download/vendor/three.module.js`), JavaScript em módulos ES, sem build, sem framework. Abre direto no navegador (site, itch.io e versão de download/PWA).
-- **Visual**: render em 426×240 (16:9) com pós-processamento de fita VHS / PS1 (`main.js`, shader `postMat`). Personagens são figurinhas 2D (billboards) dentro do mundo 3D; o jogador (e os outros jogadores do Clubex) é um boneco 3D com juntas (v1.6.0).
+- **Visual**: render em 426×240 (16:9) com pós-processamento de fita VHS / PS1 (`main.js`, shader `postMat`). Personagens são figurinhas 2D (billboards) dentro do mundo 3D; o jogador (e os outros jogadores do Clubex) é um boneco 3D com juntas quando joga com o personagem criado; quem escolhe alguém do elenco é figurinha (v1.7.0).
 - **Arte**: tudo desenhado por código (canvas e SVG). Os personagens do elenco vêm de `clubex.js` (SVG), menos o TED e o El Rosengo (com e sem boné), que são PNG em `download/img/` (e o El Larenjo, v1.4.0; tabela `CLUB_PNG` em `main.js`), e de `personagens.js` (canvas, Passarex/Tonho/Colombo). Texturas são `E.canvasTex(...)`.
 - **Som**: sintetizado na hora (`E.tone`, `E.noiseHit`) + poucos MP3 em `download/audio` (vozes, música, efeitos).
 - **Save**: `localStorage` (veja a seção 6).
@@ -52,8 +52,11 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 | `fases/escola.js`, `escola-dados.js`, `pizzaria.js` (1.0) | IFMS e Pizzaria do Manuel (opcionais, pelo centro) |
 | `fases/finais.js`, `fita.js`, `arquivo.js` (1.0) | Casa e cidade dos finais A e B, a fita em chamas (B) e o arquivo 1368 (C) |
 | `fases/despertar.js`, `fases/ruinas.js`, `fases/piado.js`, `fases/aliados.js` (1.4) | A sequência do final C antes da gravação: o café absorvido, a sala escura, Naviraí em ruínas, a batalha (modelos de cubinhos em `piado.js`) e a regra pura de quem aparece (`amigos(S, META)`) |
-| `boneco3d.js` (1.6) | O rig do jogador: `criaBoneco` (corpo e roupa do criador), `criaFigura` (skin do elenco em cubinhos), as poses (`alvo(estado)`) e o material `matVivo` |
+| `boneco3d.js` (1.6) | O rig do jogador: `criaBoneco` (corpo e roupa do criador), `criaFigurinha` (skin do elenco, 2D, com a mesma interface), as poses (`alvo(estado)`) e o material `matVivo` |
 | `avatar-mundo.js` (1.6) | O boneco no mundo: andar, gestos (`E.gesto`), montar e desmontar (`E.montando`), cenas, academia e os outros jogadores (`E.avatarRemoto`) |
+| `pixel.js` (1.7) | O personagem em pixels: desenha o boneco 3D numa tela de 640×360 sem suavização e o shader final compõe com contorno (`E.pixel.marca`) |
+| `pesadelo.js` (1.7) | O Pesadelo: o escuro e a lanterna (uniformes do shader final), limite de dicas, vultos, sons e decoração de terror por fase |
+| `fases/conexao.js` (1.7) | A batalha do final B: Piado Supremo corrompido, sozinho, com a linha de código |
 | `montarias.js` (1.6) | Orelha, TED e Marivalda em 3D, com passo, trote e galope |
 | `fases/chefes-arte.js` (1.6) | As marionetes das batalhas 2D: herói, Passarex, Colombo e RataBrumga. Só desenho, nenhuma regra |
 | `vertical.js` (1.5) | Pulo e plataformas para as fases da campanha |
@@ -212,6 +215,15 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 2. `node ferramentas/montar-sw.mjs <versão>` refaz a lista e o nome do cache.
 3. Rode `testes/` e atualize o log em `README.md` e `index.html`.
 4. A publicação é o push na `main` (GitHub Pages). Para o itch.io, compacte o conteúdo de `download/`: todos os caminhos são relativos.
+
+## v1.7.0 · Notas rápidas
+- **Dificuldade por campanha**: `flags.modo` (`facil`, `normal`, `dificil`, `pesadelo`), escolhida na tela `df:` do `soma.js`. `flags.ferro` sempre devolve `pesadelo` em `E.difId()`. `OPT.dif` só vale para capítulos avulsos, Clubex e saves antigos.
+- **Pesadelo**: a função `noite()` do shader final (`main.js`) tira a luz da cena inteira e o feixe devolve, com a profundidade. Tabela `LUGAR` em `pesadelo.js` (luz que sobra, força da lanterna, ar livre); `L.escuro = [resto, ganho]` muda dentro da fase. Cor acima de 1,04 (`MeshBasicMaterial` com `Color(2.6, ...)`) atravessa o escuro: olhos e chamas. Dicas em `flags.dicas[fase]`, no máximo `DICAS`. Fase nova: ponha a linha em `LUGAR` e, se ela já tem perigo próprio, o id em `SEM_VULTO`. Sem enfeites de Natal, a não ser com a opção SEMPRE.
+- **Boneco**: `ESCALA` (`boneco3d.js`) e `CAO` (`avatar-mundo.js`) mandam no tamanho. Grupo 3D novo que faça parte do personagem precisa de `E.pixel.marca(grupo, true)`. `L.armaAvatar()` troca a máquina de goiabas por outra coisa na mão.
+- **Boné do Rosengo**: sair da árvore já deixa `Q.st = 2`. `boneRos`: `devolvido`, `pendente` (falou com ele e não devolveu) ou `ficou`, gravado só em `chamaLuta()` (`centro.js`) junto com `boneFim`. `E.bonePendente()` diz se ainda dá para devolver.
+- **Final B**: `fita.js` → `interrompe()` → `conexao` (`flags.conexao.st`: 0 transformação, 1 arena, 2 venceu) → `fita.js` de novo → `apagaMundo()` → créditos. Ataque novo: função em `ATQ` com `ini` e `anda` (devolve `true` no fim), nome em `AVISO`, e sempre um aviso antes (`marca`, `faixa` ou `parede`; rosa machuca, verde é seguro). Balanço em `EQ`. Música: `ferramentas/musica-conexao.py`.
+- **Teste**: `node testes/v170.mjs` (boneco, bone, dificuldade, pesadelo, ataques, piloto, rota, toque). `testes/foto170.mjs` tira fotos com relógio virtual em máquina sem placa de vídeo.
+- **Vozes**: as falas novas (final B, boné e Serjão) ainda não têm voz gravada, só legenda.
 
 ## v1.6.0 · Notas rápidas
 - **Batalhas 2D**: `boss.js` trabalha em unidades da arena; `medidas()` calcula `W`, `H` e `GY` pelo formato da tela (270 de altura, ou mais em tela quadrada) e reposiciona tudo se a janela mudar. O canvas tem `K_` pontos por unidade. Com botões de toque valendo (`dedo()`), o chão sobe. Nunca use 480, 270 ou 232 fixos.

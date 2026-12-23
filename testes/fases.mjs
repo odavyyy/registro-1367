@@ -3,7 +3,7 @@
 import { chromium } from 'playwright-core';
 // TOQUE=1 abre como celular deitado · EN=1 abre em inglês e lista o que apareceu sem tradução
 import { abre, servidor, ANGLE } from './apoio.mjs';
-const caps = process.argv.slice(2).length ? process.argv.slice(2) : ['casa', 'colinas', 'amarelas', 'sonho', 'brinquedo', 'upperflags', 'bicho', 'navio', 'salabranca', 'avenida', 'centro', 'floresta', 'matagale', 'arvore', 'luta', 'apoc', 'portoes', 'volta', 'ilha', 'piado'];
+const caps = process.argv.slice(2).length ? process.argv.slice(2) : ['casa', 'colinas', 'amarelas', 'sonho', 'brinquedo', 'upperflags', 'bicho', 'navio', 'salabranca', 'avenida', 'centro', 'floresta', 'matagale', 'arvore', 'luta', 'apoc', 'portoes', 'volta', 'ilha', 'piado', 'conexao'];
 const srv = await servidor(); let ruim = 0; const fila = caps.slice();
 const nav = await chromium.launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required', ANGLE, '--ignore-gpu-blocklist', '--mute-audio', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] });
 async function um(c) {

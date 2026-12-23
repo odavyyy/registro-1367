@@ -159,6 +159,19 @@ const FAIXAS = {
       if (T) for (const [m, s] of T) if (s === p) { c.nota(B, hz(m), t, .5, { tipo: 'triangle', v: .06, a: .005, eco: .6 }); c.nota(B, hz(m) * 2, t, .25, { v: .012, a: .004 }); }
     } }],
   },
+  // ---------- O PESADELO (v1.7.0): quase nada. Um grave que respira, o tema de Naviraí numa caixinha sem corda, e alguém arrastando alguma coisa ----------
+  pesadelo: {
+    eco: .8, ecoT: .73,
+    init(c) { c.drone(c.calma, hz(24), 'sawtooth', .07, { lp: 120, lfo: .043, prof: 70 }); c.drone(c.calma, hz(25), 'sawtooth', .04, { lp: 110, lfo: .061, prof: 50 }); c.drone(c.calma, hz(66), 'sine', .005, { lp: 1500, trem: .13 }); c.drone(c.calma, hz(67) * 1.01, 'sine', .004, { lp: 1500, trem: .09 }); },
+    grades: [{ bpm: 38, fn(c, i, t) {
+      const B = c.calma, p = i % 16, bar = Math.floor(i / 16) % 6;
+      if (bar === 1 || bar === 4) { const T = bar === 1 ? [[81, 0], [84, 3], [86, 4], [89, 8]] : [[88, 2], [86, 5], [85, 11]]; for (const [m, s] of T) if (s === p && c.rnd() > .15) { const f = hz(m) * (1 + (c.rnd() - .5) * .03); c.nota(B, f, t, 1.1, { tipo: 'sine', f2: f * .985, v: .028, a: .003, r: 1.4, eco: .9 }); c.nota(B, f * 2.76, t, .2, { v: .006, a: .002 }); } }
+      if (p === 0) { c.nota(B, 52, t, 1.5, { f2: 27, v: .15, a: .02, r: 1 }); if (bar % 2) c.nota(B, 50, t + .42, 1.2, { f2: 26, v: .1, a: .02, r: 1 }); }
+      if (c.rnd() < .035) { const m = 50 + (c.rnd() * 3 | 0); for (let k = 0; k < 4; k++) c.nota(B, hz(m) * (1 + (c.rnd() - .5) * .04), t, 3.5, { tipo: 'sawtooth', lp: 620, v: .012, a: 1.6, r: 2.4, eco: .8 }); }   // vozes que não concordam
+      if (c.rnd() < .05) c.rui(B, t, 1.2 + c.rnd() * 1.6, { tipo: 'bandpass', f: 240 + c.rnd() * 500, q: 3, v: .03 });
+      if (c.rnd() < .02) c.nota(B, 1900 + c.rnd() * 500, t, 1.6, { f2: 1300, v: .006, a: .4, r: 1, eco: .9 });
+    } }],
+  },
   // ---------- FINAL B: o mesmo tema, com a fita escorregando: notas que caem, compassos que faltam ----------
   ruina: {
     eco: .7, ecoT: .51,

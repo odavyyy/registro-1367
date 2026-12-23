@@ -235,7 +235,7 @@ export function build(E, L) {
       E.toast('Matagalé<small>o corredor no fim da floresta · [H] dica</small>');
       return;
     }
-    return E.conversa([['MAGO', Q.mata >= 5 ? 'Você trouxe ele de volta. Agora devolva o boné pro dono, lá em Matagalé.' : 'O Serjão está esperando. Matagalé fica no fim da floresta, pelo corredor.', M]]);
+    return E.conversa([['MAGO', 'O Serjão está esperando. Matagalé fica no fim da floresta, pelo corredor.', M]]);
   }
   talkBox(mago, 'Falar com o Mago', async () => {
     if (ALT) return falaAlt('mago');
@@ -489,7 +489,7 @@ export function build(E, L) {
     if (!Q.plano) return { text: 'O Mago está perto do caldeirão verde.', target: mago.position.clone().setY(1.2) };
     if (Q.armas && !precisaMata() && !Q.mata) return { text: 'Volte pela trilha até a praça com as máquinas de goiaba.', target: new THREE.Vector3(0, 1.2, R + 3) };
     if (precisaMata()) return !Q.mata ? { text: 'O Passarex levou o Serjão. Conte ao Mago: ele está perto do caldeirão.', target: mago.position.clone().setY(1.2) }
-      : { text: Q.mata >= 5 ? 'Devolva o boné ao Rosengo, em Matagalé, pelo corredor no fim da floresta.' : 'Atravesse o corredor no fim da floresta até Matagalé.', target: new THREE.Vector3(0, 1.2, -R - 3) };
+      : { text: 'Atravesse o corredor no fim da floresta até Matagalé.', target: new THREE.Vector3(0, 1.2, -R - 3) };
     if (Q.armas) return { text: 'Volte pela trilha e vá até o centro da praça.', target: new THREE.Vector3(0, 1.2, R + 3) };
     if (Q.pediuRefri && !Q.refri && !Q.azedas) return { text: 'O Pássaro Cocô quer um refri gelado da Pobresa, lá no centro.', target: new THREE.Vector3(0, 1.2, R + 3) };
     if (!Q.azedas) return { text: 'As goiabas azedas estão com o Pássaro Cocô.', target: coco.position.clone().setY(1) };
@@ -502,7 +502,7 @@ export function build(E, L) {
     if (!Q.armas || (Q.st || 0) >= 2) return null;
     if (!Q.sjLevado && !Q.mata) return 'Vá até a praça com as máquinas de goiaba.';
     if (!Q.mata) return 'Volte à floresta e conte ao Mago que o Passarex levou o Serjão.';
-    return Q.mata >= 5 ? 'Devolva o boné ao Rosengo, em Matagalé (pelo corredor no fim da floresta).' : 'Siga até Matagalé pela floresta e descubra pra onde ele levou o Serjão.';
+    return 'Siga até Matagalé pela floresta e descubra pra onde ele levou o Serjão.';
   };
   L.debug = { Q, concede };
 }
