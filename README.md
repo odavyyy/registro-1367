@@ -10,9 +10,16 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.7.1: O Blaster de Goiaba.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.7.2: Tela inteira e vozes novas.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.7.2 · Tela inteira e vozes novas (dezembro de 2026)
+- **Mais de 200 falas novas**: Os moradores do sonho da fita têm voz própria, cada um a sua. Também ganharam voz os personagens que ajudam na batalha do Piado Supremo, o Bicho que Sabe durante a luta, o Serjão gritando na fuga da árvore, o telefone do Plantão e várias falas soltas.
+- **A imagem ocupa a tela inteira**: Acabou a faixa preta dos lados no celular deitado. O jogo segue a forma da tela: iPhone, Samsung, tablet, iPad, celular dobrável e monitor largo. Em tela larga você vê mais dos lados; em tela mais quadrada, mais em cima e embaixo.
+- **Botões no lugar certo**: No celular os botões e os avisos desviam do recorte da câmera, e nada cobre mais o texto das conversas.
+- **Tela cheia no iPhone**: No Safari do iPhone, um aviso ensina a pôr o jogo na Tela de Início, que é o jeito de jogar sem a barra do navegador.
+- **Atualizando**: Se você tinha o jogo aberto, recarregue a página.
 
 ### 1.7.1 · O Blaster de Goiaba (dezembro de 2026)
 - **Blaster de Goiaba**: As duas batalhas contra o Piado Supremo (finais B e C) têm especial. Acertar enche as cartas, e às vezes uma aparece no chão. Uma carta solta o Blaster; cinco soltam o Super Blaster, com você invencível enquanto dura. Botão direito do mouse (ou X), Y no controle, ESPEC. no celular.

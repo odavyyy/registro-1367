@@ -18,13 +18,13 @@
   .osd,#hkey,#prompt,#sub,#saved,#obj:not(.missao),#dogHint{text-shadow:.0625em 0 0 #0b0812,-.0625em 0 0 #0b0812,0 .0625em 0 #0b0812,0 -.0625em 0 #0b0812,.0625em .0625em 0 #0b0812,-.0625em .0625em 0 #0b0812,.0625em -.0625em 0 #0b0812,-.0625em -.0625em 0 #0b0812,0 0 .35em rgba(5,3,12,.75)!important}
   :root{--leg:1}
   .osd{position:absolute;font-size:3.6vmin;letter-spacing:.06em;text-shadow:2px 0 rgba(255,40,80,.35),-2px 0 rgba(40,220,255,.35)}
-  #tl{left:8%;top:7%}
+  #tl{left:max(8%,env(safe-area-inset-left));top:7%}
   #tr{right:8%;top:7%}
-  body.touch #tr{right:27%}   /* na tela 16:9 os botões de cima ficam sobre a imagem */
+  body.touch #tr{right:max(27%,calc(190px + env(safe-area-inset-right)))}   /* os botões de cima ficam sobre a imagem */
   @media (max-width:700px){body.touch #tr{right:auto;left:33%;top:7%}}   /* tela bem pequena: o relógio sai de baixo dos botões */
-  body.touch #saved{right:27%;top:15%}   /* celular: fora da fileira de botões do topo */
-  body.touch #sub{left:14%;right:25%;bottom:17%}   /* celular: legenda não passa por baixo do botão de dica/mão */
-  #bl{left:8%;bottom:7%}
+  body.touch #saved{right:max(27%,calc(190px + env(safe-area-inset-right)));top:15%}   /* celular: fora da fileira de botões do topo */
+  body.touch #sub{left:14%;right:max(25%,calc(186px + env(safe-area-inset-right)));bottom:17%}   /* celular: legenda não passa por baixo do botão de dica/mão */
+  #bl{left:max(8%,env(safe-area-inset-left));bottom:max(7%,env(safe-area-inset-bottom))}
   .rec{color:#ff5a4e}
   #hkey{position:absolute;right:8%;bottom:7%;font-size:3vmin;opacity:.8}
   #cross{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2px 0 0 -2px;background:rgba(255,255,255,.55);border-radius:50%}
@@ -44,7 +44,7 @@
   #choice .q{color:#ffe9a8;margin-bottom:.3em}
   #choice .bar{height:3px;background:rgba(255,255,255,.15);margin-top:.4em}
   #choice .bar i{display:block;height:100%;background:#ffe9a8;width:100%}
-  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(0,0,0,.82);pointer-events:auto;cursor:pointer;padding:6%;box-sizing:border-box}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(0,0,0,.82);pointer-events:auto;cursor:pointer;padding:6% max(6%,env(safe-area-inset-right)) 6% max(6%,env(safe-area-inset-left));box-sizing:border-box}
   .overlay h1{font-weight:400;font-size:9vmin;margin:0 0 .2em;letter-spacing:.08em;color:#ff6f5e;text-shadow:3px 0 rgba(40,220,255,.4)}
   .overlay p{font-size:3.6vmin;margin:.35em 0;max-width:36em}
   .overlay .dim{opacity:.6}
@@ -89,7 +89,7 @@
   .sbtn.dim{color:#cfc8b8;border-color:#6f6a60;background:transparent}
   .sbtn:hover{background:rgba(255,233,168,.25)}
   #scare{position:absolute;inset:0;z-index:5;pointer-events:none;background:#000}
-  #scare canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+  #scare canvas{width:100%;height:100%;display:block;image-rendering:pixelated;object-fit:cover}
   #gtext{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:12vmin;color:#ff2a2a;letter-spacing:.1em;z-index:4;pointer-events:none;text-shadow:5px 0 rgba(40,220,255,.6),-5px 0 rgba(255,255,0,.4);mix-blend-mode:screen}
   #lost{background:#000;cursor:default;z-index:6}
   html,body{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -110,6 +110,7 @@
   #bCam{right:72px;top:14px;width:46px!important;height:46px!important;font-size:18px!important}
   #bInv{right:128px;top:14px;width:46px!important;height:46px!important;font-size:18px!important}
   #rotate{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:7vmin;text-align:center}
+  @media (max-height:380px){#bTroca{top:22%!important;right:calc(264px + env(safe-area-inset-right))!important}}   /* tela bem baixa: ao lado do CHAMAR, e não em cima do boné */
   #rotate.hidden{display:none}
   #rotate .dim{opacity:.6;font-size:.7em}
   body.touch #hkey{display:none}
@@ -196,6 +197,15 @@
     background:rgba(10,8,20,.95);border:1px solid #ffd94a;border-radius:6px;color:#ffe9a8;font:15px/1.15 'VT323',monospace;text-align:center;padding:4px 36px 4px 10px}
   @media (max-width:700px){#appBox{left:auto;right:calc(6px + env(safe-area-inset-right));transform:none;max-width:52vw}}   /* não cobre a escolha de idioma */
   #appBox button{font:inherit;color:#1a1300;background:#ffd94a;border:0;border-radius:4px;padding:2px 12px;margin-left:8px}
+  #iosCheia{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(5,3,12,.86);touch-action:manipulation;
+    padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  #iosCheia>div{box-sizing:border-box;width:min(100%,520px);max-height:100%;overflow:auto;background:#0a0814;border:2px solid #ffd94a;border-radius:8px;padding:12px 18px 14px;color:#f3ead2;font:19px/1.15 'VT323',monospace;text-align:left}
+  #iosCheia h2{margin:0 0 6px;font:400 26px/1 'VT323',monospace;color:#ffd94a}
+  #iosCheia p{margin:0 0 8px} #iosCheia ol{margin:0 0 8px;padding-left:1.4em} #iosCheia li{margin:0 0 5px} #iosCheia li b{color:#ffe9a8}
+  #iosCheia svg{width:18px;height:20px;vertical-align:-3px;fill:none;stroke:#ffd94a;stroke-width:2}
+  #iosCheia .av{color:#ffb070}
+  #iosCheia button{display:block;width:100%;min-height:44px;font:22px/1 'VT323',monospace;color:#1a1300;background:#ffd94a;border:0;border-radius:6px}
+  @media (max-height:300px){#iosCheia{padding-top:4px;padding-bottom:4px}#iosCheia>div{width:min(100%,640px);font-size:16px;line-height:1.05;padding:6px 14px 8px}#iosCheia h2{font-size:20px;margin-bottom:3px}#iosCheia :is(p,ol){margin-bottom:4px}#iosCheia li{margin-bottom:2px}}
   #appBox .x{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;color:#ffe9a8;margin:0;padding:4px 10px}
 </style>
 </head>
@@ -237,7 +247,7 @@
       <button id="mOpt">OPÇÕES</button>
       <button id="mHow">COMO JOGAR</button>
     </div>
-    <p class="dim small">Versão 1.7.1 · achou bug? <a href="https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml" target="_blank" rel="noopener" style="color:#ffd94a">relate aqui</a></p>
+    <p class="dim small">Versão 1.7.2 · achou bug? <a href="https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml" target="_blank" rel="noopener" style="color:#ffd94a">relate aqui</a></p>
   </div>
   <div class="overlay hidden menu" id="extrasP">
     <div class="mtitle"><h1>EXTRAS</h1></div>
@@ -370,6 +380,23 @@
   const instalado = matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches || navigator.standalone === true;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const en = () => document.documentElement.lang.startsWith('en');
+  // iPhone: o Safari não deixa site ficar em tela cheia (o iPad deixa). O caminho é o ícone na Tela de Início: este aviso ensina, uma vez só
+  const semCheia = ios && !instalado && !document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen;
+  const CHAVE = 'registro1367-aviso-iphone', dentroDeApp = /Instagram|FBAN|FBAV|TikTok|musical_ly|Snapchat/i.test(navigator.userAgent);
+  const visto = () => { try { return localStorage.getItem(CHAVE) === '1'; } catch (e) { return false; } };
+  function ensina() {
+    if (!semCheia || document.getElementById('iosCheia')) return false;
+    const e = en(), ic = '<svg viewBox="0 0 18 20" aria-hidden="true"><path d="M5 7H2v12h14V7h-3M9 13V1M5 5l4-4 4 4"/></svg>', d = document.createElement('div');
+    d.id = 'iosCheia'; d.setAttribute('data-no-tr', ''); d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'iosCheiaT');
+    const passos = e ? [...(dentroDeApp ? ['Open this page in <b>Safari</b>.'] : []), `Tap <b>Share</b> ${ic} (it may be inside the <b>•••</b> button).`, 'Choose <b>Add to Home Screen</b>. If you see <b>Open as Web App</b>, leave it on.', 'Open the game from the new icon and turn your phone sideways.']
+      : [...(dentroDeApp ? ['Abra esta página no <b>Safari</b>.'] : []), `Toque em <b>Compartilhar</b> ${ic} (pode estar dentro do botão <b>•••</b>).`, 'Escolha <b>Adicionar à Tela de Início</b>. Se aparecer <b>Abrir como App da Web</b>, deixe ligado.', 'Abra o jogo pelo ícone novo e deite o celular.'];
+    d.innerHTML = `<div><h2 id="iosCheiaT">${e ? 'Play in full screen on iPhone' : 'Tela cheia no iPhone'}</h2><p>${e ? 'The browser keeps its bars on screen. From the Home Screen icon, they go away:' : 'O navegador não esconde as barras dele. Pelo ícone na Tela de Início, elas somem:'}</p><ol>${passos.map(p => '<li>' + p + '</li>').join('')}</ol><p class="av">${e ? 'Do this before you start: progress made here does not carry over to the icon.' : 'Faça isso antes de começar: o progresso daqui não passa para o ícone.'}</p><button type="button">${e ? 'GOT IT' : 'ENTENDI'}</button></div>`;
+    // o toque no aviso não pode começar o jogo nem mexer nos controles que estão atrás
+    for (const t of ['click', 'pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup']) d.addEventListener(t, ev => ev.stopPropagation());
+    d.querySelector('button').addEventListener('click', () => { try { localStorage.setItem(CHAVE, '1'); } catch (er) {} d.remove(); });
+    document.body.appendChild(d); return true;
+  }
+  window.ensinaTelaCheia = ensina;   // o botão de tela cheia (ui.js) abre de novo
   let convite = null, pronto = false, fechado = false;
   const box = document.createElement('div'); box.id = 'appBox'; box.setAttribute('data-no-tr', '');
   const inicio = document.getElementById('start');
@@ -378,7 +405,8 @@
     if (fechado || !inicio || inicio.classList.contains('hidden')) { box.remove(); return; }
     const off = pronto ? (en() ? '✔ ready to play offline' : '✔ pronto pra jogar sem internet') : (en() ? 'downloading to play offline...' : 'baixando pra jogar sem internet...');
     let como = '';
-    if (!instalado && ios) como = en() ? 'Full screen: in Safari tap Share → "Add to Home Screen"' : 'Tela cheia: no Safari, toque em Compartilhar → "Adicionar à Tela de Início"';
+    if (semCheia) como = (en() ? 'Want full screen?' : 'Quer tela cheia?') + '<button class="c">' + (en() ? 'HOW' : 'COMO') + '</button>';
+    else if (!instalado && ios) como = en() ? 'Full screen: in Safari tap Share → "Add to Home Screen"' : 'Tela cheia: no Safari, toque em Compartilhar → "Adicionar à Tela de Início"';
     else if (!instalado && convite) como = (en() ? 'Install for full screen' : 'Instale pra jogar em tela cheia') + '<button class="i">' + (en() ? 'INSTALL' : 'INSTALAR') + '</button>';
     const html = (como ? como + '<br>' : '') + '<small>' + off + '</small><button class="x">✕</button>';
     if (box.dataset.h !== html) { box.dataset.h = html; box.innerHTML = html; }
@@ -387,6 +415,7 @@
   box.addEventListener('click', async e => {
     e.stopPropagation();
     if (e.target.classList.contains('x')) { fechado = true; desenha(); }
+    if (e.target.classList.contains('c')) ensina();
     if (e.target.classList.contains('i') && convite) { convite.prompt(); await convite.userChoice; convite = null; desenha(); }
   });
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; desenha(); });
@@ -397,6 +426,7 @@
     navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {});
   }
   desenha();
+  if (semCheia && !visto()) ensina();
 })();
 </script>
 </body>

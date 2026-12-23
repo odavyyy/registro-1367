@@ -48,10 +48,13 @@ export function instalarDialogo(E) {
   #dlg.susto .bx{animation:dlgSusto .3s steps(3)}
   @keyframes dlgSusto{25%{transform:translate(-6px,0)}75%{transform:translate(6px,0)}}
   #dlg.icone .rt .fr::before{opacity:.12}
-  body.touch #dlg{bottom:3%;width:min(74%,760px)}
-  @media (max-height:500px){#dlg{bottom:2.5%}#dlg .t{font-size:calc(clamp(14px,4.2vmin,22px)*min(var(--leg,1),1.2));min-height:2.3em}#dlg .rt{width:clamp(62px,22vmin,108px)}}
+  body.touch #dlg{bottom:max(3%,env(safe-area-inset-bottom));left:calc(10px + env(safe-area-inset-left));right:calc(112px + env(safe-area-inset-right));width:auto;max-width:860px;margin:0 auto;transform:translate(0,14px)}
+  body.touch #dlg.on{transform:none}
+  body.touch:has(#dlg.on) :is(#bHint,#bCap,#bRun,#bComer,#bEsp,#bLinha,#bTiro){opacity:0!important;pointer-events:none!important}   /* v1.7.2: na conversa fica só a mão, ao lado da caixa: nada cobre o texto */
+  @media (max-height:500px){#dlg,body.touch #dlg{bottom:max(2.5%,env(safe-area-inset-bottom))}#dlg .t{font-size:calc(clamp(14px,4.2vmin,22px)*min(var(--leg,1),1.2));min-height:2.3em}#dlg .rt{width:clamp(62px,22vmin,108px)}}
   @media (max-width:560px){#dlg .rt{width:clamp(56px,18vw,80px)}}
   #wrap:has(#dlg.on) #prompt{opacity:0}
+  #wrap:has(#dlg.on) #sub{bottom:38%}   /* v1.7.2: a legenda sobe em vez de ficar cortada atrás da caixa */
   body:not(.touch):has(#cxBar:not(.off)) #dlg{left:46%;width:min(78%,820px)}   /* PC no Clubex: os botões de chat/emote/amigos ficam no canto de baixo */`;
   document.head.appendChild(css);
 

@@ -18,7 +18,7 @@ export function instalar(E) {
   instalarDialogo(E);
   const css = document.createElement('style');
   css.textContent = `
-    #avHud{position:absolute;right:1.2%;top:12%;font-family:'VT323',monospace;color:#ffd23a;font-size:3vmin;z-index:4;text-shadow:1px 1px 0 #000;pointer-events:none}
+    #avHud{position:absolute;right:max(1.2%,env(safe-area-inset-right));top:12%;font-family:'VT323',monospace;color:#ffd23a;font-size:3vmin;z-index:4;text-shadow:1px 1px 0 #000;pointer-events:none}
     .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(26vmin,100%),1fr));gap:1.2vmin;width:min(96%,980px);max-height:62vh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;flex-shrink:0;margin:.4em 0 .8em;padding:.2em}
     .grid3 .c{border:2px solid rgba(236,230,207,.3);padding:.5em;font-family:'VT323',monospace;color:#ece6cf;background:rgba(255,255,255,.04);text-align:left;cursor:pointer;font-size:3vmin;line-height:1.1}
     .grid3 .c small{display:block;opacity:.7;font-size:.8em}
@@ -243,7 +243,7 @@ export function instalar(E) {
   const css2 = document.createElement('style');
   css2.textContent = `
     @keyframes sobeMont{0%{margin-bottom:-24%}55%{margin-bottom:1.5%}100%{margin-bottom:0}}
-    #obj{position:absolute;left:8%;top:12.6%;max-width:44%;font-family:'VT323',monospace;font-size:max(3.1vmin,14px);color:#ffe9a8;text-shadow:1px 1px 0 #000,0 0 4px #000;z-index:4;pointer-events:none;line-height:1.1;opacity:.92}
+    #obj{position:absolute;left:max(8%,calc(8px + env(safe-area-inset-left)));top:12.6%;max-width:44%;font-family:'VT323',monospace;font-size:max(3.1vmin,14px);color:#ffe9a8;text-shadow:1px 1px 0 #000,0 0 4px #000;z-index:4;pointer-events:none;line-height:1.1;opacity:.92}
     #obj b{color:#ff8f6a;font-weight:normal;letter-spacing:.08em}
     /* v2.18: missão (fases com L.objetivo): painel com nome da missão, progresso e aviso de objetivo concluído / novo */
     #obj.missao{background:linear-gradient(90deg,rgba(13,10,22,.78),rgba(13,10,22,.35) 85%,rgba(13,10,22,0));border-left:4px solid #ffd23a;padding:.35em 1.2em .45em .6em;margin-left:-.75em;max-width:42%;opacity:1;transition:transform .25s steps(3)}
@@ -503,7 +503,7 @@ export function instalar(E) {
   }, true);
   // o item na mão: no canto de baixo (1ª pessoa) e do lado do boneco (3ª pessoa)
   const maoC = document.createElement('canvas'); maoC.width = 96; maoC.height = 96;
-  maoC.style.cssText = 'position:absolute;right:6%;bottom:0;width:18%;image-rendering:pixelated;pointer-events:none;z-index:2;display:none;transform-origin:bottom right';
+  maoC.style.cssText = 'position:absolute;right:max(6%,env(safe-area-inset-right));bottom:0;width:calc(var(--u,1vw)*18);image-rendering:pixelated;pointer-events:none;z-index:2;display:none;transform-origin:bottom right';
   $('wrap').appendChild(maoC);
   let maoMesh = null; const maoTex = E.texFrom(maoC);
   function pintaMao() {

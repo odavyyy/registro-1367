@@ -24,6 +24,9 @@ const PC = { alta: [1280, 720, 4, 3, 30], media: [960, 540, 0, 2, 30], leve: [64
 const CEL = { alta: [960, 540, 0, 2, 30], media: [854, 480, 0, 2, 30], leve: [640, 360, 0, 1, 15] };
 const ORDEM = ['alta', 'media', 'leve'];
 
+// v1.7.2: as medidas acima são de um quadro 16:9; aqui viram a forma da tela. Celular e tela mais quadrada: mesma quantidade de pixels (mesmo peso). PC largo: mesma altura.
+export function medida(w, h, a, area) { const f = w / h; if (Math.abs(a - f) < .02) return [w, h]; if (a > f && !area) return [Math.round(h * a / 2) * 2, h]; const nh = Math.round(Math.sqrt(w * h / a) / 2) * 2; return [Math.round(nh * a / 2) * 2, nh]; }
+
 export function instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque, atmosfera }) {
   const { HalfFloatType, UnsignedByteType } = E.THREE, gl = renderer.getContext();
   const hdr = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));   // sem isso a imagem fica em 8 bits e sem atmosfera, como antes
@@ -35,12 +38,12 @@ export function instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque, atm
   const ligado = () => OPT.grafico !== 'fita';
   function aplica() {
     const r = ligado(); E.mip = r; realU.value = r ? 1 : 0; postU.real.value = r ? 1 : 0;
-    const [w, h, bordas, ar] = r ? preset() : [426, 240, 0, 0], tipo = r && hdr ? HalfFloatType : UnsignedByteType;
+    const [w0, h0, bordas, ar] = r ? preset() : [426, 240, 0, 0], [w, h] = medida(w0, h0, E.camera.aspect, toque && r), tipo = r && hdr ? HalfFloatType : UnsignedByteType;
     if (rt.samples !== bordas || rt.texture.type !== tipo) { rt.samples = bordas; rt.texture.type = tipo; rt.dispose(); }
     if (!E.state.foto && (rt.width !== w || rt.height !== h)) rt.setSize(w, h);
     atmosfera.nivel(hdr ? ar : 0);
     rt.texture.magFilter = rt.texture.minFilter = r ? E.THREE.LinearFilter : E.THREE.NearestFilter; rt.texture.needsUpdate = true;
-    snapU.value.set(r ? 4000 : 213, r ? 4000 : 120);
+    snapU.value.set(r ? 4000 : w / 2, r ? 4000 : h / 2);
     for (const l of luzes) l.castShadow = r;
   }
   // chamado depois que a fase monta: escolhe as luzes que fazem sombra e marca quem projeta e quem recebe

@@ -31,6 +31,26 @@ export const ELENCO = {
   'MC ACEROLETE': { cria: 'female, young adult, moderate pitch', seed: 207, vel: 1.05, amostra: 'Chega mais, que a rima está pronta! Eu rimo acerola com vitrola e ninguém reclama.' },
   'PESCADOR DO BREJO': { cria: 'male, elderly, low pitch', seed: 218, vel: .93, amostra: 'Fala baixo, que o sapo escuta. Faz quarenta anos que eu pesco neste brejo, e nunca pesquei.' },
   'POLICIAL': { ref: ['po_cafe', 'po_soro'] },
+  // v1.7.2: os moradores do sonho da fita
+  'PADEIRA': { cria: 'female, middle-aged, moderate pitch', seed: 229, amostra: 'Bom dia, bom dia! O pão saiu agora mesmo do forno, e já perguntou por você.' },
+  'COSTUREIRA': { cria: 'female, elderly, low pitch', seed: 240, vel: .95, amostra: 'Segura esta ponta da linha, por favor. A rua ficou torta, vou ter que desmanchar.' },
+  'MORADOR DO TETO': { cria: 'male, young adult, moderate pitch', seed: 251, amostra: 'Aqui em cima a gente toma café olhando pra baixo. Ou é o contrário, nunca lembro.' },
+  'LAVRADOR': { cria: 'male, middle-aged, low pitch', seed: 262, vel: .95, amostra: 'A terra daqui é boa, mas é distraída. A gente planta milho e colhe segunda-feira.' },
+  'DAMA DO VÉU': { cria: 'female, middle-aged, low pitch', seed: 273, vel: .92, amostra: 'Boa noite, querido. Eu guardei um lugar para você, na festa que ainda não aconteceu.' },
+  'BARDO': { cria: 'male, young adult, high pitch', seed: 284, amostra: 'Escutem todos esta canção! Ela é comprida, bonita, e eu esqueci como termina.' },
+  'GUARDA DA RUA': { cria: 'male, middle-aged, very low pitch', seed: 295, amostra: 'Atenção, cidadão! Nesta rua ninguém corre, ninguém grita e ninguém acorda.' },
+  'FERREIRO': { cria: 'male, middle-aged, very low pitch', seed: 306, vel: .95, amostra: 'O ferro conversa com quem tem paciência. Bate devagar, que ele conta tudo.' },
+  'BOBO DA CORTE': { cria: 'male, teenager, high pitch', seed: 317, vel: 1.08, amostra: 'Senhoras e senhores, meninos e barris! Quem quer voar levanta a mão, ou o pé!' },
+  'VIGIA DO SOL': { cria: 'male, elderly, low pitch', seed: 328, vel: .9, amostra: 'Fale devagar, meu filho. O sol tem o sono leve, e o dia ainda não está pronto.' },
+  'MERCADOR': { cria: 'male, middle-aged, high pitch', seed: 339, vel: 1.05, amostra: 'Chega mais, freguês! Tenho sombra comprida, sombra curta e sombra de árvore famosa!' },
+  'VIGIA DA TORRE': { cria: 'male, young adult, very low pitch', seed: 350, amostra: 'Daqui de cima eu vejo tudo. Menos a torre, que fica bem embaixo do meu pé.' },
+  'MONGE': { cria: 'male, elderly, very low pitch', seed: 361, vel: .88, amostra: 'O silêncio também faz barulho, meu amigo. Basta sentar perto dele e esperar.' },
+  'PESCADOR DE LUA': { cria: 'male, elderly, moderate pitch', seed: 372, vel: .95, amostra: 'Hoje a lua está arisca. Joguei a linha três vezes, e ela só deu risada.' },
+  'DAMA DA MARÉ': { cria: 'female, young adult, low pitch', seed: 383, vel: .93, amostra: 'A água sobe quando alguém sente saudade. Hoje ela já passou do meu tornozelo.' },
+  'REI DE PAPELÃO': { cria: 'male, elderly, high pitch', seed: 394, amostra: 'Eu sou o rei! Fui coroado numa caixa de sapato, com muita pompa e pouca cola!' },
+  'ESCUDEIRO': { cria: 'male, teenager, moderate pitch', seed: 405, vel: 1.03, amostra: 'Eu carrego o escudo, a espada e o lanche. O lanche é a parte mais importante.' },
+  'JARDINEIRA': { cria: 'female, young adult, moderate pitch', seed: 416, vel: .97, amostra: 'As flores daqui abrem quando alguém boceja. Por isso o jardim está tão bonito.' },
+  'GALINHA': { cria: 'female, elderly, very high pitch', seed: 427, vel: 1.05, amostra: 'Com licença, eu estou trabalhando. Quem não pagou o pedágio, volte para a fila.' },
 };
 // o mesmo personagem com outro nome na tela
 export const APELIDOS = { 'O BICHO QUE SABE': 'BICHO QUE SABE', 'MAGNIFIC CEROLITOS-MAN': 'HOMEM-CEROLITOS', 'SERJÃO DOS ESPETOS': 'SERJÃO', 'RÁDIO CLUBEX FM': 'DJ CEROLITO', 'UPER FLÉGUIS': 'FUNGURURURURURUSUSUSUUP' };
@@ -42,18 +62,18 @@ export const SILENCIO = [
   [/^(LUIS|GUSTAVO|DAVYY)$/, 'pessoas reais da turma: sem autorização de voz, ficam só na legenda'],
   [/^(MACARO\?|PERSONAGENS E CRIAÇÃO|FINAL [A-D] ·|W A S D|A {1,2}D|JOYSTICK|PULA|DASH|TROCA|ESPECIAL|ESPAÇO|CLIQUE|SHIFT|SÉPIA|VIVO|GELADO|JÁ TINHA GENTE|FUI BUSCAR)/, 'texto de interface, não é fala'],
   [/^▒/, 'cidade corrompida do final B: ninguém consegue falar'],
-  [/^(GUARDA DA RUA|BEM-VINDO|JÁ VAI\?|NÃO OLHE)$/, 'moradores e placa do sonho (v1.5.0): só legenda, ainda sem voz gravada'],
+  [/^(BEM-VINDO|JÁ VAI\?|NÃO OLHE)$/, 'placa do sonho: texto escrito, o jogador lê'],
   [/^\?\?\?$/, 'o ser da bolha tem o som dele (sintetizado no jogo)'],
 ];
 const UN = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'catorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'], DZ = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'], CE = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];
 export const extenso = n => n < 20 ? UN[n] : n < 100 ? DZ[n / 10 | 0] + (n % 10 ? ' e ' + UN[n % 10] : '') : n === 100 ? 'cem' : n < 1000 ? CE[n / 100 | 0] + (n % 100 ? ' e ' + extenso(n % 100) : '') : (n < 2000 ? 'mil' : extenso(n / 1000 | 0) + ' mil') + (n % 1000 ? (n % 1000 < 100 || n % 100 === 0 ? ' e ' : ' ') + extenso(n % 1000) : '');
 // o que a voz lê (o texto da tela não muda)
 export function paraVoz(t) {
-  return t.replace(/\([^)]*\)/g, ' ').replace(/\*[^*]*\*/g, ' ').replace(/<[^>]+>/g, ' ').replace(/[“”"¡¿]/g, '').replace(/\[Q\]/g, 'quê').replace(/IFMS/g, 'ífe eme ésse').replace(/\bIF\b/g, 'ífe').replace(/\bTV\b/g, 'tevê').replace(/\bQG\b/g, 'quartel-general').replace(/\bDJ\b/g, 'didjei').replace(/\bMC\b/g, 'ême cê')
+  return t.replace(/\([^)]*\)/g, ' ').replace(/\*[^*]*\*/g, ' ').replace(/<[^>]+>/g, ' ').replace(/[“”"¡¿]/g, '').replace(/\[Q\]/g, 'quê').replace(/IFMS/g, 'ífe eme ésse').replace(/\bIF\b/g, 'ífe').replace(/\bTV\b/g, 'tevê').replace(/\bQG\b/g, 'quartel-general').replace(/([Nn]ota(?: é)?) (A\+|[SABC])(?=[.,])/g, (m, n, l) => n + ' ' + { S: 'ésse', 'A+': 'á mais', A: 'á', B: 'bê', C: 'cê' }[l]).replace(/\bDJ\b/g, 'didjei').replace(/\bMC\b/g, 'ême cê')
     .replace(/Cerolitos-Man/gi, 'Cerolitos Mén').replace(/(\d+)%/g, '$1 por cento').replace(/\b(\d{1,4})\b/g, (m, n) => extenso(+n)).replace(/Fungurururururusususuup/gi, 'Fungururu sussuúp').replace(/uper fléguis/gi, 'úper fléguis').replace(/upper flégui/gi, 'úper flégui')
     .replace(/^Ah\. Ah, é\? É\?$/, "Ah... Ah, é? É?").replace(/o assobio não/g, "o assobío não")
     .replace(/XIMILIXIRULICIMII/gi, 'ximili xirulicimí').replace(/V, i, t, o, r/gi, 'vê, i, tê, ó, erre')
     .replace(/[A-ZÀ-Ú]{2,}(?:-[A-ZÀ-Ú]+)*/g, m => m.toLowerCase()).replace(/^\s*\.\.\.\s*/, '').replace(/\s*—\s*/g, ', ').replace(/\s+/g, ' ').replace(/\s+([,.!?])/g, '$1').replace(/!\./g, '!').replace(/achou um de/, 'achou uma de').replace(/achou dois de/, 'achou duas de').trim().replace(/^./, c => c.toUpperCase());
 }
-export const motivoSilencio = f => { for (const [re, m] of SILENCIO) if (re.test(f.quem)) return m; if (f.dinamica) return 'tem nome de jogador ou número que só existe na hora'; if (!/[a-zà-ú]{2}/i.test(paraVoz(f.txt))) return 'só descrição de cena, sem fala'; if (f.quem === 'PASSAREX' && /^(fiu ?)+[.!]?$/i.test(paraVoz(f.txt))) return 'o assobio do Passarex é o som original'; return null; };
+export const motivoSilencio = f => { for (const [re, m] of SILENCIO) if (re.test(f.quem)) return m; if (f.dinamica) return 'tem nome de jogador ou número que só existe na hora'; if (!/[a-zà-ú]{2}/i.test(paraVoz(f.txt))) return 'só descrição de cena, sem fala'; if (/^(PASSAREX|GALINHA)$/.test(f.quem) && /^(f-)?(fiu ?)+[.!]*$/i.test(paraVoz(f.txt).trim())) return 'o assobio do Passarex é o som original'; return null; };
 export const vozDe = f => f.pedestal ? 'NARRADOR' : APELIDOS[f.quem] || f.quem;

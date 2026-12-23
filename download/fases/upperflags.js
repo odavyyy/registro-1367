@@ -565,25 +565,26 @@ export function build(E, L) {
     const root = document.createElement('div'); root.id = 'batalhaUF';
     root.innerHTML = `<style>
       #batalhaUF{position:absolute;inset:0;background:#000;overflow:hidden}
-      #batalhaUF canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+      #batalhaUF canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;object-fit:contain}
+      #batalhaUF canvas.fora{object-fit:cover;filter:blur(1.6vmin) brightness(.45);transform:scale(1.06)}   /* v1.7.2: em tela que não é 16:9 o cenário continua, desfocado, em volta da luta */
       #batalhaUF::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
-      #batalhaUF .msg{position:absolute;left:1.4%;bottom:2.4%;width:60%;height:21%;box-sizing:border-box;padding:.4em .9em;background:rgba(10,8,20,.9);border:.5vmin solid #ffe9a8;color:#fff6d8;font:4vmin/1.1 'VT323',monospace;display:flex;align-items:center;text-shadow:1px 1px #000}
-      body.touch #batalhaUF .msg{width:43%}
+      #batalhaUF .msg{position:absolute;left:max(1.4%,env(safe-area-inset-left));bottom:max(2.4%,env(safe-area-inset-bottom));width:60%;height:21%;box-sizing:border-box;padding:.4em .9em;background:rgba(10,8,20,.9);border:.5vmin solid #ffe9a8;color:#fff6d8;font:4vmin/1.1 'VT323',monospace;display:flex;align-items:center;text-shadow:1px 1px #000}
+      body.touch #batalhaUF .msg{width:min(43%,calc(100% - min(56%,380px) - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)))}
       body.batalhaUF #prompt,body.batalhaUF #cross,body.batalhaUF #hkey,body.batalhaUF #obj,body.batalhaUF #objFx,body.batalhaUF #sub,body.batalhaUF #toast,body.batalhaUF #tl,body.batalhaUF #bl,body.batalhaUF #saved{display:none!important}
       body.batalhaUF #choice{left:auto;right:1.4%;bottom:2.4%;transform:none;min-width:0;width:35%;box-sizing:border-box;font-size:3.1vmin;padding:.3em .7em .5em}
       body.batalhaUF #choice .opt small{display:block;font-size:.72em;color:#b8b0c8;line-height:1;margin-bottom:.2em}
       body.batalhaUF #touch>*:not(#tchoice){display:none!important}
-      body.batalhaUF #tchoice{left:auto;right:8px;transform:none;bottom:8px;width:min(56%,380px);display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px 8px}
+      body.batalhaUF #tchoice{left:auto;right:calc(8px + env(safe-area-inset-right));transform:none;bottom:calc(8px + env(safe-area-inset-bottom));width:min(56%,380px);display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px 8px}
       body.batalhaUF #tchoice.hidden{display:none}
       body.batalhaUF #tchoice .q{grid-column:1/-1;font-size:17px}
       body.batalhaUF #tchoice .bar{grid-column:1/-1}
       body.batalhaUF #tchoice button{font-size:18px!important;padding:6px 4px!important;line-height:1;display:flex!important;flex-direction:column;align-items:center;justify-content:center}
       body.batalhaUF #tchoice button small{display:block;font-size:.62em;opacity:.8;margin-top:2px}
-    </style><canvas width="${W}" height="${H}"></canvas><div class="msg"><span></span></div>`;
+    </style><canvas class="fora" width="${W}" height="${H}"></canvas><canvas width="${W}" height="${H}"></canvas><div class="msg"><span></span></div>`;
     const hudEl = document.getElementById('hud'); hudEl.parentNode.insertBefore(root, hudEl);
     document.body.classList.add('batalhaUF');
-    Object.assign(B, { on: true, root, cv: root.querySelector('canvas'), msgEl: root.querySelector('.msg span'), tw: [], parts: [], t: 0, shake: 0, bf: 0, uf: 0, glitch: 0, wipe: 1, bx: 0, by: 0, ux: 0, uy: 0, bs: 1, us: 1, bvis: 1, uvis: 1, bflip: 0, brot: 0, faixa: 0, big: null, tell: false, dica: '', dicaPend: '', ci: E.clubImg('uperFleguis') });
-    B.g = B.cv.getContext('2d'); B.bg = fundo(); B.vig = vinheta(); B.bc = document.createElement('canvas'); B.bc.width = B.bc.height = 16;
+    Object.assign(B, { on: true, root, cv: root.querySelector('canvas:not(.fora)'), msgEl: root.querySelector('.msg span'), tw: [], parts: [], t: 0, shake: 0, bf: 0, uf: 0, glitch: 0, wipe: 1, bx: 0, by: 0, ux: 0, uy: 0, bs: 1, us: 1, bvis: 1, uvis: 1, bflip: 0, brot: 0, faixa: 0, big: null, tell: false, dica: '', dicaPend: '', ci: E.clubImg('uperFleguis') });
+    B.g = B.cv.getContext('2d'); B.bg = fundo(); root.querySelector('.fora').getContext('2d').drawImage(B.bg, 0, 0); B.vig = vinheta(); B.bc = document.createElement('canvas'); B.bc.width = B.bc.height = 16;
     B.hp = [B.s.hp, B.s.uhp]; B.hpT = [B.s.hp, B.s.uhp];
     try { document.fonts && document.fonts.load('16px VT323'); } catch (e) {}
     L.speed = 0; E.soltarTeclas && E.soltarTeclas();   // (não soltar o mouse: perder o pointer lock pausa o jogo)

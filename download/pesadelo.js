@@ -29,7 +29,7 @@ export function criaEscuro(E, { camera, postMesh, postU }) {
     // na cutscene a luz vem de quem filma, mais aberta: dá pra acompanhar a história
     F.resto += ((cine ? Math.max(resto, .16) : resto * (F.on ? 1 : .8)) - F.resto) * Math.min(1, dt * 5);
     postU.uResto.value = F.resto; postU.uGanho.value = cine ? ganho * .85 : ganho; postU.uFeixe.value = cine ? 1 : F.on ? F.k : 0; postU.uFeC.value.set(cine ? .62 : .9, cine ? .92 : .972);
-    const h = Math.tan(camera.fov * Math.PI / 360); postU.uTan.value.set(h * camera.aspect, h); postU.uNF.value.set(camera.near, camera.far);
+    const h = Math.tan(camera.fov * Math.PI / 360) / camera.zoom; postU.uTan.value.set(h * camera.aspect, h); postU.uNF.value.set(camera.near, camera.far);
     camera.updateMatrixWorld(); inv.copy(camera.matrixWorld).invert();
     if (cine || !E.third || !E.third()) {   // na sua mão, um pouco para a direita: a sombra não fica colada na mira
       postU.uFeP.value.set(cine ? 0 : .16, cine ? 0 : -.18, 0); const P = E.player, dy = Math.atan2(Math.sin(P.yaw - F.yaw), Math.cos(P.yaw - F.yaw)), k = 1 - Math.exp(-dt * 11);
@@ -59,7 +59,7 @@ export function instalarPesadelo(E, { state: S }) {
   E.lanterna = on => { if (!E.pesadelo() || !S.started) return; F.on = on === undefined ? !F.on : on; E.noiseHit(.03, .16, 3200, null, 'highpass'); E.tone(F.on ? 1300 : 700, .03, .03, 'square'); if (bLuz) bLuz.classList.toggle('on', F.on); if (!F.on && !S.flags.luzOff) { S.flags.luzOff = 1; E.later(.8, () => E.say('(Sem a luz eu escuto melhor. Preferia não escutar.)', 3.5)); } };
   addEventListener('keydown', e => { if (e.code === 'KeyL' && !e.repeat && !/INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '') && !S.paused && !S.dlg && !S.noteOpen && !S.painting) E.lanterna(); });
   const css = document.createElement('style'); css.textContent = `
-    #bLuz{left:max(16px,env(safe-area-inset-left));top:46%;width:48px!important;height:48px!important;font-size:22px!important;opacity:.75;display:none} #bLuz.on{border-color:#ffe9a8!important;background:rgba(255,233,168,.22)!important}
+    #bLuz{left:calc(16px + env(safe-area-inset-left));top:46%;width:48px!important;height:48px!important;font-size:22px!important;opacity:.75;display:none} #bLuz.on{border-color:#ffe9a8!important;background:rgba(255,233,168,.22)!important}
     body.pesadelo #bLuz{display:block} body.padLigado #bLuz{display:none!important}
     body.pesadelo #chefao::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 46%,rgba(12,0,6,.62) 100%)}`; document.head.appendChild(css);
   if (E.isTouch && $('touch')) { bLuz = document.createElement('button'); bLuz.id = 'bLuz'; bLuz.className = 'on'; bLuz.textContent = '🔦'; bLuz.setAttribute('aria-label', 'Lanterna'); bLuz.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); E.lanterna(); }, { passive: false }); $('touch').appendChild(bLuz); }

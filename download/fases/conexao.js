@@ -130,7 +130,7 @@ export function build(E, L) {
     #conexHud .bar{height:clamp(7px,1.9vmin,15px);background:#140818;border:2px solid #b8ffd8;margin-top:2px;position:relative} #conexHud .bar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:repeating-linear-gradient(90deg,#d8288a 0 9px,#a81a70 9px 12px)} #conexHud .bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#b8ffd8}
     #conexHud .med{height:4px;background:rgba(0,0,0,.6);margin-top:3px} #conexHud .med i{display:block;height:100%;width:0;background:#7dffb0}
     #conexHud .av{height:1.2em;color:#ff9ad8;font-size:.9em}
-    #conexHud .vd{position:absolute;left:2.4%;bottom:5%;font-size:clamp(20px,5vmin,40px);letter-spacing:.04em;color:#ff5a5a} #conexHud .vd s{text-decoration:none;color:#4a3a40}
+    #conexHud .vd{position:absolute;left:max(2.4%,env(safe-area-inset-left));bottom:max(5%,env(safe-area-inset-bottom));font-size:clamp(20px,5vmin,40px);letter-spacing:.04em;color:#ff5a5a} #conexHud .vd s{text-decoration:none;color:#4a3a40}
     #conexHud .mira{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid rgba(184,255,216,.8);box-sizing:border-box;transform:rotate(45deg)} #conexHud .mira.ok{border-color:#fff;transform:rotate(45deg) scale(.7)}
     body.touch #conexHud .vd{bottom:auto;top:27%}
     #bLinha{right:112px;bottom:102px;width:88px!important;height:88px!important;border-color:#7dffb0!important;color:#b8ffd8!important;font:bold 26px monospace!important;margin-right:env(safe-area-inset-right);margin-bottom:env(safe-area-inset-bottom);touch-action:none}</style>

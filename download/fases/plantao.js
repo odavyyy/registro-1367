@@ -112,26 +112,26 @@ export function abrirPlantao(E, fim) {
   #plantao button.on{background:#ffd94a;color:#1a1300;border-color:#ffd94a}
   #plantao button.warn{border-color:#ff5d4e;box-shadow:0 0 12px #ff5d4e}
   #plantao .hud{position:absolute;inset:auto;pointer-events:none;text-shadow:2px 2px 0 #000}
-  #plantao .hora{right:14px;top:62px;font-size:34px;text-align:right}
-  #plantao .bat{left:14px;bottom:80px;font-size:22px}
+  #plantao .hora{right:calc(14px + env(safe-area-inset-right));top:62px;font-size:34px;text-align:right}
+  #plantao .bat{left:calc(14px + env(safe-area-inset-left));bottom:calc(80px + env(safe-area-inset-bottom));font-size:22px}
   #plantao .bat i{display:block;width:170px;height:12px;border:2px solid #ffe9a8;margin-top:3px} #plantao .bat b{display:block;height:100%;background:#9fe3aa}
   #plantao .msg{left:50%;top:13%;transform:translateX(-50%);font-size:clamp(17px,3.4vmin,26px);text-align:center;width:min(90vw,640px)}
-  #plantao .barra{position:absolute;left:0;right:0;bottom:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 6px}
+  #plantao .barra{position:absolute;left:env(safe-area-inset-left);right:env(safe-area-inset-right);bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 6px}
   #plantao .barra button{font-size:clamp(16px,3.2vmin,22px);padding:8px 10px;min-height:52px;min-width:80px}
   #plantao .barra .cam{min-width:130px;border-color:#9fe3aa}
   #plantao kbd{display:inline-block;margin-left:6px;padding:0 5px;font:inherit;font-size:.78em;line-height:1.25;color:#1a1300;background:#ffe9a8;border-radius:4px;vertical-align:middle}
-  #plantao .sai{position:absolute;left:10px;top:10px;font-size:19px;padding:6px 12px;z-index:5}
-  #plantao .ajuda{position:absolute;left:96px;top:10px;font-size:19px;padding:6px 12px;z-index:5}
+  #plantao .sai{position:absolute;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));font-size:19px;padding:6px 12px;z-index:5}
+  #plantao .ajuda{position:absolute;left:calc(96px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));font-size:19px;padding:6px 12px;z-index:5}
   #plantao .tab{position:absolute;inset:0;pointer-events:none;transform:translateY(103%);transition:transform .22s cubic-bezier(.2,.8,.3,1);border-top:10px solid #17141f;box-shadow:inset 0 0 90px #000}
   #plantao.cams .tab{transform:none}
-  #plantao .nome{position:absolute;left:14px;top:62px;font-size:26px;background:rgba(0,0,0,.6);padding:2px 10px}
+  #plantao .nome{position:absolute;left:calc(14px + env(safe-area-inset-left));top:62px;font-size:26px;background:rgba(0,0,0,.6);padding:2px 10px}
   #plantao .nome:before{content:'● ';color:#ff5d4e}
-  #plantao .mapa{position:absolute;right:10px;bottom:72px;width:min(46vw,330px);height:min(46vh,250px);background:rgba(8,10,16,.86);border:2px solid #6a5a90;border-radius:10px;pointer-events:auto;display:none}
+  #plantao .mapa{position:absolute;right:calc(10px + env(safe-area-inset-right));bottom:calc(72px + env(safe-area-inset-bottom));width:min(46vw,330px);height:min(46vh,250px);background:rgba(8,10,16,.86);border:2px solid #6a5a90;border-radius:10px;pointer-events:auto;display:none}
   #plantao.cams .mapa{display:block}
   #plantao.cams .bat{bottom:80px}
   #plantao .mapa button{position:absolute;transform:translate(-50%,0);font-size:clamp(11px,2.2vmin,16px);padding:4px 5px;min-width:22%;line-height:1}
   #plantao .mapa .voce{position:absolute;left:50%;top:84%;transform:translateX(-50%);font-size:15px;color:#9fe3aa}
-  #plantao .acoes{position:absolute;left:10px;top:100px;display:none;flex-direction:column;gap:6px;pointer-events:auto}
+  #plantao .acoes{position:absolute;left:calc(10px + env(safe-area-inset-left));top:100px;display:none;flex-direction:column;gap:6px;pointer-events:auto}
   #plantao.cams .acoes{display:flex} #plantao .acoes button{font-size:18px;padding:7px 10px}
   #plantao .estatica{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;image-rendering:pixelated}
   #plantao .jfx{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;z-index:2}
@@ -290,7 +290,7 @@ export function abrirPlantao(E, fim) {
   /* ---------------- estado ---------------- */
   let G, raf = 0, ultimo = performance.now(), olhar = 0, olharAlvo = 0, olharY = -.04, estT = 0, arrasto = null, morto = false, lampI = 9, vel = 1;
   const Z = { ace: 0, dou: 0, rat: 0, ros: 0, bib: 0, estalo: 0, pas: 0, banho: 0, semBat: 0 };   // relógios dos sons
-  const diz = (t, s = 3) => { G.msg = t; G.msgT = s; };
+  const diz = (t, s = 3) => { G.msg = t; G.msgT = s; E.falaSolta(t.replace(' (no quadro)', '')); };   // 'NOME: fala' também sai na voz do personagem
   function nova() {
     G = { rodando: false, t: 0, bat: 100, porta: { L: false, R: false }, luz: { L: false, R: false }, duto: false, cams: false, cam: 0, vent: true, msg: '', msgT: 0,
       quebrada: -1, som: 0, apagao: 0, semBat: 0, semBatMax: 0, apagou: false, evento: 14, ligou: 0, goiabaT: 0, pisca: 0, jump: null, jT: 0, venceu: false, final: false,

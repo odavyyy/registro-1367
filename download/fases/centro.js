@@ -826,7 +826,7 @@ export function build(E, L) {
   /* ---------------- pra andar mais rápido: patinete elétrico e o Cachorro Orelha ---------------- */
   // o desenho de baixo da tela fica ATRÁS das legendas e bem mais baixo
   const hudC = document.createElement('canvas'); hudC.width = 320; hudC.height = 120;
-  hudC.style.cssText = 'position:absolute;left:50%;bottom:0;width:66%;transform:translateX(-50%);image-rendering:pixelated;pointer-events:none;display:none';
+  hudC.style.cssText = 'position:absolute;left:50%;bottom:0;width:calc(var(--u,1vw)*66);transform:translateX(-50%);image-rendering:pixelated;pointer-events:none;display:none';
   document.getElementById('wrap').insertBefore(hudC, document.getElementById('hud'));   // logo abaixo do HUD: pausa, menus e diálogos ficam por cima
   const hg = hudC.getContext('2d');
   const MARCHAS = [3.4, 6, 9.5];
@@ -1035,14 +1035,14 @@ export function build(E, L) {
     if (E.isTouch) {
       const mk = (txt, css, fn) => { const b = document.createElement('button'); b.innerHTML = txt; b.className = 'btxt'; b.style.cssText = 'position:absolute;z-index:21;font-family:VT323,monospace;font-size:20px;padding:6px 10px;border-radius:10px;border:2px solid rgba(255,233,168,.6);background:rgba(20,16,30,.55);color:#ffe9a8;' + css; b.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); fn(); }, { passive: false }); (document.getElementById('touch') || document.body).appendChild(b); return b; };
       const tam = 'width:118px;height:48px;white-space:nowrap;line-height:1;box-sizing:border-box;';   // tamanho fixo: um embaixo do outro sem encavalar
-      botaoChamar = mk(pxImg('pata') + 'CHAMAR', tam + 'right:138px;top:22%;', () => L.onCall());
-      botaoMarcha = mk(pxImg('marcha') + 'MARCHA', tam + 'right:12px;top:22%;display:none;', () => L.onGear((C.marcha + 1) % 3));
-      botaoTroca = mk(pxImg('troca') + 'TROCAR', tam + 'right:138px;top:calc(22% + 56px);display:none;', () => L.onSwap());
+      botaoChamar = mk(pxImg('pata') + 'CHAMAR', tam + 'right:calc(138px + env(safe-area-inset-right));top:22%;', () => L.onCall());
+      botaoMarcha = mk(pxImg('marcha') + 'MARCHA', tam + 'right:calc(12px + env(safe-area-inset-right));top:22%;display:none;', () => L.onGear((C.marcha + 1) % 3));
+      botaoTroca = mk(pxImg('troca') + 'TROCAR', tam + 'right:calc(138px + env(safe-area-inset-right));top:calc(22% + 56px);display:none;', () => L.onSwap()); botaoTroca.id = 'bTroca';
     }
   }
   // PC: as teclas dos cachorros sempre escritas na tela
   const dogHint = E.isTouch ? null : document.createElement('div');
-  if (dogHint) { dogHint.id = 'dogHint'; dogHint.style.cssText = "position:absolute;right:2.4%;top:17%;font-family:'VT323',monospace;font-size:2.8vmin;color:#ffe9a8;text-shadow:1px 1px 0 #000,0 0 4px #000;z-index:4;pointer-events:none;text-align:right;line-height:1.15"; document.getElementById('wrap').appendChild(dogHint); }
+  if (dogHint) { dogHint.id = 'dogHint'; dogHint.style.cssText = "position:absolute;right:max(2.4%,env(safe-area-inset-right));top:17%;font-family:'VT323',monospace;font-size:2.8vmin;color:#ffe9a8;text-shadow:1px 1px 0 #000,0 0 4px #000;z-index:4;pointer-events:none;text-align:right;line-height:1.15"; document.getElementById('wrap').appendChild(dogHint); }
   function tickDogHint() {
     if (botaoTroca) botaoTroca.style.display = meus().length > 1 ? 'block' : 'none';
     if (!dogHint) return;

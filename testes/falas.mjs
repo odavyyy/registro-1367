@@ -88,8 +88,30 @@ export function levanta() {
     if (n.type === 'Property' && n.key && FIXA.test(n.key.name || n.key.value || '')) fixa(n.key.name || n.key.value, n.value, arq);
     if (n.type === 'VariableDeclarator' && n.id.name === 'HIST') for (const p of n.init.properties) fixa('n_cap_' + (p.key.name || p.key.value), p.value.elements[1], arq);
   });
+  // v1.7.2: falas que não estão no formato [quem, texto]
+  const solta = (quem, no, arq) => junta([quem], textos(no, arq).filter(t => t !== FURO), arq, no.loc.start.line), prop = (o, k) => (o.properties.find(p => p.key && p.key.name === k) || {}).value;
+  for (const [arq, m] of Object.entries(mods)) { const nomeMorador = new Map(), src = n => m.src.slice(n.start, n.end);
+    full(m.ast, n => {
+      if (n.type === 'VariableDeclarator' && n.init && n.init.type === 'CallExpression' && src(n.init.callee) === 'morador') nomeMorador.set(n.id.name, prop(n.init.arguments[1], 'nome').value); });
+    full(m.ast, n => {
+      if (n.type === 'VariableDeclarator' && arq === 'fases/arvore.js' && n.id.name === 'FALAS') for (const l of n.init.elements) if (l.type === 'ArrayExpression') solta('SERJÃO', l, arq);
+      if (n.type === 'VariableDeclarator' && arq === 'fases/bicho.js' && n.id.name === 'LEAD') for (const q of n.init.properties) solta('BICHO QUE SABE', q.value, arq);
+      if (n.type === 'VariableDeclarator' && arq === 'fases/bicho.js' && n.id.name === 'GOLPES') solta('BICHO QUE SABE', n.init, arq);
+      if (n.type === 'VariableDeclarator' && arq === 'fases/plantao.js' && n.id.name === 'dica') solta('HOMEM-DISTINTO', n.init.body, arq);
+      if (n.type !== 'CallExpression') return; const c = src(n.callee), a = n.arguments;
+      if (c === 'morador' && a[1] && a[1].type === 'ObjectExpression') { const quem = prop(a[1], 'nome').value, ch = prop(a[1], 'chama'); if (ch) solta(quem, ch, arq);   // moradores do sonho: { nome, falas: [[linha, linha]], chama }
+        for (const vez of prop(a[1], 'falas').elements) for (const l of vez.elements) if (l.type !== 'CallExpression') solta(quem, l, arq); }
+      if (c === 'prosa') for (const l of a[3].elements) solta(nomeMorador.get(a[l.elements[0].value ? 2 : 1].name), l.elements[1], arq);   // dois moradores conversando
+      if (c === 'falaSerj' && a[1].type === 'Literal') solta('SERJÃO', a[1], arq);
+      if (c === 'dizer' && a[0].type === 'ArrayExpression') for (const l of a[0].elements) if (l.elements[0].value === 'B' && l.elements[1].type === 'Literal') solta('BICHO QUE SABE', l.elements[1], arq);   // a batalha do Bicho
+      if (c === 'pedido' && a[1] && prop(a[1], 'volta')) solta('SERJÃO', prop(a[1], 'volta'), arq);
+      if (['diz', 'say'].includes(c) && a[0]) for (const t of textos(a[0], arq)) { const q = /^([A-ZÀ-Ú][A-ZÀ-Ú .-]{2,30})(?: \(no quadro\))?: (.+)$/s.exec(t); if (q && !t.includes(FURO)) junta([q[1]], [q[2]], arq, n.loc.start.line); }
+      if (c === 'E.conversa' && src(n).includes("[['GALINHA', r[0]")) for (const t of ['Muu.', 'Boa noite. Já pagou o pedágio?', 'Eu era o prefeito.', '...Fiu fiu.']) { if (!m.src.includes("['" + t + "'")) throw Error('a Galinha mudou de fala: ' + t); junta(['GALINHA'], [t], arq, n.loc.start.line); }
+    });
+    if (arq === 'fases/arvore.js') { const t = 'Peraí! Se virar agora eu fico no vazio!'; if (m.src.includes("'SERJÃO: " + t)) junta(['SERJÃO'], [t], arq, 72); }
+  }
   // contagens pequenas: grava uma fala para cada número possível
-  for (const [k, f] of [...out]) { const alc = /^Já achou \{…\} de cinco/.test(f.txt) ? [1, 2, 3, 4] : /^Ainda faltam \{…\}/.test(f.txt) ? [2, 3] : null; if (!alc) continue; out.delete(k); for (const n of alc) { const txt = f.txt.replace('{…}', n), id = idFala(f.quem + '|' + txt); out.set(id, { ...f, txt, id, dinamica: false }); } }
+  for (const [k, f] of [...out]) { const alc = /^Já achou \{…\} de cinco/.test(f.txt) ? [1, 2, 3, 4] : /^Ainda faltam \{…\}/.test(f.txt) ? [2, 3] : /^Você viu \{…\} de 4 finais.*Viu tudo/.test(f.txt) ? [4] : /^Você viu \{…\} de 4 finais/.test(f.txt) ? [0, 1, 2, 3] : /achou \{…\} de 12 segredos/.test(f.txt) ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : /[Nn]ota \{…\}\. Perfeito/.test(f.txt) ? ['S'] : /as goiabas\. Nota \{…\}\. Ainda/.test(f.txt) ? ['A+', 'A', 'B', 'C'] : /nota é \{…\}\.$|avaliação: nota \{…\}\./.test(f.txt) ? ['S', 'A', 'B', 'C'] : /^Escuta\.\.\. \(\{…\} batidas/.test(f.txt) ? [3, 4, 5] : null; if (!alc) continue; out.delete(k); for (const n of alc) { const txt = f.txt.replace('{…}', n), id = idFala(f.quem + '|' + txt); out.set(id, { ...f, txt, id, dinamica: false }); } }
   // as aulas do IFMS e as falas soltas das tabelas de objetos
   for (const nome of ['VH', 'ED']) { const [[o]] = busca('fases/escola-dados.js', nome).length ? busca('fases/escola-dados.js', nome) : [[null]]; if (!o) continue; const g = k => o.properties.find(p => p.key.name === k).value, quem = [g('quem').value], l = o.loc.start.line, A = 'fases/escola-dados.js';
     for (const e of g('aula').elements) junta(quem, textos(e.properties.find(p => p.key.name === 't').value, A), A, l); for (const e of g('opcoes').elements) junta(quem, textos(e.elements[1], A), A, l); junta(quem, textos(g('fim'), A), A, l); junta(quem, textos(g('depois'), A), A, l); }

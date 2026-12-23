@@ -11,7 +11,7 @@ export const colabHTML = () => lista.nomes.length ? lista.nomes.map(n => `<p dat
 export function instalarApoio(E) {
   const S = E.state, { THREE } = E;
   const css = document.createElement('style');
-  css.textContent = `#apoioAviso{position:absolute;left:3.5%;top:36%;display:flex;align-items:center;gap:.5em;padding:.3em .7em;background:rgba(8,5,12,.72);border-left:3px solid #ffd94a;color:#ece6cf;font-size:2.5vmin;line-height:1.15;text-align:left;opacity:0;transform:translateX(-12px);transition:opacity .8s,transform .8s;pointer-events:none;z-index:3}
+  css.textContent = `#apoioAviso{position:absolute;left:max(3.5%,env(safe-area-inset-left));top:36%;display:flex;align-items:center;gap:.5em;padding:.3em .7em;background:rgba(8,5,12,.72);border-left:3px solid #ffd94a;color:#ece6cf;font-size:2.5vmin;line-height:1.15;text-align:left;opacity:0;transform:translateX(-12px);transition:opacity .8s,transform .8s;pointer-events:none;z-index:3}
   #apoioAviso.on{opacity:.85;transform:none} #apoioAviso b{font-weight:400;color:#ffd94a}
   #note .paper .qrApoio{float:right;width:24vmin;height:24vmin;margin:0 0 1vmin 3vmin;image-rendering:pixelated} #note .paper a.apoioLink{color:#9b2a22;font-size:3.4vmin;font-weight:bold;pointer-events:auto}
   .apoioCred img{width:min(26vmin,150px);image-rendering:pixelated}`;

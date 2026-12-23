@@ -1,5 +1,6 @@
 // Modo foto: o jogo congela, a câmera fica solta, escolhe moldura e salva a imagem (pensado pro Instagram).
 const MOLDURAS = [['vhs', 'FITA VHS'], ['tv', 'TV DE TUBO'], ['pola', 'POLAROID'], ['nada', 'SEM MOLDURA']];
+import { medida } from './grafico.js';
 const FORMATOS = [['16:9', 16 / 9], ['4:5', 4 / 5], ['1:1', 1], ['9:16', 9 / 16]];
 const FILTROS = [['NORMAL', 'none'], ['P&B', 'grayscale(1) contrast(1.15)'], ['SÉPIA', 'sepia(.8) contrast(1.05)'], ['VIVO', 'saturate(1.6) contrast(1.1)'], ['GELADO', 'hue-rotate(190deg) saturate(.7)']];
 
@@ -34,12 +35,12 @@ export function instalarFoto(E, { state, player, nomes }) {
   #foto canvas.q{position:absolute;pointer-events:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.72)}
   #foto button{font:inherit;font-size:clamp(15px,2.8vmin,20px);color:#f4efdc;background:rgba(20,15,36,.92);border:2px solid #4a3f78;border-radius:9px;padding:7px 11px;min-height:40px;cursor:pointer;touch-action:none}
   #foto button.sel{border-color:#ffd94a;color:#ffd94a}
-  #foto .cima{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-  #foto .baixo{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;justify-content:center;align-items:flex-end;flex-wrap:wrap}
+  #foto .cima{position:absolute;left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  #foto .baixo{position:absolute;left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center;align-items:flex-end;flex-wrap:wrap}
   #foto .salvar{background:#ffd94a;color:#191200;border-color:#ffd94a;font-size:clamp(19px,3.8vmin,27px);padding:9px 24px}
   #foto .aviso{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.85);padding:10px 18px;border-radius:8px;font-size:22px;pointer-events:none;text-align:center}
   #foto.limpo .cima,#foto.limpo .baixo{display:none}
-  body.fotografando #fsBtn,body.fotografando #touch,body.fotografando #hud,body.fotografando #note{display:none!important}`;
+  body.fotografando #fsBtn,body.fotografando #touch,body.fotografando #hud,body.fotografando #obj,body.fotografando #note{display:none!important}`;
   document.head.appendChild(css);
   let ov = null;
   E.modoFoto = () => {
@@ -49,9 +50,9 @@ export function instalarFoto(E, { state, player, nomes }) {
     state.paused = true; state.foto = true; document.exitPointerLock && document.exitPointerLock();
     document.getElementById('pause').classList.add('hidden');
     document.body.classList.add('fotografando');
-    const antes = { pos: camera.position.clone(), rot: camera.rotation.clone(), fov: camera.fov, rw: rt.width, rh: rt.height, fade: postU.fade.value, red: postU.red.value, glitch: postU.glitch.value, pull: postU.pull.value };
+    const antes = { pos: camera.position.clone(), rot: camera.rotation.clone(), fov: camera.fov, fade: postU.fade.value, red: postU.red.value, glitch: postU.glitch.value, pull: postU.pull.value };
     Object.assign(postU.pull, { value: 0 }); postU.fade.value = postU.red.value = postU.glitch.value = 0;
-    const fino = !E.isTouch && E.OPT.grafico !== 'fita' && E.grafico.qualidade() === 'alta'; rt.setSize(fino ? 1920 : 1280, fino ? 1080 : 720);   // a foto sai nítida
+    const fino = !E.isTouch && E.OPT.grafico !== 'fita' && E.grafico.qualidade() === 'alta'; const tamanho = () => { const [w, h] = medida(fino ? 1920 : 1280, fino ? 1080 : 720, camera.aspect, true); if (rt.width !== w || rt.height !== h) rt.setSize(w, h); }; tamanho();   // a foto sai nítida, na forma da tela
     let yaw = camera.rotation.y, pitch = camera.rotation.x, roll = 0, fov = antes.fov, mol = 0, fmtI = 0, fil = 0, raf = 0, arr = null;
     const aperta = {};
     ov = document.createElement('div'); ov.id = 'foto';
@@ -62,6 +63,7 @@ export function instalarFoto(E, { state, player, nomes }) {
     const texto = () => (nomes[E.L.id] || '').replace(/^./, c => c.toUpperCase());
     let area = { x: 0, y: 0, w: 1, h: 1 };
     function layout() {
+      tamanho();
       const r = renderer.domElement.getBoundingClientRect(), asp = FORMATOS[fmtI][1];
       let h = r.height, w = h * asp; if (w > r.width) { w = r.width; h = w / asp; }
       area = { x: (r.width - w) / 2 / r.width, y: (r.height - h) / 2 / r.height, w: w / r.width, h: h / r.height };
@@ -75,11 +77,11 @@ export function instalarFoto(E, { state, player, nomes }) {
       const r = renderer.domElement;
       renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null);
       const css = { w: r.style.width, h: r.style.height }, tam = new THREE.Vector2(); renderer.getSize(tam);
-      renderer.setSize(1920, 1080, false); renderer.render(postScene, postCam);
-      const sw = Math.round(1920 * area.w), sh = Math.round(1080 * area.h), k = 1920 / Math.max(sw, sh) * (FORMATOS[fmtI][1] === 16 / 9 ? 1 : .75);
+      const [OW, OH] = medida(1920, 1080, camera.aspect, true); renderer.setSize(OW, OH, false); renderer.render(postScene, postCam);
+      const sw = Math.round(OW * area.w), sh = Math.round(OH * area.h), k = 1920 / Math.max(sw, sh) * (FORMATOS[fmtI][1] === 16 / 9 ? 1 : .75);
       const c = document.createElement('canvas'); c.width = Math.round(sw * k); c.height = Math.round(sh * k); const g = c.getContext('2d');
       if ('filter' in g) g.filter = FILTROS[fil][1];
-      g.drawImage(r, 1920 * area.x, 1080 * area.y, sw, sh, 0, 0, c.width, c.height); g.filter = 'none';
+      g.drawImage(r, OW * area.x, OH * area.y, sw, sh, 0, 0, c.width, c.height); g.filter = 'none';
       renderer.setSize(tam.x, tam.y, false); r.style.width = css.w; r.style.height = css.h;
       moldura(g, c.width, c.height, MOLDURAS[mol][0], texto());
       E.sfx && E.sfx.click(); E.fotoUltima = c;
@@ -93,9 +95,9 @@ export function instalarFoto(E, { state, player, nomes }) {
     function sair() {
       cancelAnimationFrame(raf); removeEventListener('keydown', desce, true); removeEventListener('keyup', sobe, true); removeEventListener('resize', layout);
       ov.remove(); ov = null; document.body.classList.remove('fotografando'); renderer.domElement.style.filter = '';
-      camera.position.copy(antes.pos); camera.rotation.copy(antes.rot); camera.fov = antes.fov; camera.updateProjectionMatrix(); rt.setSize(antes.rw, antes.rh);
+      camera.position.copy(antes.pos); camera.rotation.copy(antes.rot); camera.fov = antes.fov; camera.updateProjectionMatrix();
       postU.fade.value = antes.fade; postU.red.value = antes.red; postU.glitch.value = antes.glitch; postU.pull.value = antes.pull;
-      state.foto = false;
+      state.foto = false; E.grafico.aplica();
       if (veioDaPausa) document.getElementById('pause').classList.remove('hidden'); else { state.paused = false; E.lockPtr(); }
     }
     const desce = e => {

@@ -113,7 +113,7 @@ export function build(E, L) {
     #piadoHud .bar{height:clamp(7px,1.9vmin,15px);background:#1a0c0c;border:2px solid #ffe9a8;margin-top:2px;position:relative} #piadoHud .bar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#d8402a} #piadoHud .bar u{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#ffe9a8}
     #piadoHud .med{height:4px;background:rgba(0,0,0,.6);margin-top:3px} #piadoHud .med i{display:block;height:100%;width:0;background:#ffd23a}
     #piadoHud .av{height:1.2em;color:#ffd23a;font-size:.9em}
-    #piadoHud .vd{position:absolute;left:2.4%;bottom:5%;font-size:clamp(20px,5vmin,40px);letter-spacing:.04em;color:#ff5a5a} #piadoHud .vd s{text-decoration:none;color:#4a3a40}
+    #piadoHud .vd{position:absolute;left:max(2.4%,env(safe-area-inset-left));bottom:max(5%,env(safe-area-inset-bottom));font-size:clamp(20px,5vmin,40px);letter-spacing:.04em;color:#ff5a5a} #piadoHud .vd s{text-decoration:none;color:#4a3a40}
     #piadoHud .mira{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid rgba(255,233,168,.75);border-radius:50%;box-sizing:border-box} #piadoHud .mira.ok{border-color:#ffd23a;transform:scale(.7)}
     #piadoHud .re{position:absolute;left:50%;top:60%;width:22%;transform:translateX(-50%);height:8px;background:#000;border:1px solid #6aff9a;display:none} #piadoHud .re i{display:block;height:100%;background:#6aff9a;width:0}
     body.touch #piadoHud .vd{bottom:auto;top:27%}

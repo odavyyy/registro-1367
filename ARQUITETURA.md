@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.7.1** (dezembro de 2026).
+> Última revisão: **1.7.2** (dezembro de 2026).
 
 ## 1. Visão geral
 
@@ -215,6 +215,13 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 2. `node ferramentas/montar-sw.mjs <versão>` refaz a lista e o nome do cache.
 3. Rode `testes/` e atualize o log em `README.md` e `index.html`.
 4. A publicação é o push na `main` (GitHub Pages). Para o itch.io, compacte o conteúdo de `download/`: todos os caminhos são relativos.
+
+## v1.7.2 · Notas rápidas
+- **Forma da tela** (`resize` em `main.js`): o `#wrap` ocupa a janela inteira entre 1:1 e 2,8:1. `camera.aspect` segue a tela e `camera.zoom` guarda o campo de visão: abaixo de 16:9 os lados são os mesmos e sobra em cima e embaixo; acima de 2,2 aproxima um pouco. Ninguém mexe no `camera.fov` por causa da tela, mas quem usar `camera.fov` num shader tem que dividir por `camera.zoom` (`pesadelo.js`).
+- **Resolução** (`medida` em `grafico.js`): as qualidades são medidas de um quadro 16:9; no celular a quantidade de pixels é a mesma em qualquer forma. O modo foto usa a mesma conta.
+- **HUD**: a imagem vai até a borda, então o que fica a menos de 8% dela usa `max(x%, env(safe-area-inset-*))`. `var(--u)` é 1% da largura de um quadro 16:9, para desenhos que não podem crescer com a tela. As batalhas em 2D da Uper Fléguis e do Bicho continuam desenhadas em 426×240.
+- **Falas**: `testes/falas.mjs` agora lê também `morador({ nome, falas, chama })`, `prosa`, `falaSerj`, `dizer` (Bicho), `pedido({ volta })`, `diz` (Plantão) e `say` (chefes). Formato novo de fala tem que entrar lá, senão o auditor não cobra. `E.falaSolta('NOME: texto')` toca a voz de uma legenda fora do `E.say`.
+- **Teste**: `node testes/formas.mjs [fotos]` (14 telas, com recorte de câmera imitado).
 
 ## v1.7.1 · Notas rápidas
 - **Blaster de Goiaba** (`fases/blaster.js`): `criaBlaster(E, L, R, {...})` serve `ruinas.js` e `conexao.js` (`corrupto: true` troca o visual). Balanço em `EQB`. `bl.ganha(dano)` enche as cartas; o dano do Blaster entra por `fere(..., esp)` e não devolve carta. `L.especial()` é o gancho do Y (`gamepad.js`).

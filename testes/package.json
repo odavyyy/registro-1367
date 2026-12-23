@@ -7,6 +7,7 @@
     "audio": "node auditoria-audio.mjs",
     "regras": "node regras.mjs",
     "memoria": "node memoria.mjs 1 && node memoria.mjs 2",
+    "formas": "node formas.mjs",
     "telas": "node telas.mjs pc && node telas.mjs toque && node telas.mjs dif",
     "voz": "node voz.mjs",
     "offline": "node offline.mjs",

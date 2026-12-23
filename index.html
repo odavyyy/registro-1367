@@ -239,8 +239,8 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
         <p class="lead">O jogo de terror do <b>Passarex</b>: grátis, curto, <b>dreamcore</b> e em primeira pessoa, no estilo PS1 e fita VHS. Já passou da meia-noite. Na estante tem uma fita que você nunca viu. <i>Ele não fala. Só assobia.</i></p>
         <div class="crono" id="crono">
           <p class="cr-tit">Versão nova no ar</p>
-          <p class="cr-num">1.7.1</p>
-          <p class="cr-sub"><b>O Blaster de Goiaba</b>: um especial novo nas batalhas do Piado Supremo e uma Conexão Perdida mais justa. <a href="#atualizacoes">Veja o que mudou</a></p>
+          <p class="cr-num">1.7.2</p>
+          <p class="cr-sub"><b>Tela inteira e vozes novas</b>: o jogo segue a forma do seu celular, tablet ou monitor, e mais de 200 falas ganharam voz. <a href="#atualizacoes">Veja o que mudou</a></p>
         </div>
         <div class="btns">
           <a class="btn main grande" id="jogar" href="#jogo" data-joga>▶ JOGAR AGORA<small>grátis · aqui no navegador · PC e celular</small></a>
@@ -251,7 +251,7 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
         <p class="aviso">Contém sustos repentinos, luzes piscando e sons altos.</p>
       </div>
     </div>
-    <div class="hfoot"><div>Hora em Naviraí <strong id="clock">MS</strong></div><a class="scroll" href="#jogo">▼ rolar a fita</a><span class="stamp">● REC<br>v1.7.1</span></div>
+    <div class="hfoot"><div>Hora em Naviraí <strong id="clock">MS</strong></div><a class="scroll" href="#jogo">▼ rolar a fita</a><span class="stamp">● REC<br>v1.7.2</span></div>
   </section>
 
   <section id="jogo" aria-labelledby="jogoTit">
@@ -264,7 +264,7 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
   <section id="trailer" class="reveal">
     <h2>Trailer</h2>
     <div class="video"><button id="tocaTrailer" style="position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:#000 url(imagens/capa.jpg) center/cover;color:#ffe9a8;font-family:VT323,monospace;font-size:clamp(22px,5vw,34px)" aria-label="Tocar o trailer (carrega o player do YouTube)"><span style="background:rgba(0,0,0,.72);padding:.25em .7em;border-radius:6px">▶ TOCAR O TRAILER<br><small style="font-size:.5em;font-family:Inter,system-ui,sans-serif">ao tocar, o vídeo carrega do YouTube</small></span></button></div>
-    <p class="card" style="margin-top:14px;border-color:#ffd94a">✅ <b>Versão 1.7.1: O Blaster de Goiaba.</b> As batalhas do Piado Supremo ganharam especial por cartas, e a do final B ficou mais justa, em duas fases. <a href="#atualizacoes">Ver o que mudou</a>. Achou um bug? <a href="https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml" target="_blank" rel="noopener"><b>Relate aqui</b></a> (é só um formulário).</p>
+    <p class="card" style="margin-top:14px;border-color:#ffd94a">✅ <b>Versão 1.7.2: Tela inteira e vozes novas.</b> O jogo segue a forma do seu celular, tablet ou monitor, e mais de 200 falas ganharam voz. <a href="#atualizacoes">Ver o que mudou</a>. Achou um bug? <a href="https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml" target="_blank" rel="noopener"><b>Relate aqui</b></a> (é só um formulário).</p>
   </section>
 
   <section id="atualizacoes" class="reveal">
@@ -272,6 +272,18 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
     <p>O que mudou em cada versão. A mais nova fica em cima.</p>
 
     <div class="card log novo">
+      <h3>1.7.2 · Tela inteira e vozes novas</h3>
+      <div class="when">dezembro de 2026</div>
+      <ul>
+        <li><b>Mais de 200 falas novas</b>: Os moradores do sonho da fita têm voz própria, cada um a sua. Também ganharam voz os personagens que ajudam na batalha do Piado Supremo, o Bicho que Sabe durante a luta, o Serjão gritando na fuga da árvore, o telefone do Plantão e várias falas soltas.</li>
+        <li><b>A imagem ocupa a tela inteira</b>: Acabou a faixa preta dos lados no celular deitado. O jogo segue a forma da tela: iPhone, Samsung, tablet, iPad, celular dobrável e monitor largo. Em tela larga você vê mais dos lados; em tela mais quadrada, mais em cima e embaixo.</li>
+        <li><b>Botões no lugar certo</b>: No celular os botões e os avisos desviam do recorte da câmera, e nada cobre mais o texto das conversas.</li>
+        <li><b>Tela cheia no iPhone</b>: No Safari do iPhone, um aviso ensina a pôr o jogo na Tela de Início, que é o jeito de jogar sem a barra do navegador.</li>
+        <li><b>Atualizando</b>: Se você tinha o jogo aberto, recarregue a página.</li>
+      </ul>
+    </div>
+
+    <div class="card log">
       <h3>1.7.1 · O Blaster de Goiaba</h3>
       <div class="when">dezembro de 2026</div>
       <ul>
@@ -1077,7 +1089,7 @@ html.jogando .vhs-fx,html.jogando .radio,html.jogando .playbar{display:none}
     const foca = () => { if (quadro) { quadro.focus(); try { quadro.contentWindow.focus(); } catch (e) {} } };
     const joga = e => {
       e.preventDefault();
-      if (matchMedia('(hover: none) and (pointer: coarse)').matches) { location.href = 'download/'; return; }
+      if (matchMedia('(pointer: coarse)').matches) { location.href = 'download/'; return; }
       window.radioPausa && window.radioPausa();
       if (!quadro) {
         quadro = document.createElement('iframe'); quadro.src = 'download/'; quadro.title = 'Jogo Registro 1367';

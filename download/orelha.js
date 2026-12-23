@@ -40,10 +40,10 @@ export function criaOrelha(E, L, o = {}) {
   E.interact(E.hitbox(1, 1.1, 1, 0, .55, 0, cao), { mp: true, label: () => C.montado || !cao.visible || S.dlg ? '' : '[E] Montar no Orelha', act: () => monta() });
   // HUD simples em 1ª pessoa (a nuca e as orelhas), atrás das legendas
   const hud = document.createElement('div');
-  hud.style.cssText = "position:absolute;left:50%;bottom:0;transform:translateX(-50%);animation:sobeMont .45s ease-out;width:40%;height:16%;pointer-events:none;display:none;z-index:1;background:radial-gradient(ellipse at 50% 120%,#7a4a28 0 45%,transparent 46%),radial-gradient(ellipse at 22% 70%,#5a3418 0 22%,transparent 23%),radial-gradient(ellipse at 78% 70%,#5a3418 0 22%,transparent 23%)";
+  hud.style.cssText = "position:absolute;left:50%;bottom:0;transform:translateX(-50%);animation:sobeMont .45s ease-out;width:calc(var(--u,1vw)*40);height:16%;pointer-events:none;display:none;z-index:1;background:radial-gradient(ellipse at 50% 120%,#7a4a28 0 45%,transparent 46%),radial-gradient(ellipse at 22% 70%,#5a3418 0 22%,transparent 23%),radial-gradient(ellipse at 78% 70%,#5a3418 0 22%,transparent 23%)";
   E.$('wrap').appendChild(hud);
   L.montado = () => C.montado ? 'orelha' : null; L.marchaMont = () => C.marcha;
-  const marcaEl = document.createElement('div'); marcaEl.style.cssText = "position:absolute;left:2.4%;bottom:3%;font-family:'VT323',monospace;font-size:2.8vmin;color:#ffd23a;text-shadow:1px 1px 0 #000;z-index:4;pointer-events:none;display:none"; E.$('wrap').appendChild(marcaEl);
+  const marcaEl = document.createElement('div'); marcaEl.style.cssText = "position:absolute;left:max(2.4%,env(safe-area-inset-left));bottom:max(3%,env(safe-area-inset-bottom));font-family:'VT323',monospace;font-size:2.8vmin;color:#ffd23a;text-shadow:1px 1px 0 #000;z-index:4;pointer-events:none;display:none"; E.$('wrap').appendChild(marcaEl);
   return {
     chama, monta, desce, obj: cao,
     marcha(n) { if (!C.montado) return; C.marcha = Math.max(0, Math.min(2, n)); latido(); },

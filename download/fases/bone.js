@@ -151,7 +151,7 @@ export function criaBone(E, L, cfg) {
     if (!cfg.tem() || B.espera > 0 || S.dlg || S.noteOpen || S.choosing || S.dead || S.trans || S.ended || (E.invAberto && E.invAberto())) return false;
     const alvo = !B.dim, p = E.player.pos;
     const nao = (cfg.pode && cfg.pode(alvo)) || (!cfg.M.anda(p.x, p.z, alvo) ? (alvo ? '(Do outro lado tem uma coisa bem aqui. Não dá pra trocar neste lugar.)' : '(Se eu voltar agora, caio no buraco ou fico dentro da madeira.)') : null);
-    if (nao) { E.say(nao, 2.6); E.tone(140, .15, .05, 'square'); B.espera = .5; return false; }
+    if (nao) { E.say(nao, 2.6, /^SERJÃO: /.test(nao) ? 'npc' : 'eu'); E.tone(140, .15, .05, 'square'); B.espera = .5; return false; }
     B.poe(alvo); B.espera = 1.1;
     L.glitchT = .35;
     E.tone(alvo ? 220 : 660, .5, .06, 'triangle', null, 0, 0, alvo ? 880 : 180); E.noiseHit(.35, .16, alvo ? 1800 : 600, null, 'bandpass');

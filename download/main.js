@@ -51,11 +51,11 @@ import { instalarTelefone } from './telefone.js';
 
 const FASES = { casa, colinas, amarelas, sonho, brinquedo, upperflags, bicho, navio, salabranca, avenida, centro, floresta, matagale, arvore, portoes, ilha, escola, pizzaria, fita, arquivo, ruinas, conexao, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
 const $ = id => document.getElementById(id);
-const RW = 426, RH = 240;   // 16:9 (era 4:3, 320x240, até a v2.9.1)
+const RW = 426, RH = 240;   // medida de partida (16:9). v1.7.2: a forma da imagem segue a tela (resize, abaixo)
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 // v2.25: etiqueta de versão no canto da tela (pra saber qual versão está rodando)
-const VERSAO = 'v1.7.1';
+const VERSAO = 'v1.7.2';
 { const d = document.createElement('div'); d.id = 'versao'; d.textContent = VERSAO; d.style.cssText = 'position:fixed;right:6px;bottom:2px;z-index:99999;font:11px VT323,monospace;letter-spacing:.08em;color:#ece6cf;opacity:.5;pointer-events:none;text-shadow:0 1px 0 #000'; document.body.appendChild(d); }
 
 const E = { THREE, $, VERSAO };
@@ -168,13 +168,21 @@ const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const postMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat); postScene.add(postMesh);
 const atmosfera = criaAtmosfera(E, { renderer, rt, camera, postMesh, postU });
 criaPixel(E, { renderer, scene, camera, rt, postMesh, postU }); criaEscuro(E, { camera, postMesh, postU });
+// v1.7.2: a imagem ocupa a tela inteira, na forma que ela tiver: 4:3 (iPad), 16:10 (tablet), 16:9 (PC), 19,5:9 (iPhone), 20:9 (Samsung), dobrável...
+// Tela mais larga que 16:9 mostra mais dos lados; mais quadrada mostra os mesmos lados e mais em cima e embaixo (camera.zoom: ninguém precisa mexer no camera.fov).
+const FORMA = [1, 2.8], LARGA = 2.2;   // fora disso sobra faixa preta; acima de LARGA a câmera aproxima um pouco, para a borda não esticar
 function resize() {
-  const h = Math.min(innerHeight, innerWidth * 9 / 16), w = h * 16 / 9;
+  const a = Math.max(FORMA[0], Math.min(FORMA[1], innerWidth / Math.max(1, innerHeight))), w = Math.round(Math.min(innerWidth, innerHeight * a)), h = Math.round(Math.min(innerHeight, innerWidth / a));
+  if (!w || !h) return;
   renderer.setSize(w, h);
-  wrap.style.width = w + 'px'; wrap.style.height = h + 'px';
+  wrap.style.width = w + 'px'; wrap.style.height = h + 'px'; wrap.style.setProperty('--u', Math.min(w, h * 16 / 9) / 100 + 'px');   // --u: 1% da largura de um quadro 16:9 (desenhos que não podem crescer com a tela)
   postU.res.value.set(w, h);
+  camera.aspect = w / h; camera.zoom = camera.aspect < 16 / 9 ? camera.aspect / (16 / 9) : Math.max(1, camera.aspect / LARGA); camera.updateProjectionMatrix();
+  if (E.grafico) E.grafico.aplica();
 }
 addEventListener('resize', resize); resize();
+// o iPhone avisa que girou antes de saber o tamanho novo: mede de novo logo depois
+for (const ev of ['orientationchange', 'fullscreenchange', 'webkitfullscreenchange', 'pageshow']) addEventListener(ev, () => { setTimeout(resize, 120); setTimeout(resize, 500); });
 
 /* ============ materiais e texturas ============ */
 const snapU = E.snapU = { value: new THREE.Vector2(RW / 2, RH / 2) };
@@ -653,7 +661,7 @@ function falaSolta(text) {
   if (!m || !AC || !VOZ.dur[id] || state.dlg || (vozAtiva() && VOZ.prio >= 2)) return;
   const vez = falaVez; vozDe(id).then(b => { if (b && vez === falaVez && !state.dlg) tocaVoz(b, E.gain(1, master), 2); });
 }
-E.idFala = idFala;
+E.idFala = idFala; E.falaSolta = falaSolta;
 E.temVoz = (quem, txt) => !!VOZ.dur[idFala(`${quem}|${txt}`)];   // a caixa de diálogo só faz o "bip" de letra em quem não tem voz gravada
 // toca uma fala com legenda; o:{dest, pan, vol, prio}. Devolve a duração (as sequências usam pra marcar a próxima).
 E.voice = (id, text, cls = 'tv', o = {}) => {

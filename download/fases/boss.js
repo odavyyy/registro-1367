@@ -111,7 +111,7 @@ export function lutar(E, opts = {}) {
       leitura = { ar: 0, parado: 0 };   // o que ele 'aprende' de você: quanto tempo no ar e parado
       state = 'intro'; stT = 0; banner = ''; bannerT = 0;
     }
-    const say = (t, d = 1) => { msg = t; msgT = d; };
+    const say = (t, d = 1) => { msg = t; msgT = d; E.falaSolta(t); };
     function press(k) {
       if (state !== 'luta') return;
       if (P.preso > 0) {   // preso na rede: só dá pra se debater (PULAR várias vezes)

@@ -124,9 +124,9 @@ function criaBatalha(E, S, F, TEORIAS, opts) {
     for (const par of txt.split('\n')) { let l = ''; for (const w of par.split(' ')) { const t = l ? l + ' ' + w : w; if (g.measureText(t).width > larg && l) { out.push(l); l = w; } else l = t; } out.push(l); }
     return out;
   }
-  function prepara(f) { const l = f.l[f.i], bolha = l.q === 'B'; f.fonte = bolha ? '15px VT323, monospace' : '16px VT323, monospace'; f.ls = quebra(l.t, bolha ? 170 : 340, f.fonte); f.n = f.ls.join('').length; f.c = 0; }
+  function prepara(f) { const l = f.l[f.i], bolha = l.q === 'B'; f.fonte = bolha ? '15px VT323, monospace' : '16px VT323, monospace'; f.ls = quebra(l.t, bolha ? 170 : 340, f.fonte); f.n = f.ls.join('').length; f.c = 0; f.voz = bolha && E.temVoz('BICHO QUE SABE', l.o); if (f.voz) E.falaDe('BICHO QUE SABE', l.o); else E.falaPara(); }   // v1.7.2: o Bicho fala na batalha também
   function dizer(linhas) {
-    return new Promise(res => { const f = B.fala = { l: linhas.map(([q, t]) => ({ q, t: tr(t) })), i: 0, c: 0, ls: [], n: 0, res }; B.fase0 = B.fase; B.fase = 'fala'; prepara(f); });
+    return new Promise(res => { const f = B.fala = { l: linhas.map(([q, t]) => ({ q, t: tr(t), o: t })), i: 0, c: 0, ls: [], n: 0, res }; B.fase0 = B.fase; B.fase = 'fala'; prepara(f); });
   }
   const sub = (titulo, ops, def = 0) => { B.subTitulo = titulo; B.subOps = ops; B.sub = def; B.fase = 'sub'; return aguarda(); };
   const menu = () => { B.fase = 'menu'; const f = B.flv; B.flv = { t: tr(f || ''), c: 0 }; return aguarda(); };
@@ -315,11 +315,11 @@ function criaBatalha(E, S, F, TEORIAS, opts) {
     switch (B.fase) {
       case 'fala': {
         const f = B.fala; if (!f) break;
-        if (f.c < f.n) { const antes = Math.floor(f.c / 2); f.c = Math.min(f.n, f.c + dt * 46); if (Math.floor(f.c / 2) !== antes) som.blip(f.l[f.i].q); }
+        if (f.c < f.n) { const antes = Math.floor(f.c / 2); f.c = Math.min(f.n, f.c + dt * 46); if (Math.floor(f.c / 2) !== antes && !f.voz) som.blip(f.l[f.i].q); }
         if (inp.ok) {
           if (f.c < f.n) f.c = f.n;
           else if (f.i + 1 < f.l.length) { f.i++; prepara(f); som.nav(); }
-          else { B.fala = null; B.fase = 'livre'; const r = f.res; r(); }
+          else { E.falaPara(); B.fala = null; B.fase = 'livre'; const r = f.res; r(); }
         }
         break;
       }
@@ -448,7 +448,8 @@ function criaBatalha(E, S, F, TEORIAS, opts) {
   function montaDom() {
     if (!document.getElementById('bichoBatCss')) {
       const st = document.createElement('style'); st.id = 'bichoBatCss';
-      st.textContent = '#bichoBat{position:fixed;inset:0;z-index:25;background:#000;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;opacity:0;transition:opacity .3s;cursor:default}' +
+      st.textContent = '#bichoBat{position:fixed;inset:0;z-index:25;background:#05080a;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;opacity:0;transition:opacity .3s;cursor:default}' +
+        '@media (min-aspect-ratio:426/240){#bichoBat{background:repeating-linear-gradient(180deg,rgba(125,255,176,.05) 0 calc(100vh/240),transparent calc(100vh/240) calc(100vh/40)) 0 0/100% calc(100vh*110/240) no-repeat #05080a}}' +   // v1.7.2: o fundo da fita (o mesmo de desenha) segue pelos lados em tela mais larga
         '#bichoBat canvas{width:min(100vw,calc(100vh*426/240));aspect-ratio:426/240;image-rendering:pixelated;image-rendering:crisp-edges;display:block;filter:contrast(1.08) saturate(1.1)}' +
         '#bichoBat:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}' +
         '#bichoBat.bbHit canvas{animation:bbHit .28s steps(4)}@keyframes bbHit{0%{filter:hue-rotate(90deg) contrast(1.4);transform:translateX(-6px)}50%{filter:hue-rotate(-60deg);transform:translateX(5px)}100%{filter:none;transform:none}}';
@@ -463,7 +464,7 @@ function criaBatalha(E, S, F, TEORIAS, opts) {
   }
   function cancela() {   // saiu da fase no meio da batalha: solta teclas e overlay (promessas pendentes ficam sem dono de propósito: retomar o fluxo rodaria efeitos fora da fase)
     removeEventListener('keydown', tecla, true); removeEventListener('keyup', tecla, true);
-    B.on = false; B.res = null; B.wait = null; B.fala = null; IN.held.clear(); IN.edge = []; IN.ptr = null;
+    if (B.fala) E.falaPara(); B.on = false; B.res = null; B.wait = null; B.fala = null; IN.held.clear(); IN.edge = []; IN.ptr = null;
     if (ov) ov.remove();
   }
   return { roda, cancela, tick, B, IN, ativo: () => B.on, BTN, VOLTAR, passaroCanvas: () => birdCv, cvEl: () => cv };

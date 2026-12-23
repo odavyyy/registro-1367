@@ -61,7 +61,7 @@ export function instalarUI(E, api) {
     try {
       if (cheia()) { try { localStorage.setItem('registro1367-telacheia', '0'); } catch (e) {} (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
       const rq = raiz.requestFullscreen || raiz.webkitRequestFullscreen;
-      if (!rq) { E.toast && E.toast('Tela cheia indisponível aqui<small>no iPhone: Compartilhar → Adicionar à Tela de Início</small>'); return; }
+      if (!rq) { if (window.ensinaTelaCheia && window.ensinaTelaCheia()) return; E.toast && E.toast('Tela cheia indisponível aqui<small>no iPhone: Compartilhar → Adicionar à Tela de Início</small>'); return; }
       try { localStorage.setItem('registro1367-telacheia', '1'); } catch (e) {}
       const p = rq.call(raiz);
       const deita = () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} };
