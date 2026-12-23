@@ -119,6 +119,7 @@ export function abrirPlantao(E, fim) {
   #plantao .barra{position:absolute;left:0;right:0;bottom:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 6px}
   #plantao .barra button{font-size:clamp(16px,3.2vmin,22px);padding:8px 10px;min-height:52px;min-width:80px}
   #plantao .barra .cam{min-width:130px;border-color:#9fe3aa}
+  #plantao kbd{display:inline-block;margin-left:6px;padding:0 5px;font:inherit;font-size:.78em;line-height:1.25;color:#1a1300;background:#ffe9a8;border-radius:4px;vertical-align:middle}
   #plantao .sai{position:absolute;left:10px;top:10px;font-size:19px;padding:6px 12px;z-index:5}
   #plantao .ajuda{position:absolute;left:96px;top:10px;font-size:19px;padding:6px 12px;z-index:5}
   #plantao .tab{position:absolute;inset:0;pointer-events:none;transform:translateY(103%);transition:transform .22s cubic-bezier(.2,.8,.3,1);border-top:10px solid #17141f;box-shadow:inset 0 0 90px #000}
@@ -353,13 +354,17 @@ export function abrirPlantao(E, fim) {
   function selCam(i) { if (!G.rodando || G.jump || G.bat <= 0 || i < 0 || i >= CAMS.length) return; if (!G.cams) { G.cams = true; G.luz.L = G.luz.R = false; } G.cam = i; estatica(.2); sync(); }
   function estoura() { if (!G.rodando || G.jump || G.bib.vida <= 0) return; G.bib.vida = 0; G.bib.cd = 20 + Math.random() * 8; F.bibilulu.visible = false; osc('sine', 1400, 200, .12, .09, { pan: panDe(F.bibilulu.position.x, F.bibilulu.position.z) }); diz('PLOC! Bibilulú...', 2); }
   // Controle (gamepad): nomes das ações aceitas por E.plantaoPad.acao(nome)
-  const PAD = { portaEsq: 'pE', portaDir: 'pD', luzEsq: 'lE', luzDir: 'lD', duto: 'duto', camera: 'cam', proxCamera: 'prox', ventilador: 'ventil', assobio: 'som', reiniciar: 'reboot', telefone: 'fone', goiaba: 'goiaba', pato: 'pato', ajuda: 'ajuda' };
+  const PAD = { portaEsq: 'pE', portaDir: 'pD', luzEsq: 'lE', luzDir: 'lD', duto: 'duto', camera: 'cam', proxCamera: 'prox', ventilador: 'ventil', ventil: 'ventil', assobio: 'som', som: 'som', reiniciar: 'reboot', telefone: 'fone', goiaba: 'goiaba', pato: 'pato', ajuda: 'ajuda' };
   const pad = {
     nomes: [...Object.keys(PAD), 'antCamera', 'cam1', 'cam2', 'cam3', 'cam4', 'cam5', 'cam6', 'cam7', 'cam8', 'estourar', 'olharEsq', 'olharDir', 'olharCentro', 'pausa', 'confirmar', 'sair'],
     acao(nome) {
       if (fechado) return false;
       if (nome === 'confirmar') { const t = ov.querySelector('.tela button'); if (t) { t.click(); return true; } return false; }
       if (nome === 'sair') { acao('sair'); return true; }
+      if (nome === 'voltar') {   // B: fecha a ajuda ou o monitor; sem nada aberto, pausa (nunca abandona a noite sem querer)
+        const t = ov.querySelector('.tela[data-p] button'); if (t) { t.click(); return true; } if (temTela()) return false;
+        if (G.cams) acao('cam'); else pausar(); return true;
+      }
       if (nome === 'pausa') { if (temTela()) ov.querySelector('.tela[data-p] button')?.click(); else pausar(); return true; }
       if (temTela()) return false;
       if (nome === 'olharEsq') { olharAlvo = 1.1; return true; }
@@ -368,11 +373,31 @@ export function abrirPlantao(E, fim) {
       if (nome === 'estourar') { estoura(); return true; }
       if (nome === 'antCamera') { if (!G.cams) acao('cam'); else selCam((G.cam + CAMS.length - 1) % CAMS.length); return true; }
       if (/^cam[1-8]$/.test(nome)) { selCam(+nome.slice(3) - 1); return true; }
+      if (nome === 'usar') {   // A: o que estiver na sua frente agora
+        if (G.cams) acao(G.quebrada === G.cam ? 'reboot' : 'som');
+        else if (G.ligou > 0) acao('fone'); else if (G.bib.vida > 0 && F.bibilulu.visible) estoura(); else if (goiaba.visible && !G.apagou) acao('goiaba'); else return false;
+        return true;
+      }
       if (PAD[nome]) { acao(PAD[nome]); return true; }
       return false;
     },
+    cams: () => !!(G && G.cams),
+    // direcional no mapa das câmeras: vai pra mais próxima naquela direção
+    navega(dx, dy) {
+      if (temTela() || !G.cams) return; const a = CAMS[G.cam].m; let m = -1, md = 1e9;
+      CAMS.forEach((c, i) => { if (i === G.cam) return; const x = c.m[0] - a[0], y = c.m[1] - a[1], f = x * dx + y * dy, l = Math.abs(x * dy) + Math.abs(y * dx); if (f < 3) return; const d = f + l * 2; if (d < md) { md = d; m = i; } });
+      if (m < 0) m = (G.cam + (dx + dy > 0 ? 1 : CAMS.length - 1)) % CAMS.length;
+      selCam(m);
+    },
   };
   E.plantaoPad = pad;
+  // v1.5.0: cada botão mostra a tecla (ou o botão do controle) do aparelho que você está usando agora; no toque, nada
+  const DICAS = { teclado: { pE: 'A', lE: 'Q', duto: 'W', cam: 'S', ventil: 'V', lD: 'E', pD: 'D', prox: 'C', som: 'X', reboot: 'R', sair: 'F', ajuda: 'H' }, pad: { pE: 'LT', lE: 'LB', duto: '↑', cam: 'Y', ventil: '↓', lD: 'RB', pD: 'RT', prox: '✥', som: 'X', reboot: 'A', ajuda: 'SEL' } };
+  const poeDicas = () => { const d = DICAS[E.entrada]; ov.querySelectorAll('button[data-a]').forEach(b => { let k = b.querySelector('kbd'); const t = d && d[b.dataset.a]; if (!t) { k && k.remove(); return; } if (!k) { k = document.createElement('kbd'); k.setAttribute('data-no-tr', ''); b.appendChild(k); } k.textContent = E.entrada === 'pad' && E.padRotulo ? E.padRotulo(t) : t; });
+    const c = ov.querySelector('.tela .cmds'); if (c) c.textContent = comandos(); };
+  const comandos = () => { const T = t => window.I18N ? I18N.T(t) : t, r = b => E.padRotulo(b); return E.entrada === 'pad' ? `${r('LT')}/${r('RT')} ${T('portas')} · ${r('LB')}/${r('RB')} ${T('luzes')} · ${r('Y')} ${T('câmeras')} · ${T('direcional: trocar de câmera, duto e ventilador')} · ${r('A')} ${T('usar')} · ${r('X')} ${T('assobio ou duto')} · ${r('B')} ${T('voltar')} · ${r('SEL')} ${T('ajuda')} · ${r('START')} ${T('pausa')}`
+    : E.entrada === 'toque' ? '' : T('A porta esq · D porta dir · Q/E luzes · W duto · S câmeras · C próxima · 1-8 trocar · X assobio · R reiniciar câmera · T telefone · B estourar bolha · setas olhar · Esc pausa · F sai'); };
+  const soltaDicas = E.aoEntrada ? E.aoEntrada(poeDicas) : () => {};
 
   ov.addEventListener('pointerdown', e => {
     const b = e.target.closest('button'); if (b && !b.closest('.tela')) { e.preventDefault(); if (b.dataset.c !== undefined) { if (G.rodando && !G.jump) { G.cam = +b.dataset.c; estatica(.22); sync(); } } else acao(b.dataset.a); return; }
@@ -600,12 +625,13 @@ export function abrirPlantao(E, fim) {
     if (saida) { saida.gain.cancelScheduledValues(0); saida.gain.value = 0; try { saida.disconnect(); } catch (e) {} }   // corta qualquer som ainda agendado
     E.musicaCala && E.musicaCala('plantao', false);
     if (Lbus && AC) requestAnimationFrame(() => { if (E.L === Lfase && Lfase.bus === Lbus) Lbus.gain.setTargetAtTime(1, AC.currentTime, .4); });   // devolve o zumbido da sala (se ainda estamos nela)
-    if (E.plantaoPad === pad) E.plantaoPad = null;
+    if (E.plantaoPad === pad) E.plantaoPad = null; soltaDicas();
     scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { o.material.map && o.material.map.dispose(); o.material.dispose(); } });
     R.dispose(); R.forceContextLoss(); ov.remove(); G.rodando = false; fim(venceu);
   }
   nova();
-  tela('PLANTÃO NO CLUBEX', `<p style="text-align:center">Uma noite. Sobreviva das 12h às 6h. Tudo que você liga gasta bateria.<br>Arraste (ou mova o mouse) pra olhar pros lados. Dá pra clicar nos botões e objetos do escritório.<br>Sem música: escute. Os passos mostram de que lado vem, e quando eles PARAM, ele está na porta.</p>${guia()}<p style="text-align:center;opacity:.7">${E.isTouch ? '' : 'A porta esq · D porta dir · Q/E luzes · W duto · S câmeras · C próxima · 1-8 trocar · X assobio · R reiniciar câmera · T telefone · B estourar bolha · setas olhar · Esc pausa · F sai'}</p>`, 'COMEÇAR O PLANTÃO', () => { G.rodando = true; diz('12 AM. Boa sorte.', 3); });
+  tela('PLANTÃO NO CLUBEX', `<p style="text-align:center">Uma noite. Sobreviva das 12h às 6h. Tudo que você liga gasta bateria.<br>Arraste (ou mova o mouse) pra olhar pros lados. Dá pra clicar nos botões e objetos do escritório.<br>Sem música: escute. Os passos mostram de que lado vem, e quando eles PARAM, ele está na porta.</p>${guia()}<p class="cmds" data-no-tr style="text-align:center;opacity:.8">${comandos()}</p>`, 'COMEÇAR O PLANTÃO', () => { G.rodando = true; diz('12 AM. Boa sorte.', 3); });
+  poeDicas();
   raf = requestAnimationFrame(quadroLaco);
   return { fechar, get G() { return G; }, cheat() { G.t = HORA * 6 - .1; G.rodando = true; ov.querySelector('.tela')?.remove(); }, pega, acao, pad, set vel(v) { vel = v; }, get vel() { return vel; }, get saida() { return saida; }, get lacos() { return lacos; } };
 }

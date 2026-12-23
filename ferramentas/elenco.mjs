@@ -42,6 +42,7 @@ export const SILENCIO = [
   [/^(LUIS|GUSTAVO|DAVYY)$/, 'pessoas reais da turma: sem autorização de voz, ficam só na legenda'],
   [/^(MACARO\?|PERSONAGENS E CRIAÇÃO|FINAL [A-D] ·|W A S D|A {1,2}D|JOYSTICK|PULA|DASH|TROCA|ESPECIAL|ESPAÇO|CLIQUE|SHIFT|SÉPIA|VIVO|GELADO|JÁ TINHA GENTE|FUI BUSCAR)/, 'texto de interface, não é fala'],
   [/^▒/, 'cidade corrompida do final B: ninguém consegue falar'],
+  [/^(GUARDA DA RUA|BEM-VINDO|JÁ VAI\?|NÃO OLHE)$/, 'moradores e placa do sonho (v1.5.0): só legenda, ainda sem voz gravada'],
   [/^\?\?\?$/, 'o ser da bolha tem o som dele (sintetizado no jogo)'],
 ];
 const UN = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'catorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'], DZ = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'], CE = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];

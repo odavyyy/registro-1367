@@ -4,7 +4,7 @@
 import { amigos, ALIADOS, desenhaCida } from './aliados.js';
 import { criaPiado, criaMaquina, criaArmas, blocos, vox } from './piado.js';
 import { escuro } from './despertar.js';
-export const TEMA_PIADO = 'krakens-wrath';   // audio/batalha/<nome>.mp3 (trocou o arquivo: mude aqui)
+export const TEMA_PIADO = 'run';   // audio/batalha/<nome>.mp3 (trocou o arquivo: mude aqui)
 export const EQ = { vida: 1500, amigo: .7, cad: .15, voa: [1.2, .35], pousa: [2.2, .6], tonto: [3.2, 1.2], medidor: [16, 21], tontoT: [5.2, 4.2], pousaT: [4.4, 2.9], voaT: [2.3, 1.25], ataques: [2, 3], pena: [11, 14.5] };   // balanço: [1ª fase, 2ª fase]; dano: [bico, corpo]
 const TX = 'PASSAREX', CT = '#ff6f5e';
 

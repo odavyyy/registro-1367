@@ -8,7 +8,7 @@
 export const T = 2;
 const RAIO = .3;
 
-export function criaMapa(linhas) {
+export function criaMapa(linhas, { ox = 0, oz = 0 } = {}) {   // ox, oz: desloca o mapa no mundo
   const H = linhas.length, W = linhas[0].length;
   if (linhas.some(l => l.length !== W)) console.error('mapa torto: ' + linhas.map(l => l.length).join(','));
   const g = linhas.map(l => l.split('')), marcas = {};
@@ -16,8 +16,8 @@ export function criaMapa(linhas) {
   const M = { W, H, g, marcas };
   M.at = (c, r) => (r < 0 || c < 0 || r >= H || c >= W ? '#' : g[r][c]);
   M.set = (c, r, ch) => { g[r][c] = ch; };
-  M.pos = (c, r) => ({ x: (c - W / 2 + .5) * T, z: (r - H / 2 + .5) * T });
-  M.cel = (x, z) => [Math.floor(x / T + W / 2), Math.floor(z / T + H / 2)];
+  M.pos = (c, r) => ({ x: (c - W / 2 + .5) * T + ox, z: (r - H / 2 + .5) * T + oz }); M.ox = ox; M.oz = oz;
+  M.cel = (x, z) => [Math.floor((x - ox) / T + W / 2), Math.floor((z - oz) / T + H / 2)];
   M.marca = ch => { const m = marcas[ch] && marcas[ch][0]; return m ? M.pos(m[0], m[1]) : { x: 0, z: 0 }; };
   // quem: 'jog' (o jogador) ou 'px' (o Passarex, que não passa nas estreitas)
   M.parede = (c, r, dim, quem = 'jog') => {
@@ -73,7 +73,7 @@ export function desenhaMapa(E, L, M, tema) {
   raiz.add(sempre, soN, soD); soD.visible = false;
   const portoes = {}, chaoN = lam({ color: tema.chao, map: tema.chaoTex || null });
   const plano = (w, h, mat, x, y, z, pai) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); pai.add(m); return m; };
-  const chao = plano(M.W * T + 20, M.H * T + 20, chaoN, 0, 0, 0, sempre);
+  const chao = plano(M.W * T + 20, M.H * T + 20, chaoN, M.ox, 0, M.oz, sempre);
   if (chaoN.map) { chaoN.map.repeat.set(M.W + 10, M.H + 10); chao.material = chaoN; }
 
   // paredes comuns: um InstancedMesh só (centenas de casas, um desenho)

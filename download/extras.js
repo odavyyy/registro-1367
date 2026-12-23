@@ -71,6 +71,9 @@ export function instalar(E) {
     ['outra_navirai', 'A outra Naviraí', 'Volte no tempo depois de vencer o Colombo e reencontre a praça.'],
     ['cerolitosman', 'Vizinho amigável', 'Descubra o segredo (mal guardado) do Homem-Cerolitos.'],
     ['terco', 'Milagre de tênis', 'Devolva o terço perdido ao padre.'],
+    // v1.5.0
+    ['oco', 'Pé de cogumelo', 'Suba o oco da árvore do Passarex sem cair nenhuma vez.'],
+    ['barris', 'Entregue por barril', 'Cruze o sonho inteiro da fita de barril em barril.'],
     // v1.0
     ['ferro', 'O Mais Lendário do Clubex', 'Zere o jogo no modo Alma de Ferro.'],
     ['calcada', 'Prossegui', 'Proteja a Calçada Sagrada.'],

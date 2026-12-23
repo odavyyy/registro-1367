@@ -1,6 +1,7 @@
 // Apoio dos testes: servidor local da pasta download/ e o jogo aberto no Chrome headless.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+export const ANGLE = process.platform === 'win32' ? '--use-angle=d3d11' : '--use-angle=swiftshader';   // fora do Windows: por software
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const JOGO = path.join(RAIZ, 'download'), SAIDA = path.join(RAIZ, 'testes', 'saida');
 const TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.mp3': 'audio/mpeg', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
@@ -14,7 +15,7 @@ export function servidor() {
 // abre({ q: 'cap=sonho&debug', toque, tela, save, meta, opcoes }) → { page, erros, fecha, jogo(fn, arg), espera(fn, ms), foto(nome) }
 export async function abre(o = {}) {
   const srv = o.srv || await servidor();
-  const nav = o.nav || await chromium.launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio'] });
+  const nav = o.nav || await chromium.launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required', ANGLE, '--ignore-gpu-blocklist', '--mute-audio'] });
   const ctx = await nav.newContext({ viewport: o.tela || { width: 1280, height: 720 }, hasTouch: !!o.toque, isMobile: !!o.toque, locale: o.locale || 'pt-BR', serviceWorkers: 'block' });
   const page = await ctx.newPage(), erros = [];
   page.on('pageerror', e => erros.push('pageerror: ' + e.message));
@@ -29,6 +30,8 @@ export async function abre(o = {}) {
   if (o.locale) await ctx.addInitScript(() => { window.__i18nFaltas = new Set(); });
   await page.goto(srv.url + '?' + (o.q || ''), { waitUntil: 'load' });
   await page.waitForFunction(() => window.G && G.L, null, { timeout: 30000 });
+  // SEM_DESENHO=1: não desenha nada (as fotos saem pretas). Pra rodar a lógica em tempo real numa máquina sem placa de vídeo
+  if (process.env.SEM_DESENHO) await page.evaluate(() => { const r = G.E.render.renderer; r.render = () => {}; r.compileAsync = async () => {}; });
   return { page, ctx, nav, srv, erros, jogo: (f, a) => page.evaluate(f, a), espera: (f, ms = 15000, a) => page.waitForFunction(f, a, { timeout: ms }),
     foto: async n => { fs.mkdirSync(SAIDA, { recursive: true }); const p = path.join(SAIDA, n + '.png'); await page.screenshot({ path: p }); return p; },
     // entra no jogo como uma pessoa: clica na tela inicial (com ?cap= o clique já começa a fase)

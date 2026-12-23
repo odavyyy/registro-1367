@@ -52,7 +52,7 @@ const RW = 426, RH = 240;   // 16:9 (era 4:3, 320x240, até a v2.9.1)
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 // v2.25: etiqueta de versão no canto da tela (pra saber qual versão está rodando)
-const VERSAO = 'v1.4.0';
+const VERSAO = 'v1.5.0';
 { const d = document.createElement('div'); d.id = 'versao'; d.textContent = VERSAO; d.style.cssText = 'position:fixed;right:6px;bottom:2px;z-index:99999;font:11px VT323,monospace;letter-spacing:.08em;color:#ece6cf;opacity:.5;pointer-events:none;text-shadow:0 1px 0 #000'; document.body.appendChild(d); }
 
 const E = { THREE, $, VERSAO };
@@ -1355,6 +1355,7 @@ function doInteract(key) {
   if (target) target.userData.it.act();
   else if (key && L.onEmpty) L.onEmpty();   // apertar sem mirar em nada (ex.: descer do patinete)
 }
+E.temAlvo = () => !!(target && target.userData.it.label());   // tem alguma coisa pra usar na mira? (o A do controle decide entre usar e pular)
 // está olhando para este ponto, sem parede no meio?
 E.looking = (p, minDot = .96) => {
   tmpB.copy(p).sub(camera.position); const dist = tmpB.length(); tmpB.normalize();
@@ -1469,7 +1470,7 @@ function load(id) {
   E.grafico && E.grafico.fase(L);
   if (state.started && E.sr && !state.clubex) E.sr.entrou(L.id, !resumePos);
   player.pos.set(L.spawn.x, 0, L.spawn.z); player.yaw = L.spawn.yaw || 0; player.pitch = L.spawn.pitch || 0;
-  if (resumePos) { player.pos.set(resumePos.x, 0, resumePos.z); player.yaw = resumePos.yaw || 0; resumePos = null; }
+  if (resumePos) { if (!L.semRetoma && !blocked(resumePos.x, resumePos.z)) { player.pos.set(resumePos.x, 0, resumePos.z); player.yaw = resumePos.yaw || 0; } resumePos = null; }   // v1.5.0: mapa mudou e o lugar salvo virou parede? começa do ponto da fase
   player.camY = E.ground(player.pos.x, player.pos.z) + L.eye;
   if (AC) startAmb();
   if (state.started) { E.save(); levelMusic(); L.enter && L.enter(); capituloEntra(); }

@@ -4,7 +4,7 @@
 // uso: node gamepad.mjs [pc|toque|todos]
 import fs from 'node:fs'; import path from 'node:path';
 import { chromium } from 'playwright-core';
-import { servidor, JOGO, SAIDA } from './apoio.mjs';
+import { servidor, JOGO, SAIDA, ANGLE } from './apoio.mjs';
 
 const modo = process.argv[2] || 'todos';
 let falhas = 0; const ok = (c, msg, extra = '') => { if (!c) falhas++; console.log((c ? 'ok    ' : 'FALHA ') + msg + (extra ? '  ' + extra : '')); };
@@ -33,6 +33,7 @@ async function abrePad({ srv, nav, q, toque, meta }) {
   await ctx.addInitScript(MOCK);
   await page.goto(srv.url + '?' + q, { waitUntil: 'load' });
   await page.waitForFunction(() => window.G && G.L, null, { timeout: 30000 });
+  if (process.env.SEM_DESENHO) await page.evaluate(() => { const r = G.E.render.renderer; r.render = () => {}; r.compileAsync = async () => {}; });
   const j = {
     page, erros, ctx,
     ev: (f, a) => page.evaluate(f, a),
@@ -50,7 +51,7 @@ async function abrePad({ srv, nav, q, toque, meta }) {
 }
 
 const srv = await servidor();
-const nav = await chromium.launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio'] });
+const nav = await chromium.launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required', ANGLE, '--ignore-gpu-blocklist', '--mute-audio'] });
 const XBOX = 'Xbox 360 Controller (STANDARD GAMEPAD Vendor: 045e Product: 028e)', DS = 'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)', GEN = 'USB Gamepad  (Vendor: 0810 Product: e501)';
 
 /* ============ PC: menu, jogo, telas, diálogo, escolhas, cena ============ */
@@ -216,7 +217,7 @@ async function cenarioPC() {
     for (const [id, acoes] of [
       ['chefao', [['A', '+Space'], ['X', '+KeyJ'], ['RB', '+ShiftLeft'], ['Y', '+KeyE'], ['LB', '+KeyQ']]],
       ['arcade', [['A', '+Space'], ['LB', '+Digit1'], ['RB', '+Digit2'], ['B', '+Escape']]],
-      ['plantao', [['LEFT', '+KeyA'], ['RIGHT', '+KeyD'], ['LB', '+KeyQ'], ['RB', '+KeyE'], ['A', '+KeyS'], ['UP', '+KeyW'], ['DOWN', '+KeyV'], ['X', '+KeyR'], ['Y', '+KeyX'], ['B', '+KeyF']]],
+      ['plantao', [['LT', '+KeyA'], ['RT', '+KeyD'], ['LB', '+KeyQ'], ['RB', '+KeyE'], ['Y', '+KeyS'], ['UP', '+KeyW'], ['DOWN', '+KeyV'], ['A', '+Enter'], ['B', '+Escape']]],
     ]) {
       await j.ev(id => { const d = document.createElement('div'); d.id = id; d.style.cssText = 'position:fixed;inset:0;z-index:50;width:100px;height:100px'; document.body.appendChild(d); }, id); await j.esp(200); await j.teclas();
       for (const [b] of acoes) { await j.aperta(b, 110); }

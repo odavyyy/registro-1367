@@ -53,7 +53,7 @@ const PADRAO = c => [['?', c.sozinho ? 'Que isso? Alguém do Clubex.' : `Que iss
 
 // lugares das goiabas douradas do Clubex em cada fase (posições onde dá pra andar nessas fases)
 const GOIABAS = {
-  centro: [[-11, 8], [12, -10], [0, 44]], floresta: [[8, 6], [-9, -8], [20, -1.5]], matagale: [[-16, -14], [40, 2], [66, 40]],
+  centro: [[-11, 8], [12, -10], [0, 44]], floresta: [[8, 6], [-9, -8], [20, -1.5]], matagale: [[-4, -14], [40, 2], [66, 40]],
   avenida: [[-4, -30], [4, -80], [11, -50]], navio: null, casa: null, colinas: null, amarelas: null, sonho: null, brinquedo: null, salabranca: null, portoes: null, ilha: null,
 };
 

@@ -37,9 +37,9 @@ const ROT = {
   generico: { A: 'A', B: 'B', X: 'X', Y: 'Y', LB: 'L1', RB: 'R1', LT: 'L2', RT: 'R2', SEL: 'Select', START: 'Start', L3: 'L3', R3: 'R3' },
 };
 // qual botão do controle faz o papel de cada tecla do teclado (usado pelos rótulos [E], [H]...)
-const TECLA_BOTAO = { KeyE: 'A', Enter: 'A', PadVoltar: 'B', KeyH: 'LB', KeyC: 'RB', KeyF: 'RT', KeyI: 'Y', Tab: 'Y', KeyJ: 'SEL', KeyV: 'R3', Escape: 'START', KeyP: 'START', KeyR: 'X', KeyX: 'B', Space: 'A' };
+const TECLA_BOTAO = { KeyE: 'A', Enter: 'A', PadVoltar: 'B', KeyH: 'LB', KeyC: 'RB', KeyF: 'RT', KeyI: 'Y', Tab: 'Y', KeyJ: 'SEL', KeyV: 'R3', Escape: 'START', KeyP: 'START', KeyR: 'X', KeyX: 'B', Space: 'A', ShiftLeft: 'LT' };
 const TECLA_DIR = { KeyQ: '↑', KeyT: '←→', Digit1: '↓', Digit2: '↓', Digit3: '↓' };
-const TOKENS = { E: 'KeyE', H: 'KeyH', C: 'KeyC', T: 'KeyT', Q: 'KeyQ', V: 'KeyV', I: 'KeyI', J: 'KeyJ', F: 'KeyF', Tab: 'Tab', Esc: 'Escape' };
+const TOKENS = { E: 'KeyE', H: 'KeyH', C: 'KeyC', T: 'KeyT', Q: 'KeyQ', V: 'KeyV', I: 'KeyI', J: 'KeyJ', F: 'KeyF', Tab: 'Tab', Esc: 'Escape', 'Espaço': 'Space', Space: 'Space', Shift: 'ShiftLeft' };
 const TELAS = [
   '#fimFerro', '#menu', '#pause', '#opts', '#how', '#cred', '#fasesP', '#extrasP', '#end', '#lost',
   '.cxP', '#cxChat.aberto', '#cxVoto', '#cxRes', '#cxMural', '#criaP', '#conqP', '#radioP:not(.bg)',
@@ -366,10 +366,10 @@ export function instalarGamepad(E, { state, player, keys, touch, OPT, fechaNota 
     if (state.paused) return 'nada';
     return 'jogo';
   };
-  const mapaPlantao = { pE: 'KeyA', pD: 'KeyD', lE: 'KeyQ', lD: 'KeyE', cam: 'KeyS', duto: 'KeyW', ventil: 'KeyV', reboot: 'KeyR', som: 'KeyX', sair: 'KeyF' };
+  const mapaPlantao = { pE: 'KeyA', pD: 'KeyD', lE: 'KeyQ', lD: 'KeyE', cam: 'KeyS', duto: 'KeyW', ventil: 'KeyV', reboot: 'KeyR', som: 'KeyX', sair: 'KeyF', voltar: 'Escape', usar: 'Enter', ajuda: 'KeyH' };
   const nomePlantao = { pE: 'portaEsq', pD: 'portaDir', lE: 'luzEsq', lD: 'luzDir', cam: 'camera', ventil: 'ventilador', reboot: 'reiniciar', som: 'assobio' };   // nomes usados por plantao.js
   const acaoPlantao = n => { const pp = E.plantaoPad; if (pp && typeof pp.acao === 'function') pp.acao(nomePlantao[n] || n); else toca(mapaPlantao[n]); };
-  let camPlantao = 0, stickBoss = 0;
+  
 
   E.padTick = dt => {
     tPad = performance.now();
@@ -453,20 +453,29 @@ export function instalarGamepad(E, { state, player, keys, touch, OPT, fechaNota 
     if (P(B.RB) || P(B.Y)) toca('Digit2');
     if (P(B.B) || P(B.START)) toca('Escape');
   }
+  // v1.5.0 · LT/RT portas · LB/RB luzes · Y monitor · direcional/analógico: câmeras (monitor aberto) ou duto, ventilador e olhar · A confirma · X assobio ou duto · B volta
   function plantao(dt, rx, ry, rk) {
-    const tela = document.querySelector('#plantao .tela button');
-    if (tela && visivel(tela)) { if (P(B.A) || P(B.START)) tela.click(); else if (P(B.B)) toca('KeyF'); return; }
-    if (P(B.LEFT)) acaoPlantao('pE'); if (P(B.RIGHT)) acaoPlantao('pD');
+    const pp = E.plantaoPad, tela = document.querySelector('#plantao .tela button');
+    if (tela && visivel(tela)) {
+      if (P(B.A) || P(B.START)) tela.click(); else if (P(B.B)) acaoPlantao('voltar');
+      const rol = tela.closest('.tela'), d = dirNav(dt, cur_.lx, cur_.ly); if (d && rol) rol.scrollBy(0, d[1] * 70);
+      return;
+    }
+    if (P(B.LT)) acaoPlantao('pE'); if (P(B.RT)) acaoPlantao('pD');
     if (P(B.LB)) acaoPlantao('lE'); if (P(B.RB)) acaoPlantao('lD');
-    if (P(B.A)) acaoPlantao('cam');
-    if (P(B.UP)) acaoPlantao('duto'); if (P(B.DOWN)) acaoPlantao('ventil');
-    if (P(B.X)) acaoPlantao('reboot'); if (P(B.Y)) acaoPlantao('som');
-    if (P(B.B) || P(B.SEL)) acaoPlantao('sair');
-    // trocar de câmera: analógico esquerdo pra um lado e pro outro (as câmeras são as teclas 1-8)
-    const d = dirNav(dt, cur_.lx, cur_.ly);
-    if (d && d[0] && !H(B.LEFT) && !H(B.RIGHT)) { camPlantao = (camPlantao + d[0] + 8) % 8; toca('Digit' + (camPlantao + 1)); }
-    moveCursor(dt, rx, ry, rk);                                  // o Bibilulú estoura com clique: cursor virtual + RT
-    if (P(B.RT)) clicaEm(cx, cy);
+    if (P(B.Y)) acaoPlantao('cam');
+    const cams = !!(pp && pp.cams && pp.cams()), d = dirNav(dt, cur_.lx, cur_.ly);
+    if (d) {
+      if (cams) pp.navega(d[0], d[1]);
+      else if (d[0]) pp ? pp.acao(d[0] < 0 ? 'olharEsq' : 'olharDir') : toca(d[0] < 0 ? 'ArrowLeft' : 'ArrowRight');
+      else if (rep.n === 0) acaoPlantao(d[1] < 0 ? 'duto' : 'ventil');
+    }
+    if (P(B.R3) && pp) pp.acao('olharCentro');
+    if (P(B.X)) acaoPlantao(cams ? 'som' : 'duto');
+    if (!cams) moveCursor(dt, rx, ry, rk); else if (cur.style.display !== 'none') { cur.style.display = 'none'; modoCursor = false; }
+    if (P(B.A)) { if (modoCursor && !cams) clicaEm(cx, cy); else acaoPlantao('usar'); }
+    if (P(B.B)) acaoPlantao('voltar');
+    if (P(B.SEL)) acaoPlantao('ajuda');
   }
 
   /* ---------- telas (foco + cursor virtual) ---------- */
@@ -524,7 +533,7 @@ export function instalarGamepad(E, { state, player, keys, touch, OPT, fechaNota 
       player.yaw -= rx * curva * v; player.pitch = clamp(player.pitch - ry * curva * v * (OPT.padInvY ? -1 : 1), -1.35, 1.35);
     }
     // botões
-    if (P(B.A)) toca(partida ? 'Space' : 'KeyE');
+    if (P(B.A)) toca(partida || (Lv.podePular && Lv.podePular() && !(E.temAlvo && E.temAlvo())) ? 'Space' : 'KeyE');   // v1.5.0: sem nada pra usar na frente, o A pula (parkour e barris)
     if (state.dlg) return;
     if (P(B.B) && (Lv.montaria || (Lv.montado && Lv.montado())) && Lv.onEmpty) Lv.onEmpty();
     if (P(B.X)) { if (partida) toca('KeyR'); else usar(true); } if (Rl(B.X)) usar(false);

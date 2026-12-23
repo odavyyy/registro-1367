@@ -2,10 +2,10 @@
 // uso: node fases.mjs [capítulos...]   (5 por vez, cada um na sua aba, num navegador só)
 import { chromium } from 'playwright-core';
 // TOQUE=1 abre como celular deitado · EN=1 abre em inglês e lista o que apareceu sem tradução
-import { abre, servidor } from './apoio.mjs';
+import { abre, servidor, ANGLE } from './apoio.mjs';
 const caps = process.argv.slice(2).length ? process.argv.slice(2) : ['casa', 'colinas', 'amarelas', 'sonho', 'brinquedo', 'upperflags', 'bicho', 'navio', 'salabranca', 'avenida', 'centro', 'floresta', 'matagale', 'arvore', 'luta', 'apoc', 'portoes', 'volta', 'ilha', 'piado'];
 const srv = await servidor(); let ruim = 0; const fila = caps.slice();
-const nav = await chromium.launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] });
+const nav = await chromium.launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required', ANGLE, '--ignore-gpu-blocklist', '--mute-audio', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] });
 async function um(c) {
   let j; try {
     j = await abre({ srv, nav, q: `cap=${c}&debug${process.env.TOQUE ? '&touch' : ''}`, meta: { zerou: true, tut: { basico: 1, navio: 1 }, tutor: { basico: 1 } }, ...(process.env.TOQUE ? { toque: true, tela: { width: 844, height: 390 } } : {}), ...(process.env.EN ? { locale: 'en-US' } : {}) });

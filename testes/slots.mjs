@@ -1,8 +1,8 @@
 // Três slots de campanha (v1.2): migração do save antigo, campanhas independentes, sobrescrever com confirmação,
 // meta global intacta e Alma de Ferro só apagando o slot ativo.   node slots.mjs   (TOQUE=1 como celular · EN=1 em inglês)
-import { abre, servidor } from './apoio.mjs'; import { chromium } from 'playwright-core';
+import { abre, servidor, ANGLE } from './apoio.mjs'; import { chromium } from 'playwright-core';
 let ruim = 0; const diz = (c, t) => { console.log((c ? 'ok    ' : 'FALHA ') + t); if (!c) ruim++; };
-const srv = await servidor(), nav = await chromium.launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio'] });
+const srv = await servidor(), nav = await chromium.launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required', ANGLE, '--ignore-gpu-blocklist', '--mute-audio'] });
 const TOQUE = !!process.env.TOQUE, EN = !!process.env.EN;
 const meta = { tut: { basico: 1 }, tutor: { basico: 1 }, coins: { a: 1, b: 1 }, conq: { fita: 1, penas: 1 }, owned: { voce: 1, bone: 1, skinx: 1 }, inv: { espeto: 2 }, diario: { on: true, vistos: { vitor: 1 }, lidos: {} }, zerou: true };
 const abrir = (o = {}) => abre({ srv, nav, meta, ...(TOQUE ? { toque: true, tela: { width: 844, height: 390 } } : {}), ...(EN ? { locale: 'en-US' } : {}), ...o });

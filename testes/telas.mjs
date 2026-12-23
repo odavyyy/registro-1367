@@ -1,7 +1,7 @@
 // Resoluções e dificuldades: o menu, a pausa, o inventário e o jogo têm que caber.   node telas.mjs [pc|toque|dif]
-import { abre, servidor } from './apoio.mjs'; import { chromium } from 'playwright-core';
+import { abre, servidor, ANGLE } from './apoio.mjs'; import { chromium } from 'playwright-core';
 const LUTA = {}; let ruim = 0; const diz = (c, t) => { console.log((c ? 'ok    ' : 'FALHA ') + t); if (!c) ruim++; }; const q = process.argv[2] || 'pc';
-const srv = await servidor(), nav = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio'] });
+const srv = await servidor(), nav = await chromium.launch({ channel: 'chrome', headless: true, args: [ANGLE, '--ignore-gpu-blocklist', '--mute-audio'] });
 // o que é clicável, está visível e ficou fora da tela (sem poder rolar até ele)
 const fora = () => { const W = innerWidth, H = innerHeight, r = []; for (const b of document.querySelectorAll('button,[role=button],a.btn')) { const s = getComputedStyle(b), k = b.getBoundingClientRect(); if (!k.width || s.visibility === 'hidden' || +s.opacity === 0 || s.pointerEvents === 'none') continue;
   let rola = false, some = false; for (let p = b.parentElement; p; p = p.parentElement) { const c = getComputedStyle(p); if (/(auto|scroll)/.test(c.overflowY + c.overflowX)) rola = true; if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) some = true; }

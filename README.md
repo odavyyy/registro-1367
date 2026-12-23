@@ -10,9 +10,21 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.4.0: O Piado Supremo.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.5.0: Cogumelos, barris e um sonho com gente.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.5.0 · Cogumelos, barris e um sonho com gente (dezembro de 2026)
+- **Matagalé direto ao ponto**: O labirinto encolheu para menos da metade e ninguém mais coleta pistas. A árvore aparece por cima das copas desde a chegada, e palitos com farofa, uma sombra, pegadas que surgem sozinhas e assobios levam até ela.
+- **A Árvore do Passarex, refeita**: Um labirinto de perseguição bem menor, raízes que sobem e baixam, uma passagem secreta e um salão em que você só anda enquanto ele assobia. A luz falha quando ele chega perto.
+- **Parkour dos cogumelos**: O miolo da árvore é oco. Suba em cogumelos que impulsionam, andam e desabam, por raízes e galhos, com pontos de controle e aparições dele. O enigma de brasa, folha e osso saiu.
+- **O sonho da fita ganhou moradores**: Acerolitos de roupa medieval conversam, caminham, tocam e trabalham. Tem casas que abrem, portas que dão no lugar errado e coisas que mudam quando você não olha.
+- **Barris de lançamento**: Um atalho opcional por cima dos telhados, do começo do sonho até o último portal. Errou? Uma nuvem devolve você.
+- **Controle no Plantão**: LT e RT nas portas, LB e RB nas luzes, Y no monitor, direcional nas câmeras. Os botões mostram a tecla do aparelho que você está usando.
+- **Pular**: Espaço no teclado, A no controle ou o botão PULAR no celular, onde a fase pede.
+- **Música nova na batalha do final C**: O Piado Supremo agora toca Run.
+- **Saves**: Quem parou dentro da árvore continua no trecho equivalente. Finais e modo Pesadelo seguem as mesmas regras.
+- **Atualizando**: Se você tinha o jogo aberto, recarregue a página.
 
 ### 1.4.0 · O Piado Supremo (dezembro de 2026)
 - **Final C, o Registro 1368, com sequência inédita**: O café não vira soro. Ele acorda antes, bebe tudo e apaga a tela. Depois vêm uma sala escura, um telão e uma Naviraí em ruínas. As condições para chegar lá são as mesmas, e o encerramento original continua no fim.

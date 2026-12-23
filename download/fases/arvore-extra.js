@@ -2,21 +2,23 @@
 //   visual: raízes nas paredes, raízes penduradas, galhos atravessando, ocos com seiva, anéis do tronco no chão,
 //           e cinco ambientes com luz e névoa próprias (raízes · fenda · cerne · ninho · copa);
 //   esconderijos DELE: ocos nas paredes de onde o Passarex sai de surpresa (com aviso: olhos acesos e um fiu fiu);
-//   boné: o ARCO muda de lugar entre as dimensões; o ALVO sobre a fenda só existe do outro lado (acertar baixa a ponte);
+//   boné: o ARCO muda de lugar entre as dimensões; o ALVO só existe do outro lado e abre a passagem secreta (opcional);
 //         quatro MARCAS escondidas que só o boné mostra abrem a porta de casca com o diário dele.
-// Saves antigos: quem já passou do portão 2 (A.p2) não precisa do alvo; quem já tinha usado a ponte segue normal.
+// v1.5.0: mapa novo, bem menor. A fenda, a ponte e os selos saíram.
 import { T } from './bone.js';
+import { LAB } from './arvore-mapas.js';
 
-const ZONAS = [   // [até a linha, nome, névoa, luz de cima, luz de baixo]
-  [3, 'COPA', 0x0c1424, 0x8ab0ff, 0x24301c],
-  [8, 'NINHO', 0x120c06, 0xb09060, 0x2a1a08],
-  [18, 'CERNE', 0x140a04, 0xc08048, 0x2a1408],
-  [28, 'FENDA', 0x08060e, 0x7a6aa8, 0x140c1c],
-  [99, 'RAÍZES', 0x070403, 0x7a6a88, 0x24160c],
+const ZONAS = [   // [até a linha, nome, névoa, luz de cima, luz de baixo, frase]
+  [3, 'COPA', 0x0c1424, 0x8ab0ff, 0x24301c, 'O alto da árvore. Entra luar pelos buracos da casca.'],
+  [8, 'NINHO', 0x120c06, 0xb09060, 0x2a1a08, 'Palha, gravetos e cheiro de queijo. Alguém mora aqui.'],
+  [12, 'BOCA', 0x0c1a18, 0x6ac0a0, 0x14241c, 'Um vento morno sobe daqui. O miolo da árvore é oco.'],
+  [18, 'SALÃO', 0x140a04, 0xc08048, 0x2a1408, 'Um salão redondo. No fundo, um rosto do tamanho da parede.'],
+  [21, 'VIVAS', 0x08060e, 0x7a6aa8, 0x140c1c, 'As raízes daqui se mexem. Devagar, como quem respira.'],
+  [99, 'RAÍZES', 0x070403, 0x7a6a88, 0x24160c, 'As raízes. A árvore começa aqui.'],
 ];
-const OCOS = [[4, 14, 0, -1], [15, 14, 0, 1], [12, 20, 0, 1], [5, 24, 0, 1], [15, 24, 0, 1], [6, 36, 0, -1], [14, 36, 0, -1], [10, 32, 0, 1]];   // [col, linha do chão, dc, dr da parede]
-const MARCAS = [[1, 36, -1, 0, '◐'], [19, 24, 1, 0, '△'], [1, 18, -1, 0, '✕'], [19, 14, 1, 0, '◎']];
-const ARCO_N = [8, 28], ARCO_D = [17, 28], PONTE = [14, 23], PORTA = [1, 30, -1, 0];
+const OCOS = [[9, 25, 0, 1], [1, 25, -1, 0], [15, 28, 1, 0], [3, 27, 0, 1], [13, 27, 0, 1], [6, 31, 0, 1]];   // [col, linha do chão, dc, dr da parede]
+const MARCAS = [[1, 29, -1, 0, '◐'], [15, 27, 1, 0, '△'], [5, 23, 0, -1, '✕'], [12, 20, 0, 1, '◎']];
+const ARCO_N = [7, 32], ARCO_D = [13, 31], ALVO = [13, 18], PORTA = [1, 31, 0, 1];
 
 export function montaArvoreExtra(E, L, ctx) {
   const { THREE, lam, basic } = E, S = E.state;
@@ -65,25 +67,24 @@ export function montaArvoreExtra(E, L, ctx) {
     // anéis do tronco no chão do cerne (dá a sensação de estar DENTRO de uma árvore cortada)
     const aneis = E.canvasTex(64, 64, g => { g.fillStyle = '#6a4424'; g.fillRect(0, 0, 64, 64); for (let r = 30; r > 0; r -= 2.3 + Math.sin(r) * .6) { g.strokeStyle = r % 4 < 2 ? '#4a2e16' : '#8a5a30'; g.lineWidth = 1; g.beginPath(); g.ellipse(32 + Math.sin(r) * .8, 32, r, r * .96, 0, 0, 7); g.stroke(); } });
     const aneisM = lam({ map: aneis, transparent: true, alphaTest: .1 });
-    for (const [c, r] of [[3, 14], [10, 14], [17, 14], [10, 18], [5, 10], [15, 10], [10, 7]]) { if (M.at(c, r) === '#') continue; const p = M.pos(c, r), m = add(new THREE.Mesh(new THREE.CircleGeometry(1.15, 20), aneisM)); m.rotation.x = -Math.PI / 2; m.position.set(p.x, .025, p.z); }
+    for (const [c, r] of [[8, 15], [6, 17], [10, 17], [8, 11], [8, 7]]) { if (M.at(c, r) === '#') continue; const p = M.pos(c, r), m = add(new THREE.Mesh(new THREE.CircleGeometry(1.15, 20), aneisM)); m.rotation.x = -Math.PI / 2; m.position.set(p.x, .025, p.z); }
     // a copa: raios de luar entrando por buracos no teto, folhas
     const raioM = new THREE.MeshBasicMaterial({ color: 0x9ab8ff, transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide });
-    for (const [c, r] of [[8, 1], [12, 2], [9, 3], [7, 6], [14, 5]]) { const p = M.pos(c, r), m = add(new THREE.Mesh(new THREE.CylinderGeometry(.35, .9, H, 10, 1, true), raioM)); m.position.set(p.x, H / 2, p.z); }
+    for (const [c, r] of [[6, 1], [10, 2], [7, 3], [5, 6], [11, 5]]) { const p = M.pos(c, r), m = add(new THREE.Mesh(new THREE.CylinderGeometry(.35, .9, H, 10, 1, true), raioM)); m.position.set(p.x, H / 2, p.z); }
     const folhaM = lam({ color: 0x2a5a2a, side: THREE.DoubleSide });
-    for (let k = 0; k < 40; k++) { const c = 7 + ((k * 7) % 7), r = 1 + (k % 3); const p = M.pos(c, r), m = add(new THREE.Mesh(new THREE.PlaneGeometry(.18, .12), folhaM)); m.position.set(p.x + (R() - .5) * 1.8, .03, p.z + (R() - .5) * 1.8); m.rotation.set(-Math.PI / 2, 0, R() * 6); }
+    for (let k = 0; k < 40; k++) { const c = 6 + ((k * 7) % 5), r = 1 + (k % 3); const p = M.pos(c, r), m = add(new THREE.Mesh(new THREE.PlaneGeometry(.18, .12), folhaM)); m.position.set(p.x + (R() - .5) * 1.8, .03, p.z + (R() - .5) * 1.8); m.rotation.set(-Math.PI / 2, 0, R() * 6); }
     // o ninho: gravetos e palha
     const palha = lam({ color: 0x8a7038 });
-    for (let k = 0; k < 60; k++) { const c = 4 + ((k * 13) % 13), r = 5 + (k % 4); const p = M.pos(c, r), m = add(new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .7 + R() * .6, 3), palha)); m.position.set(p.x + (R() - .5) * 1.8, .04, p.z + (R() - .5) * 1.8); m.rotation.set(Math.PI / 2, R() * 6, 0); }
-    // a fenda: um brilho roxo lá do fundo
-    const fundo = add(new THREE.Mesh(new THREE.PlaneGeometry(M.W * T, T * 1.1), new THREE.MeshBasicMaterial({ color: 0x3a1a6a, transparent: true, opacity: .35, fog: false, depthWrite: false }))); fundo.rotation.x = -Math.PI / 2; const pf = M.pos(10, 23); fundo.position.set(0, .01, pf.z);
+    for (let k = 0; k < 60; k++) { const c = 4 + ((k * 13) % 9), r = 5 + (k % 4); const p = M.pos(c, r), m = add(new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .7 + R() * .6, 3), palha)); m.position.set(p.x + (R() - .5) * 1.8, .04, p.z + (R() - .5) * 1.8); m.rotation.set(Math.PI / 2, R() * 6, 0); }
   }
   // luz e névoa mudam conforme a parte da árvore (raízes, fenda, cerne, ninho, copa)
   const hemi = L.group.children.find(o => o.isHemisphereLight);
   const corN = new THREE.Color(), corC = new THREE.Color(), corB = new THREE.Color();
-  let zonaAtual = null;
+  let zonaAtual = null; const vistas = {};
   function tickZona(dt) {
+    if (ctx.fora && ctx.fora()) return;   // na cavidade a luz é outra (arvore-cavidade.js)
     const [, r] = M.cel(E.player.pos.x, E.player.pos.z), z = zona(r);
-    if (z !== zonaAtual) { zonaAtual = z; if (!FUGINDO && L.t > 2 && !bone.dim) E.say(`(${{ COPA: 'O alto da árvore. Entra luar pelos buracos da casca.', NINHO: 'Palha, gravetos e cheiro de queijo. Alguém mora aqui.', CERNE: 'O miolo da árvore. As paredes têm anéis, como um tronco cortado.', FENDA: 'A árvore está rachada ao meio. Lá embaixo não tem fundo.', 'RAÍZES': 'As raízes. A árvore começa aqui.' }[z[1]]})`, 3.2); }
+    if (z !== zonaAtual) { zonaAtual = z; if (!FUGINDO && L.t > 2 && !bone.dim && r >= 0 && !vistas[z[1]]) { vistas[z[1]] = 1; E.say(`(${z[5]})`, 3.2); } }
     const k = Math.min(1, dt * 1.5);
     if (E.scene.fog && !bone.dim) { corN.setHex(z[2]); E.scene.fog.color.lerp(corN, k); E.scene.background && E.scene.background.lerp(corN, k); }
     if (hemi) { corC.setHex(z[3]); corB.setHex(z[4]); hemi.color.lerp(corC, k); hemi.groundColor.lerp(corB, k); }
@@ -120,8 +121,8 @@ export function montaArvoreExtra(E, L, ctx) {
       }
       return;
     }
-    if (cdGlobal > 0 || !ctx.livre() || ctx.esconderijo() || bone.dim || pr < 10 || Q.mata >= 3) return;
-    if (!['ronda', 'ouvir'].includes(px.est) || px.graca > 0 || dist(px.pos, p) < 9) return;
+    if (cdGlobal > 0 || !ctx.livre() || ctx.esconderijo() || bone.dim || pr < LAB || Q.mata >= 3) return;
+    if (!['ronda', 'ouvir'].includes(px.est) || px.graca > 0 || dist(px.pos, p) < 7) return;
     for (const o of ocos) {
       if (o.cd > 0) continue;
       const d = Math.hypot(o.x - p.x, o.z - p.z);
@@ -153,19 +154,17 @@ export function montaArvoreExtra(E, L, ctx) {
       if (A.arco) return;
       A.arco = 1; Q.arco = 1; E.save(); arcoD.visible = false; brilho.visible = false; E.sfx.pick(); E.tone(440, .3, .05, 'triangle');
       E.toast('🏹 Arco antigo<small>do outro lado do boné, mire no que só existe lá e aperte E</small>');
-      E.later(2.2, () => E.say('(Do lado de cá ele estava preso. Do outro lado, solto, três salas pra lá. Essa árvore é estranha.)', 4.5));
+      E.later(2.2, () => E.say('(Do lado de cá ele estava preso. Do outro lado, solto, bem pra lá. Essa árvore é estranha.)', 4.5));
     });
   }
 
-  /* ================= o alvo sobre a fenda: só existe do outro lado ================= */
-  const precisaAlvo = () => !A.p2 && !A.alvo;
-  if (precisaAlvo()) { D.troca(PONTE[0], PONTE[1], 'x'); bone.aplica(); }   // a ponte fica recolhida até acertar o alvo
+  /* ================= o alvo da passagem secreta: só existe do outro lado ================= */
   const alvo = new THREE.Group();
-  { const p = M.pos(PONTE[0], PONTE[1]); alvo.position.set(p.x, 2.3, p.z - .6);
+  { const p = M.pos(ALVO[0], ALVO[1]); alvo.position.set(p.x, 2, p.z - .1);
     const cores = [0xffffff, 0xe84a8a, 0xffffff, 0xe84a8a, 0xffd23a];
     cores.forEach((c, i) => { const m = new THREE.Mesh(new THREE.CircleGeometry(.5 - i * .1, 18), new THREE.MeshBasicMaterial({ color: c, fog: false, side: THREE.DoubleSide, transparent: true, opacity: .92 })); m.position.z = i * .004; alvo.add(m); });
     const aro = new THREE.Mesh(new THREE.RingGeometry(.55, .62, 20), new THREE.MeshBasicMaterial({ color: 0xc090ff, fog: false, side: THREE.DoubleSide })); alvo.add(aro);
-    D.soD.add(alvo); alvo.visible = precisaAlvo(); }
+    D.soD.add(alvo); alvo.visible = !A.alvo; }
   // a mira: com o arco e do outro lado, olhando pro alvo, aparece "[E] atirar"
   const mira = document.createElement('div'); mira.style.cssText = "position:absolute;left:50%;top:62%;transform:translateX(-50%);z-index:4;font-family:'VT323',monospace;font-size:3.4vmin;color:#e8c8ff;text-shadow:0 0 6px #000,0 0 2px #000;pointer-events:none;display:none";
   E.$('wrap').appendChild(mira);
@@ -175,7 +174,7 @@ export function montaArvoreExtra(E, L, ctx) {
     mirando = pode && Math.hypot(E.player.pos.x - alvo.position.x, E.player.pos.z - alvo.position.z) < 12 && E.looking(alvo.position, .985);
     mira.style.display = mirando ? 'block' : 'none';
     if (mirando) mira.textContent = (E.isTouch ? '🏹 toque ✋ pra atirar' : '🏹 [E] ou clique: atirar a flecha');
-    if (alvo.visible) { alvo.rotation.y = Math.sin(L.t * 1.3) * .35; alvo.position.y = 2.3 + Math.sin(L.t * 2) * .12; }
+    if (alvo.visible) { alvo.rotation.y = Math.sin(L.t * 1.3) * .35; alvo.position.y = 2 + Math.sin(L.t * 2) * .12; }
     if (flecha) {
       flecha.t += dt; const k = Math.min(1, flecha.t / .32);
       flecha.m.position.lerpVectors(flecha.de, flecha.ate, k); flecha.m.lookAt(flecha.ate);
@@ -195,7 +194,7 @@ export function montaArvoreExtra(E, L, ctx) {
     A.alvo = 1; E.save(); alvo.visible = false;
     E.noiseHit(.3, .25, 3000, null, 'highpass'); [880, 1175, 1568].forEach((f, i) => E.tone(f, .25, .05, 'square', null, i * .08)); L.glitchT = .3;
     E.conquista('flecha');
-    E.later(.6, () => { D.troca(PONTE[0], PONTE[1], '='); bone.aplica(); E.noiseHit(1, .2, 300); E.tone(90, .8, .06, 'sawtooth', null, 0, 0, 60); E.toast('Na mosca!<small>do outro lado, uma ponte desceu sobre a fenda</small>'); });
+    E.later(.6, () => { D.abre('2'); bone.aplica(); E.noiseHit(1, .2, 300); E.tone(90, .8, .06, 'sawtooth', null, 0, 0, 60); E.toast('Na mosca!<small>a passagem secreta abriu</small>'); });
     ctx.px() && ctx.px().sentiu(E.player.pos);   // o boné virado e o barulho: ele sente
   }
   const onEmptyAntes = L.onEmpty;
@@ -214,7 +213,7 @@ export function montaArvoreExtra(E, L, ctx) {
     ctx.ponto(E.hitbox(.8, .8, .8, x - dc * .3, 1.5, z - dr * .3), 'D', () => A.marcas[i] ? 'Marca ' + s + ' (anotada)' : '[E] Uma marca na casca', () => {
       if (A.marcas[i]) return;
       A.marcas[i] = 1; E.save(); E.sfx.chime(); E.tone(660 + i * 110, .4, .04, 'triangle');
-      E.toast(`Marca do outro lado: ${s}<small>${nMarcas()}/4 · ${nMarcas() >= 4 ? 'a porta de casca, no canto oeste da entrada, abriu' : 'só o boné mostra'}</small>`);
+      E.toast(`Marca do outro lado: ${s}<small>${nMarcas()}/4 · ${nMarcas() >= 4 ? 'a porta de casca, no canto oeste do labirinto, abriu' : 'só o boné mostra'}</small>`);
     });
   });
   { const [c, r, dc, dr] = PORTA, p = M.pos(c, r), x = p.x + dc * .98, z = p.z + dr * .98;
@@ -232,13 +231,6 @@ export function montaArvoreExtra(E, L, ctx) {
 
   ext.tick = dt => { tickZona(dt); tickOcos(dt); tickMira(dt); };
   ext.sai = () => { mira.remove(); removeEventListener('mousedown', clique); };
-  ext.precisaAlvo = precisaAlvo;
-  // dica: o passo novo (arco e alvo) entra antes do guincho
-  ext.hint = rumo => {
-    if (!A.p1 || A.p2 || !precisaAlvo()) return null;
-    if (!A.arco) return rumo(bone.dim ? 'O arco está solto aqui do outro lado, no leste da parte de baixo da fenda.' : 'A ponte sobre a fenda sumiu. Tem um arco preso nas raízes no lado oeste... do outro lado do boné ele não fica no mesmo lugar.', bone.dim ? ARCO_D : ARCO_N);
-    return rumo(bone.dim ? 'O alvo flutua sobre a fenda. Mire nele e atire.' : 'Vire o boné perto da fenda: do outro lado tem um alvo flutuando.', [PONTE[0], PONTE[1] + 1]);
-  };
   ext.debug = { ocos, alvo, atira, acertou, marcas: MARCAS, emboscada: () => emboscada };
   return ext;
 }

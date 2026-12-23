@@ -1,33 +1,40 @@
-// A ÁRVORE DO PASSAREX · exploração furtiva com o boné, a RataBrumga, o resgate do Serjão e a fuga.
-// Aqui o tom é sério: pouca luz, ele ronda de verdade, ouve, procura e persegue.
+// A ÁRVORE DO PASSAREX · o labirinto da perseguição, as raízes vivas, o salão do assobio, o parkour dos cogumelos,
+// a RataBrumga, o resgate do Serjão e a fuga. (v1.5.0: mapa bem menor; os selos de brasa, folha e osso saíram.)
+// Progresso em S.flags.centro.arv: p1 (portão do labirinto) · p3 (salão do assobio) · topo (saiu da cavidade) · cp (ponto de controle)
+//   cp 0 entrada · 1 raízes vivas · 2 salão · 3 cavidade (cav: qual ponto dela) · 4 ninho
 import { modeloPassarex } from '../passarex.js';
 import { criaMapa, desenhaMapa, criaBone, T } from './bone.js';
-import { EXPLORA, FUGA } from './arvore-mapas.js';
+import { EXPLORA, FUGA, LAB } from './arvore-mapas.js';
+import { montaCavidade } from './arvore-cavidade.js';
+import { montaDesafios } from './arvore-desafios.js';
 import { lutar } from './boss.js';
 import { montaArvoreExtra } from './arvore-extra.js';
 
 const FORCA_LANTERNA = 34;   // subir se ainda estiver escuro demais
-const ORDEM = ['c', 'a', 'b'];   // BRASA, FOLHA, OSSO
-const SELOS = { a: ['FOLHA', 0x4ab04a], b: ['OSSO', 0xe8e0c8], c: ['BRASA', 0xe8582a] };
-const CHECK = [null, [10, 28], [10, 18], [10, 7]];   // 0 = a entrada (S)
+const CHECK = [null, [1, 20], [8, 18], null, [8, 8]];   // 0 = a entrada (S); 3 = dentro da cavidade
 
 export function build(E, L) {
   const { THREE, lam, basic } = E, S = E.state, rnd = E.rnd;
   E.seed(6767);
   const Q = S.flags.centro = S.flags.centro || { st: 1, found: {} };
   if (!Q.mata || Q.mata < 2) Q.mata = 2;
-  const A = Q.arv = Q.arv || { selos: [], cp: 0 };
+  const A = Q.arv = Q.arv || { cp: 0 };
+  if (A.v !== 15) {   // save de antes da v1.5.0: o mapa era outro. Volta pro começo do trecho equivalente
+    A.v = 15; delete A.selos; delete A.manivela; delete A.p2;
+    if (A.p3 || Q.mata >= 3) { A.p1 = A.p3 = A.topo = 1; A.cp = 4; } else if (A.p1) A.cp = 1; else A.cp = 0;
+  }
   const FUGINDO = Q.mata === 4;
   const M = criaMapa(FUGINDO ? FUGA : EXPLORA);
   if (!FUGINDO) {   // o que já foi aberto continua aberto
     const abre = n => M.g.forEach((l, r) => l.forEach((ch, c) => { if (ch === n) M.set(c, r, '.'); }));
-    if (A.p1) abre('1'); if (A.p2) abre('2'); if (A.p3) abre('3'); if (Q.mata >= 3) abre('4');
+    if (A.p1) abre('1'); if (A.alvo) abre('2'); if (A.p3) abre('3'); if (Q.mata >= 3) abre('4');
   }
   E.camera.far = 60;
   L.semAssombro = true;   // aqui dentro só existe o Passarex de verdade
   L.missaoNome = 'O RESGATE DO SERJÃO';
-  L.objetivoProg = () => Q.mata >= 3 ? null : [(A.p1 ? 1 : 0) + (A.p2 ? 1 : 0) + (A.p3 ? 1 : 0), 3];
-  L.objetivo = () => Q.mata === 4 ? 'Tire o Serjão da árvore. Não pare.' : Q.mata >= 3 ? 'Encontre o Serjão.' : A.p3 ? 'Siga em frente. Tem alguma coisa se mexendo lá dentro.' : A.p2 ? 'Abra o caminho da galeria que muda.' : A.p1 ? (!A.alvo && L.extra && L.extra.precisaAlvo && L.extra.precisaAlvo() ? 'A ponte da fenda sumiu. Do outro lado do boné, tem um alvo.' : 'Passe pelo segundo portão sem ser visto.') : 'Ache um jeito de subir pela árvore sem ser visto.';
+  L.objetivoProg = () => Q.mata >= 3 ? null : [(A.p1 ? 1 : 0) + (A.p3 ? 1 : 0) + (A.topo ? 1 : 0), 3];
+  L.semRetoma = true;   // quem continua volta pelo ponto de controle, nunca por uma posição solta
+  L.objetivo = () => Q.mata === 4 ? 'Tire o Serjão da árvore. Não pare.' : Q.mata >= 3 ? 'Encontre o Serjão.' : A.topo ? 'Siga em frente. Tem alguma coisa se mexendo lá dentro.' : cav && cav.dentro ? 'Suba pelos cogumelos até o ninho.' : A.p3 ? 'Entre no oco da árvore.' : A.p1 ? 'Atravesse as raízes e o salão. Quando o assobio parar, pare também.' : 'Ache um jeito de sair do labirinto. Ele está aqui dentro.';
   L.floor = 'wood'; L.speed = 2.1; L.eye = 1.55; L.reach = 2.4;
   E.osd('<span class="rec">● REC</span>', FUGINDO ? 'A ÁRVORE · SAIA DAÍ' : 'A ÁRVORE DO PASSAREX');
   L.clock = t => (Math.floor(t * 2) % 7 === 0 ? '??' : '03') + ':67';
@@ -53,14 +60,16 @@ export function build(E, L) {
       for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (M.at(c + dc, r + dr) === '.') { const p = M.pos(c, r); for (let k = 0; k < 4; k++) { const m = E.add(new THREE.Mesh(g, gm)); m.position.set(p.x + dc * 1.03 + (dr ? rnd() - .5 : 0), .25 + rnd() * .5, p.z + dr * 1.03 + (dc ? rnd() - .5 : 0)); } break; }
     } }
 
-  L.walkable = (x, z) => M.anda(x, z, bone.dim);
+  let cav = null, des = null; const foraDoMapa = () => !!(cav && cav.dentro);
+  L.occExtra = [];
+  L.walkable = (x, z) => foraDoMapa() ? cav.anda(x, z) : M.anda(x, z, bone.dim);
   { const cp = !FUGINDO && CHECK[A.cp], s = cp ? M.pos(cp[0], cp[1]) : M.marca('S'); L.spawn = { x: s.x, z: s.z, yaw: FUGINDO ? Math.PI : 0 }; }
   const livreIA = () => !(S.dlg || S.choosing || S.noteOpen || S.dead || S.trans || S.ended || S.painting || (E.invAberto && E.invAberto()));
 
   const bone = criaBone(E, L, {
     M, D, tem: () => E.boneComVoce(),
     ceuN: 0x070403, ceuD: 0x1a0630, nevoaN: FUGINDO ? .085 : .115, nevoaD: FUGINDO ? .085 : .105,
-    pode: alvo => FUGINDO && serj && !M.anda(serj.obj.position.x, serj.obj.position.z, alvo) ? 'SERJÃO: Peraí! Se virar agora eu fico no vazio!' : null,
+    pode: alvo => foraDoMapa() ? '(Aqui no oco o boné gira na cabeça e volta pro lugar. Só tem um lado.)' : FUGINDO && serj && !M.anda(serj.obj.position.x, serj.obj.position.z, alvo) ? 'SERJÃO: Peraí! Se virar agora eu fico no vazio!' : null,
     aoTrocar: alvo => { lampiao.color.set(alvo ? 0xc090ff : 0xffd49a); if (FUGINDO) { if (caca) caca.furia = 3; E.whistle(.07); } else px && px.sentiu(E.player.pos); },
   });
 
@@ -95,7 +104,7 @@ export function build(E, L) {
 
   let px = null, caca = null, serj = null, esconderijo = null;
   let falha = null;   // limpa a tela de falha da fuga
-  L.exit = () => { bone.sai(); hud.remove(); falha && falha(); L.extra && L.extra.sai && L.extra.sai(); };
+  L.exit = () => { bone.sai(); hud.remove(); cav && cav.fim(); falha && falha(); L.extra && L.extra.sai && L.extra.sai(); };
 
   if (FUGINDO) montaFuga(); else montaExploracao();
 
@@ -127,62 +136,21 @@ export function build(E, L) {
     }
     L.onEmpty = () => { if (esconderijo) sai(); };
 
-    /* puzzle 1: a alavanca que só existe do outro lado abre o portão de baixo */
+    /* a alavanca que só existe do outro lado abre o portão do labirinto */
     { const p = M.marca('A'), base = new THREE.Mesh(new THREE.BoxGeometry(.5, .25, .5), basic({ color: 0x6a3a9a })), cabo = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1, 6), basic({ color: 0xe0b0ff, fog: false }));
       base.position.set(p.x, .13, p.z); cabo.position.set(p.x, .65, p.z); cabo.rotation.z = A.p1 ? -.7 : .7; D.soD.add(base, cabo);
       ponto(E.hitbox(1, 1.4, 1, p.x, .7, p.z), 'D', () => A.p1 ? 'A alavanca já foi puxada' : '[E] Puxar a alavanca', () => {
-        if (A.p1) return; A.p1 = 1; cabo.rotation.z = -.7; abre('1'); E.save(); E.toast('Um portão abriu<small>no fim do corredor do norte</small>'); px.sentiu(E.player.pos);
+        if (A.p1) return; A.p1 = 1; cabo.rotation.z = -.7; abre('1'); E.save(); E.toast('Um portão abriu<small>no canto noroeste do labirinto · ele também ouviu</small>');
+        E.later(.9, () => { E.whistle(.13, { pan: E.pan(px.pos) }); lampFalha = 2.2; px.graca = 0; px.ouviu(E.player.pos, 1); });
       }); }
     // a escrita da entrada ensina o boné
-    { const p = M.pos(10, 29), s = E.add(new THREE.Mesh(new THREE.PlaneGeometry(1.5, .6), basic({ map: placa('O QUE ABRE|NÃO ESTÁ AQUI', '#c8a070') }))); s.position.set(p.x, 2.3, p.z + 1.02); if (A.p1) s.visible = false; L.placa1 = s; }
-
-    /* puzzle 2: a manivela está do outro lado; o guincho, deste */
-    { const p = M.marca('M'), grp = new THREE.Group(); grp.position.set(p.x, .75, p.z);
-      const m = basic({ color: 0xffd86a, fog: false }); const eixo = new THREE.Mesh(new THREE.BoxGeometry(.5, .07, .07), m), pega = new THREE.Mesh(new THREE.BoxGeometry(.07, .3, .07), m), anel = new THREE.Mesh(new THREE.TorusGeometry(.13, .04, 5, 10), m);
-      eixo.position.x = 0; pega.position.set(.25, -.15, 0); anel.position.x = -.33; grp.add(eixo, pega, anel); D.soD.add(grp); grp.visible = !A.manivela; L.manivela = grp;
-      const hb = E.hitbox(1, 1.3, 1, p.x, .7, p.z);
-      ponto(hb, 'D', () => A.manivela ? '' : '[E] Pegar a manivela', () => { if (A.manivela) return; A.manivela = 1; grp.visible = false; E.sfx.pick(); E.save(); E.toast('Manivela<small>ela é de um guincho do lado de cá</small>'); });
-    }
-    { const p = M.marca('G'), grp = new THREE.Group(); grp.position.set(p.x, 0, p.z - .62);
-      const tambor = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .8, 10), lam({ color: 0x8a8a94 })); tambor.rotation.z = Math.PI / 2; tambor.position.y = .9;
-      const pe = new THREE.Mesh(new THREE.BoxGeometry(.9, .75, .35), lam({ color: 0x3a2616 })); pe.position.y = .38;
-      const cabo = new THREE.Mesh(new THREE.BoxGeometry(.05, 2, .05), lam({ color: 0xb8905a })); cabo.position.set(.3, 1.9, 0); grp.add(tambor, pe, cabo); D.soN.add(grp);
-      ponto(E.hitbox(1.2, 1.5, .7, p.x, .8, p.z - .62), 'N', () => A.p2 ? 'O guincho já girou' : A.manivela ? '[E] Encaixar a manivela e girar' : '[E] Guincho', () => {
-        if (A.p2) return;
-        if (!A.manivela) return E.say('(Um guincho preso no portão. Falta a manivela. Aqui deste lado não tem.)', 4);
-        A.p2 = 1; delete A.manivela; for (let k = 0; k < 6; k++) E.later(k * .18, () => E.noiseHit(.08, .2, 1500, null, 'highpass')); E.later(1.1, () => abre('2')); E.save(); E.toast('O portão subiu<small>ele ouviu o barulho</small>'); px.ouviu(E.player.pos, 1);
-      }); }
-
-    /* puzzle 3: três selos de seiva; a ordem só aparece do outro lado */
-    const selos = {};
-    for (const ch of ['a', 'b', 'c']) {
-      const [nome, cor] = SELOS[ch], p = M.marca(ch), cel = M.marcas[ch][0];
-      // o selo encosta na parede de cima ou de baixo
-      const zp = M.at(cel[0], cel[1] - 1) === '#' ? -.9 : .9;
-      const disco = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .14, 12), basic({ color: cor })); disco.rotation.x = Math.PI / 2; disco.position.set(p.x, 1.25, p.z + zp); D.soN.add(disco);
-      const nm = new THREE.Mesh(new THREE.PlaneGeometry(.9, .3), basic({ map: E.canvasTex(36, 12, g => { g.fillStyle = '#160c06'; g.fillRect(0, 0, 36, 12); g.fillStyle = '#ffe9a8'; g.font = 'bold 8px monospace'; g.textAlign = 'center'; g.fillText(nome, 18, 9); }), side: THREE.DoubleSide })); nm.position.set(p.x, 1.85, p.z + zp * .98); D.soN.add(nm);
-      selos[ch] = disco;
-      ponto(E.hitbox(1, 1.2, .5, p.x, 1.25, p.z + zp), 'N', () => A.p3 || A.selos.includes(ch) ? 'Selo aceso' : `[E] Apertar o selo ${nome}`, () => {
-        if (A.p3 || A.selos.includes(ch)) return;
-        if (ch !== ORDEM[A.selos.length]) {
-          A.selos = []; pintaSelos(); E.tone(90, .8, .1, 'sawtooth'); E.noiseHit(.6, .35, 500); L.glitchT = .5;
-          E.say('(A seiva ferveu e apagou tudo. Ordem errada. E fez um barulhão.)', 4); px.ouviu(E.player.pos, 1); E.save(); return;
-        }
-        A.selos.push(ch); pintaSelos(); E.tone(330 + A.selos.length * 140, .5, .07, 'triangle'); E.save();
-        if (A.selos.length === 3) { A.p3 = 1; E.later(.8, () => { abre('3'); E.toast('O caminho do ninho abriu<small>no meio da galeria de cima</small>'); E.save(); }); }
-      });
-    }
-    function pintaSelos() { for (const ch in selos) { const on = A.p3 || A.selos.includes(ch); selos[ch].scale.setScalar(on ? 1.25 : 1); selos[ch].material.color.set(on ? 0xffffff : SELOS[ch][1]); } }
-    pintaSelos();
-    { const p = M.marca('g'), tx = E.canvasTex(96, 48, g => { g.fillStyle = '#1a0a30'; g.fillRect(0, 0, 96, 48); g.fillStyle = '#e8c8ff'; g.font = 'bold 8px monospace'; g.textAlign = 'center'; g.fillText('PRIMEIRO A BRASA', 48, 13); g.fillText('DEPOIS A FOLHA', 48, 26); g.fillText('POR ÚLTIMO O OSSO', 48, 39); });
-      const s = new THREE.Mesh(new THREE.PlaneGeometry(1.9, .95), new THREE.MeshBasicMaterial({ map: tx, fog: false })); s.position.set(p.x, 1.7, p.z + .92); s.rotation.y = Math.PI; D.soD.add(s);
-      ponto(E.hitbox(1.9, 1, .3, p.x, 1.7, p.z + .88), 'D', () => '[E] Ler a escrita', () => E.say('(“Primeiro a brasa. Depois a folha. Por último o osso.” Alguém cozinhou aqui.)', 5)); }
+    { const p = M.pos(8, 32), s = E.add(new THREE.Mesh(new THREE.PlaneGeometry(1.5, .6), basic({ map: placa('O QUE ABRE|NÃO ESTÁ AQUI', '#c8a070') }))); s.position.set(p.x - 1.95, 1.7, p.z + 1.2); s.rotation.y = Math.PI / 2; if (A.p1) s.visible = false; L.placa1 = s; }
 
     /* a RataBrumga no ninho */
     const ratLugar = M.marca('Z');
     let rata = null;
     if (Q.mata < 3) { rata = E.add(E.club('ratabrumga', 1.5)); rata.position.set(ratLugar.x, 0, ratLugar.z - 1.6); }
-    { const qm = lam({ color: 0xe8b030 }); for (let i = 0; i < 14; i++) { const m = E.add(new THREE.Mesh(new THREE.CylinderGeometry(.22 + rnd() * .2, .22 + rnd() * .2, .2, 3), qm)); m.position.set(ratLugar.x + (rnd() - .5) * 20, .1, ratLugar.z + (rnd() - .5) * 6); m.rotation.y = rnd() * 6; } }
+    { const qm = lam({ color: 0xe8b030 }); for (let i = 0; i < 14; i++) { const m = E.add(new THREE.Mesh(new THREE.CylinderGeometry(.22 + rnd() * .2, .22 + rnd() * .2, .2, 3), qm)); m.position.set(ratLugar.x + (rnd() - .5) * 14, .1, ratLugar.z + (rnd() - .5) * 6); m.rotation.y = rnd() * 6; } }
     let lutando = false;
     function lutaRata() {
       lutando = true; bone.poe(false); sai(); px.some();
@@ -190,7 +158,7 @@ export function build(E, L) {
       E.conversa([['RATABRUMGA', 'Olha o que veio parar na minha despensa... com o BONÉ do rosado na cabeça.', '#c8c8c8'], ['VOCÊ', 'Esse boné é emprestado.'], ['RATABRUMGA', 'Agora é meu. De novo. E o queijo também é meu. Tudo é meu!', '#c8c8c8']])
         .then(() => lutar(E, { chefe: 'rata' }))
         .then(() => {
-          Q.mata = 3; A.cp = 3; rata && rata.removeFromParent(); rata = null; E.save(); abre('4');
+          Q.mata = 3; A.cp = 4; rata && rata.removeFromParent(); rata = null; E.save(); abre('4');
           E.toast('RataBrumga fugiu<small>o caminho do norte abriu · [H] dica</small>');
           E.later(2, () => E.say('(Lá de cima vem um cheiro de carvão.)', 4));
         });
@@ -226,10 +194,18 @@ export function build(E, L) {
     });
 
     px = criaCacador();
-    // v2.18: visual novo, ocos de onde ele sai, o arco, o alvo da fenda e as marcas do outro lado (arvore-extra.js)
-    const extra = montaArvoreExtra(E, L, { M, D, bone, A, Q, FUGINDO, casca, raizM, ponto, px: () => px, livre: livreIA, esconderijo: () => esconderijo });
+    // a cavidade dos cogumelos e os dois desafios do meio do caminho (v1.5.0)
+    cav = montaCavidade(E, L, { A, occ: L.occExtra, ponto, casca, raizM, criaBicho: bicho, livre: livreIA, calma: E.calma,
+      aoSubir() { A.topo = 1; A.cp = 4; cav.sai(); const p = M.pos(8, 8); E.player.pos.set(p.x, 0, p.z); E.player.yaw = 0; E.player.camY = L.eye; bone.poe(false); E.save(); E.toast('O ninho<small>cheiro de queijo</small>'); } });
+    des = montaDesafios(E, L, { M, D, bone, A, raizM, casca, criaBicho: bicho, livre: livreIA, hud: poeHud, cp,
+      aoPassar() { A.p3 = 1; abre('3'); E.save(); E.toast('A parede abriu a boca<small>o oco da árvore fica logo atrás</small>'); } });
+    // v2.18: visual, ocos de onde ele sai, o arco, o alvo da passagem secreta e as marcas do outro lado (arvore-extra.js)
+    const extra = montaArvoreExtra(E, L, { M, D, bone, A, Q, FUGINDO, casca, raizM, ponto, px: () => px, livre: livreIA, esconderijo: () => esconderijo, fora: foraDoMapa });
     L.extra = extra;
-    let entrou = false;
+    if (A.cp === 3 && !A.topo) cav.entra(A.cav || 0, true);
+    { const q = M.marca('B'); E.trigger(p => !foraDoMapa() && !A.topo && Math.hypot(p.x - q.x, p.z - q.z) < .9, () => { A.cp = 3; E.save(); cav.entra(A.cav || 0); }); }
+    let vultoT = 0, vulto = null, viuVulto = false, piscaT = 6;
+    let entrou = false, lampFalha = 0;
     L.enter = () => {
       if (entrou) return; entrou = true;
       E.later(1, () => E.toast(A.cp ? 'A árvore<small>continuando de onde parou</small>' : 'A árvore do Passarex<small>ande devagar · esconda-se nas raízes e troncos · [H] dica</small>'));
@@ -241,8 +217,17 @@ export function build(E, L) {
       if (!esconderijo) L.speed = M.at(pc, pr) === 'm' ? 1.3 : 2.1;
       lampiao.position.set(E.camera.position.x, E.camera.position.y + .25, E.camera.position.z); lampiao.intensity = (esconderijo ? 8 : 13) + Math.sin(L.t * 11) * .5;
       if (A.p1) L.placa1.visible = false;
-      if (pr <= 28) cp(1); if (pr <= 18) cp(2);
-      if (rata) { rata.position.y = Math.abs(Math.sin(L.t * 3)) * .1; if (!lutando && livreIA() && pr <= 7 && pr >= 5) lutaRata(); }
+      if (foraDoMapa()) { px.obj.visible = false; L.speed = 2.9; cav.tick(dt); poeHud('', 0, '#000'); lampiao.intensity = 9; if (L.glitchT > 0) L.glitchT -= dt; L.glitch = L.glitchT > 0 ? .35 * E.calma() : 0; return; }
+      if (pr <= 20 && pr > 12) cp(1); if (pr <= 18 && pr > 12) cp(2);
+      des.tick(dt, pc, pr);
+      // a luz falha: de vez em quando sozinha, e sempre que ele chega perto
+      piscaT -= dt; if (piscaT <= 0) { piscaT = 7 + Math.random() * 11 - px.perto * 5; lampFalha = .5 + Math.random() * .8; if (Math.random() < .5) E.noiseHit(.12, .05, 3200, null, 'highpass'); }
+      if (lampFalha > 0) { lampFalha -= dt; lampiao.intensity *= 1 - E.calma() * (Math.sin(L.t * 47) * Math.sin(L.t * 31) > -.1 ? .75 : .1); }
+      // o vulto que cruza o corredor na sua frente, uma vez, logo depois de entrar
+      if (!viuVulto && !A.p1 && pr <= 29 && pr >= LAB && px.est !== 'caca' && livreIA()) { viuVulto = true; const alvo = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => { let k = 0; while (k < 5 && !M.parede(pc + a * (k + 1), pr + b * (k + 1), false)) k++; return [k, a, b]; }).sort((x, y) => y[0] - x[0])[0];
+        if (alvo[0] >= 2) { const q = M.pos(pc + alvo[1] * alvo[0], pr + alvo[2] * alvo[0]); vulto = bicho(2.7); vulto.position.set(q.x - alvo[2] * 1.4, 0, q.z - alvo[1] * 1.4); vulto.userData.d = [alvo[2] * 5.2, alvo[1] * 5.2]; vultoT = .55; E.whistle(.12, { pan: E.pan(vulto.position) }); E.noiseHit(.4, .2, 300); lampFalha = 1; E.later(1.2, () => E.say('(Passou alguma coisa ali na frente. Alta.)', 2.8)); } }
+      if (vulto) { vultoT -= dt; vulto.position.x += vulto.userData.d[0] * dt; vulto.position.z += vulto.userData.d[1] * dt; if (vultoT <= 0) { vulto.removeFromParent(); vulto = null; } }
+      if (rata) { rata.position.y = Math.abs(Math.sin(L.t * 3)) * .1; if (!lutando && !foraDoMapa() && livreIA() && pr <= 7 && pr >= 5) lutaRata(); }
       preso.position.y = Q.mata === 3 ? Math.abs(Math.sin(L.t * 2)) * .03 : 0;
       px.tick(dt); extra.tick(dt);
       if (L.glitchT > 0) L.glitchT -= dt; L.glitch = Math.max(L.glitchT > 0 ? .35 : 0, px.perto * .12);
@@ -255,37 +240,34 @@ export function build(E, L) {
     };
     L.hint = () => {
       const em = ch => M.marcas[ch][0];
-      const nx = extra.hint(rumo); if (nx) return nx;
-      if (!A.p1) return rumo('O portão não abre daqui. Num beco do canto leste, do outro lado, tem uma alavanca.', em('A'));
-      if (!A.p2) return A.manivela ? rumo('O guincho fica ao norte da fenda, deste lado. Atravesse pela ponte que só existe do outro lado.', em('G'))
-        : rumo('Há um guincho sem manivela. Do outro lado, no sudoeste da fenda, tem uma salinha que não existe aqui.', em('M'));
-      if (!A.p3) { const prox = ORDEM[A.selos.length]; return A.selos.length ? rumo(`Próximo selo: ${SELOS[prox][0]}.`, em(prox)) : rumo('Três selos de seiva. A ordem está escrita no meio da galeria de cima, mas só aparece do outro lado.', em('g')); }
-      if (Q.mata < 3) return rumo('O caminho do ninho está aberto, no meio da galeria de cima.', em('Z'));
-      return rumo('O Serjão está no alto da árvore.', [10, 3]);
+      if (foraDoMapa()) return cav.dica();
+      const [, pr] = M.cel(E.player.pos.x, E.player.pos.z);
+      if (!A.p1) return rumo('O portão não abre daqui. No canto nordeste do labirinto, do outro lado do boné, tem uma alavanca.', em('A'));
+      if (!A.p3) return pr >= 19 ? rumo('Suba pelo canto noroeste e atravesse as raízes quando elas baixarem.', em('H')) : rumo('Ande só enquanto ele assobia. Quando o assobio parar, não se mexa.', [8, 13]);
+      if (!A.topo) return rumo('O oco da árvore fica no fim do salão. Lá dentro, suba pelos cogumelos.', em('B'));
+      if (Q.mata < 3) return rumo('O ninho é logo aqui. Tem alguém no meio da palha.', em('Z'));
+      return rumo('O Serjão está no alto da árvore.', [8, 3]);
     };
     // Pesadelo: o passarinho da dica pia, e ele escuta. Vai até o lugar do som; se te achar lá, a caça começa (a visão dele resolve)
-    L.aoDica = () => { if (!PESADELO || !px.ativo || bone.dim || Q.mata >= 3) return; const p = E.player.pos; px.graca = 0; E.later(.9, () => { E.whistle(.1, { pan: E.pan(px.pos), pitch: .8 }); E.say('(O passarinho piou. Ele também ouviu.)', 2.8); px.ouviu(p.clone ? p.clone() : { x: p.x, z: p.z }, 1); }); };
-    L.debug = { Q, A, M, D, bone, px, fuga: false, esconderijo: () => esconderijo, sai };
+    L.aoDica = () => { if (!PESADELO || !px.ativo || bone.dim || Q.mata >= 3) return; const p = E.player.pos; px.graca = 0; if (foraDoMapa()) return; E.later(.9, () => { E.whistle(.1, { pan: E.pan(px.pos), pitch: .8 }); E.say('(O passarinho piou. Ele também ouviu.)', 2.8); px.ouviu(p.clone ? p.clone() : { x: p.x, z: p.z }, 1); }); };
+    L.debug = { Q, A, M, D, bone, px, cav, des, fuga: false, esconderijo: () => esconderijo, sai };
 
     /* ---------------- a cabeça dele ---------------- */
     function criaCacador() {
       const obj = bicho(2.7);
       const C = { obj, pos: obj.position, est: 'ronda', cam: [], olhar: 0, suspeita: 0, fenda: 0, espera: 0, perdido: 0, alvo: null, graca: 8, recalc: 0, passoT: 0, fiuT: 6, buscas: 0, vendo: false, perto: 0, ativo: true, ouviuCd: 0 };
-      const andavel = () => M.alcance(M.cel(E.player.pos.x, E.player.pos.z), false, 'px').filter(([c, r]) => r >= 10);
       const celPx = () => M.cel(C.pos.x, C.pos.z);
       const manda = (para, est) => { C.cam = M.caminho(celPx(), para, false, 'px'); C.est = est; C.espera = 0; };
       // aparece em outro canto: longe de você, numa parte da árvore ligada a onde você está
       C.realoca = (min = 7) => {
-        const p = E.player.pos, pc = M.cel(p.x, p.z);
-        let op = andavel().filter(([c, r]) => { const q = M.pos(c, r), d = dist(q, p); return d > min * T && !M.ve(q.x, q.z, p.x, p.z); });
-        if (!op.length) {   // você está numa salinha isolada (só do outro lado): ele fica na galeria
-          op = []; for (let r = 10; r < M.H - 4; r++) for (let c = 1; c < M.W - 1; c++) if (!M.parede(c, r, false, 'px') && Math.hypot(c - pc[0], r - pc[1]) > min && Math.abs(r - pc[1]) < 10) op.push([c, r]);
+        const p = E.player.pos, casas = []; for (let r = LAB; r < M.H - 2; r++) for (let c = 1; c < M.W - 1; c++) if (!M.parede(c, r, false, 'px')) casas.push([c, r]);
+        for (let m = min; m >= 2; m--) {   // o labirinto é pequeno: se não tem canto longe o bastante, aceita um pouco mais perto
+          const op = casas.filter(([c, r]) => { const q = M.pos(c, r); return dist(q, p) > m * T && !M.ve(q.x, q.z, p.x, p.z); }); if (!op.length) continue;
+          const [c, r] = op[(Math.random() * op.length) | 0], q = M.pos(c, r); C.pos.set(q.x, 0, q.z); C.cam = []; C.est = 'ouvir'; C.espera = 1.5; return;
         }
-        if (!op.length) return;
-        const [c, r] = op[(Math.random() * op.length) | 0], q = M.pos(c, r); C.pos.set(q.x, 0, q.z); C.cam = []; C.est = 'ouvir'; C.espera = 1.5;
       };
       const novaRonda = () => {
-        const p = E.player.pos, minha = M.alcance(celPx(), false, 'px').filter(([, r]) => r >= 10), pc = M.cel(p.x, p.z);
+        const p = E.player.pos, minha = M.alcance(celPx(), false, 'px').filter(([, r]) => r >= LAB), pc = M.cel(p.x, p.z);
         // ficou preso numa parte sem ligação com você? Some e aparece em outra
         if (!minha.some(([c, r]) => c === pc[0] && r === pc[1]) && pr_ok(pc) && Math.random() < .75 && dist(C.pos, p) > 8) { C.realoca(); if (Math.random() < .5) E.whistle(.03, { pan: E.pan(C.pos), pitch: .8 }); return; }
         // às vezes ronda perto de você, às vezes vai pra qualquer canto
@@ -293,7 +275,7 @@ export function build(E, L) {
         const op = perto.length && Math.random() < .5 ? perto : minha;
         if (op.length) manda(op[(Math.random() * op.length) | 0], 'ronda');
       };
-      const pr_ok = ([, r]) => r >= 10;
+      const pr_ok = ([, r]) => r >= LAB;
       C.some = () => { C.pos.set(0, -20, 0); C.cam = []; C.est = 'ronda'; C.suspeita = 0; C.graca = 4; };
       // um barulho num lugar: ele vai conferir (com um erro de uma casa ou duas)
       C.ouviu = (onde, forte = 0) => {
@@ -312,12 +294,12 @@ export function build(E, L) {
       };
       function pegou() {
         const cp = CHECK[A.cp], q = cp ? M.pos(cp[0], cp[1]) : M.marca('S');
-        E.die(() => { sai(); bone.poe(false); E.player.pos.set(q.x, 0, q.z); E.player.yaw = 0; C.suspeita = 0; C.fenda = 0; C.graca = 8; C.est = 'ronda'; C.realoca(8); });
+        E.die(() => { sai(); bone.poe(false); E.player.pos.set(q.x, 0, q.z); E.player.yaw = 0; C.suspeita = 0; C.fenda = 0; C.graca = 8; C.est = 'ronda'; C.realoca(6); });
       }
       C.tick = dt => {
         if (!C.ativo) return;
         const p = E.player.pos, [, pr] = M.cel(p.x, p.z);
-        if (pr < 10 || Q.mata >= 3 || lutando) { C.obj.visible = false; C.vendo = false; C.perto = 0; poeHud(bone.dim ? 'DO OUTRO LADO' : '', 0, '#b080ff'); return; }   // ninho e cela: ele não entra
+        if (pr < LAB || Q.mata >= 3 || lutando) { C.obj.visible = false; C.vendo = false; C.perto = 0; if (C.est === 'caca') { C.est = 'ronda'; C.suspeita = 0; } if (!des || !des.hud) poeHud(bone.dim ? 'DO OUTRO LADO' : '', 0, '#b080ff'); return; }   // fora do labirinto ele não entra
         C.obj.visible = true;
         if (!livreIA()) return;
         if (C.pos.y < -5) { C.pos.y = 0; C.realoca(7); }
@@ -364,7 +346,7 @@ export function build(E, L) {
           if (C.espera > 0) { C.espera -= dt; C.olhar += dt * 2.4; }
           else if (!C.cam.length) {
             if (C.buscas-- <= 0) novaRonda();
-            else { const [c, r] = celPx(), op = M.alcance([c, r], false, 'px').filter(([cc, rr]) => rr >= 10 && Math.abs(cc - c) + Math.abs(rr - r) <= 4); if (op.length) C.cam = M.caminho([c, r], op[(Math.random() * op.length) | 0], false, 'px'); }
+            else { const [c, r] = celPx(), op = M.alcance([c, r], false, 'px').filter(([cc, rr]) => rr >= LAB && Math.abs(cc - c) + Math.abs(rr - r) <= 4); if (op.length) C.cam = M.caminho([c, r], op[(Math.random() * op.length) | 0], false, 'px'); }
           } else if (andaAte(C.pos, C.cam, v * FOME, dt)) C.espera = .6 + Math.random();
         }
         // vira pra onde está andando
@@ -578,7 +560,7 @@ export function build(E, L) {
     facho.position.set(p.x, y - .12, p.z);
     facho.target.position.set(p.x - Math.sin(yaw) * Math.cos(pit) * 4, y - .12 + Math.sin(pit) * 4, p.z - Math.cos(yaw) * Math.cos(pit) * 4);
     facho.color.set(bone.dim ? 0xe0c8ff : 0xfff1d6);
-    facho.intensity = FORCA_LANTERNA * (esconderijo ? .3 : 1);   // escondido ele quase apaga
+    facho.intensity = FORCA_LANTERNA * (esconderijo ? .3 : foraDoMapa() ? .5 : 1);   // escondido ele quase apaga
   }
   miraLanterna();
   L.update = dt => {

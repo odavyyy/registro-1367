@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.4.0** (dezembro de 2026).
+> Última revisão: **1.5.0** (dezembro de 2026).
 
 ## 1. Visão geral
 
@@ -52,6 +52,9 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 | `fases/escola.js`, `escola-dados.js`, `pizzaria.js` (1.0) | IFMS e Pizzaria do Manuel (opcionais, pelo centro) |
 | `fases/finais.js`, `fita.js`, `arquivo.js` (1.0) | Casa e cidade dos finais A e B, a fita em chamas (B) e o arquivo 1368 (C) |
 | `fases/despertar.js`, `fases/ruinas.js`, `fases/piado.js`, `fases/aliados.js` (1.4) | A sequência do final C antes da gravação: o café absorvido, a sala escura, Naviraí em ruínas, a batalha (modelos de cubinhos em `piado.js`) e a regra pura de quem aparece (`amigos(S, META)`) |
+| `vertical.js` (1.5) | Pulo e plataformas para as fases da campanha |
+| `fases/arvore-desafios.js`, `fases/arvore-cavidade.js` (1.5) | Os desafios curtos da árvore e o parkour dos cogumelos |
+| `fases/sonho-vila.js`, `fases/sonho-barris.js` (1.5) | Moradores, casas e barris do sonho |
 | `natal.js` | Decoração de Natal automática (gorros, árvores, neve), só na época: `natalLigado(OPT)`. `?natal` força, `?semnatal` tira. A fase `arvore` não recebe enfeites |
 | `atmosfera.js` (1.3) | Passes de tela do modo realista: ar iluminado e névoa, sombra de contato, reflexo no chão molhado e brilho. Ajuste por fase na tabela `CLIMA` ou em `L.clima` |
 | `espaco.js` (1.3) | O eco de cada lugar (tabela `LUGAR`), ligado no `L.bus`. Voz e música ficam secas |
@@ -86,7 +89,7 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 
 ## 4. Fases e história
 
-Ordem da campanha (`CAPS` em `main.js`): casa → colinas → amarelas → sonho → brinquedo → **uma rota** (navio, `upperflags` ou `bicho`) → sala branca → avenida → **centro** (3 esconderijos) → **floresta** (goiabas, máquinas) → *sequestro do Serjão na praça* → **floresta** (o Mago conta) → **Matagalé** (pistas, boné do Rosengo) → **árvore** (furtividade, Ratabrumga, resgate, fuga) → Matagalé (devolver o boné) → **centro** (luta) → centro destruído (café) → casa (finais) / Portões do Clubex.
+Ordem da campanha (`CAPS` em `main.js`): casa → colinas → amarelas → sonho → brinquedo → **uma rota** (navio, `upperflags` ou `bicho`) → sala branca → avenida → **centro** (3 esconderijos) → **floresta** (goiabas, máquinas) → *sequestro do Serjão na praça* → **floresta** (o Mago conta) → **Matagalé** (rastros, boné do Rosengo) → **árvore** (labirinto, raízes vivas, salão do assobio, parkour, Ratabrumga, resgate, fuga) → Matagalé (devolver o boné) → **centro** (luta) → centro destruído (café) → casa (finais) / Portões do Clubex.
 
 O estado da segunda metade fica em `state.flags.centro` (apelido `Q` nas fases):
 
@@ -96,8 +99,8 @@ O estado da segunda metade fica em `state.flags.centro` (apelido `Q` nas fases):
 | `plano, doces, azedas, refri, pediuRefri, armas` | missão das goiabas |
 | `sjLevado` (v2.18) | a cutscene do sequestro já tocou |
 | `mata` | 1 rumo a Matagalé · 2 tem o boné · 3 Ratabrumga vencida · 4 fuga · 5 saiu da árvore · 6 devolveu o boné |
-| `pistas` | pistas de Matagalé |
-| `arv` | progresso dentro da árvore: `p1 p2 p3` portões, `manivela`, `selos`, `cp` (checkpoint), `arco`, `alvo`, `marcas`, `diario` (v2.18) |
+| `rastros, anciao` (v1.5.0) | acontecimentos de Matagalé que já passaram; já ouviu o ancião |
+| `arv` | progresso dentro da árvore: `v: 15` (mapa da v1.5.0), `p1` portão do labirinto, `p3` salão do assobio, `topo` saiu da cavidade, `cp` ponto de controle (0 a 4), `cav` ponto dentro da cavidade, `arco`, `alvo`, `marcas`, `diario` |
 | `sjPraca, sjN, sjVoltaPraca` (v2.18) | conversas do Serjão na praça |
 
 **Rota única (v1.1).** Na sala de brincar a pessoa escolhe uma porta e `S.flags.rotaSala` guarda a rota (`'navio'` | `'upperflags'` | `'bicho'`). As três terminam direto na sala branca (e dali o Plantão); as outras duas não ficam mais disponíveis na mesma campanha. As rotas foram ajustadas para durações parecidas.
@@ -205,6 +208,16 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 3. Rode `testes/` e atualize o log em `README.md` e `index.html`.
 4. A publicação é o push na `main` (GitHub Pages). Para o itch.io, compacte o conteúdo de `download/`: todos os caminhos são relativos.
 
+## v1.5.0 · Notas rápidas
+- **Pulo**: `vertical.js` (`criaVertical`) dá física vertical a qualquer fase: plataformas redondas ou retas, `mola`, `cai`, `mov`. Pular: Espaço, A no controle (o `gamepad.js` pergunta `L.podePular()` e só manda E se houver algo na mira, `E.temAlvo()`) ou o botão PULAR (`#bPulo`).
+- **Árvore**: mapa único `EXPLORA` (17 x 35). `LAB` é a primeira linha do labirinto: só dali pra baixo ele caça. `arvore-desafios.js` tem as raízes vivas (marcador `u`) e o salão do assobio (`H`); `arvore-cavidade.js` tem o parkour, longe do mapa (x = 260), com a lista `rota` em ordem de subida. Save antigo é convertido uma vez (`A.v !== 15`).
+- **Matagalé**: mapa 13 x 20 deslocado (`ORIGEM`) para o portão leste continuar em (18, -6), onde a vila começa. Acontecimentos em `tickRastros`.
+- **Sonho**: `sonho-vila.js` (moradores, casas, `discreto()` para o que muda sem você olhar) e `sonho-barris.js` (`ROTAS`, uma por trecho). Moradores giram sozinhos, fora de `L.billboards`, porque cada trecho fica a 400 m do outro. As salas ficam em z = 300 (`criaInteriores` aceita `x0` e `z0`).
+- **Plantão no controle**: `E.plantaoPad` ganhou `cams()`, `navega(dx, dy)`, `usar` e `voltar`. Os indicadores (`kbd`) seguem `E.aoEntrada`.
+- **Save numa parede**: se a posição salva virou parede, `load()` usa o ponto da fase; `L.semRetoma` ignora a posição sempre.
+- **Vozes**: os moradores do sonho ainda não têm voz gravada (só legenda).
+- **Teste**: `node testes/v150.mjs` joga tudo isso com relógio virtual (`testes/relogio.mjs`): rápido até sem placa de vídeo.
+
 ## Final C, o Piado Supremo (v1.4.0)
 
 - Caminho: `centro.js` `entregar()` → se `E.calculaFinal() === 'C'`, `finalC()` → `ruinas` → `casa` (final C, cena original) → `arquivo`. A e B seguem como antes.
@@ -251,7 +264,7 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 
 - **Pedidos no show** (`fases/centro.js`): `SETLIST` tem as 2 músicas da banda (`BASE`) e, para todos os jogadores (sem exigir zerar), as 19 de `audio/radio/lista.json` (`extra: true`). O menu é um `E.choice` em páginas de 5 (teclado 1-9, toque e controle) com "Mais músicas ›" e "‹ Voltar". As extras tocam por `<audio>` + `createMediaElementSource` (sem decodificar a faixa inteira) e, ao acabar, a banda volta ao repertório. A fala é curta, sem voz nova. O pedido tem `mp: true` (vale no passeio do Clubex).
 - **Rádio local** (`main.js`): `lista.json` (id, arquivo, titulo, seg) + `suno.json` formam `RADIO`. Faixa local = `<audio preload="none">` em `E.radioAudio` (play/pausa `#rPlay`, `#rNext`, parar `#rStop`; ao acabar vai à próxima local); Suno continua em iframe. `RADIO_ON` cala a música de fundo e os temas. `E.radioLocal()` entrega a lista ao show.
-- **Temas de batalha** (`audio/batalha/`): `E.tema(nome, vol)` toca em loop (`setMusic('batalha/<nome>')`; `loadSfx` aceita nomes com `/`) e `E.temaFim()` volta à música da fase. Uper Fléguis `manto-sagrado-do-clubex` (`entra`/`sai`), Bicho `ele-sabe` (em volta de `bat.roda()`, `L.exit` solta), Ratabrumga `uma-rata-destemida` (`boss.js`, `chefe: 'rata'`, no lugar do `chefao`). `krakens-wrath` toca no Piado Supremo (v1.4.0).
+- **Temas de batalha** (`audio/batalha/`): `E.tema(nome, vol)` toca em loop (`setMusic('batalha/<nome>')`; `loadSfx` aceita nomes com `/`) e `E.temaFim()` volta à música da fase. Uper Fléguis `manto-sagrado-do-clubex` (`entra`/`sai`), Bicho `ele-sabe` (em volta de `bat.roda()`, `L.exit` solta), Ratabrumga `uma-rata-destemida` (`boss.js`, `chefe: 'rata'`, no lugar do `chefao`). `run` toca no Piado Supremo (v1.5.0; antes era `krakens-wrath`).
 - **Cache**: `ferramentas/montar-sw.mjs` deixa FORA do `sw.js` `audio/radio/*.mp3`; `lista.json`, `suno.json` e as batalhas entram. As músicas baixam sob demanda (HTTP cache do navegador; sem cache extra no SW para não crescer sem limite). Teste: `testes/musicas.mjs`.
 
 ## TUCTUC (v2.23)

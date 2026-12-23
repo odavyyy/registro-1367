@@ -128,7 +128,9 @@ export function instalarDiario(E) {
     { id: 'amarelas', tipo: 'lugar', nome: 'As salas amarelas', rabisco: ['sala', '#e8d84a', 'lampada'], textos: [
       [() => true, 'Corredores iguais, cheiro de carpete molhado. Backrooms. Eu só queria achar as três penas e a saída.'] ] },
     { id: 'sonho', tipo: 'lugar', nome: 'Os lugares que a fita sonha', rabisco: ['colina', '#c8a0ff', 'lua'], textos: [
-      [() => true, 'A fita sonha com vilas, estrelas e um reino. Tudo meio torto.'] ] },
+      [() => true, 'A fita sonha com vilas, estrelas e um reino. Tudo meio torto.'],
+      [() => (S.flags.sonhoV || {}).falou, 'Os moradores se vestem de antigamente e juram que me conhecem.'],
+      [() => conq('barris'), 'Atravessei tudo dentro de um barril. Recomendo.'] ] },
     { id: 'brinquedo', tipo: 'lugar', nome: 'A sala de brincar', rabisco: ['sala', '#ff8fb1', 'bloco'], textos: [
       [() => true, 'Brinquedos grandes demais. Alguém brincou aqui e não guardou.'] ] },
     { id: 'navio', tipo: 'lugar', nome: 'Registro 1491', rabisco: ['navio', '#c89a6a', 'vela'], textos: [
@@ -147,7 +149,7 @@ export function instalarDiario(E) {
     { id: 'floresta', tipo: 'lugar', nome: 'A floresta de cogumelos', rabisco: ['floresta', '#7a5ab8', 'cogumelo'], textos: [
       [() => true, 'Cogumelos enormes. O Mago, o Macaco e o Pássaro das Esferas moram aqui.'] ] },
     { id: 'matagale', tipo: 'lugar', nome: 'Matagalé', rabisco: ['floresta', '#3a7a3a', 'labirinto'], textos: [
-      [() => true, 'Labirinto de mato. Os Acerolitos moram nele.'],
+      [() => true, 'Labirinto de mato, pequeno e cheio de rastro. Os Acerolitos moram nele.'],
       [() => Q().mata >= 5, 'No norte fica a árvore do Passarex, atrás de uma cortina de cipós.'] ] },
     { id: 'acerolandia', tipo: 'lugar', nome: 'Acerolândia', rabisco: ['casa', '#ff9ab8', 'acerola'], textos: [
       [() => true, 'A vila dos Acerolitos, pelo portão leste do labirinto. Cinco casas, fogueira, poço dos desejos e horta.'],
@@ -157,6 +159,7 @@ export function instalarDiario(E) {
       [() => conq('gruta'), 'As pedras cantam quando tocam a batida certa. Tem uma gruta atrás.'] ] },
     { id: 'arvore', tipo: 'lugar', nome: 'A árvore do Passarex', rabisco: ['arvore', '#6a4a2a', 'olhos'], textos: [
       [() => true, 'Morta, mas não balança com o vento. Por dentro é uma casa de raízes.'],
+      [() => (Q().arv || {}).topo, 'A árvore é oca por dentro. Subi em cogumelo gigante com ele me olhando do outro lado.'],
       [() => conq('runas'), 'Quatro marcas escondidas abrem a porta de casca com o caderno dele.'] ] },
     { id: 'ilha', tipo: 'lugar', nome: 'Ilha dos Passarex', rabisco: ['ilha', '#e8cc8a', 'coqueiro'], textos: [
       [() => true, 'Uma ilha fora do mapa, em 1491. O bando brincava na areia.'] ] },
@@ -201,7 +204,7 @@ export function instalarDiario(E) {
     { id: 'bone', tipo: 'fato', nome: 'O boné do outro lado', rabisco: ['estrela', '#d8b040', 'bone'], textos: [
       [() => true, 'O boné do Rosengo troca o mundo: paredes somem, pontes aparecem e o Passarex sente cada troca.'] ] },
     { id: 'resgate', tipo: 'fato', nome: 'O resgate dentro da árvore', rabisco: ['estrela', '#6a4a2a', 'corda'], textos: [
-      [() => true, 'Furtividade, portões, selos, a RataBrumga e uma fuga com o Serjão nas costas.'] ] },
+      [() => true, 'Um labirinto, raízes vivas, um salão que assobia, a RataBrumga e uma fuga com o Serjão nas costas.'] ] },
     { id: 'luta', tipo: 'fato', nome: 'A luta na praça', rabisco: ['estrela', '#ff6f5e', 'goiaba'], textos: [
       [() => true, 'Goiabas contra o Passarex, no meio da praça. Ele caiu. A cidade ficou em chamas.'] ] },
     { id: 'cafe', tipo: 'fato', nome: 'O café de Naviraí', rabisco: ['estrela', '#2a3a8a', 'xicara'], textos: [

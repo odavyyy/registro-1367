@@ -78,7 +78,7 @@ export function trechosDe(E, L, Z) {
         const rebocos = ['#d8c49a', '#c8a888', '#b8b0c8', '#d0b8a0'], telhados = [['#1e6a62', '#2e9288'], ['#8a3a2a', '#b8503a'], ['#3a4a8a', '#5266b0'], ['#2a6a4a', '#3e9266']];
         for (let i = 0; i < 7; i++) for (const s of [-1, 1]) {
           const z = 4 - i * 6.4 - (s > 0 ? 2.4 : 0), x = (z < -12 && z > -22 ? 1.4 : 0) + s * (5.2 + (i % 2) * .7 + (s > 0 && Math.abs(z + 18) < 4 ? 3 : 0)), k = (i * 2 + (s > 0 ? 1 : 0)) % 4;
-          Z.casinha(A.g, x, z, { rotY: -s * Math.PI / 2 + (R() - .5) * .3, w: 3.4 + R() * 1.2, h: 2.4 + R() * 1.1, d: 3, reboco: rebocos[k], viga: '#3a1e14', telha: telhados[k][0], telha2: telhados[k][1], torta: (R() - .5) * .16 });
+          const casa = Z.casinha(A.g, x, z, { rotY: -s * Math.PI / 2 + (R() - .5) * .3, w: 3.4 + R() * 1.2, h: 2.4 + R() * 1.1, d: 3, reboco: rebocos[k], viga: '#3a1e14', telha: telhados[k][0], telha2: telhados[k][1], torta: (R() - .5) * .16 }); if (casa.parent) (A.trecho.casas = A.trecho.casas || []).push(casa);   // sonho-vila.js abre as portas de algumas
           if (i % 3 === 1) Z.casinha(A.g, x + s * 4.6, z - 3, { rotY: -s * 1.1, w: 3, h: 4.2, d: 2.8, reboco: rebocos[(k + 1) % 4], viga: '#3a1e14', telha: telhados[(k + 2) % 4][0], telha2: telhados[(k + 2) % 4][1], torta: s * .1 });
         }
         // lampiões, moitas e flores

@@ -4,12 +4,12 @@
 //   fuga (cai uma vez, recomeça com mais fôlego e foge), pad (menu pelo controle simulado), retoma (save no meio e save ANTIGO em st 4 sem U.bat: volta na batalha)
 // TOQUE=1: celular deitado (844x390), os botões do menu são tocados de verdade · EN=1: abre em inglês e falha se sobrar texto da batalha sem tradução
 import { chromium } from 'playwright-core';
-import { abre, servidor } from './apoio.mjs';
+import { abre, servidor, ANGLE } from './apoio.mjs';
 const TOQUE = !!process.env.TOQUE, EN = !!process.env.EN;
 const OPC = { ...(TOQUE ? { toque: true, tela: { width: 844, height: 390 } } : {}), ...(EN ? { locale: 'en-US' } : {}) };   // celular deitado e/ou inglês
 const quais = process.argv.slice(2).length ? process.argv.slice(2) : ['bom', 'mau', 'fuga', 'pad', 'retoma'];
 const srv = await servidor();
-const nav = await chromium.launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] });
+const nav = await chromium.launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required', ANGLE, '--ignore-gpu-blocklist', '--mute-audio', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] });
 let ruim = 0; const ok = (c, m) => { if (!c) { ruim++; console.log('  FALHA:', m); } else console.log('  ok:', m, '[' + Math.round((Date.now() - T0) / 1000) + 's]'); };
 const T0 = Date.now();
 const esp = ms => new Promise(r => setTimeout(r, ms));

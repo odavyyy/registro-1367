@@ -1,8 +1,8 @@
 // Rota única imposta na sala de brincar (v1.1): com rotaSala salva, só as portas da rota escolhida abrem; ninguém volta do Bicho/Calçada para escolher outra.   node rota.mjs
 import fs from 'fs';
-import { abre, servidor } from './apoio.mjs'; import { chromium } from 'playwright-core';
+import { abre, servidor, ANGLE } from './apoio.mjs'; import { chromium } from 'playwright-core';
 let ruim = 0; const diz = (c, t) => { console.log((c ? 'ok    ' : 'FALHA ') + t); if (!c) ruim++; };
-const srv = await servidor(), nav = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio', '--disable-renderer-backgrounding'] });
+const srv = await servidor(), nav = await chromium.launch({ channel: 'chrome', headless: true, args: [ANGLE, '--ignore-gpu-blocklist', '--mute-audio', '--disable-renderer-backgrounding'] });
 const meta = { tut: { basico: 1 }, tutor: { basico: 1 } };
 const PORTAS = { navio: ['praia', 'navio', 'rua', 'quarto'], bicho: ['escada'], upperflags: ['campo'] }, TODAS = ['praia', 'navio', 'escada', 'rua', 'campo', 'quarto'];
 diz(!/goTo\('brinquedo'\)/.test(fs.readFileSync(new URL('../download/fases/bicho.js', import.meta.url), 'utf8')), 'bicho.js não tem mais saída de volta para a sala de brincar');

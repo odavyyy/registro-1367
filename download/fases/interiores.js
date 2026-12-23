@@ -1,5 +1,5 @@
 // Interiores (v2.18): salas que existem "longe" do mapa (x ≥ 300) e uma porta que te leva até elas com um
-// piscar de fita. Feito pra Matagalé (as casas dos Acerolitos e a casa do Rosengo), mas serve pra qualquer fase.
+// piscar de fita (cfg.x0 e cfg.z0 mudam o lugar delas). Feito pra Matagalé (as casas dos Acerolitos e a casa do Rosengo), mas serve pra qualquer fase.
 //
 //   const I = criaInteriores(E, L, { aoEntrar(sala), aoSair(sala), occ: lista, ponto(obj, label, fn) });
 //   const sala = I.sala('rosengo', { w: 9, d: 7, parede: '#f7c8e0', piso: '#8a5a3a' });   // monta a sala
@@ -55,7 +55,7 @@ export function criaInteriores(E, L, cfg = {}) {
   }
 
   function sala(id, o = {}) {
-    const i = salas.length, cx = 320 + (i % 4) * 40, cz = -60 + Math.floor(i / 4) * 40;
+    const i = salas.length, cx = (cfg.x0 ?? 320) + (i % 4) * 40, cz = (cfg.z0 ?? -60) + Math.floor(i / 4) * 40;
     const w = o.w || 8, d = o.d || 6, h = o.h || 2.9;
     const R = { id, cx, cz, w, d, h, x0: cx - w / 2, x1: cx + w / 2, z0: cz - d / 2, z1: cz + d / 2, buracos: [], nome: o.nome || id };
     const pisoT = telaParede(o.piso || '#7a4e2e', o.piso2 || '#5a3820', 'tabua'); pisoT.wrapS = pisoT.wrapT = THREE.RepeatWrapping; pisoT.repeat.set(w / 2, d / 2);
@@ -150,8 +150,8 @@ export function criaInteriores(E, L, cfg = {}) {
     ponto(hb, rotulo, entra);
     // v2.26: a mira (raio) só acerta caixa de fora pra dentro: quem encostava na porta ficava DENTRO da caixa grande e perdia o [E]. A laje fina cola na porta e fica na frente da parede.
     { const lj = E.hitbox(1.2, 2.1, .12, fora.x - Math.sin(fora.yaw) * .49, 1.05, fora.z - Math.cos(fora.yaw) * .49); lj.rotation.y = fora.yaw; ponto(lj, rotulo, entra); }
-    const volta = { x: fora.x + Math.sin(fora.yaw) * 1.3, z: fora.z + Math.cos(fora.yaw) * 1.3 };   // na frente da porta, olhando pra fora
-    const sai = () => { R.batente && R.batente.toca(0, 1.0); teleporta(volta.x, volta.z, fora.yaw + Math.PI, () => { const r = dentro; dentro = null; acende(null); cfg.aoSair && cfg.aoSair(r); o.visual && o.visual.toca(0, 1.0); }); };
+    const sf = o.volta || fora, volta = { x: sf.x + Math.sin(sf.yaw) * 1.3, z: sf.z + Math.cos(sf.yaw) * 1.3 };   // na frente da porta, olhando pra fora
+    const sai = () => { R.batente && R.batente.toca(0, 1.0); teleporta(volta.x, volta.z, sf.yaw + Math.PI, () => { const r = dentro; dentro = null; acende(null); cfg.aoSair && cfg.aoSair(r); o.aoSair && o.aoSair(); o.visual && o.visual.toca(0, 1.0); }); };
     ponto(E.hitbox(1.3, 2.1, .6, R.cx, 1.05, R.z1 - .3), () => 'Sair', sai);
     ponto(E.hitbox(1.2, 2.1, .12, R.cx, 1.05, R.z1 - .06), () => 'Sair', sai);   // laje fina: vale pra quem encosta na porta
     R.fora = fora;
@@ -161,6 +161,8 @@ export function criaInteriores(E, L, cfg = {}) {
     anda: (x, z) => salas.some(R => R.anda(x, z)),
     dentro: () => dentro,
     acende,
+    // entra numa sala por outra passagem (um quadro, um armário...): a porta de saída dela continua a mesma
+    vai(R, x = 0, z = 0, yaw = 0) { teleporta(R.cx + x, R.cz + z, yaw, () => { dentro = R; acende(R); cfg.aoEntrar && cfg.aoEntrar(R); }); },
     // está numa sala agora? (pela posição: sobrevive a save/load e ao "voltar" da morte)
     onde: (x, z) => salas.find(R => x > R.x0 - 1 && x < R.x1 + 1 && z > R.z0 - 1 && z < R.z1 + 1) || null,
   };
