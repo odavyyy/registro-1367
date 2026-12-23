@@ -535,6 +535,7 @@ export function instalarGamepad(E, { state, player, keys, touch, OPT, fechaNota 
     // botões
     if (P(B.A)) toca(partida || (Lv.podePular && Lv.podePular() && !(E.temAlvo && E.temAlvo())) ? 'Space' : 'KeyE');   // v1.5.0: sem nada pra usar na frente, o A pula (parkour e barris)
     if (state.dlg) return;
+    if (P(B.B) && Lv.podePular && Lv.podePular() && Lv.descer) Lv.descer();   // v1.5.1: sai do barril
     if (P(B.B) && (Lv.montaria || (Lv.montado && Lv.montado())) && Lv.onEmpty) Lv.onEmpty();
     if (P(B.X)) { if (partida) toca('KeyR'); else usar(true); } if (Rl(B.X)) usar(false);
     if (P(B.Y)) toca('KeyI');

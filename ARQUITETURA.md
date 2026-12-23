@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.5.0** (dezembro de 2026).
+> Última revisão: **1.5.1** (dezembro de 2026).
 
 ## 1. Visão geral
 
@@ -212,7 +212,7 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 - **Pulo**: `vertical.js` (`criaVertical`) dá física vertical a qualquer fase: plataformas redondas ou retas, `mola`, `cai`, `mov`. Pular: Espaço, A no controle (o `gamepad.js` pergunta `L.podePular()` e só manda E se houver algo na mira, `E.temAlvo()`) ou o botão PULAR (`#bPulo`).
 - **Árvore**: mapa único `EXPLORA` (17 x 35). `LAB` é a primeira linha do labirinto: só dali pra baixo ele caça. `arvore-desafios.js` tem as raízes vivas (marcador `u`) e o salão do assobio (`H`); `arvore-cavidade.js` tem o parkour, longe do mapa (x = 260), com a lista `rota` em ordem de subida. Save antigo é convertido uma vez (`A.v !== 15`).
 - **Matagalé**: mapa 13 x 20 deslocado (`ORIGEM`) para o portão leste continuar em (18, -6), onde a vila começa. Acontecimentos em `tickRastros`.
-- **Sonho**: `sonho-vila.js` (moradores, casas, `discreto()` para o que muda sem você olhar) e `sonho-barris.js` (`ROTAS`, uma por trecho). Moradores giram sozinhos, fora de `L.billboards`, porque cada trecho fica a 400 m do outro. As salas ficam em z = 300 (`criaInteriores` aceita `x0` e `z0`).
+- **Sonho**: `sonho-vila.js` (moradores, casas, `discreto()` para o que muda sem você olhar) e `sonho-barris.js` (`ROTAS`, uma por trecho; `L.descer()` põe o jogador no ponto livre do caminho mais perto do barril). Moradores giram sozinhos, fora de `L.billboards`, porque cada trecho fica a 400 m do outro. As salas ficam em z = 300 (`criaInteriores` aceita `x0` e `z0`).
 - **Plantão no controle**: `E.plantaoPad` ganhou `cams()`, `navega(dx, dy)`, `usar` e `voltar`. Os indicadores (`kbd`) seguem `E.aoEntrada`.
 - **Save numa parede**: se a posição salva virou parede, `load()` usa o ponto da fase; `L.semRetoma` ignora a posição sempre.
 - **Vozes**: os moradores do sonho ainda não têm voz gravada (só legenda).

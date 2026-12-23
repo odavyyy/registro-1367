@@ -1,6 +1,7 @@
 // OS BARRIS DO SONHO (v1.5.0) · um caminho opcional por cima dos telhados: entrou num barril, um barril lança pro outro, até o portal.
 //   gira: balança de um lado pro outro, você escolhe a hora · auto: dispara sozinho · chão: o primeiro de cada lugar
-// Lançar: E, Espaço, clique, A no controle ou o botão da mão. Puxar pra trás sai do barril. Errou: uma nuvem te devolve pro mesmo barril.
+// Lançar: E, Espaço, clique, A no controle ou o botão da mão. Descer pra explorar: Q, B no controle, botão DESCER ou puxar pra trás;
+// vale em qualquer barril (no ar, vale assim que chegar no próximo). Errou: uma nuvem te devolve pro mesmo barril.
 // O laço da fase chama tick(dt) DEPOIS do trilho: aqui a câmera é nossa.
 const MIRA = { facil: .3, normal: .22, dificil: .19, pesadelo: .16 };   // folga do acerto, em radianos
 
@@ -37,20 +38,32 @@ export function criaBarris(E, L, tr) {
   };
 
   /* ---------- aviso na tela e fumaça ---------- */
-  const el = document.createElement('div'); el.style.cssText = "position:absolute;left:50%;bottom:17%;transform:translateX(-50%);z-index:4;pointer-events:none;font:3.6vmin 'VT323',monospace;color:#ffe9a8;text-shadow:0 0 6px #000,0 0 2px #000;text-align:center;display:none;white-space:nowrap"; E.$('wrap').appendChild(el);
+  const el = document.createElement('div'); el.setAttribute('data-no-tr', ''); el.style.cssText = "position:absolute;left:50%;bottom:27%;transform:translateX(-50%);z-index:4;pointer-events:none;font:3.6vmin 'VT323',monospace;color:#ffe9a8;text-shadow:0 0 6px #000,0 0 2px #000;text-align:center;display:none;white-space:nowrap"; E.$('wrap').appendChild(el);
+  const T = t => window.I18N ? I18N.T(t) : t, sair = () => E.isTouch ? '' : (E.entrada === 'pad' ? '[' + E.padRotulo('B') + ']' : '[Q]') + ' ' + T('descer');   // no celular quem diz é o botão DESCER
   let ultTxt = ''; const txt = t => { if (t === ultTxt) return; ultTxt = t; el.textContent = t; el.style.display = t ? 'block' : 'none'; };
   const puffs = [...Array(26)].map(() => { const m = E.add(new THREE.Sprite(new THREE.SpriteMaterial({ map: nuvT, transparent: true, depthWrite: false, opacity: 0 }))); m.userData.t = 9; return m; }); let pi = 0;
   const puff = (v, k = 1, esp = .5) => { const m = puffs[pi++ % puffs.length]; m.position.set(v.x + (Math.random() - .5) * esp, v.y + (Math.random() - .5) * esp, v.z + (Math.random() - .5) * esp); m.userData.t = 0; m.userData.k = k; };
 
   const ox = () => tr.T[tr.atual].ox, mundo = p => new V3(p.x + ox(), p.g ? p.g.position.y : p.y, p.z);
-  let guarda = null, pediu = false, recuo = 0;
-  function pega() { if (!guarda) { guarda = { speed: L.speed, reach: L.reach, empty: L.onEmpty }; L.speed = 0; L.reach = .02; L.noIdle = true; L.onEmpty = () => { pediu = true; }; document.body.classList.add('noBarril'); } }
-  function solta() { if (guarda) { L.speed = guarda.speed; L.reach = guarda.reach; L.onEmpty = guarda.empty; guarda = null; L.noIdle = false; } B.on = false; B.voo = null; txt(''); L.roll = 0; }
+  let guarda = null, pediu = false, recuo = 0, querDescer = false;
+  let bt = null; if (E.isTouch) { bt = document.createElement('button'); bt.id = 'bDescer'; bt.textContent = window.I18N ? I18N.T('DESCER') : 'DESCER'; bt.style.cssText = "position:absolute;z-index:22;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin-left:-60px;width:120px;height:46px;font:21px 'VT323',monospace;color:#ffe9a8;display:none;touch-action:none;pointer-events:auto"; bt.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); querDescer = true; }, { passive: false }); E.$('touch').appendChild(bt); }
+  function pega() { if (!guarda) { guarda = { speed: L.speed, reach: L.reach, empty: L.onEmpty }; L.speed = 0; L.reach = .02; L.noIdle = true; L.onEmpty = () => { pediu = true; }; querDescer = false; if (bt) bt.style.display = ''; } }
+  function solta() { if (guarda) { L.speed = guarda.speed; L.reach = guarda.reach; L.onEmpty = guarda.empty; guarda = null; L.noIdle = false; if (bt) bt.style.display = 'none'; } B.on = false; querDescer = false; B.voo = null; txt(''); L.roll = 0; }
   function entra(sec, i, embalado) {
     const l = linhas[sec]; if (!l) return; pega(); B.on = true; B.linha = l; B.i = i; B.voo = null; B.t = 0; pediu = false; recuo = 0;
     const p = l[i]; P.x = p.x + ox(); P.z = p.z; E.sfx.knob(); E.tone(130, .14, .09, 'square'); E.noiseHit(.12, .16, 500, null, 'lowpass'); p.corpo.scale.set(1.18, 1.18, .82); E.vibra && E.vibra(.25, 80);
-    if (!i && !embalado && !B.contou) { B.contou = 1; E.toast('Barris do sonho<small>' + (E.isTouch ? 'botão da mão lança · puxe pra trás pra sair' : '[E] lança quando a mira ficar verde · pra trás sai') + '</small>'); }
+    if (!i && !embalado && !B.contou) { B.contou = 1; E.toast('Barris do sonho<small>' + (E.isTouch ? 'botão da mão lança · DESCER volta pro chão' : '[E] lança quando a mira ficar verde · desça quando quiser pra explorar') + '</small>'); }
   }
+  // põe você no chão, no ponto livre do caminho mais perto do barril
+  function desce() {
+    const p = B.linha[B.i], f = tr.T[tr.atual], ops = []; solta(); E.post.fade.value = 0;
+    f.caminho.forEach(([x, z], i) => { const n = f.caminho[i + 1]; for (let k = 0; k < (n ? 8 : 1); k++) ops.push(n ? [x + (n[0] - x) * k / 8, z + (n[1] - z) * k / 8] : [x, z]); });
+    const fim = f.caminho[f.caminho.length - 1], d = q => Math.hypot(q[0] - p.x, q[1] - p.z);
+    const q = ops.filter(q => !E.blocked(q[0] + f.ox, q[1]) && Math.hypot(q[0] - fim[0], q[1] - fim[1]) > 2.5).sort((a, b) => d(a) - d(b))[0] || f.caminho[0];
+    P.x = q[0] + f.ox; P.z = q[1]; E.player.pitch = 0; E.player.camY = E.ground(P.x, P.z) + L.eye; for (let k = 0; k < 5; k++) puff(new V3(P.x, E.ground(P.x, P.z) + .5, P.z), 1.2, 1.2); E.noiseHit(.3, .14, 420, null, 'lowpass'); E.sfx.step();
+    if (!B.desceu) { B.desceu = 1; E.toast('De volta ao chão<small>o barril da entrada continua lá, se quiser voar de novo</small>'); }
+  }
+  L.descer = () => { if (B.on) querDescer = true; };
   const dirDe = p => new V3(Math.sin(p.gira.rotation.y), 0, Math.cos(p.gira.rotation.y));
   const erroDe = p => { let d = p.gira.rotation.y - p.base; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); };
   const acerta = p => erroDe(p) < (MIRA[E.difId()] || .22);
@@ -71,8 +84,8 @@ export function criaBarris(E, L, tr) {
   }
   // chegou voando no lugar seguinte: já cai no primeiro barril dele
   B.aoEntrar = i => { if (B.embalo && linhas[i]) { B.embalo = false; entra(i, 0, true); } };
-  B.sai = () => { solta(); el.remove(); removeEventListener('keydown', tecla); removeEventListener('mousedown', clique); };
-  const tecla = e => { if (e.code === 'Space' && B.on && !e.repeat && !S.paused) { e.preventDefault(); pediu = true; } }, clique = e => { if (e.button === 0 && B.on && S.started && !S.paused && !E.isTouch && !(e.target.closest && e.target.closest('button,.overlay,#pause,#opts'))) pediu = true; };
+  B.sai = () => { solta(); el.remove(); bt && bt.remove(); removeEventListener('keydown', tecla); removeEventListener('mousedown', clique); };
+  const tecla = e => { if (!B.on || e.repeat || S.paused) return; if (e.code === 'Space') { e.preventDefault(); pediu = true; } if (e.code === 'KeyQ') querDescer = true; }, clique = e => { if (e.button === 0 && B.on && S.started && !S.paused && !E.isTouch && !(e.target.closest && e.target.closest('button,.overlay,#pause,#opts'))) pediu = true; };
   addEventListener('keydown', tecla); addEventListener('mousedown', clique);
   L.podePular = () => B.on;
 
@@ -85,8 +98,9 @@ export function criaBarris(E, L, tr) {
     for (const q of l) { q.corpo.scale.lerp(b.set(1, 1, 1), Math.min(1, dt * 7)); if (q.nuvem) q.nuvem.material.opacity = q === p && !B.voo ? .18 : 1; }   // a nuvem do seu barril não tampa a mira
     if (B.volta > 0) { B.volta -= dt; E.post.fade.value = Math.max(0, .5 - Math.abs(B.volta - .2) * 2.2) * 1.6; if (B.volta <= .2) novo = true; if (B.volta <= 0) { E.post.fade.value = 0; entra(tr.atual, B.i); E.say(['(Uma nuvem me devolveu.)', '(Quase. A nuvem não reclamou.)', '(Espera a mira ficar verde.)'][B.erros % 3], 1.8); } else { E.camera.position.copy(vista); E.camera.lookAt(olha); return; } }
     if (B.voo) {
-      const v = B.voo; v.t += dt; const k = Math.min(1, v.t / v.T), y = v.de.y + (v.ate.y - v.de.y) * k + Math.sin(k * Math.PI) * v.alto;
-      a.set(v.de.x + (v.ate.x - v.de.x) * k, y, v.de.z + (v.ate.z - v.de.z) * k); if (!v.ult) { P.x = a.x; P.z = a.z; } if (Math.random() < dt * 24) puff(a, .7, .3);
+      const v = B.voo; v.t += dt;   // o jogador só muda de lugar ao chegar: voar por cima do portal não pode contar como entrar nele
+      const k = Math.min(1, v.t / v.T), y = v.de.y + (v.ate.y - v.de.y) * k + Math.sin(k * Math.PI) * v.alto;
+      a.set(v.de.x + (v.ate.x - v.de.x) * k, y, v.de.z + (v.ate.z - v.de.z) * k); if (Math.random() < dt * 24) puff(a, .7, .3);
       b.set(v.ate.x - v.de.x, 0, v.ate.z - v.de.z).normalize(); cam.copy(a).addScaledVector(b, -2.2); cam.y += .7; olha.copy(a).addScaledVector(b, 5); olha.y = a.y + (v.ate.y - a.y) * .25 * k;
       vista.lerp(cam, Math.min(1, dt * 9)); E.camera.position.copy(vista); E.camera.lookAt(olha); E.camera.rotateZ(Math.sin(k * Math.PI * 2) * .22 * E.calma()); E.player.camY = E.camera.position.y; E.player.yaw = Math.atan2(-b.x, -b.z);
       if (k >= 1) chega(); return;
@@ -97,10 +111,11 @@ export function criaBarris(E, L, tr) {
     cam.copy(w).addScaledVector(d, -4.1); cam.y += 1.9; olha.copy(w).addScaledVector(d, 7); olha.y = w.y + Math.max(-3, Math.min(3.4, (p.alvo.y - p.y) * .45)) + .6;
     if (novo) { vista.copy(cam); novo = false; } else vista.lerp(cam, Math.min(1, dt * 10));   // o motor repõe a câmera no jogador a cada quadro: a nossa fica guardada em "vista"
     E.camera.position.copy(vista); E.camera.lookAt(olha); E.player.camY = E.camera.position.y; E.player.yaw = Math.atan2(-d.x, -d.z); E.player.pitch = 0;
-    if (p.tipo === 'auto') { txt(''); if (B.t > .55) lanca(); return; }
-    txt(E.isTouch ? (bom ? '● JÁ' : '○') : E.entrada === 'pad' ? (bom ? '● ' : '○ ') + E.padRotulo('A') : (bom ? '● [E]' : '○ [E]'));
+    if (querDescer && B.t > .12) { desce(); return; }
+    if (p.tipo === 'auto') { txt(sair()); if (B.t > .75) lanca(); return; }
+    txt((E.isTouch ? (bom ? '● JÁ' : '○') : (bom ? '● ' : '○ ') + (E.entrada === 'pad' ? '[' + E.padRotulo('A') + ']' : '[E]') + ' ' + T('lançar')) + (sair() ? ' · ' + sair() : ''));
     if (S.dlg || S.choosing) { pediu = false; return; }
-    if (E.axis().f < -.7) { recuo += dt; if (recuo > .45) { const c = l[0], f = tr.T[tr.atual]; solta(); let m = f.caminho[0]; for (const q of f.caminho) if (Math.hypot(q[0] - p.x, q[1] - p.z) < Math.hypot(m[0] - p.x, m[1] - p.z)) m = q; if (l[B.i] === c) m = [c.x * .3, c.z]; P.x = m[0] + f.ox; P.z = m[1]; E.player.camY = E.ground(P.x, P.z) + L.eye; E.noiseHit(.2, .1, 500); return; } } else recuo = 0;
+    if (E.axis().f < -.7) { recuo += dt; if (recuo > .45) { desce(); return; } } else recuo = 0;
     if (pediu && B.t > .18) { pediu = false; lanca(); } else pediu = false;
   };
   B.linhas = linhas; B.entra = entra; B.lanca = lanca; B.acerta = acerta;

@@ -27,7 +27,7 @@ export function build(E, L) {
   const calmo = []; tr.T.forEach((t, i) => calmo.push([ROTAS[i][0].x + t.ox, ROTAS[i][0].z, 3])); for (const n of gente.npcs) calmo.push([n.x + n.A.ox, n.z, 1.5]); for (const [x, z, r] of gente.calmo) calmo.push([x, z, r]);
   L.zonaCalma = (x, z) => z > 200 || calmo.some(([a, b, r]) => Math.hypot(x - a, z - b) < r);
   L.ambience = bus => { E.loopNoise('bandpass', 4600, 8, .01, bus); E.loopNoise('lowpass', 260, 0, .04, bus); };
-  L.objetivo = () => barris.on ? 'Vá de barril em barril até o portal.' : 'Atravesse o sonho até o último portal. Sem pressa.';
+  L.objetivo = () => 'Atravesse o sonho até o último portal. Sem pressa.';
   L.enter = () => {
     L.anuncia();
     E.tutorial('sonho', 'Os lugares que a fita sonha', [['W A S D', 'joystick (esquerda)', 'andar pelo caminho'], ['Shift', 'botão correr', 'correr'], ['H', 'botão dica', 'o passarinho guia mostra o caminho'], ['E', 'botão da mão', 'conversar, abrir portas e entrar nos barris']]);

@@ -10,9 +10,14 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.5.0: Cogumelos, barris e um sonho com gente.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.5.1: Cogumelos, barris e um sonho com gente.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.5.1 · Desça do barril (dezembro de 2026)
+- **Descer do barril**: Em qualquer barril do sonho dá para descer e explorar a pé: Q no teclado, B no controle ou o botão DESCER no celular. A tela mostra o comando o tempo todo.
+- **Voo sobre o portal**: Passar por cima do portal num lançamento errado não troca mais de lugar sem querer.
+- **Atualizando**: Se você tinha o jogo aberto, recarregue a página.
 
 ### 1.5.0 · Cogumelos, barris e um sonho com gente (dezembro de 2026)
 - **Matagalé direto ao ponto**: O labirinto encolheu para menos da metade e ninguém mais coleta pistas. A árvore aparece por cima das copas desde a chegada, e palitos com farofa, uma sombra, pegadas que surgem sozinhas e assobios levam até ela.
