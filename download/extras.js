@@ -1,4 +1,5 @@
 import { criarAvatar } from './avatar.js';
+import { instalarAvatarMundo } from './avatar-mundo.js';
 import { instalarMao } from './mao.js';
 import { instalarTensao } from './tensao.js';
 import { instalarPassaro } from './passaro.js';
@@ -145,7 +146,7 @@ export function instalar(E) {
   ];
   E.SKINS = SKINS;
   E.liberarTudo = () => {   // código 1367: libera capítulos, skins, roupas, conquistas e os finais
-    META.zerou = true; META.ted = 1; for (const it of SKINS) META.owned[it.id] = 1; AV.liberarTudo();
+    META.zerou = true; META.ted = 1; META.mari = 1; for (const it of SKINS) META.owned[it.id] = 1; AV.liberarTudo();
     for (const c of CONQ) if (!META.conq[c[0]]) META.conq[c[0]] = Date.now();
     salvar();
     try { const f = JSON.parse(localStorage.getItem('registro1367-finais')) || []; localStorage.setItem('registro1367-finais', JSON.stringify([...new Set([...f, 'A', 'B', 'C', 'D'])])); } catch (e) {}
@@ -153,36 +154,20 @@ export function instalar(E) {
   const liberado = it => META.owned[it.id] || (it.conq && META.conq[it.conq]) || (it.id === 'acerolito' && META.zerou);
   const AV = criarAvatar(E, META, salvar, () => pintaSkin());
   E.corpo = AV.corpo; E.avatar = AV;
-  // a figura atual (skin ou você + roupa), de frente e de costas
+  // a figura atual (skin ou você + roupa), de frente
   const skinC = document.createElement('canvas'); skinC.width = 96; skinC.height = 128;
-  const skinB = document.createElement('canvas'); skinB.width = 96; skinB.height = 128;
   const roupa = () => E.boneNaCabeca && E.boneNaCabeca() ? { ...META.look, chapeu: 'rosengo' } : META.look;   // com o boné do Rosengo vestido, ele entra no lugar do seu chapéu
   E.pintaSkin = () => pintaSkin();
-  function costas() {   // de costas: o boneco 3D virado; as skins do elenco viram uma silhueta sombreada
-    const b = skinB.getContext('2d'); b.clearRect(0, 0, 96, 128);
-    if (META.skin === 'voce') AV.desenha(b, 96, 128, roupa(), null, Math.PI);
-    else { b.save(); b.translate(96, 0); b.scale(-1, 1); b.drawImage(skinC, 0, 0); b.restore(); b.globalCompositeOperation = 'source-atop'; b.fillStyle = 'rgba(26,18,22,.55)'; b.fillRect(0, 0, 96, 128); b.globalCompositeOperation = 'source-over'; }
-    if (avTex) { avTex.needsUpdate = true; avTexB.needsUpdate = true; }
-  }
-  const passoC = [document.createElement('canvas'), document.createElement('canvas')]; passoC.forEach(c => { c.width = 96; c.height = 128; });
-  let temPasso = false;
-  function pintaSkin() {
-    temPasso = false;
+  function pintaSkin() {   // o retrato de corpo inteiro (diálogos e telas). No mundo e nas batalhas quem aparece é o boneco 3D
     const g = skinC.getContext('2d'); g.clearRect(0, 0, 96, 128);
     const sk = SKINS.find(s => s.id === META.skin) || SKINS[0];
-    if (sk.club) { const ci = E.clubImg(sk.club); ci.ready.then(() => { const h = 128, w = Math.min(96, h * ci.aspect), hh = w / ci.aspect; g.clearRect(0, 0, 96, 128); g.drawImage(ci.img, (96 - w) / 2, 128 - hh, w, hh); costas(); }); }
-    else { AV.desenha(g, 96, 128, roupa()); costas(); passoC.forEach((c, i) => AV.desenha(c.getContext('2d'), 96, 128, roupa(), null, 0, i ? -1 : 1)); temPasso = true; if (avPasso) avPasso.forEach(t => t.needsUpdate = true); }
+    if (sk.club) { const ci = E.clubImg(sk.club); ci.ready.then(() => { const h = 128, w = Math.min(96, h * ci.aspect), hh = w / ci.aspect; g.clearRect(0, 0, 96, 128); g.drawImage(ci.img, (96 - w) / 2, 128 - hh, w, hh); }); }
+    else AV.desenha(g, 96, 128, roupa());
   }
   E.skinCanvas = () => skinC;
 
   /* ---------------- câmera: 1ª pessoa, 3ª por trás (sobre o ombro) e 3ª de frente — V alterna ---------------- */
-  let av = null, avTex = null, avTexB = null, avPasso = null, ultimo = null, andar = 0;
-  function garanteAvatar() {
-    if (av) return;
-    avTex = E.texFrom(skinC); avTexB = E.texFrom(skinB); avPasso = passoC.map(c => E.texFrom(c));
-    av = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.6), E.basic({ map: avTexB, transparent: true, alphaTest: .5 }));
-    E.scene.add(av);
-  }
+  const MUNDO = instalarAvatarMundo(E, { META, S, AV, roupa }), av = MUNDO.av; E.avatarDbg = MUNDO.dbg; E.roupaAtual = roupa;
   const ray = new THREE.Raycaster(), head = new THREE.Vector3(), back = new THREE.Vector3(), lado = new THREE.Vector3();
   const modo = () => (E.OPT.cam | 0) % 3;
   E.camModo = modo;
@@ -193,19 +178,22 @@ export function instalar(E) {
   };
   // direção pra onde VOCÊ está olhando (não a câmera): usada pra mirar e interagir em 3ª pessoa
   E.dirOlhar = v => v.set(-Math.sin(E.player.yaw) * Math.cos(E.player.pitch), Math.sin(E.player.pitch), -Math.cos(E.player.yaw) * Math.cos(E.player.pitch));
-  let dSuave = 3;
+  let dSuave = 3, tAv = -1, fAv = null, altC = 1.2;
+  const dtAv = () => { const L = E.L, d = fAv === L ? Math.max(0, Math.min(.05, L.t - tAv)) : 0; fAv = L; tAv = L.t; return d; };
   E.avatarMesh = () => av;
   E.avatarObj = () => av;
   E.cameraTerceira = () => {
-    garanteAvatar();
-    if (S.exerc) { E.exercTick(1 / 60); return; }
+    const dt = dtAv();
+    if (S.exerc) { E.exercTick(dt || 1 / 60); return; }
     const m = E.idleAvatar || (E.third() ? modo() : 0);   // v2.20: a câmera de cinema (idlecam.js) pode forçar o boneco em quadro
-    av.visible = m > 0;
+    MUNDO.tick(dt, m > 0);
     if (!m) return;
     const p = E.player.pos, cam = E.camera, yaw = E.player.yaw, pitch = E.player.pitch;
     const by = E.L.vert ? E.L.vert.y : E.ground(p.x, p.z);
-    head.set(p.x, by + 1.05, p.z);                              // o foco é o peito do boneco: ele fica sempre no meio da tela
-    let d = m === 1 ? 3 : 2.7, dir;
+    const cavalo = !!(E.L.montaria && E.L.montaria.kind !== 'patinete'); altC += ((cavalo ? 1.75 : 1.2) - altC) * Math.min(1, dt * 6);
+    head.set(p.x, by + altC, p.z);                              // o foco é o peito do boneco: ele fica sempre no meio da tela
+    if (m === 1 && E.L.miraPose && E.L.miraPose() !== null) { head.x += Math.cos(yaw) * .8; head.z -= Math.sin(yaw) * .8; }   // mirando: por cima do ombro, para o boneco não tapar o alvo
+    let d = (m === 1 ? 3 : 2.7) + (altC - 1.2) * 1.5, dir;
     if (m === 1) {   // por trás: a câmera orbita atrás de você, na direção contrária de onde você olha
       dir = back.set(Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
     } else {         // de frente: a câmera fica na sua frente, um pouco acima, olhando pra você
@@ -220,24 +208,8 @@ export function instalar(E) {
     cam.position.y = Math.max(cam.position.y, by + .25);
     if (m === 1) cam.rotation.set(pitch, yaw, (E.L.roll || 0) * (E.L.shake > 0 ? E.calma() : 1));
     else { cam.lookAt(head); }
-    // andando: passinhos, balanço e um pulinho a cada passo (em vez de deslizar flutuando)
-    const mov = ultimo ? Math.hypot(p.x - ultimo.x, p.z - ultimo.z) : 0; ultimo = { x: p.x, z: p.z };
-    const anda = mov > .002; andar = anda ? andar + mov * 4.2 : 0;
-    const fase = Math.sin(andar), mont = E.L.montaria;
-    let map = m === 1 ? avTexB : avTex, y = by + .8, tilt = 0, sy = 1;
-    if (mont) {   // montado no Orelha ou no patinete: sentado em cima, balançando no galope
-      const o = mont.obj, cao = mont.kind !== 'patinete', galope = anda ? Math.abs(Math.sin(andar * (cao ? 1.3 : .5))) : 0;
-      o.position.set(p.x - dir.x * .06, by + (cao ? galope * .08 : 0), p.z - dir.z * .06);
-      if (!cao) o.rotation.y = yaw; else o.scale.setScalar(mont.kind === 'ted' ? 1.7 : 1.6);   // o cachorro maior, pra caber você em cima
-      y = by + (mont.kind === 'ted' ? 1.22 : cao ? 1.25 : .95) + galope * .1; tilt = anda ? Math.sin(andar * .65) * .05 : 0;
-    } else if (anda) {
-      if (temPasso && m === 2) map = avPasso[fase > 0 ? 0 : 1];
-      const corre = E.player.run ? 1.8 : 1;   // correndo: passo mais largo, balanço e pulinho maiores
-      tilt = fase * .09 * corre; y += Math.abs(fase) * .07 * corre; sy = 1 - Math.abs(Math.cos(andar)) * .03 * corre;
-    }
-    av.material.map = map;
-    av.position.set(p.x, y, p.z);
-    av.rotation.set(0, Math.atan2(cam.position.x - p.x, cam.position.z - p.z), 0); av.rotateZ(tilt); av.scale.set(1, sy, 1);
+    // o patinete é um modelo do cenário: anda colado em você (o cachorro 3D é do avatar-mundo.js)
+    const mont = E.L.montaria; if (mont && mont.kind === 'patinete') { mont.obj.position.set(p.x, by, p.z); mont.obj.rotation.y = yaw; }
   };
 
   /* ---------------- criar personagem (no começo do jogo e no painel de skins) ---------------- */
@@ -269,6 +241,7 @@ export function instalar(E) {
   /* ---------------- tutoriais, objetivo na tela e cartão de capítulo ---------------- */
   const css2 = document.createElement('style');
   css2.textContent = `
+    @keyframes sobeMont{0%{margin-bottom:-24%}55%{margin-bottom:1.5%}100%{margin-bottom:0}}
     #obj{position:absolute;left:8%;top:12.6%;max-width:44%;font-family:'VT323',monospace;font-size:max(3.1vmin,14px);color:#ffe9a8;text-shadow:1px 1px 0 #000,0 0 4px #000;z-index:4;pointer-events:none;line-height:1.1;opacity:.92}
     #obj b{color:#ff8f6a;font-weight:normal;letter-spacing:.08em}
     /* v2.18: missão (fases com L.objetivo): painel com nome da missão, progresso e aviso de objetivo concluído / novo */
@@ -567,7 +540,6 @@ export function instalar(E) {
   E.exercicio = (tipo, pos, yaw) => {
     if (S.exerc) return;
     S.exerc = { tipo, pos: pos.clone(), yaw, t: 0, reps: 0, ult: 0 };
-    garanteAvatar();
     if (!barra) {
       barra = new THREE.Group(); const bm = E.lam({ color: 0x8a8a94 }), pm = E.lam({ color: 0x1a1a1e });
       const b = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1.8, 6), bm); b.rotation.z = Math.PI / 2; barra.add(b);
@@ -577,21 +549,21 @@ export function instalar(E) {
     barra.visible = true;
     E.toast((tipo === 'supino' ? 'Supino' : 'Agachamento') + `<small>${E.isTouch ? 'botão da mão' : 'E'} pra parar · só pela saúde, não ganha nada</small>`);
   };
-  E.sairExerc = () => { if (!S.exerc) return; S.exerc = null; if (barra) barra.visible = false; if (av) { av.rotation.set(0, 0, 0); av.scale.set(1, 1, 1); } E.say('(Bom treino. Corpoleo saudável.)', 2.5); };
+  E.sairExerc = () => { if (!S.exerc) return; S.exerc = null; if (barra) barra.visible = false; E.say('(Bom treino. Corpoleo saudável.)', 2.5); };
   E.exercTick = dt => {
     const X = S.exerc; if (!X) return false;
     X.t += dt;
     const ciclo = (Math.sin(X.t * 2.6) + 1) / 2;   // 0 = em cima, 1 = embaixo
     if (ciclo > .97 && X.t - X.ult > 1) { X.ult = X.t; X.reps++; E.tone(440 + X.reps * 10, .06, .03, 'square'); E.say(`${X.tipo === 'supino' ? 'Supino' : 'Agachamento'}: ${X.reps} ${X.reps === 1 ? 'repetição' : 'repetições'}`, 1.2, 'npc'); }
     const fx = Math.sin(X.yaw), fz = Math.cos(X.yaw), lx = Math.cos(X.yaw), lz = -Math.sin(X.yaw);
-    av.visible = true; av.material.map = avTex;
+    MUNDO.exercicio(dt, X.tipo, ciclo);
     if (X.tipo === 'agachamento') {
-      av.rotation.set(0, 0, 0); av.scale.set(1, 1 - ciclo * .32, 1);
-      av.position.set(X.pos.x, E.ground(X.pos.x, X.pos.z) + .8 * (1 - ciclo * .32), X.pos.z);
-      barra.position.set(X.pos.x, av.position.y + .42 * (1 - ciclo * .3), X.pos.z); barra.rotation.set(0, X.yaw, 0);
+      av.rotation.set(0, X.yaw, 0);
+      av.position.set(X.pos.x, E.ground(X.pos.x, X.pos.z) + .8, X.pos.z);
+      barra.position.set(X.pos.x - fx * .1 * (1 - ciclo), av.position.y + .52 - ciclo * .4, X.pos.z - fz * .1 * (1 - ciclo)); barra.rotation.set(0, X.yaw, 0);
       E.camera.position.set(X.pos.x + lx * 3 + fx * .6, X.pos.y + 1.3, X.pos.z + lz * 3 + fz * .6);
     } else {   // supino: deitado no banco, a barra sobe e desce
-      av.scale.set(1, 1, 1); av.position.set(X.pos.x, X.pos.y + .62, X.pos.z); av.rotation.set(-Math.PI / 2, 0, X.yaw);
+      av.position.set(X.pos.x, X.pos.y + .62, X.pos.z); av.rotation.set(-Math.PI / 2, 0, X.yaw);
       barra.position.set(X.pos.x - fx * .25, X.pos.y + .78 + (1 - ciclo) * .45, X.pos.z - fz * .25); barra.rotation.set(0, X.yaw, 0);
       E.camera.position.set(X.pos.x + lx * 2.6, X.pos.y + 1.7, X.pos.z + lz * 2.6);
     }

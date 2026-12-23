@@ -59,7 +59,9 @@ export function instalarGamepad(E, { state, player, keys, touch, OPT, fechaNota 
   const css = document.createElement('style');
   css.textContent = `
   body.entradaPad.cursorJogo,body.entradaPad.cursorJogo *{cursor:none!important}
-  body.entradaPad.touch #touch button,body.entradaPad.touch #stick{opacity:.22}
+  /* v1.6.0 · com um controle ligado, os botões da tela somem (exploração, minijogos e batalhas). Objetivo, vida, legendas e as escolhas (#tchoice) ficam */
+  body.padLigado:not(.editando) #touch>:not(#tchoice):not(#tzLook){display:none!important}
+  body.padLigado #cxJump,body.padLigado #cxAct,body.padLigado #bPulo,body.padLigado #bDescer,body.padLigado #bTiro{display:none!important}
   .padFoco{outline:3px solid #ffd94a!important;outline-offset:2px!important;box-shadow:0 0 0 6px rgba(255,217,74,.28),0 0 14px rgba(255,217,74,.55)!important;position:relative;z-index:1}
   #choice .opt.padFoco,#tchoice button.padFoco{background:rgba(255,217,74,.22)!important;color:#fff!important}
   #padCursor{position:fixed;left:0;top:0;width:24px;height:24px;z-index:9998;pointer-events:none;display:none;image-rendering:pixelated;will-change:transform}
@@ -191,9 +193,18 @@ export function instalarGamepad(E, { state, player, keys, touch, OPT, fechaNota 
   // zona morta radial + curva de resposta
   const radial = (x, y, z) => { const m = Math.hypot(x, y); if (m <= z) return [0, 0, 0]; const k = Math.min(1, (m - z) / (1 - z)); return [x / m * k, y / m * k, k]; };
   let conectado = false;
+  // alguns celulares anunciam o leitor de digital ou os botões do aparelho como "gamepad": sem dois eixos e um punhado de botões não é controle
+  const ehControle = g => !!g && g.connected !== false && g.buttons.length >= 6 && g.axes.length >= 2 && !/fpc|fingerprint|goodix|uinput-|gpio|virtual.?key/i.test(g.id || '');
+  // liga e desliga os botões da tela na hora, sem recarregar nada. E.aoPad(fn) avisa quem quiser saber
+  const ouvPad = new Set(); E.aoPad = fn => { ouvPad.add(fn); return () => ouvPad.delete(fn); }; E.padLigado = () => conectado;
+  function telaDeToque(ligado) {
+    document.body.classList.toggle('padLigado', ligado);
+    if (ligado && E.isTouch) { touch.moveId = null; if (!meuStick) touch.stick = null; const s = $('stick'); if (s) s.style.display = 'none'; document.querySelectorAll('#touch button.on').forEach(b => { if (b.id !== 'bRun') b.classList.remove('on'); }); }
+    for (const f of [...ouvPad]) { try { f(ligado); } catch (e) {} }
+  }
   function poll() {
     let gps = []; try { gps = navigator.getGamepads ? [...navigator.getGamepads()] : []; } catch (e) {}
-    gps = gps.filter(g => g && g.connected);
+    gps = gps.filter(ehControle);
     if (!gps.length) { if (conectado) { conectado = false; ativoIdx = -1; desconectou(); } return null; }
     // quem mexeu por último manda (vários controles conectados)
     let g = gps.find(x => x.index === ativoIdx) || gps[0];
@@ -203,6 +214,7 @@ export function instalarGamepad(E, { state, player, keys, touch, OPT, fechaNota 
     ativoIdx = g.index; return g;
   }
   function conectou(g, troca) {
+    telaDeToque(true);
     idAtivo = g.id; tipo = detecta(g.id); infoId = g.id;
     const re = pausadoPorMim; pausadoPorMim = false;   // reconexão depois de pausa por desconexão
     avisa(`${tt(re && !troca ? 'Controle reconectado' : 'Controle conectado')}: ${nomeT()}${g.mapping === 'standard' ? '' : ' (' + tt('mapeamento aproximado') + ')'}`, 3);
@@ -212,11 +224,12 @@ export function instalarGamepad(E, { state, player, keys, touch, OPT, fechaNota 
   let pausadoPorMim = false;
   function desconectou() {
     const pad = E.entrada === 'pad';
-    soltaTudo(); cur.style.display = 'none';
+    soltaTudo(); cur.style.display = 'none'; telaDeToque(false);
+    if (E.isTouch) { setEntrada('toque'); avisa(tt('Controle desconectado: os botões voltaram para a tela'), 4); return; }   // no celular o jogo segue na hora, com o dedo
     if (pad && state.started && !state.paused && !state.ended && E.pausar) { E.pausar(); pausadoPorMim = true; avisa(tt('Controle desconectado. Jogo pausado: reconecte, ou use teclado/toque.'), 6); }
     else avisa(tt('Controle desconectado'), 3);
   }
-  addEventListener('gamepadconnected', () => { /* o poll já percebe; o evento só acorda o navegador em alguns casos */ });
+  for (const ev of ['gamepadconnected', 'gamepaddisconnected']) addEventListener(ev, () => poll());   // não espera o próximo quadro
   addEventListener('blur', soltaTudo);
   document.addEventListener('visibilitychange', () => { if (document.hidden) soltaTudo(); });
 

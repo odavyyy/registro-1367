@@ -109,4 +109,4 @@ function drawColombo(g,t,o={}){
 }
 
 
-window.PX_EYE=PX_EYE;
+window.PX_EYE=PX_EYE;window.PX_IMG=PX_IMG;

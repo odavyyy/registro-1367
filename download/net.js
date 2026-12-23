@@ -362,26 +362,17 @@ export function instalarNet(E, { state, player, OPT }) {
   function quebra(g, t, max) { const ps = t.split(' '), ls = []; let l = ''; for (const p of ps) { if (g.measureText(l + ' ' + p).width > max && l) { ls.push(l); l = p; } else l = l ? l + ' ' + p : p; } ls.push(l); return ls.slice(0, 4); }
   function balaoTex(t) { return txtTex(t, 256, 112, (g, w, h, s) => { g.font = '24px VT323, monospace'; const ls = quebra(g, s, 224), alt = ls.length * 24 + 16; g.fillStyle = '#fffdf0'; g.strokeStyle = '#241726'; g.lineWidth = 3; const y0 = h - alt - 12; g.beginPath(); g.roundRect ? g.roundRect(4, y0, w - 8, alt, 8) : g.rect(4, y0, w - 8, alt); g.fill(); g.stroke(); g.beginPath(); g.moveTo(w / 2 - 8, y0 + alt); g.lineTo(w / 2, y0 + alt + 10); g.lineTo(w / 2 + 8, y0 + alt); g.fill(); g.fillStyle = '#241726'; g.textAlign = 'center'; ls.forEach((l, i) => g.fillText(l, w / 2, y0 + 26 + i * 24, w - 20)); }); }
   const emojiSprite = ico => { if (!emojiTex[ico]) emojiTex[ico] = txtTex(ico, 64, 64, (g, w, h, t) => { g.font = '48px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, w / 2, h / 2 + 3); }); return sp(emojiTex[ico], .8, .8); };
-  const SKINS = () => E.SKINS || [];
-  function desenhaAvatar(a, costas) {
-    const c = document.createElement('canvas'); c.width = 96; c.height = 128; const g = c.getContext('2d');
-    const sk = SKINS().find(s => s.id === (a && a.s));
-    if (sk && sk.club) { const ci = E.clubImg(sk.club); const pinta = () => { const h = 128, w = Math.min(96, h * ci.aspect), hh = w / ci.aspect; g.clearRect(0, 0, 96, 128); if (costas) { g.save(); g.translate(96, 0); g.scale(-1, 1); } g.drawImage(ci.img, (96 - w) / 2, 128 - hh, w, hh); if (costas) { g.restore(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(26,18,22,.55)'; g.fillRect(0, 0, 96, 128); g.globalCompositeOperation = 'source-over'; } c._t && (c._t.needsUpdate = true); }; ci.ready.then(pinta); }
-    else { try { E.avatar.desenha(g, 96, 128, a && a.l, a && a.c, costas ? Math.PI : 0); } catch (e) {} }
-    const t = E.texFrom(c); c._t = t; return t;
-  }
   const remotos = new Map();   // id → visual
   function visual(p) {
     let v = remotos.get(p.id); if (v) return v;
     const g = new THREE.Group(), a = p.a || {};
-    const front = desenhaAvatar(a, false), back = desenhaAvatar(a, true);
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.6), E.basic({ map: front, transparent: true, alphaTest: .5 }));
+    const rig = E.avatarRemoto(a), mesh = rig.g;   // v1.6.0: o boneco 3D da pessoa, com a roupa dela
     const tag = sp(etiqueta(p.n || '?', cor(p.id)), 1.9, .4); tag.position.set(0, 1.0, 0);
     g.add(mesh, tag); E.scene.add(g);
-    v = { g, mesh, tag, front, back, nome: p.n, bal: null, balT: 0, ico: null, icoT: 0, flut: [], t: Math.random() * 9, x: p.x, y: p.y, z: p.z, r: p.r, ly: 0 };
+    v = { g, mesh, rig, tag, nome: p.n, bal: null, balT: 0, ico: null, icoT: 0, flut: [], t: Math.random() * 9, x: p.x, y: p.y, z: p.z, r: p.r, ly: 0 };
     remotos.set(p.id, v); return v;
   }
-  function removeVis(p) { const v = remotos.get(p.id); if (!v) return; E.scene.remove(v.g); remotos.delete(p.id); }
+  function removeVis(p) { const v = remotos.get(p.id); if (!v) return; v.rig.fim(); E.scene.remove(v.g); remotos.delete(p.id); }
   function refaz(p) { removeVis(p); }
   function balao(p, t) { const v = visual(p); if (v.bal) v.g.remove(v.bal); v.bal = sp(balaoTex(t), 2.4, 1.05); v.bal.position.set(0, 1.75, 0); v.g.add(v.bal); v.balT = 6.5; }
   function flutua(p, ico) { if (p.eu) { me.flut = me.flut || []; const s = emojiSprite(ico); s.userData.t = 0; s.userData.dx = (Math.random() - .5) * .7; E.scene.add(s); me.flut.push(s); return; } const v = visual(p), s = emojiSprite(ico); s.userData.t = 0; s.userData.dx = (Math.random() - .5) * .7; v.g.add(s); v.flut.push(s); }
@@ -404,7 +395,7 @@ export function instalarNet(E, { state, player, OPT }) {
     if (!NET.ativo) return;
     const r = NET.room, now = performance.now();
     lePosicao();
-    const m = { t: 'p', x: +me.x.toFixed(2), y: +me.y.toFixed(2), z: +me.z.toFixed(2), r: +me.r.toFixed(2), f: me.f, mv: state.paused ? 0 : me.mv, pr: NET.pExtra.pr, z2: NET.pExtra.z2, mo: NET.pExtra.mo };   // mo: montado em quê ('orelha', 'ted'), pros outros te verem em cima do cachorro
+    const m = { t: 'p', x: +me.x.toFixed(2), y: +me.y.toFixed(2), z: +me.z.toFixed(2), r: +me.r.toFixed(2), f: me.f, mv: state.paused ? 0 : me.mv, pr: NET.pExtra.pr, z2: NET.pExtra.z2, mo: NET.pExtra.mo };   // mo: montado em quê ('orelha', 'ted', 'mari'), pros outros te verem em cima do cachorro
     if (r && !r.offline) { if (r.host) bcast(Object.assign({ id: me.id }, m)); else if (r.conn && r.conn.open && !r.conectando) { try { r.conn.send(m); } catch (e) {} } }
     if ((tPing -= 1) <= 0) {
       tPing = 50; pingSync();
@@ -418,7 +409,7 @@ export function instalarNet(E, { state, player, OPT }) {
   /* ---------- laço (chamado todo quadro pelo main.js): só a parte visual ---------- */
   const q = new THREE.Vector3();
   E.netTick = dt => {
-    if (!NET.ativo || !state.started) { for (const v of remotos.values()) v.g.visible = false; return; }
+    if (!NET.ativo || !state.started) { for (const v of remotos.values()) { v.g.visible = false; v.rig.ver(false); } return; }
     const L = E.L, now = performance.now(), cam = E.camera, ts = now / 1000;
     lePosicao();
     me.mv = player.run !== undefined && (Math.hypot(me.x - (me.lx ?? me.x), me.z - (me.lz ?? me.z)) > .003) ? 1 : 0; me.lx = me.x; me.lz = me.z;
@@ -441,30 +432,23 @@ export function instalarNet(E, { state, player, OPT }) {
       if (p.eu) continue;
       const v = remotos.get(p.id);
       const ver = p.f === me.f && !D.bloq.includes(p.id) && p.a !== undefined;
-      if (!ver) { if (v) v.g.visible = false; continue; }
-      const vv = visual(p); vv.g.visible = true;
+      if (!ver) { if (v) { v.g.visible = false; v.rig.ver(false); } continue; }
+      const vv = visual(p); vv.g.visible = true; vv.mesh.visible = true;
       if (vv.nome !== p.n) { vv.nome = p.n; vv.tag.material.map = etiqueta(p.n || '?', cor(p.id)); vv.tag.material.needsUpdate = true; }
-      const k = Math.min(1, dt * 12); vv.x += (p.x - vv.x) * k; vv.z += (p.z - vv.z) * k; vv.y += (p.y - vv.y) * Math.min(1, dt * 16);
+      const k = Math.min(1, dt * 12), ax = vv.x, az = vv.z, ay = vv.y; vv.x += (p.x - vv.x) * k; vv.z += (p.z - vv.z) * k; vv.y += (p.y - vv.y) * Math.min(1, dt * 16);
       if (Math.hypot(p.x - vv.x, p.z - vv.z) > 12) { vv.x = p.x; vv.z = p.z; vv.y = p.y; }
       vv.t += dt; let y = vv.y + .8, rz = 0, sx = 1, sy = 1, dx = 0;
       const anda = p.mv; let ico = null;
       if (p.em) { const e = emo(p.em.id), tt = ts - p.em.t0; if (!e || tt > e.d) p.em = null; else { const r = e.f(tt); y += r.y || 0; rz = r.rz || 0; sx = r.sx ?? 1; sy = r.sy ?? 1; dx = r.x || 0; ico = e.i; if (anda && tt > .4 && !e.parado) p.em = null; } }
-      else if (anda) { rz = S(vv.t * 9) * .09; y += ab(S(vv.t * 9)) * .07; }
-      // montado no Orelha/TED (passeio com amigos): o cachorro embaixo e a pessoa sentada em cima
-      if (p.mo && (p.mo === 'orelha' || p.mo === 'ted')) {
-        if (!vv.cao || vv.cao.userData.k !== p.mo) { if (vv.cao) vv.g.remove(vv.cao); const ci = E.clubImg(p.mo), c = document.createElement('canvas'); c.width = ci.W; c.height = ci.H; const t = E.texFrom(c); ci.ready.then(() => { c.getContext('2d').drawImage(ci.img, 0, 0); t.needsUpdate = true; });
-          vv.cao = new THREE.Mesh(new THREE.PlaneGeometry(1.6 * ci.aspect, 1.6), E.basic({ map: t, transparent: true, alphaTest: .5 })); vv.cao.userData.k = p.mo; vv.g.add(vv.cao); }
-        vv.cao.visible = true; vv.cao.position.set(0, vv.y + .78 + (anda ? Math.abs(S(vv.t * 10)) * .06 : 0), 0); vv.cao.rotation.set(0, Math.atan2(cam.position.x - vv.x, cam.position.z - vv.z), 0);
-        y += .45;
-      } else if (vv.cao) vv.cao.visible = false;
+      // o corpo anda, corre, pula e cavalga (Orelha, TED e Marivalda) conforme o que chegou pela rede
+      const px = vv.x - ax, pz = vv.z - az, vel = dt > 0 ? Math.hypot(px, pz) / dt : 0; let corpo = p.r + Math.PI, vs = anda ? vel : 0;
+      if (vs > .4) { let q = Math.atan2(px, pz) - corpo; q = Math.atan2(S(q), Math.cos(q)); if (ab(q) > 1.95) { q = Math.atan2(S(q + Math.PI), Math.cos(q + Math.PI)); vs = -vs; } vv.gi = (vv.gi || 0) + (q - (vv.gi || 0)) * Math.min(1, dt * 9); } else vv.gi = (vv.gi || 0) * Math.max(0, 1 - dt * 8);
+      corpo += vv.gi; const sobeV = dt > 0 ? (vv.y - ay) / dt : 0;
+      y += vv.rig.pose(dt, { v: vs, corre: vel > 3.2, ar: ab(sobeV) > 1.6 && !p.mo ? (sobeV > 0 ? 'sobe' : 'desce') : null, mont: p.mo, x: vv.x, y: vv.y, z: vv.z, r: corpo });
       vv.g.position.set(vv.x, 0, vv.z);
       vv.mesh.position.set(0, y - vv.y * 0, 0); vv.mesh.position.y = y;
-      const ang = Math.atan2(cam.position.x - vv.x, cam.position.z - vv.z);
-      vv.mesh.rotation.set(0, ang, 0); vv.mesh.rotateZ(rz); vv.mesh.scale.set(sx, sy, 1);
-      if (dx) { vv.mesh.position.x += Math.cos(ang) * dx; vv.mesh.position.z -= Math.sin(ang) * dx; }
-      // de costas ou de frente, conforme pra onde ele olha em relação à câmera
-      const fx = -Math.sin(p.r), fz = -Math.cos(p.r), dxc = vv.x - cam.position.x, dzc = vv.z - cam.position.z;
-      const tex = (fx * dxc + fz * dzc > 0) ? vv.back : vv.front; if (vv.mesh.material.map !== tex) { vv.mesh.material.map = tex; vv.mesh.material.needsUpdate = true; }
+      vv.mesh.rotation.set(0, corpo, 0); vv.mesh.rotateZ(rz); vv.mesh.scale.set(sx, sy, 1);
+      if (dx) { vv.mesh.position.x += Math.cos(p.r) * dx; vv.mesh.position.z -= Math.sin(p.r) * dx; }
       vv.tag.position.set(0, y + .95 - 0, 0);
       if (vv.bal) { vv.balT -= dt; vv.bal.position.set(0, y + 1.7, 0); if (vv.balT <= 0) { vv.g.remove(vv.bal); vv.bal.material.dispose(); vv.bal = null; } else vv.bal.material.opacity = Math.min(1, vv.balT * 2); }
       if (ico && !vv.icoSp) { vv.icoSp = emojiSprite(ico); vv.g.add(vv.icoSp); vv.icoSp.userData.ico = ico; }
@@ -476,7 +460,7 @@ export function instalarNet(E, { state, player, OPT }) {
       if (!mk && vv.mkSp) { vv.g.remove(vv.mkSp); vv.mkSp = null; }
       if (vv.mkSp) vv.mkSp.position.set(0, y + 1.95 + S(vv.t * 5) * .06, 0);
     }
-    for (const [id, v] of remotos) if (!NET.players.has(id)) { E.scene.remove(v.g); remotos.delete(id); }
+    for (const [id, v] of remotos) if (!NET.players.has(id)) { v.rig.fim(); E.scene.remove(v.g); remotos.delete(id); }
     NET.tick && NET.tick(dt);
   };
 

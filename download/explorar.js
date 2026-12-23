@@ -205,7 +205,7 @@ export function explorarFase(E, L) {
     const p = E.player.pos;
     for (const q of goiabas) { if (!q.ok || !q.g.visible) continue; q.g.position.y = E.ground(q.x, q.z) + .9 + Math.sin(L.t * 2 + q.i) * .1; q.g.children[1].intensity = 2 + Math.sin(L.t * 4) * .6;
       if (!q.pedida && Math.hypot(p.x - q.x, p.z - q.z) < 1.1) { q.pedida = true; if (NET && NET.ativo) NET.toHost('xp.pega', { f: F, i: q.i }); else X.on['xp.ok']({ f: F, i: q.i, id: me() && me().id }); E.later(3, () => { q.pedida = false; }); } }
-    if (NET) NET.pExtra.mo = cao ? (cao.montado() ? 'orelha' : undefined) : (L.montado && ['orelha', 'ted'].includes(L.montado()) ? L.montado() : undefined);
+    if (NET) NET.pExtra.mo = cao ? (cao.montado() ? 'orelha' : undefined) : (L.montado && ['orelha', 'ted', 'mari'].includes(L.montado()) ? L.montado() : undefined);
     if (L.interactables.some(o => o.userData.it && !o.userData.it._mp)) ajusta();   // algo novo entrou (o boné de Matagalé refaz a lista)
   };
   L.enter = () => {

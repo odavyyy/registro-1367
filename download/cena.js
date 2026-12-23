@@ -203,7 +203,6 @@ export function instalarCena(E) {
     if (cam.treme > 0) { cam.treme = Math.max(0, cam.treme - dt * .8); E.camera.position.x += (Math.random() - .5) * cam.treme * .3; E.camera.position.y += (Math.random() - .5) * cam.treme * .3; }
     E.camera.lookAt(cam.alvo);
     // o seu boneco aparece na cena (em 1ª pessoa ele não existe; aqui a câmera está fora de você)
-    const av = E.avatarMesh && E.avatarMesh();
-    if (av) { const p = E.player.pos; av.visible = true; av.position.set(p.x, E.ground(p.x, p.z) + .8, p.z); av.rotation.set(0, Math.atan2(E.camera.position.x - p.x, E.camera.position.z - p.z), 0); av.scale.set(1, 1, 1); }
+    if (E.avatarCena) E.avatarCena(dt);
   };
 }

@@ -52,7 +52,7 @@ const RW = 426, RH = 240;   // 16:9 (era 4:3, 320x240, até a v2.9.1)
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 // v2.25: etiqueta de versão no canto da tela (pra saber qual versão está rodando)
-const VERSAO = 'v1.5.1';
+const VERSAO = 'v1.6.0';
 { const d = document.createElement('div'); d.id = 'versao'; d.textContent = VERSAO; d.style.cssText = 'position:fixed;right:6px;bottom:2px;z-index:99999;font:11px VT323,monospace;letter-spacing:.08em;color:#ece6cf;opacity:.5;pointer-events:none;text-shadow:0 1px 0 #000'; document.body.appendChild(d); }
 
 const E = { THREE, $, VERSAO };
@@ -144,7 +144,7 @@ function resize() {
 addEventListener('resize', resize); resize();
 
 /* ============ materiais e texturas ============ */
-const snapU = { value: new THREE.Vector2(RW / 2, RH / 2) };
+const snapU = E.snapU = { value: new THREE.Vector2(RW / 2, RH / 2) };
 // v2.20: texturas de superfície opaca ganham mipmap (de longe suaviza em vez de "chiar") e anisotropia (chão em ângulo raso fica nítido).
 // De perto continua com o pixel quadrado de sempre (magFilter Nearest). Sprites/figurinhas (transparentes) ficam como estavam, pra não criar franja nas bordas.
 function suaviza(t) {
@@ -257,12 +257,12 @@ E.figura = (fn, height, o = {}) => {
 const CLUB_BOX = {
   acerolito: [-59, -215, 115, 225], bicho: [-133, -408, 224, 422], douradex: [-175, -438, 350, 452], homemDistinto: [-105, -470, 209, 484],
   macaco: [-62, -258, 159, 269], mago: [-80, -478, 270, 493], orelha: [-131, -186, 262, 203], passarex: [-183, -300, 365, 313],
-  passaroEsferas: [-161, -210, 323, 223], ratabrumga: [-111, -100, 215, 113], rosengo: [-70, -401, 166, 414], larenjo: [-156, -475, 312, 488], rosengoSem: [-70, -401, 166, 414], serjao: [-100, -406, 300, 420], ted: [-89, -344, 178, 344],
+  passaroEsferas: [-161, -210, 323, 223], ratabrumga: [-111, -100, 215, 113], rosengo: [-70, -401, 166, 414], larenjo: [-156, -475, 312, 488], rosengoSem: [-70, -401, 166, 414], serjao: [-100, -406, 300, 420], ted: [-89, -344, 178, 344], marivalda: [-158, -348, 316, 348],
   uperFleguis: [-132, -400, 264, 413],
 };
 // quem já vem pronto em pixel art: [arquivo, largura, altura] (o tamanho de verdade do PNG).
-// O TED é o próprio cachorro da foto; o El Rosengo é o sprite dele, com e sem o boné, os dois na mesma moldura (a sola não pula na troca)
-const CLUB_PNG = { ted: ['ted', 178, 344], rosengo: ['rosengo', 70, 194], rosengoSem: ['rosengo-sem-bone', 70, 194], larenjo: ['larenjo', 152, 222] };
+// O TED e a Marivalda são os próprios cachorros das fotos; o El Rosengo é o sprite dele, com e sem o boné, os dois na mesma moldura (a sola não pula na troca)
+const CLUB_PNG = { ted: ['ted', 178, 344], marivalda: ['marivalda', 316, 348], rosengo: ['rosengo', 70, 194], rosengoSem: ['rosengo-sem-bone', 70, 194], larenjo: ['larenjo', 152, 222] };
 const CLUB_IMG = {};
 E.clubImg = name => {
   if (CLUB_IMG[name]) return CLUB_IMG[name];
@@ -800,7 +800,7 @@ function move(dt) {
   let s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
   if (touch.stick) { f -= touch.stick.y; s += touch.stick.x; }
   let vx = -Math.sin(player.yaw) * f + Math.cos(player.yaw) * s, vz = -Math.cos(player.yaw) * f - Math.sin(player.yaw) * s;
-  const l = Math.hypot(vx, vz);
+  const l = E.montando > 0 ? 0 : Math.hypot(vx, vz);   // v1.6.0: subindo ou descendo da montaria
   if (l > .08) {
     const m = Math.min(1, l); vx /= l; vz /= l;
     const run = keys.ShiftLeft || keys.ShiftRight || touch.run;
@@ -1352,7 +1352,7 @@ function findTarget() {
 }
 function doInteract(key) {
   if (!state.started || state.paused || state.ended || state.trans || state.cine) return;
-  if (target) target.userData.it.act();
+  if (target) { if (E.gesto && target.userData.it.label()) E.gesto('pega'); target.userData.it.act(); }
   else if (key && L.onEmpty) L.onEmpty();   // apertar sem mirar em nada (ex.: descer do patinete)
 }
 E.temAlvo = () => !!(target && target.userData.it.label());   // tem alguma coisa pra usar na mira? (o A do controle decide entre usar e pular)
@@ -1541,7 +1541,7 @@ function update(dt, pausado = false) {
 
   target = findTarget();
   const label = target ? target.userData.it.label() : '';
-  { const pr = $('prompt'), k = (IS_TOUCH ? 't' : 'p') + label; if (pr.dataset.k !== k) { pr.dataset.k = k; pr.textContent = label.replace('[E]', IS_TOUCH ? '' : '[E]').trim(); if (IS_TOUCH && label.startsWith('[E]')) pr.insertAdjacentHTML('afterbegin', pxImg('mao', 22) + ' '); } }
+  { const pr = $('prompt'), dedo = IS_TOUCH && !document.body.classList.contains('padLigado'), k = (dedo ? 't' : 'p') + label; if (pr.dataset.k !== k) { pr.dataset.k = k; pr.textContent = label.replace('[E]', dedo ? '' : '[E]').trim(); if (dedo && label.startsWith('[E]')) pr.insertAdjacentHTML('afterbegin', pxImg('mao', 22) + ' '); } }
   $('cross').classList.toggle('on', label.startsWith('[E]'));
 
   postU.pull.value = L.pull || 0;

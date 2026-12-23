@@ -832,6 +832,7 @@ export function build(E, L) {
       return;
     }
     if (kind === 'ted') { drawHudTed(bob); return; }
+    if (kind === 'mari') { drawHudMari(bob); return; }
     // montado no Orelha: você vê as costas dele, a nuca e as orelhas enormes balançando pros lados
     const y0 = 30 + bob, ear = Math.sin(L.t * 9) * (C.marcha + 1) * 2.5;
     const pelo = (x, y, rx, ry, c, rot = 0) => { hg.fillStyle = c; hg.beginPath(); hg.ellipse(x, y, rx, ry, rot, 0, 7); hg.fill(); hg.strokeStyle = '#241008'; hg.lineWidth = 2; hg.stroke(); };
@@ -861,6 +862,21 @@ export function build(E, L) {
     pelo(160, y0 + 22, 28, 24, '#b56a34');
     hg.fillStyle = '#000a'; hg.fillRect(4, 98, 96, 20); hg.fillStyle = '#ffd23a'; hg.font = 'bold 12px monospace'; hg.textAlign = 'left'; hg.fillText(`${C.marcha + 1}ª MARCHA`, 10, 112);
   }
+  // montado na Marivalda: as costas brancas pintadinhas com a sela preta, a nuca preta e as orelhas de ponta caída
+  function drawHudMari(bob) {
+    const y0 = 30 + bob, ear = Math.sin(L.t * 9) * (C.marcha + 1) * 1.8;
+    const pelo = (x, y, rx, ry, c, rot = 0, borda = true) => { hg.fillStyle = c; hg.beginPath(); hg.ellipse(x, y, rx, ry, rot, 0, 7); hg.fill(); if (borda) { hg.strokeStyle = '#241726'; hg.lineWidth = 2; hg.stroke(); } };
+    pelo(160, 152 + bob, 118, 80, '#d9d0c4'); pelo(166, 138 + bob, 66, 42, '#1c2124', 0, false);
+    for (let i = 0; i < 26; i++) { const a = i * 2.4, q = 72 + (i * 37 % 38); const x = 160 + Math.cos(a) * q, y = 150 + bob + Math.sin(a) * q * .6; if (y < 120) { hg.fillStyle = '#6a6c70'; hg.fillRect(x, y, 3, 2); } }
+    pelo(160, y0 + 50, 30, 32, '#e6ded2'); hg.fillStyle = '#1c2124'; hg.fillRect(131, y0 + 30, 11, 34); hg.fillRect(178, y0 + 30, 11, 34);
+    for (const sx of [-1, 1]) {
+      hg.save(); hg.translate(160 + sx * 26, y0 + 10); hg.rotate(sx * (.5 + ear * .02)); hg.fillStyle = '#15181a'; hg.strokeStyle = '#241726'; hg.lineWidth = 2;
+      hg.beginPath(); hg.moveTo(-13, 8); hg.lineTo(-11, -20); hg.lineTo(13, -20); hg.lineTo(14, 8); hg.closePath(); hg.fill(); hg.stroke();
+      hg.translate(0, -19); hg.rotate(sx * (.75 + ear * .05)); hg.fillStyle = '#23282b'; hg.beginPath(); hg.moveTo(-12, 0); hg.lineTo(sx * 6, -26); hg.lineTo(13, 0); hg.closePath(); hg.fill(); hg.stroke(); hg.restore();
+    }
+    pelo(160, y0 + 22, 35, 27, '#1e2326'); hg.fillStyle = 'rgba(190,205,215,.16)'; hg.fillRect(146, y0 + 4, 28, 4);
+    hg.fillStyle = '#000a'; hg.fillRect(4, 98, 96, 20); hg.fillStyle = '#ffd23a'; hg.font = 'bold 12px monospace'; hg.textAlign = 'left'; hg.fillText(`${C.marcha + 1}ª MARCHA`, 10, 112);
+  }
   function makeScooter(x, z, ry) {
     const g = E.add(new THREE.Group()); g.position.set(x, 0, z); g.rotation.y = ry;
     const red = lam({ color: 0xc8202c }), blk = lam({ color: 0x1a1a1e });
@@ -873,23 +889,26 @@ export function build(E, L) {
     return g;
   }
   C.marcha = 1;
-  // os dois cachorros de montaria: o Orelha e o TED (o TED é desbloqueado na frente da igreja; fica salvo)
+  // os cachorros de montaria: o Orelha, o TED (desbloqueado na frente da igreja) e a Marivalda (ao lado do Serjão; v1.6.0). O desbloqueio fica salvo
   const CAES = {
     orelha: { nome: 'Orelha', au: 'ORELHA: Au!', tom: [520, 420], altura: .95 },
     ted: { nome: 'TED', au: 'TED: Au!', tom: [760, 620], altura: 1.05 },
+    mari: { nome: 'Marivalda', au: 'MARIVALDA: Au!', tom: [610, 470], altura: 1.12, club: 'marivalda', ela: true },
   };
   const ehCao = k => !!CAES[k];
-  const temTed = () => !!(E.META && E.META.ted);
-  const dogs = { orelha: { kind: 'orelha', obj: null, mode: 'livre', t: 2, alvo: new THREE.Vector3() }, ted: { kind: 'ted', obj: null, mode: 'parado', t: 1e9, alvo: new THREE.Vector3() } };
+  const temTed = () => !!(E.META && E.META.ted), temMari = () => !!(E.META && E.META.mari), temCao = k => k === 'orelha' || (k === 'ted' ? temTed() : temMari());
+  const NOMES = k => CAES[k].ela ? { no: 'na ' + CAES[k].nome, o: 'a ' + CAES[k].nome, O: 'A ' + CAES[k].nome } : { no: 'no ' + CAES[k].nome, o: 'o ' + CAES[k].nome, O: 'O ' + CAES[k].nome };
+  const meus = () => Object.keys(CAES).filter(temCao);
+  const dogs = { orelha: { kind: 'orelha', obj: null, mode: 'livre', t: 2, alvo: new THREE.Vector3() }, ted: { kind: 'ted', obj: null, mode: 'parado', t: 1e9, alvo: new THREE.Vector3() }, mari: { kind: 'mari', obj: null, mode: 'parado', t: 1e9, alvo: new THREE.Vector3() } };
   const hearts = [];
-  C.cao = temTed() && E.META.caoAtivo === 'ted' ? 'ted' : 'orelha';   // quem vem quando você chama
+  C.cao = CAES[E.META && E.META.caoAtivo] && temCao(E.META.caoAtivo) ? E.META.caoAtivo : 'orelha';   // quem vem quando você chama
   const naIgreja = () => { const p = E.player.pos; return p.x > CH.x0 && p.x < CH.x1 && p.z > CH.z0 && p.z < CH.z1 - .2; };
   function escolheCao(k) { C.cao = k; if (E.META) { E.META.caoAtivo = k; E.salvarMeta(); } }
   function montar(kind, obj, quieto) {
     if (C.mount || C.lutando) return;
-    C.mount = { kind, obj }; obj.visible = false;
+    C.mount = { kind, obj }; L.montada = obj; obj.visible = false;
     L.speed = kind === 'patinete' ? 6.5 : MARCHAS[C.marcha];
-    drawHud(kind); hudC.style.display = 'block';
+    drawHud(kind); hudC.style.display = 'block'; hudC.style.animation = 'none'; void hudC.offsetWidth; hudC.style.animation = 'sobeMont .5s ease-out';
     const ac = E.ac();
     if (kind === 'patinete' && ac) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 90; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 600; const gg = E.gain(0); o.connect(f).connect(gg); o.start(); C.mount.hum = { o, g: gg }; E.tone(300, .3, .05, 'square', null, 0, 0, 900); }
     if (ehCao(kind)) {   // v2.19: montar não muda mais a câmera (quem está em 1ª pessoa continua em 1ª)
@@ -897,29 +916,29 @@ export function build(E, L) {
     }
     if (botaoMarcha) botaoMarcha.style.display = ehCao(kind) ? 'block' : 'none';
     if (quieto) return;
-    E.toast((kind === 'patinete' ? 'Patinete elétrico' : 'Montado no ' + CAES[kind].nome + '<small>' + (E.isTouch ? 'MARCHA troca a velocidade · ✋ sem mirar em nada desce' : '[1] [2] [3] marchas · [E] sem mirar em nada desce') + '</small>') + (kind === 'patinete' ? (E.isTouch ? '<small>✋ sem mirar em nada para descer</small>' : '<small>[E] sem mirar em nada para descer</small>') : ''));
+    E.toast((kind === 'patinete' ? 'Patinete elétrico' : 'Montado ' + NOMES(kind).no + '<small>' + (E.isTouch ? 'MARCHA troca a velocidade · ✋ sem mirar em nada desce' : '[1] [2] [3] marchas · [E] sem mirar em nada desce') + '</small>') + (kind === 'patinete' ? (E.isTouch ? '<small>✋ sem mirar em nada para descer</small>' : '<small>[E] sem mirar em nada para descer</small>') : ''));
   }
   function descer(msg, trocando) {
     const m = C.mount; if (!m) return;
-    C.mount = null; L.montaria = null; hudC.style.visibility = 'visible'; L.speed = 2.3; hudC.style.display = 'none'; if (botaoMarcha) botaoMarcha.style.display = 'none';
+    C.mount = null; L.montaria = null; L.desceuDe = m.obj; hudC.style.visibility = 'visible'; L.speed = 2.3; hudC.style.display = 'none'; if (botaoMarcha) botaoMarcha.style.display = 'none';
     const p = E.player.pos; m.obj.position.set(p.x + Math.sin(E.player.yaw) * -.9, 0, p.z + Math.cos(E.player.yaw) * -.9); m.obj.visible = true; m.obj.scale.setScalar(1);
     if (!L.walkable(m.obj.position.x, m.obj.position.z)) m.obj.position.set(p.x, 0, p.z);
     if (m.hum) { try { m.hum.o.stop(); } catch (e) {} }
     if (ehCao(m.kind)) { dogs[m.kind].mode = 'livre'; dogs[m.kind].t = 1.5; if (!trocando) { if (C.camAntes === 0 && E.OPT.cam === 1) E.OPT.cam = 0; C.camAntes = undefined; } }
     if (msg) E.say(msg, 3.5);
   }
-  // [T] (ou o botão TROCAR): alterna entre o Orelha e o TED, montado ou a pé
+  // [T] (ou o botão TROCAR): passa pelos cachorros que você já tem, montado ou a pé
   L.onSwap = () => {
-    if (!temTed() || C.lutando || S.dlg) return;
-    const novo = C.cao === 'ted' ? 'orelha' : 'ted';
+    const tenho = meus(); if (tenho.length < 2 || C.lutando || S.dlg || E.montando > 0) return;
+    const novo = tenho[(tenho.indexOf(C.cao) + 1) % tenho.length];
     if (C.mount && ehCao(C.mount.kind)) {
       const velho = C.mount.kind; descer(null, true); dogs[velho].mode = 'parado'; dogs[velho].t = 5;
       dogs[novo].obj.position.set(E.player.pos.x, 0, E.player.pos.z); montar(novo, dogs[novo].obj, true);
-      E.toast('Montado no ' + CAES[novo].nome);
+      E.toast('Montado ' + NOMES(novo).no);
       return;
     }
     escolheCao(novo); latido(novo);
-    E.toast('Cachorro escolhido: ' + CAES[novo].nome + '<small>' + (E.isTouch ? 'CHAMAR traz ele até você' : '[C] chama ele até você') + '</small>');
+    E.toast('Cachorro escolhido: ' + CAES[novo].nome + '<small>' + (E.isTouch ? 'CHAMAR traz o cachorro até você' : '[C] chama até você') + '</small>');
   };
   L.onEmpty = () => descer();
   // v1.0: nas cenas os cachorros e o patinete montado saem de quadro e voltam exatamente como estavam
@@ -929,7 +948,7 @@ export function build(E, L) {
     if (!guardados) return; guardados.forEach(o => { if (!(C.mount && C.mount.obj === o)) o.visible = true; }); guardados = null; if (C.mount) hudC.style.display = 'block';
   }) : null;
   L.caesNativos = true;   // passeio com amigos (explorar.js): aqui o Orelha e o TED de verdade continuam valendo
-  L.montado = () => C.mount ? C.mount.kind : null;
+  L.montado = () => C.mount ? C.mount.kind : null; L.marchaMont = () => C.marcha;
   L.onGear = n => { if (!C.mount || !ehCao(C.mount.kind)) return; C.marcha = Math.max(0, Math.min(2, n)); L.speed = MARCHAS[C.marcha]; E.tone(300 + C.marcha * 200, .1, .05, 'square'); latido(C.mount.kind); };
   const latido = (k = C.cao) => { const [a, b] = CAES[k].tom; E.tone(a, .12, .06, 'square'); E.tone(b, .14, .06, 'square', null, .14); };
   const heartT = E.canvasTex(16, 16, g => { g.fillStyle = '#ff5d8a'; g.beginPath(); g.moveTo(8, 14); g.bezierCurveTo(-2, 7, 3, 0, 8, 5); g.bezierCurveTo(13, 0, 18, 7, 8, 14); g.fill(); });
@@ -937,12 +956,12 @@ export function build(E, L) {
   // o cachorro escolhido: vem quando você chama ([C] ou o botão CHAMAR), passeia por perto e aceita carinho
   L.onCall = () => {
     const d = dogs[C.cao];
-    if (!d.obj || C.mount) return;
+    if (!d.obj || C.mount) return; E.gesto && E.gesto('chama', .9);
     if (naIgreja()) { E.say('(Aqui dentro, não. Ele espera lá fora.)', 3); return; }
     E.tone(1800, .2, .04, 'sine', null, 0, 0, 2400);
     // ele aparece logo atrás de você (ou do lado, se atrás tiver parede)
     const p = E.player.pos, yaw = E.player.yaw, fx = -Math.sin(yaw), fz = -Math.cos(yaw);
-    const chegou = C.cao === 'ted' ? '(Você assobia. O TED chegou num instante, tá logo atrás de você.)' : '(Você assobia. O Orelha chegou correndo, tá logo atrás de você.)';
+    const chegou = C.cao === 'mari' ? '(Você assobia. A Marivalda veio trotando, tá logo atrás de você.)' : C.cao === 'ted' ? '(Você assobia. O TED chegou num instante, tá logo atrás de você.)' : '(Você assobia. O Orelha chegou correndo, tá logo atrás de você.)';
     for (const [a, r] of [[0, 1.6], [.7, 1.6], [-.7, 1.6], [1.57, 1.3], [-1.57, 1.3], [0, .9]]) {
       const bx = -fx * Math.cos(a) - -fz * Math.sin(a), bz = -fx * Math.sin(a) + -fz * Math.cos(a);
       const x = p.x + bx * r, z = p.z + bz * r;
@@ -952,11 +971,11 @@ export function build(E, L) {
         return;
       }
     }
-    d.mode = 'vindo'; E.say(C.cao === 'ted' ? '(Você assobia. Lá vem o TED.)' : '(Você assobia. Lá vem o Orelha.)', 2.5);
+    d.mode = 'vindo'; E.say(C.cao === 'mari' ? '(Você assobia. Lá vem a Marivalda.)' : C.cao === 'ted' ? '(Você assobia. Lá vem o TED.)' : '(Você assobia. Lá vem o Orelha.)', 2.5);
   };
   let wobAura = 0;
   function carinho(k) {
-    const d = dogs[k]; latido(k); E.say(k === 'ted' ? 'TED: Au! Au!' : 'ORELHA: Au! Au!', 2, 'npc');
+    const d = dogs[k]; latido(k); E.gesto && E.gesto('carinho', 1.7); E.say(k === 'mari' ? 'MARIVALDA: Au! Au!' : k === 'ted' ? 'TED: Au! Au!' : 'ORELHA: Au! Au!', 2, 'npc');
     coracoes(d.obj.position.x, d.obj.position.z, 4);
     d.mode = 'parado'; d.t = 3;
   }
@@ -979,7 +998,18 @@ export function build(E, L) {
         L.glitchT = .35; E.noiseHit(.45, .3, 3000, null, 'highpass'); E.tone(1400, .5, .06, 'sawtooth', null, 0, 0, 120); wobAura = 1.2;
         E.toast('TED desbloqueado!<small>' + (E.isTouch ? 'TROCAR alterna entre o TED e o Orelha' : '[C] chama · [T] alterna entre o TED e o Orelha') + '</small>');
       }
-      const i = await E.choice(k === 'ted' ? 'TED' : 'Cachorro Orelha', ['Montar nele', 'Fazer carinho', 'Deixar passear'], 2, 10);
+      if (k === 'mari' && !temMari()) {   // a apresentação: ela é da calçada do Serjão e aceita carona ao contrário
+        latido('mari');
+        await E.conversa([
+          ['VOCÊ', '(Uma cachorra branca de manchas pretas, sentada bem do lado da churrasqueira. A cara é toda preta, com um risquinho branco na testa.)'],
+          ['VOCÊ', '(Ela olha pro espeto. Olha pra mim. Olha pro espeto de novo. Na coleira que ela não usa estaria escrito: MARIVALDA.)'],
+          ['MARIVALDA', 'Au!', '#e8e1d5', { anim: 'pulo' }],
+          ['VOCÊ', '(Ela abaixou as costas. Acho que é um convite.)'],
+        ]);
+        E.META.mari = 1; escolheCao('mari'); coracoes(d.obj.position.x, d.obj.position.z, 5); E.sfx.chime();
+        E.toast('Marivalda desbloqueada!<small>' + (E.isTouch ? 'TROCAR alterna entre os cachorros' : '[C] chama · [T] alterna entre os cachorros') + '</small>');
+      }
+      const i = await E.choice(k === 'mari' ? 'Marivalda' : k === 'ted' ? 'TED' : 'Cachorro Orelha', [CAES[k].ela ? 'Montar nela' : 'Montar nele', 'Fazer carinho', 'Deixar passear'], 2, 10);
       if (i === 0) montar(k, d.obj); else if (i === 1) carinho(k); else { d.mode = 'livre'; d.t = 0; escolheCao(k); }
     } finally { C.falando = false; }
   }
@@ -989,9 +1019,10 @@ export function build(E, L) {
     for (const [x, z, r] of spots) makeScooter(x, z, r);
     const [ox, oz] = APOC ? [-2.6, 16.5] : [-5, 9.5];
     // o TED começa sentado na frente da igreja (do lado de fora, ao lado da porta)
-    for (const [k, x, z] of [['orelha', ox, oz], ['ted', 2.3, -19.15]]) {
-      const d = dogs[k]; d.obj = E.add(E.club(k, CAES[k].altura)); d.obj.position.set(x, 0, z);
-      E.interact(E.hitbox(1, 1.1, 1, 0, .55, 0, d.obj), { mp: true, label: () => C.mount || !d.obj.visible || S.dlg ? '' : '[E] ' + (k === 'ted' ? 'TED' : 'Orelha'), act: () => falarCao(k) });
+    const MARI = { x: -15.1, z: 4.3 };   // na calçada da Pobresa, do lado do Serjão
+    for (const [k, x, z] of [['orelha', ox, oz], ['ted', 2.3, -19.15], ['mari', MARI.x, MARI.z]]) {
+      const d = dogs[k]; d.obj = E.add(E.club(CAES[k].club || k, CAES[k].altura)); d.obj.position.set(x, 0, z);
+      E.interact(E.hitbox(1, 1.1, 1, 0, .55, 0, d.obj), { mp: true, label: () => C.mount || !d.obj.visible || S.dlg ? '' : '[E] ' + CAES[k].nome, act: () => falarCao(k) });
     }
     if (E.isTouch) {
       const mk = (txt, css, fn) => { const b = document.createElement('button'); b.innerHTML = txt; b.className = 'btxt'; b.style.cssText = 'position:absolute;z-index:21;font-family:VT323,monospace;font-size:20px;padding:6px 10px;border-radius:10px;border:2px solid rgba(255,233,168,.6);background:rgba(20,16,30,.55);color:#ffe9a8;' + css; b.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); fn(); }, { passive: false }); (document.getElementById('touch') || document.body).appendChild(b); return b; };
@@ -1005,10 +1036,10 @@ export function build(E, L) {
   const dogHint = E.isTouch ? null : document.createElement('div');
   if (dogHint) { dogHint.id = 'dogHint'; dogHint.style.cssText = "position:absolute;right:2.4%;top:17%;font-family:'VT323',monospace;font-size:2.8vmin;color:#ffe9a8;text-shadow:1px 1px 0 #000,0 0 4px #000;z-index:4;pointer-events:none;text-align:right;line-height:1.15"; document.getElementById('wrap').appendChild(dogHint); }
   function tickDogHint() {
-    if (botaoTroca) botaoTroca.style.display = temTed() ? 'block' : 'none';
+    if (botaoTroca) botaoTroca.style.display = meus().length > 1 ? 'block' : 'none';
     if (!dogHint) return;
-    const troca = temTed() ? '<br>[T] trocar de cachorro' : '';
-    const txt = C.mount && ehCao(C.mount.kind) ? `🐕 MARCHA ${C.marcha + 1}<br>[1] [2] [3] trocar a marcha<br>[E] descer${troca}` : C.mount ? '[E] descer' : dogs[C.cao].obj && dogs[C.cao].obj.visible ? `🐕 [C] chamar o ${CAES[C.cao].nome}${troca}` : '';
+    const troca = meus().length > 1 ? '<br>[T] trocar de cachorro' : '';
+    const txt = C.mount && ehCao(C.mount.kind) ? `🐕 MARCHA ${C.marcha + 1}<br>[1] [2] [3] trocar a marcha<br>[E] descer${troca}` : C.mount ? '[E] descer' : dogs[C.cao].obj && dogs[C.cao].obj.visible ? `🐕 [C] chamar ${NOMES(C.cao).o}${troca}` : '';
     if (dogHint.innerHTML !== txt) dogHint.innerHTML = txt;
   }
   function tickDog(dt) {
@@ -1019,7 +1050,7 @@ export function build(E, L) {
     const p = E.player.pos;
     for (const d of Object.values(dogs)) {
       const og = d.obj;
-      if (!og || d.mode === 'montado' || (C.mount && C.mount.obj === og) || (d.kind === 'ted' && !temTed())) continue;
+      if (!og || d.mode === 'montado' || (C.mount && C.mount.obj === og) || !temCao(d.kind)) continue;
       const dist = Math.hypot(og.position.x - p.x, og.position.z - p.z), meu = d.kind === C.cao;
       d.t -= dt;
       let alvo = null, vel = 2;
@@ -1068,7 +1099,7 @@ export function build(E, L) {
     SJP.tick(L.t);
     // na catedral: silêncio. Sem patinete, sem cachorro, sem susto, e o relógio do pós-luta para
     const inChurch = p.x > CH.x0 && p.x < CH.x1 && p.z > CH.z0 && p.z < CH.z1 - .2;
-    if (inChurch && C.mount) { const k = C.mount.kind; descer(k === 'patinete' ? '(Desci do patinete. Aqui dentro, não.)' : k === 'ted' ? '(O TED ficou esperando lá fora.)' : '(O Orelha ficou esperando lá fora.)');
+    if (inChurch && C.mount) { const k = C.mount.kind; descer(k === 'patinete' ? '(Desci do patinete. Aqui dentro, não.)' : k === 'mari' ? '(A Marivalda ficou esperando lá fora.)' : k === 'ted' ? '(O TED ficou esperando lá fora.)' : '(O Orelha ficou esperando lá fora.)');
       if (ehCao(k)) { dogs[k].obj.position.set(2.3, 0, -19.4); dogs[k].mode = 'parado'; dogs[k].t = 20; } }   // ele espera do lado de fora da porta
     if (inChurch && !C.said.igreja) { C.said.igreja = true; E.say('(Silêncio. Todo mundo nos bancos virou a cabeça. Estão olhando pra mim.)', 4.5); }
     if (inChurch && C.fieis) { C.sussT = (C.sussT || 4) - dt; if (C.sussT <= 0) { C.sussT = 6 + Math.random() * 6; E.noiseHit(.9, .025, 1800, null, 'bandpass'); } }
@@ -1078,8 +1109,8 @@ export function build(E, L) {
       const moving = Math.abs(E.player.bob - (C.lastBob || 0)) > 0; C.lastBob = E.player.bob;
       if (ehCao(C.mount.kind)) drawHud(C.mount.kind, moving ? Math.abs(Math.sin(E.player.bob * .6)) * 6 : 0); else hudC.style.transform = `translateX(-50%) translateY(${moving ? Math.abs(Math.sin(E.player.bob * .3)) * 6 : 0}px)`;
       if (C.mount.hum) C.mount.hum.g.gain.value = moving ? .035 : .01;
-      const t3 = E.third && E.third(); hudC.style.visibility = t3 ? 'hidden' : 'visible'; C.mount.obj.visible = !!t3; L.montaria = t3 ? C.mount : null;   // 3ª pessoa: você aparece montado
-      if (ehCao(C.mount.kind) && moving && Math.random() < dt * .1) E.say(C.mount.kind === 'ted' ? 'TED: Au.' : 'ORELHA: Au.', 1.5, 'npc');
+      const t3 = E.third && E.third(); hudC.style.visibility = t3 ? 'hidden' : 'visible'; C.mount.obj.visible = !!t3 && !ehCao(C.mount.kind); L.montaria = t3 ? C.mount : null;   // 3ª pessoa: você aparece montado
+      if (ehCao(C.mount.kind) && moving && Math.random() < dt * .1) E.say(C.mount.kind === 'mari' ? 'MARIVALDA: Au.' : C.mount.kind === 'ted' ? 'TED: Au.' : 'ORELHA: Au.', 1.5, 'npc');
     }
     tickDog(dt);
     {

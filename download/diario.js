@@ -87,6 +87,8 @@ export function instalarDiario(E) {
       [() => conq('orelha'), 'Já montei. Au.'] ] },
     { id: 'ted', tipo: 'pessoa', nome: 'TED', rabisco: ['cao', '#e8b070', 'aura'], textos: [
       [() => true, 'O cachorro do Kaiky. Ser lendário. Os medidores de aura quebram perto dele.'] ] },
+    { id: 'mari', tipo: 'pessoa', nome: 'Marivalda', rabisco: ['cao', '#e8e1d5', ''], textos: [
+      [() => true, 'Branca de manchas pretas, cara toda preta. Mora na calçada, do lado da churrasqueira do Serjão. Deixa montar.'] ] },
     { id: 'padre', tipo: 'pessoa', nome: 'O Padre', rabisco: ['gente', '#e8e0c8', 'batina cruz'], textos: [
       [() => true, 'Cuida da catedral de Naviraí.'],
       [() => true, 'Sempre de olho no povo. Diz que a fé é a melhor lanterna.'] ] },
@@ -225,7 +227,7 @@ export function instalarDiario(E) {
   const FALANTES = [[/^DONA CIDA/, 'cida'], [/^PASSAREX/, 'passarex'], [/^DOURADEX/, 'douradex'], [/^COLOMBO/, 'colombo'], [/^TONHO/, 'tonho'], [/^HOMEM-DISTINTO/, 'homem'],
     [/^ACEROLIT|^MAGNIFIC|^PORTEIRO|^ZEZÉ|^DONA |^SEU |^DJ |^MC |^MESTRE /, 'acerolito'], [/^EL ROSENGO|^ROSENGO/, 'rosengo'], [/^EL LARENJO|^LARENJO/, 'larenjo'],
     [/^SERJÃO/, 'serjao'], [/^MAGO$/, 'mago'], [/^MACACO/, 'macaco'], [/^PÁSSARO DAS ESFERAS|^PÁSSARO$/, 'esferas'], [/^PÁSSARO COCÔ/, 'coco'],
-    [/^RATABRUMGA/, 'rata'], [/^ORELHA/, 'orelha'], [/^TED$/, 'ted'], [/^PADRE/, 'padre'], [/^BICHO QUE SABE/, 'bicho'], [/^FUNGU|^UPER/, 'fungu'], [/^MARCÃO/, 'marcao'], [/^PROF. VICTOR/, 'vitor'], [/^PROF. EDY/, 'edy'], [/^MANUEL DA/, 'manuel'], [/^HOMEM-CEROLITOS|^CEROLITOS MAN|^CEROLINO/, 'cerolitosman']];
+    [/^RATABRUMGA/, 'rata'], [/^ORELHA/, 'orelha'], [/^TED$/, 'ted'], [/^MARIVALDA$/, 'mari'], [/^PADRE/, 'padre'], [/^BICHO QUE SABE/, 'bicho'], [/^FUNGU|^UPER/, 'fungu'], [/^MARCÃO/, 'marcao'], [/^PROF. VICTOR/, 'vitor'], [/^PROF. EDY/, 'edy'], [/^MANUEL DA/, 'manuel'], [/^HOMEM-CEROLITOS|^CEROLITOS MAN|^CEROLINO/, 'cerolitosman']];
   const FASES = { casa: 'casa', colinas: 'colinas', amarelas: 'amarelas', sonho: 'sonho', vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', brinquedo: 'brinquedo', navio: 'navio', salabranca: 'salabranca',
     avenida: 'avenida', centro: 'centro', floresta: 'floresta', matagale: 'matagale', arvore: 'arvore', ilha: 'ilha', portoes: 'portoes', clubex: 'clubex', upperflags: 'upperflags', escola: 'escola', pizzaria: 'pizzaria', plantao: 'plantao' };
   const FATOS = [

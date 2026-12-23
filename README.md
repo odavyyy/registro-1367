@@ -10,9 +10,22 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.5.1: Cogumelos, barris e um sonho com gente.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.6.0: Chefes vivos, corpo inteiro e Marivalda.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.6.0 · Chefes vivos, corpo inteiro e Marivalda (dezembro de 2026)
+- **Batalhas em tela cheia**: As lutas contra o Passarex, o Colombo e a RataBrumga ocupam a tela inteira, no PC e no celular. No celular o chão sobe, para o polegar não cobrir você, e há um botão de pausa.
+- **Chefes vivos**: Os três têm pernas, asas ou braços, olhos, sobrancelhas e boca que se mexem, e se preparam antes de cada golpe. Você anda, pula, dá pirueta, cai, dá dash e mira com a sua roupa ou skin.
+- **Colombo**: A maré muda durante a luta. Na cheia, suba nas jangadas. A caravela agora atira do fundo e joga a âncora.
+- **Passarex**: Assobios que ondulam, quicam, voltam e se abrem em anel. E as ilusões: várias silhuetas, mas só o verdadeiro acerta o fiu fiu.
+- **RataBrumga**: Os buracos que ela cava ficam abertos, e ela volta por eles. Queijos gigantes servem de escudo e de degrau. No Banquete, ela come as plataformas.
+- **Seu personagem em 3D**: Fora das batalhas, o boneco da tela QUEM É VOCÊ? anda, corre, pula, respira, gesticula e malha de verdade. As skins também ganharam corpo, e seus amigos do Clubex também.
+- **Marivalda**: A nova montaria mora ao lado do Serjão, na praça. Fale com ela para desbloquear; T troca de cachorro.
+- **Montar de verdade**: Subir, descer, passo, trote e galope têm animação, e cada cachorro é montado de um jeito.
+- **Piado Supremo**: A lista de vida dos amigos saiu do canto. Cada um tem um medidor pequeno em cima da cabeça.
+- **Controle no celular**: Ligou um controle, os botões da tela somem. Desligou, eles voltam na hora, sem reiniciar.
+- **Atualizando**: Se você tinha o jogo aberto, recarregue a página.
 
 ### 1.5.1 · Desça do barril (dezembro de 2026)
 - **Descer do barril**: Em qualquer barril do sonho dá para descer e explorar a pé: Q no teclado, B no controle ou o botão DESCER no celular. A tela mostra o comando o tempo todo.

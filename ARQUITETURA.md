@@ -2,12 +2,12 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.5.1** (dezembro de 2026).
+> Última revisão: **1.6.0** (dezembro de 2026).
 
 ## 1. Visão geral
 
 - **Motor**: three.js puro (`download/vendor/three.module.js`), JavaScript em módulos ES, sem build, sem framework. Abre direto no navegador (site, itch.io e versão de download/PWA).
-- **Visual**: render em 426×240 (16:9) com pós-processamento de fita VHS / PS1 (`main.js`, shader `postMat`). Personagens são figurinhas 2D (billboards) dentro do mundo 3D.
+- **Visual**: render em 426×240 (16:9) com pós-processamento de fita VHS / PS1 (`main.js`, shader `postMat`). Personagens são figurinhas 2D (billboards) dentro do mundo 3D; o jogador (e os outros jogadores do Clubex) é um boneco 3D com juntas (v1.6.0).
 - **Arte**: tudo desenhado por código (canvas e SVG). Os personagens do elenco vêm de `clubex.js` (SVG), menos o TED e o El Rosengo (com e sem boné), que são PNG em `download/img/` (e o El Larenjo, v1.4.0; tabela `CLUB_PNG` em `main.js`), e de `personagens.js` (canvas, Passarex/Tonho/Colombo). Texturas são `E.canvasTex(...)`.
 - **Som**: sintetizado na hora (`E.tone`, `E.noiseHit`) + poucos MP3 em `download/audio` (vozes, música, efeitos).
 - **Save**: `localStorage` (veja a seção 6).
@@ -52,6 +52,10 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 | `fases/escola.js`, `escola-dados.js`, `pizzaria.js` (1.0) | IFMS e Pizzaria do Manuel (opcionais, pelo centro) |
 | `fases/finais.js`, `fita.js`, `arquivo.js` (1.0) | Casa e cidade dos finais A e B, a fita em chamas (B) e o arquivo 1368 (C) |
 | `fases/despertar.js`, `fases/ruinas.js`, `fases/piado.js`, `fases/aliados.js` (1.4) | A sequência do final C antes da gravação: o café absorvido, a sala escura, Naviraí em ruínas, a batalha (modelos de cubinhos em `piado.js`) e a regra pura de quem aparece (`amigos(S, META)`) |
+| `boneco3d.js` (1.6) | O rig do jogador: `criaBoneco` (corpo e roupa do criador), `criaFigura` (skin do elenco em cubinhos), as poses (`alvo(estado)`) e o material `matVivo` |
+| `avatar-mundo.js` (1.6) | O boneco no mundo: andar, gestos (`E.gesto`), montar e desmontar (`E.montando`), cenas, academia e os outros jogadores (`E.avatarRemoto`) |
+| `montarias.js` (1.6) | Orelha, TED e Marivalda em 3D, com passo, trote e galope |
+| `fases/chefes-arte.js` (1.6) | As marionetes das batalhas 2D: herói, Passarex, Colombo e RataBrumga. Só desenho, nenhuma regra |
 | `vertical.js` (1.5) | Pulo e plataformas para as fases da campanha |
 | `fases/arvore-desafios.js`, `fases/arvore-cavidade.js` (1.5) | Os desafios curtos da árvore e o parkour dos cogumelos |
 | `fases/sonho-vila.js`, `fases/sonho-barris.js` (1.5) | Moradores, casas e barris do sonho |
@@ -183,6 +187,7 @@ A suíte fica em `testes/` (`npm install` lá dentro; usa o Chrome instalado, se
 - `regras.mjs` confere a regra dos finais; `novas.mjs` e `finald.mjs` jogam os quatro finais; `abandono.mjs` o abandono do Serjão;
 - `ferro.mjs` (Alma de Ferro e Pesadelo), `retoma.mjs` (saves parados no pior momento), `voz.mjs` (a dublagem tocando), `telas.mjs` (resoluções e dificuldades), `offline.mjs` (cache e caminhos), `sistemas.mjs` (boné, espeto, inventário, pássaro, montaria), `gamepad.mjs` (controle **simulado**; LB+RB = V, a troca de perspectiva, para controles sem R3), `slots.mjs` (migração, três slots independentes, sobrescrever com confirmação, meta global intacta), `multi.mjs` (dois jogadores);
 - `upperflags.mjs`, `bicho.mjs`, `vila.mjs`, `plantao.mjs`, `backrooms.mjs`, `navio.mjs`, `tensao.mjs`: uma fase cada;
+- `v160.mjs` cobre a v1.6.0: arena em seis formatos de tela, os 32 ataques em cada fase, um piloto que luta, o boneco 3D, as três montarias, os medidores dos amigos e o controle ligando e desligando no celular;
 - `regras-piado.mjs` confere quem aparece na praça em 1536 campanhas; `piado.mjs luta` joga a batalha com vários grupos e dificuldades, e `piado.mjs rota` vai do café ao arquivo 1368 (v1.4.0);
 - `desempenho.mjs` mede desenhos por quadro e tempo de cada fase, com teto por fase (rode sozinho);
 - `indefinidos.mjs` acha nomes usados e nunca declarados, que só quebrariam quando a linha rodasse;
@@ -207,6 +212,14 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 2. `node ferramentas/montar-sw.mjs <versão>` refaz a lista e o nome do cache.
 3. Rode `testes/` e atualize o log em `README.md` e `index.html`.
 4. A publicação é o push na `main` (GitHub Pages). Para o itch.io, compacte o conteúdo de `download/`: todos os caminhos são relativos.
+
+## v1.6.0 · Notas rápidas
+- **Batalhas 2D**: `boss.js` trabalha em unidades da arena; `medidas()` calcula `W`, `H` e `GY` pelo formato da tela (270 de altura, ou mais em tela quadrada) e reposiciona tudo se a janela mudar. O canvas tem `K_` pontos por unidade. Com botões de toque valendo (`dedo()`), o chão sobe. Nunca use 480, 270 ou 232 fixos.
+- **Ataque novo**: entra na lista (`LIST`, `startCol` ou `R.start`), roda em `runAttack`/`runCol`/`R.run` até `B.atk = null`, e a pose sai de `drawPx`/`drawColombo`/`R.desenha`. Teste com `E.bossDebug.atacar('nome')` ou `testes/v160.mjs ataques`.
+- **Colombo**: `tickMar` cuida da maré (`B.nivel` 0 a 2, `B.mare` em unidades), das jangadas (`plats`) e da caravela (`navio`). **Passarex**: `sopra`/`moveSom` (trajetórias) e `ilus` (ilusões). **RataBrumga**: `buracos`, `queijos` e `tabuas` em `chefe-rata.js`; `alts` é a altura de cada coluna de pedaços.
+- **Boneco**: a fase só precisa de `L.montado()` (tipo da montaria), `L.montada` (figurinha de onde o cachorro sai), `L.desceuDe` e `L.marchaMont()`. `L.miraPose()` devolve a inclinação da mira para o boneco apontar a máquina. `E.avatarMesh()` continua sendo o grupo com centro a 0,8 m do chão.
+- **Cachorro novo**: PNG em `CLUB_PNG`, entrada em `CAES` (`centro.js`), em `TIPO` (`montarias.js`) e no `temCao`.
+- **Controle no celular**: `gamepad.js` põe `body.padLigado` enquanto houver controle; o CSS esconde o que é de toque. Botão de toque novo: ponha dentro de `#touch` ou some o id à regra. `E.aoPad(fn)` avisa a troca.
 
 ## v1.5.0 · Notas rápidas
 - **Pulo**: `vertical.js` (`criaVertical`) dá física vertical a qualquer fase: plataformas redondas ou retas, `mola`, `cai`, `mov`. Pular: Espaço, A no controle (o `gamepad.js` pergunta `L.podePular()` e só manda E se houver algo na mira, `E.temAlvo()`) ou o botão PULAR (`#bPulo`).

@@ -38,7 +38,7 @@ export const APELIDOS = { 'O BICHO QUE SABE': 'BICHO QUE SABE', 'MAGNIFIC CEROLI
 export const SILENCIO = [
   [/^VOC[ÊE]$/, 'o protagonista não fala em voz alta (decisão do Davy)'],
   [/^(PLACA|CARTAZ|MONUMENTO|MEMORIAL|BOLETIM|PERGUNTA|RESPOSTA|O NAVIRAIENSE|ARQUIVO DO CLUBEX|FOLHA)/, 'texto escrito: o jogador lê'],
-  [/^(ORELHA|TED|TUCTUC|CACHORRO)$/, 'cachorros: latido é efeito sonoro, não fala'],
+  [/^(ORELHA|TED|MARIVALDA|TUCTUC|CACHORRO)$/, 'cachorros: latido é efeito sonoro, não fala'],
   [/^(LUIS|GUSTAVO|DAVYY)$/, 'pessoas reais da turma: sem autorização de voz, ficam só na legenda'],
   [/^(MACARO\?|PERSONAGENS E CRIAÇÃO|FINAL [A-D] ·|W A S D|A {1,2}D|JOYSTICK|PULA|DASH|TROCA|ESPECIAL|ESPAÇO|CLIQUE|SHIFT|SÉPIA|VIVO|GELADO|JÁ TINHA GENTE|FUI BUSCAR)/, 'texto de interface, não é fala'],
   [/^▒/, 'cidade corrompida do final B: ninguém consegue falar'],
