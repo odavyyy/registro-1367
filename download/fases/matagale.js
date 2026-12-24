@@ -4,6 +4,7 @@
 import { criaMapa, desenhaMapa, criaBone, T } from './bone.js';
 import { montaVila } from './vila.js';
 import { cenaMatagale } from './cenas-novas.js';
+import { MATAGALE } from './vida-falas.js';
 
 export const MAPA = [
   '#############',
@@ -89,7 +90,7 @@ export function build(E, L) {
     pode: () => vila && vila.onde(E.player.pos.x, E.player.pos.z) === 'casa' ? '(Aqui dentro, não. O boné precisa de céu aberto.)' : null,
     aoTrocar: dim => { if (dim && Q.mata < 4 && Math.random() < .4) E.later(1.2, () => { E.whistle(.035, { pan: Math.random() * 2 - 1 }); E.say('(Um fiu fiu bem longe. Ele sente quando eu viro o boné.)', 3.5); }); },
   });
-  L.exit = () => bone.sai();
+  L.exit = () => { vila && vila.vida.sai(); bone.sai(); };
   /* ---------------- a vila dos Acerolitos, o brejo e a casa do Rosengo (vila.js) ---------------- */
   vila = montaVila(E, L, {
     Q, occ: L.occExtra, folhaT,
@@ -219,6 +220,7 @@ export function build(E, L) {
   let serjao = null;
   const poeSerjao = () => { if (serjao || Q.mata < 5) return; const sx = emCasa ? RX + 1.7 : rp.x, sz = emCasa ? RZ + .2 : rp.z - .75; serjao = E.add(E.club('serjao', 1.85)); serjao.position.set(sx, 0, sz); E.circle(sx, sz, .35); };
   poeSerjao();
+  if (emCasa) { const X = MATAGALE; vila.vida.npc('rosengo', { g: rosengo, tipo: 'fica', alt: 1.75, cor: RO, semY: 1, rijo: 1, falas: X.solo.rosengo, reage: X.reage.rosengo, livre: () => Q.mata >= 6 }); vila.vida.npc('serjao', { g: serjao, tipo: 'fica', alt: 1.85, cor: SJ, semY: 1, rijo: 1, tom2: 190, falas: X.solo.serjao, reage: X.reage.serjao, livre: () => Q.mata >= 6 }); }   // v1.9.0: na porta de casa eles também entram na conversa da vila
   ponto(E.hitbox(1.2, 1.9, 1.4, RX, .95, RZ), () => E.bonePendente() ? 'Falar com o El Rosengo sobre o boné' : 'El Rosengo', async () => {
     if (Q.mata === 5) return recompensa();
     if (Q.mata >= 6 && E.boneComVoce() && (Q.st >= 3 || Q.boneFim)) return E.conversa([['EL ROSENGO', 'El Rosengo não pede de novo. El Rosengo já entendeu.', RO], ['VOCÊ', '(Eu lutei com o boné dele no bolso. Agora é meu, e pesa.)']]);   // a luta começou sem devolver: a decisão está tomada

@@ -157,6 +157,35 @@ const FAIXAS = {
       if (Math.floor(bar / 8) % 3 !== 2) { const M = { 0: [[74, 0], [77, 4], [76, 6], [74, 10]], 1: [[72, 0], [74, 4], [76, 6]], 2: [[77, 0], [79, 4], [81, 6], [79, 10]], 3: [[76, 0], [72, 6]], 4: [[74, 0], [77, 4], [82, 6], [81, 10]], 5: [[79, 0], [76, 4], [72, 6]], 6: [[74, 0], [79, 4], [77, 6], [76, 10]], 7: [[73, 0], [74, 8]] }[k]; for (const [m, s] of M) if (s === p) c.nota(B, hz(m), t, .3, { tipo: 'sine', v: .046, a: .03, r: .2, det: 9, eco: .5 }); }   // a flauta, um fio acima do tom
     } }],
   },
+  // ---------- A HISTÓRIA DOS ACEROLITOS (v1.9.0): uma lenda muito séria. Caixinha de música, cordas baixas e um sino, em lá menor ----------
+  lenda: {
+    eco: .55, ecoT: .46,
+    init(c) { c.drone(c.calma, hz(33), 'triangle', .03, { lp: 220, trem: .08 }); },
+    grades: [{ bpm: 58, fn(c, i, t) {   // 16 passos = um compasso
+      const B = c.calma, p = i % 16, bar = Math.floor(i / 16), k = bar % 8, AC_ = [[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 56, 59], [57, 60, 64], [50, 53, 57], [52, 56, 59], [57, 60, 64]][k], BX = [33, 29, 31, 28, 33, 38, 28, 33][k];
+      if (p === 0) { c.nota(B, hz(BX), t, 3.2, { tipo: 'triangle', lp: 300, v: .13, a: .09, r: .8 }); for (const m of AC_) c.nota(B, hz(m), t, 3.1, { tipo: 'sawtooth', lp: 620, v: .014, a: .7, r: .9 }); }
+      if (p % 4 === 2) c.nota(B, hz(AC_[(p >> 2) % 3] + 12), t, .3, { tipo: 'square', lp: 1500, v: .014, a: .004, r: .3, eco: .5 });
+      const M = [[[76, 0], [72, 6], [74, 8], [71, 12]], [[72, 0], [69, 8]], [[74, 0], [71, 6], [72, 8], [67, 12]], [[71, 0], [68, 8]], [[76, 0], [77, 6], [76, 8], [81, 12]], [[77, 0], [74, 8], [72, 12]], [[71, 0], [74, 6], [72, 8], [68, 12]], [[69, 0]]][k];
+      for (const [m, s] of M) if (s === p) { c.nota(B, hz(m), t, .5, { tipo: 'square', lp: 2100, v: .034, a: .004, r: .7, eco: .6 }); c.nota(B, hz(m + 12), t, .3, { v: .012, a: .003, r: .4, eco: .5 }); }
+      if (p === 0 && k % 4 === 0) { c.nota(B, hz(57), t, 1.6, { v: .05, a: .004, r: 2, eco: .4 }); c.nota(B, hz(57) * 2.76, t, .9, { v: .014, a: .003, r: 1 }); }
+    } }],
+  },
+  // ---------- A MASMORRA (v1.9.0): passos de pedra e um baixo teimoso. Com a onda na sala (intens) entram o tambor, o cravo e o tema ----------
+  masmorra: {
+    eco: .45, ecoT: .3,
+    init(c) { c.drone(c.calma, hz(26), 'sawtooth', .05, { lp: 170, lfo: .07, prof: 70 }); c.drone(c.calma, hz(38), 'triangle', .02, { lp: 380, trem: .17 }); },
+    grades: [{ bpm: 132, fn(c, i, t) {
+      const p = i % 16, bar = Math.floor(i / 16), k = bar % 8, R = [38, 38, 41, 36, 38, 38, 34, 33][k], X = c.caca, B = c.calma, quente = c.k() > .05;
+      if (p === 0) c.nota(B, hz(R - 12), t, .9, { tipo: 'triangle', lp: 260, v: .15, a: .02, r: .5 }); if (p % 8 === 4) c.rui(B, t, .05, { tipo: 'bandpass', f: 900, q: 3, v: .02 });
+      if (p === 0 && bar % 2 === 0) for (const m of [R + 24, R + 27, R + 31]) c.nota(B, hz(m), t, 1.5, { tipo: 'triangle', lp: 900, v: .014, a: .3, r: .6, eco: .5 });   // o lugar, vazio
+      if (!quente) return;
+      if ([0, 3, 6, 8, 11, 14].includes(p)) c.nota(X, hz(R + (p === 6 ? 7 : p === 14 ? 10 : 0)), t, .13, { tipo: 'sawtooth', lp: 620, v: .15, a: .004, r: .06 });
+      if (p === 0 || p === 8 || p === 10) c.nota(X, 128, t, .15, { f2: 44, v: .34, a: .002, r: .06 }); if (p === 4 || p === 12) { c.rui(X, t, .14, { tipo: 'bandpass', f: 1700, q: .8, v: .13 }); c.nota(X, 190, t, .08, { f2: 120, v: .1, a: .002, r: .04 }); } if (p % 2 === 0) c.rui(X, t, .025, { f: 8200, v: .02 });
+      const AC_ = [[62, 65, 69], [62, 65, 69], [60, 65, 69], [60, 64, 67], [62, 65, 69], [62, 65, 70], [58, 62, 65], [57, 61, 64]][k]; c.nota(X, hz(AC_[[0, 1, 2, 1][p % 4]] + (p % 8 > 3 ? 12 : 0)), t, .06, { tipo: 'square', lp: 2600, v: .022, a: .002, r: .07, eco: .2 });   // cravo
+      const M = [[[74, 0], [77, 3], [81, 6], [79, 10], [77, 12]], [[74, 0], [69, 6], [72, 8], [74, 12]], [[77, 0], [81, 3], [84, 6], [82, 10], [81, 12]], [[79, 0], [76, 6], [72, 10]], [[74, 0], [77, 3], [81, 6], [86, 10]], [[84, 0], [82, 4], [81, 8], [77, 12]], [[74, 0], [77, 4], [79, 8], [77, 12]], [[73, 0], [76, 6], [79, 10], [81, 14]]][k];
+      if (Math.floor(bar / 8) % 3 !== 1) for (const [m, s] of M) if (s === p) { c.nota(X, hz(m), t, .2, { tipo: 'square', lp: 3000, v: .055, a: .005, r: .14, det: 5, eco: .35 }); c.nota(X, hz(m - 12), t, .18, { tipo: 'sawtooth', lp: 1500, v: .026, a: .005, r: .1 }); }
+    } }],
+  },
   // ---------- FINAL A: Naviraí de manhã. O mesmo tema do centro, agora em maior, com palmas e sanfona ----------
   aurora: {
     eco: .4, ecoT: .31,

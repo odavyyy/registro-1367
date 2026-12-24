@@ -154,6 +154,10 @@ export function instalarDiario(E) {
       [() => true, 'A vila que se vê do mirante da floresta. Desci por uma escada de corda. Um dia um pássaro apareceu e deixou todo mundo careca.'],
       [() => (META.vilarejo || {}).q && META.vilarejo.q.pat === 9, 'O Batata tem nove por cento de um pai. Ele acha muito. Eu também.'],
       [() => conq('vilarejo'), 'Cinco favores depois, eu não pago mais taxa. O Goblin dos Impostos chorou assinando.'] ] },
+    { id: 'masmorra', tipo: 'lugar', nome: 'A masmorra', rabisco: ['casa', '#8a4aff', 'sino'], textos: [
+      [() => true, 'Um pássaro de pedra no sul da Vila do Precipício. A escada desce pela boca dele. Lá embaixo as salas trocam de lugar.'],
+      [() => (META.masmorra || {}).ondas >= 5, 'Na quinta sala mora uma rata do tamanho de um sofá. Eu acertei ela com o que tinha na mão.'],
+      [() => (META.masmorra || {}).ondas >= 15, 'No fundo, o pássaro. Ele some, assobia e aparece nas costas. Lá embaixo também tem ele.'] ] },
     { id: 'sigma', tipo: 'pessoa', nome: 'Sigma Sigma Boy', rabisco: ['gente', '#a8b0b8', 'baixo'], textos: [
       [() => true, 'Um moai do tamanho de uma casa. Segura a lua com um dedo e lava a própria roupa.'],
       [() => (META.vilarejo || {}).q && META.vilarejo.q.ped === 9, 'Levitou até as nuvens só para ver se ia chover. Ia.'] ] },
@@ -239,7 +243,7 @@ export function instalarDiario(E) {
     [/^SERJÃO/, 'serjao'], [/^SIGMA SIGMA/, 'sigma'], [/^JERUALDO/, 'jerualdo'], [/^MAGO$/, 'mago'], [/^MACACO/, 'macaco'], [/^PÁSSARO DAS ESFERAS|^PÁSSARO$/, 'esferas'], [/^PÁSSARO COCÔ/, 'coco'],
     [/^RATABRUMGA/, 'rata'], [/^ORELHA/, 'orelha'], [/^TED$/, 'ted'], [/^MARIVALDA$/, 'mari'], [/^PADRE/, 'padre'], [/^BICHO QUE SABE/, 'bicho'], [/^FUNGU|^UPER/, 'fungu'], [/^MARCÃO/, 'marcao'], [/^PROF. VICTOR/, 'vitor'], [/^PROF. EDY/, 'edy'], [/^MANUEL DA/, 'manuel'], [/^HOMEM-CEROLITOS|^CEROLITOS MAN|^CEROLINO/, 'cerolitosman']];
   const FASES = { casa: 'casa', colinas: 'colinas', amarelas: 'amarelas', sonho: 'sonho', vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', brinquedo: 'brinquedo', navio: 'navio', salabranca: 'salabranca',
-    avenida: 'avenida', centro: 'centro', floresta: 'floresta', vilarejo: 'vilarejo', matagale: 'matagale', arvore: 'arvore', ilha: 'ilha', portoes: 'portoes', clubex: 'clubex', upperflags: 'upperflags', escola: 'escola', pizzaria: 'pizzaria', plantao: 'plantao' };
+    avenida: 'avenida', centro: 'centro', floresta: 'floresta', vilarejo: 'vilarejo', masmorra: 'masmorra', matagale: 'matagale', arvore: 'arvore', ilha: 'ilha', portoes: 'portoes', clubex: 'clubex', upperflags: 'upperflags', escola: 'escola', pizzaria: 'pizzaria', plantao: 'plantao' };
   const FATOS = [
     ['pistas', () => cl('recorte') || cl('diario') || cl('colorir')], ['notado', () => S.noticed >= 1],
     ['esconderijos', () => Q().st >= 1], ['sequestro', () => Q().sjLevado], ['bone', () => Q().mata >= 2], ['resgate', () => Q().mata >= 5], ['luta', () => Q().st >= 3 && !alt() || conq('nocaute')],

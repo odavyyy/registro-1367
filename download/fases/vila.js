@@ -7,6 +7,8 @@
 // O progresso daqui fica em E.META.vila (vale pra todos os saves): acerolas douradas, segredos, atividades.
 // Tudo é opcional: a história do resgate do Serjão não depende da vila.
 import { criaInteriores } from './interiores.js';
+import { criaVida } from './vida.js';
+import { MATAGALE, NOVOS } from './vida-falas.js';
 import { canvasCerolitosMan } from '../cerolitos-man.js';   // o desenho ORIGINAL do Magnific Cerolitos-Man (o mesmo dos Portões do Clubex)
 
 export const AC = '#ffd23a';
@@ -38,7 +40,7 @@ export function montaVila(E, L, ctx) {
   const quad = (w, h, tex, x, y, z, ry = 0, o = {}) => { const m = add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), (o.luz ? basic : lam)({ map: tex, transparent: !!o.transp, alphaTest: o.transp ? .4 : 0, side: o.dupla ? THREE.DoubleSide : THREE.FrontSide }))); m.position.set(x, y, z); m.rotation.y = ry; return m; };
   const placa = (linhas, w = 64, h = 24, fundo = '#5a3a22', cor = '#ffe9a8') => E.canvasTex(w, h, g => { g.fillStyle = fundo; g.fillRect(0, 0, w, h); g.fillStyle = cor; g.textAlign = 'center'; linhas.forEach(([t, tam], i) => { g.font = `bold ${tam || 6}px monospace`; g.fillText(t, w / 2, 8 + i * (tam || 6) * 1.25 + (h - linhas.length * (tam || 6) * 1.25) / 2); }); });
   // um Acerolito (o desenho do elenco), com um tom próprio e um nome no retrato da conversa
-  const acerolito = (nome, x, z, alt = 1, tom, cor = AC) => { const a = add(E.club('acerolito', alt, tom ? { dark: tom } : {})); a.position.set(x, 0, z); E.circle(x, z, .32); E.retrato.apelido(nome, 'acerolito', cor); return a; };
+  const acerolito = (nome, x, z, alt = 1, tom, cor = AC) => { const a = add(E.club('acerolito', alt, tom ? { dark: tom } : {})); a.position.set(x, 0, z); a.userData.col = E.circle(x, z, .32); E.retrato.apelido(nome, 'acerolito', cor); return a; };
   const segredo = (id, txt) => {
     if (V.seg[id]) return false;
     V.seg[id] = 1; salva(); E.sfx.chime(); E.tone(988, .3, .04, 'triangle', null, .12);
@@ -47,6 +49,7 @@ export function montaVila(E, L, ctx) {
     if (n >= SEGREDOS.length) E.conquista('acerolandia');
     return true;
   };
+  const GENTE = {};   // quem mora do lado de fora e participa da vida da vila (vida.js)
   const nAcer = () => Object.keys(V.acer).length;
 
   /* ================= o portão leste do labirinto e o caminho ================= */
@@ -519,10 +522,10 @@ export function montaVila(E, L, ctx) {
     // o MESMO personagem dos Portões do Clubex (o desenho original, de pé, em vez de um boneco novo)
     const cv = canvasCerolitosMan(), hAlt = 1.45;
     const heroi = new THREE.Group(), hm = new THREE.Mesh(new THREE.PlaneGeometry(hAlt * cv.width / cv.height, hAlt), basic({ map: E.texFrom(cv), transparent: true, alphaTest: .5, side: THREE.DoubleSide }));
-    hm.position.y = hAlt / 2; heroi.add(hm); L.billboards.push(heroi); add(heroi); heroi.position.set(41.8, 0, -9.4); E.circle(41.8, -9.4, .32);
+    hm.position.y = hAlt / 2; heroi.add(hm); L.billboards.push(heroi); add(heroi); heroi.position.set(41.8, 0, -9.4); heroi.userData.col = E.circle(41.8, -9.4, .32);
     E.retrato.registra('HOMEM-CEROLITOS', cv, { cor: HC, recorte: { cx: .5, topo: 0, lado: .62 } });
     let nH = 0;
-    ponto(E.hitbox(.9, 1.5, .9, 41.8, .7, -9.4), 'Homem-Cerolitos', async () => {
+    ponto(heroi.userData.hit = E.hitbox(.9, 1.5, .9, 41.8, .7, -9.4), 'Homem-Cerolitos', async () => {
       if (!V.cerolitosMan) { V.cerolitosMan = 1; salva(); }
       const L1 = [
         [['HOMEM-CEROLITOS', 'Boa noite, cidadão! Seu amigo e vizinho Homem-Cerolitos, à disposição. Grandes poderes trazem grandes... acerolas.', HC, { anim: 'pulo' }]],
@@ -532,9 +535,9 @@ export function montaVila(E, L, ctx) {
       ];
       return E.conversa(L1[nH++ % L1.length]);
     }, 'cerolitosman');
-    acerolito('ACEROLITO DETETIVE', 34.6, -2.6, 1.05, 'rgba(120,80,40,.3)', '#d8c8a0');
+    GENTE.heroi = heroi; const det = GENTE.detetive = acerolito('ACEROLITO DETETIVE', 34.6, -2.6, 1.05, 'rgba(120,80,40,.3)', '#d8c8a0');
     let nD = 0;
-    ponto(E.hitbox(.9, 1.5, .9, 34.6, .7, -2.6), 'Acerolito Detetive', () => {
+    ponto(det.userData.hit = E.hitbox(.9, 1.5, .9, 34.6, .7, -2.6), 'Acerolito Detetive', () => {
       const L2 = [
         [['ACEROLITO DETETIVE', 'Psiu! Tô investigando. Quem é o Homem-Cerolitos de verdade? Faz quatro meses que a vila inteira tenta descobrir.', '#d8c8a0'], ['ACEROLITO DETETIVE', 'Lista de suspeitos: o Seu Ceroldo (muito baixo). O Mestre Acerolius (muito velho). A Dona Acerolinda (diz que não, mas quem sabe).', '#d8c8a0']],
         [['ACEROLITO DETETIVE', 'Ele salvou a padaria, o gato do Seu Ceroldo e uma fila inteira do Clubex. E nunca deixa uma digital. Só teia.', '#d8c8a0'], ['ACEROLITO DETETIVE', 'Uma pista: ele sempre aparece quando o Cerolino tá atrasado pra alguma coisa. Coincidência, né? Já descartei o Cerolino. Ele é nerd demais.', '#d8c8a0']],
@@ -548,7 +551,7 @@ export function montaVila(E, L, ctx) {
   }
 
   /* ---------- a vila por fora: porteiro, Zezé (pega-pega), poço dos desejos, horta ---------- */
-  acerolito('PORTEIRO ACEROLITO', 27.3, -7.8, 1.05, 'rgba(255,140,40,.25)', '#ffb070');
+  GENTE.porteiro = acerolito('PORTEIRO ACEROLITO', 27.3, -7.8, 1.05, 'rgba(255,140,40,.25)', '#ffb070');
   ponto(E.hitbox(.9, 1.5, .9, 27.3, .7, -7.8), 'Porteiro', () => E.conversa(V.porteiro ? [['PORTEIRO ACEROLITO', ['Aura confirmada. Pode circular.', 'Se vir um pássaro de rosto de gente, não deixa entrar. Ele não tem aura. Tem susto.', 'O brejo é pro sul. Cuidado com as pedras sem flor.', 'Vê o altar da cartola, ali na praça? Quando o Homem-Distinto passa, eu me ajoelho. Todo mundo se ajoelha. É o único dia em que o chão da vila é varrido.', 'O Homem-Distinto foi o primeiro Acerolito a chegar nos portões do Clubex. Eu ainda tô tentando chegar na esquina.'][(V.porteiroN = (V.porteiroN || 0) + 1) % 5], '#ffb070']] : (V.porteiro = 1, salva(), [
     ['PORTEIRO ACEROLITO', 'Alto lá! A placa é clara: só entra quem tem aura.', '#ffb070'],
     ['VOCÊ', 'E como você sabe se eu tenho?'],
@@ -830,6 +833,19 @@ export function montaVila(E, L, ctx) {
   // moedas novas (entram no fim da lista do Matagalé, pra não mexer nas que já foram pegas)
   const moedas = [[ILHA.x - .8, null, ILHA.z + .6], [80.5, null, 24], [82.5, null, 26.5], [80.5, null, 29], [36, null, -10]];
 
+  /* ================= a vida da vila (v1.9.0): quem anda, quem senta na fogueira e as conversas em balão (vida.js, vida-falas.js) ================= */
+  const vida = criaVida(E, L, { x0: VILA.x0, x1: VILA.x1, z0: VILA.z0, z1: VILA.z1, pode: () => !I.dentro() && onde(E.player.pos.x, E.player.pos.z) === 'vila' });
+  { const X = MATAGALE, mora = (id, g, o) => vida.npc(id, { g, hit: g.userData.hit, col: g.userData.col, falas: X.solo[id] || [], reage: X.reage[id] || [], alt: 1.05, cor: AC, ...o }), tronco = a => [PRACA.x + Math.cos(a) * 3.2, PRACA.z + Math.sin(a) * 3.2, 'senta', .36];
+    const novo = (id, x, z, alt, tom) => { const [nome, cor, falas] = NOVOS[id], g = GENTE[id] = acerolito(nome, x, z, alt, tom, cor); let k = 0; ponto(g.userData.hit = E.hitbox(1, 1.6, 1, x, .8, z), nome[0] + nome.slice(1).toLowerCase(), () => E.conversa(falas[k++ % falas.length].map(t => [nome, t, cor])), 'acerolito'); return g; };
+    mora('heroi', GENTE.heroi, { alt: 1.45, cor: HC, vel: 1.15, pontos: [[41.8, -9.4], [46.6, -1.6, 'olha'], [35, -9.4], [30, -4.6, 'olha'], [43, 7.4]] });
+    mora('detetive', GENTE.detetive, { cor: '#d8c8a0', vel: .9, pontos: [[34.6, -2.6], [40.6, -9.6, 'mexe'], [31.6, -8.8, 'olha'], [46.8, 1.8, 'mexe'], [37.4, 2.6, 'olha'], tronco(2.1)] });
+    mora('porteiro', GENTE.porteiro, { tipo: 'fica', cor: '#ffb070' });
+    mora('zeze', zeze.obj, { hit: null, alt: .7, vel: 1.9, semY: 1, livre: () => !zeze.brincando, pontos: [[42, -2], [36, 1.4], [49.6, -1.4], [33, -6.4], [41.4, 7.6]] });
+    mora('horta', novo('horta', 30.6, 4.9, 1, 'rgba(70,190,80,.28)'), { cor: '#a8e08a', vel: .75, pontos: [[30.6, 4.9, 'mexe'], [34.6, 7.6, 'mexe'], [33.6, 1.6, 'olha'], [31.4, 10.4, 'mexe']] });
+    mora('pressa', novo('pressa', 45.4, 3.2, .95, 'rgba(255,90,160,.24)'), { cor: '#ff9ac8', vel: 2.1, pontos: [[45.4, 3.2], [30, -6], [40.4, -18.6], [50.4, 6.6], [36.4, 8.6], [46.6, -12]] });
+    mora('sono', novo('sono', tronco(5.3)[0], tronco(5.3)[1], 1.05, 'rgba(90,100,220,.26)'), { cor: '#b0b8ff', vel: .55, sentado: tronco(5.3), pontos: [tronco(5.3), tronco(3.7), tronco(.4), [40.6, 2.4, 'olha']] });
+    vida.conversas(X.papos); }
+
   /* ================= laço ================= */
   const tick = (dt, t) => {
     for (const [i, c] of fogo.chamas.entries()) { c.scale.set(1 + Math.sin(t * 9 + i) * .08, 1 + Math.sin(t * 13 + i * 2) * .15, 1 + Math.cos(t * 8 + i) * .08); }
@@ -838,7 +854,7 @@ export function montaVila(E, L, ctx) {
     for (const a of ACEROLAS) if (a.obj && a.obj.visible) { a.obj.position.y = .55 + Math.sin(t * 2 + a.x) * .08; a.obj.rotation.y += dt; }
     if (L.luzGruta) L.luzGruta.intensity = V.gruta ? 6 + Math.sin(t * 2) : 0;
     if (sR.larenjo) { const o = sR.larenjo.obj; o.position.y = .12 + Math.sin(t * 2.6) * .1; }   // ele flutua um pouquinho (as asas)
-    tickZeze(dt); tickPedras(dt);
+    tickZeze(dt); tickPedras(dt); vida.tick(dt);
   };
   const anda = (x, z) => {
     if (em(ENTRADA, x, z, 0) && Math.abs(z + 6) < .7) return true;
@@ -863,5 +879,5 @@ export function montaVila(E, L, ctx) {
     if (V.batida && !V.gruta) return { text: 'As pedras que cantam ficam no leste do brejo. Toque a batida dos gêmeos.', target: v3(73.6, 25) };
     return { text: 'Acerolândia: casas pra visitar, o brejo no sul e segredos escondidos. (' + SEGREDOS.filter(k => V.seg[k]).length + '/' + SEGREDOS.length + ' segredos)', target: v3(PRACA.x, PRACA.z) };
   };
-  return { anda, tick, moedas, onde, dica, I, CASAS, V, PEDRAS, simon, cantam, ACEROLAS, zeze, mirante };
+  return { anda, tick, moedas, onde, dica, I, CASAS, V, PEDRAS, simon, cantam, ACEROLAS, zeze, mirante, vida, GENTE };
 }

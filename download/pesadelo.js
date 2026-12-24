@@ -8,13 +8,15 @@
 // Por isso serve para qualquer fase, até as claras, sem trocar um material. Lugar por lugar: a tabela LUGAR.
 import * as THREE from 'three';
 export const DICAS = 10;
+// v1.9.0: a decoração ficou mais rala. RISCOS = frases na parede [sala, ao ar livre] · CHAO = marcas no chão [dentro, fora] · VELAS = rodas de vela por fase [dentro, fora] · NV = velas em cada roda
+export const RISCOS = [2, 3], CHAO = [3, 6], VELAS = [1, 2], NV = 4;
 // [quanto sobra de luz sem a lanterna, força da lanterna, ao ar livre?]. L.escuro = [resto, ganho] muda no meio da fase
 const LUGAR = {   // a conta é em luz linear: .02 já é noite fechada, .2 é uma sala com abajur
   casa: [.2, 1.6], colinas: [.018, .62, 1], amarelas: [.05, .9], sonho: [.075, 1.1, 1], brinquedo: [.022, .72], upperflags: [.05, .95, 1], bicho: [.14, 1.5], navio: [.02, .85, 1], salabranca: [.026, .66],
-  avenida: [.24, 3.2, 1], centro: [.24, 3.2, 1], floresta: [.11, 1.5, 1], vilarejo: [.13, 1.6, 1], matagale: [.2, 2, 1], arvore: [.42, 1.4], portoes: [.035, .7, 1], ilha: [.026, .8, 1], escola: [.075, 1.1], pizzaria: [.12, 1.2],
+  avenida: [.24, 3.2, 1], centro: [.24, 3.2, 1], floresta: [.11, 1.5, 1], vilarejo: [.13, 1.6, 1], masmorra: [.62, .9], matagale: [.2, 2, 1], arvore: [.42, 1.4], portoes: [.035, .7, 1], ilha: [.026, .8, 1], escola: [.075, 1.1], pizzaria: [.12, 1.2],
   fita: [.6, 1], arquivo: [.34, 1.4], ruinas: [.42, 1.3], conexao: [.62, .9],
 };
-const SEM_VULTO = ['arvore', 'ruinas', 'conexao', 'fita', 'arquivo', 'portoes', 'clubex'];   // já têm perigo ou silêncio próprios
+const SEM_VULTO = ['arvore', 'ruinas', 'conexao', 'fita', 'arquivo', 'portoes', 'clubex', 'masmorra'];   // já têm perigo ou silêncio próprios
 const U = Math.random;
 
 /* ================= O ESCURO E O FEIXE ================= */
@@ -59,7 +61,7 @@ export function instalarPesadelo(E, { state: S }) {
   E.lanterna = on => { if (!E.pesadelo() || !S.started) return; F.on = on === undefined ? !F.on : on; E.noiseHit(.03, .16, 3200, null, 'highpass'); E.tone(F.on ? 1300 : 700, .03, .03, 'square'); if (bLuz) bLuz.classList.toggle('on', F.on); if (!F.on && !S.flags.luzOff) { S.flags.luzOff = 1; E.later(.8, () => E.say('(Sem a luz eu escuto melhor. Preferia não escutar.)', 3.5)); } };
   addEventListener('keydown', e => { if (e.code === 'KeyL' && !e.repeat && !/INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '') && !S.paused && !S.dlg && !S.noteOpen && !S.painting) E.lanterna(); });
   const css = document.createElement('style'); css.textContent = `
-    #bLuz{left:calc(16px + env(safe-area-inset-left));top:46%;width:48px!important;height:48px!important;font-size:22px!important;opacity:.75;display:none} #bLuz.on{border-color:#ffe9a8!important;background:rgba(255,233,168,.22)!important}
+    #bLuz{left:calc(16px + env(safe-area-inset-left));top:46%;width:48px!important;height:48px!important;font-size:22px!important;opacity:.75} body:not(.pesadelo) #touch #bLuz{display:none} #bLuz.on{border-color:#ffe9a8!important;background:rgba(255,233,168,.22)!important}
     body.pesadelo #bLuz{display:block} body.padLigado #bLuz{display:none!important}
     body.pesadelo #chefao::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 46%,rgba(12,0,6,.62) 100%)}`; document.head.appendChild(css);
   if (E.isTouch && $('touch')) { bLuz = document.createElement('button'); bLuz.id = 'bLuz'; bLuz.className = 'on'; bLuz.textContent = '🔦'; bLuz.setAttribute('aria-label', 'Lanterna'); bLuz.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); E.lanterna(); }, { passive: false }); $('touch').appendChild(bLuz); }
@@ -96,8 +98,8 @@ export function instalarPesadelo(E, { state: S }) {
   /* ---------- a fase vestida de noite ---------- */
   const ray = new THREE.Raycaster(), v = new THREE.Vector3(), w = new THREE.Vector3(); let P0 = null;
   const livre = (x, z) => { try { return !E.blocked(x, z) && !(E.L.zonaCalma && E.L.zonaCalma(x, z)); } catch (e) { return false; } };
-  function pontos(L, n, raio) {   // lugares por onde dá pra passar, espalhados
-    const r = [], c = L.spawn; for (let i = 0; i < n * 60 && r.length < n; i++) { const a = U() * 6.283, d = 2.5 + U() * raio, x = c.x + Math.sin(a) * d, z = c.z + Math.cos(a) * d; if (livre(x, z) && livre(x + .5, z) && livre(x - .5, z) && livre(x, z + .5) && livre(x, z - .5) && !r.some(q => Math.hypot(q[0] - x, q[1] - z) < 4)) r.push([x, z]); } return r;
+  function pontos(L, n, raio, longe = 4) {   // lugares por onde dá pra passar, espalhados: longe = distância mínima entre eles (se não couber, aperta)
+    const r = [], c = L.spawn; for (let i = 0; i < n * 60 && r.length < n; i++) { const a = U() * 6.283, d = 2.5 + U() * raio, x = c.x + Math.sin(a) * d, z = c.z + Math.cos(a) * d; if (livre(x, z) && livre(x + .5, z) && livre(x - .5, z) && livre(x, z + .5) && livre(x, z - .5) && !r.some(q => Math.hypot(q[0] - x, q[1] - z) < (i < n * 40 ? longe : 3.5))) r.push([x, z]); } return r;
   }
   E.pesadeloFase = L => {
     document.body.classList.toggle('pesadelo', E.pesadelo()); P0 = null; if (!E.pesadelo()) return; const T = LUGAR[L.id] || [.4, 1.2]; F.on = true; F.k = 1; if (bLuz) bLuz.classList.add('on');
@@ -105,11 +107,11 @@ export function instalarPesadelo(E, { state: S }) {
     if (SEM_VULTO.includes(L.id)) return;
     L.group.updateMatrixWorld(true); const sala = !L.walkable;
     // riscos na parede: um raio de um ponto livre até bater numa parede reta
-    { const ps = pontos(L, 9, sala ? 9 : 34); let k = 0; for (const [x, z] of ps) { if (k > 5) break; for (let j = 0; j < 5; j++) { const a = U() * 6.283; v.set(Math.sin(a), 0, Math.cos(a)); w.set(x, (E.ground(x, z) || 0) + 1.35, z); ray.far = 7; ray.set(w, v); const h = ray.intersectObjects(L.occluders, false)[0]; if (!h || !h.face) continue; const n = h.face.normal.clone().transformDirection(h.object.matrixWorld); if (Math.abs(n.y) > .1) continue;
+    { const ps = pontos(L, 9, sala ? 9 : 34, 7), teto = sala ? RISCOS[0] : RISCOS[1], postos = []; let k = 0; for (const [x, z] of ps) { if (k >= teto) break; for (let j = 0; j < 5; j++) { const a = U() * 6.283; v.set(Math.sin(a), 0, Math.cos(a)); w.set(x, (E.ground(x, z) || 0) + 1.35, z); ray.far = 7; ray.set(w, v); const h = ray.intersectObjects(L.occluders, false)[0]; if (!h || !h.face) continue; const n = h.face.normal.clone().transformDirection(h.object.matrixWorld); if (Math.abs(n.y) > .1 || postos.some(q => Math.hypot(q[0] - h.point.x, q[1] - h.point.z) < 5)) continue;   // v1.9.0: nunca dois riscos juntos
       const lx = n.z, lz = -n.x; let reto = true; for (const s of [-.62, .62]) { w.set(h.point.x + lx * s + n.x * .5, h.point.y, h.point.z + lz * s + n.z * .5); ray.far = .6; ray.set(w, v.copy(n).negate()); const q = ray.intersectObjects(L.occluders, false)[0]; if (!q || Math.abs(q.distance - .5) > .04) reto = false; } if (!reto) continue;
-      const m = E.add(decal(risco(k + (L.id.length % 3)), 1.25, .62)); m.position.copy(h.point).addScaledVector(n, .015); m.rotation.y = Math.atan2(n.x, n.z); m.rotateZ((U() - .5) * .16); k++; break; } } P0.decor = k; }
+      const m = E.add(decal(risco(k + (L.id.length % 3)), 1.25, .62)); m.position.copy(h.point).addScaledVector(n, .015); m.rotation.y = Math.atan2(n.x, n.z); m.rotateZ((U() - .5) * .16); postos.push([h.point.x, h.point.z]); k++; break; } } P0.decor = k; }
     // no chão: manchas, marcas de garra, um círculo de velas em volta de nada
-    { const ps = pontos(L, fora ? 9 : 4, sala ? 7 : 26); ps.forEach(([x, z], i) => { const y = E.ground(x, z) || 0; if (y > .3) return; if (i % 3 === 2) return velas(x, z, y); const m = E.add(decal(i % 2 ? risco(i + 4) : mancha(), i % 2 ? 1.7 : 1.3, i % 2 ? .85 : 1.3)); m.rotation.set(-Math.PI / 2, 0, U() * 6.283); m.position.set(x, y + .06, z); }); }
+    { const ps = pontos(L, fora ? CHAO[1] : CHAO[0], sala ? 7 : 26, fora ? 7 : 4); let rodas = 0; ps.forEach(([x, z], i) => { const y = E.ground(x, z) || 0; if (y > .3) return; if (i % 3 === 1 && rodas < VELAS[+fora]) { rodas++; return velas(x, z, y); } const m = E.add(decal(i % 5 === 3 ? risco(i + 4) : mancha(), i % 5 === 3 ? 1.7 : 1.3, i % 5 === 3 ? .85 : 1.3)); m.rotation.set(-Math.PI / 2, 0, U() * 6.283); m.position.set(x, y + .06, z); }); }
     // cartazes e aves nos postes e troncos
     { const post = L.circles.filter(c => c.r >= .1 && c.r <= .3 && Math.hypot(c.x - L.spawn.x, c.z - L.spawn.z) < 60).slice(0, 40); post.forEach((c, i) => { if (!fora) return; if (i % 2 === 0) { const a = Math.atan2(L.spawn.x - c.x, L.spawn.z - c.z) + (U() - .5), m = E.add(new THREE.Mesh(new THREE.PlaneGeometry(.52, .7), new THREE.MeshBasicMaterial({ map: cartaz(i >> 1), side: THREE.DoubleSide }))); m.position.set(c.x + Math.sin(a) * (c.r + .03), (E.ground(c.x, c.z) || 0) + 1.5, c.z + Math.cos(a) * (c.r + .03)); m.rotation.set(0, a, (U() - .5) * .12); } });
       if (['centro', 'avenida'].includes(L.id)) P0.poleiro = post.filter((c, i) => i % 2).map(c => [c.x, 4.42, c.z]); }
@@ -119,7 +121,7 @@ export function instalarPesadelo(E, { state: S }) {
   };
   function velas(x, z, y) {
     const cera = E.lam({ color: 0xcfc4a8 }), fogo = new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 1.5, .4), fog: false }), g = E.add(new THREE.Group()); g.position.set(x, y, z);
-    for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283, h = .12 + (k * 7 % 5) * .03, c = new THREE.Mesh(new THREE.CylinderGeometry(.03, .035, h, 6), cera), f = new THREE.Mesh(new THREE.ConeGeometry(.016, .06, 5), fogo); c.position.set(Math.sin(a) * .6, h / 2, Math.cos(a) * .6); f.position.set(c.position.x, h + .035, c.position.z); f.userData.v = k; g.add(c, f); }
+    for (let k = 0; k < NV; k++) { const a = k / NV * 6.283, h = .12 + (k * 7 % 5) * .03, c = new THREE.Mesh(new THREE.CylinderGeometry(.03, .035, h, 6), cera), f = new THREE.Mesh(new THREE.ConeGeometry(.016, .06, 5), fogo); c.position.set(Math.sin(a) * .6, h / 2, Math.cos(a) * .6); f.position.set(c.position.x, h + .035, c.position.z); f.userData.v = k; g.add(c, f); }
     const m = decal(mancha(), .8, .8); m.rotation.x = -Math.PI / 2; m.position.y = .055; g.add(m); g.userData.chamas = g.children.filter(o => o.userData.v !== undefined); (P0.velas || (P0.velas = [])).push(g);
   }
   // a lua: vermelha, baixa. Quem olha para ela tempo demais descobre que não é uma lua

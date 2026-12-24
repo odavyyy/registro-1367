@@ -1,4 +1,5 @@
 // FASE 1 · As colinas. Mesas verdes de sonho, pirulitos gigantes, uma TV na grama e a casinha rosa lá no alto.
+import { cenaLenda } from './lenda.js';
 export function build(E, L) {
   const { THREE } = E, S = E.state, rnd = E.rnd;
   E.seed(21);
@@ -278,7 +279,11 @@ export function build(E, L) {
     E.ovo('fleguis', E.hitbox(.7, .7, .7, tp.x, tp.y + .3, tp.z), 'Tênis brilhando', () => E.say('(Um par de tênis brilhando no meio da grama. As uper fléguis. Ninguém ousa tocar nelas.)', 4.5));
     const rp = new THREE.Vector3(-13, 0, 4); rp.y = ground(rp.x, rp.z);
     const ro = E.add(E.club('rosengo', 1.7)); ro.position.copy(rp); E.circle(rp.x, rp.z, .35);
-    E.ovo('rosengo', E.hitbox(.8, 1.7, .8, rp.x, rp.y + .85, rp.z), 'Quem é você?', () => E.say('EL ROSENGO: ¡EL ROSENGO!', 3, 'npc')); }
+    E.ovo('rosengo', E.hitbox(.8, 1.7, .8, rp.x, rp.y + .85, rp.z), 'Quem é você?', () => {   // v1.9.0: no primeiro encontro ele conta a história dos Acerolitos (lenda.js). Depois volta a ser só ele
+      if (S.dlg || S.cine) return; const viu = !!(S.flags.cenas || {}).lenda;
+      if (viu || S.clubex || C.talking || S.choosing) return E.say('EL ROSENGO: ¡EL ROSENGO!', 3, 'npc');
+      C.lenda = cenaLenda(E, ro.position).catch(e => console.error('lenda', e));
+    }); }
   E.moedas([[0, null, 0], [0, null, -20], [-1, null, -40], [5, null, -60], [10, null, 4]]);
   L.hint = () => {
     if (!C.tvTalked) return { text: 'Tem uma TV ligada no meio da grama.', target: tvPos.clone().setY(tvPos.y + .8) };

@@ -10,9 +10,18 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.8.0: A Vila do Precipício.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.9.0: A masmorra e a lenda dos Acerolitos.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.9.0 · A masmorra e a lenda dos Acerolitos (dezembro de 2026)
+- **A história dos Acerolitos, segundo El Rosengo**: Fale com ele nas colinas. No primeiro encontro ele conta a lenda inteira, em dezoito ilustrações em pixel art de sépia, com música própria e a maior seriedade do mundo. Dá para pular segurando o botão. A narração em voz vem numa próxima atualização.
+- **As vilas têm vida**: Na Vila do Precipício e na vila dos Acerolitos, os moradores andam, param, sentam, reparam em você e conversam entre si em balões. São mais de quarenta conversas, algumas só quando dois deles se cruzam. O Pingo continua correndo em volta da praça.
+- **Três Acerolitos novos**: O hortelão, a apressada e o sonolento da fogueira agora moram em Acerolândia.
+- **A masmorra**: No sul da Vila do Precipício tem um pássaro de pedra com uma escada na boca. Lá embaixo: ondas sem fim, quatro armas, trava de mira, esquiva, seis tipos de inimigo, um chefe a cada cinco ondas e uma melhoria a cada poucas salas. Perder não custa nada, e o recorde fica guardado. Funciona no teclado, no controle e no celular.
+- **Pesadelo mais limpo**: Bem menos velas no chão e riscos nas paredes, e nunca dois riscos juntos. O escuro continua o mesmo.
+- **Também mudou**: Duas conquistas, uma página no diário, duas músicas e inglês para as novidades (a lenda fica em português, do jeito que foi escrita). No celular, o botão da lanterna não aparece mais fora do Pesadelo.
+- **Atualizando**: Se você tinha o jogo aberto, recarregue a página.
 
 ### 1.8.0 · A Vila do Precipício (dezembro de 2026)
 - **Dá para descer do penhasco**: A cidadezinha que se via do mirante da floresta de cogumelos agora é um lugar: a Vila do Precipício. Desça pela escada de corda. Tem praça, mercado, taberna, prisão, moradores de todo tipo e uma música só dela.

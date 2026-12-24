@@ -152,6 +152,12 @@ function gesto(P, e, t) {
   else if (G.nome === 'chama') { P.b0 += (-1.9 - P.b0) * k; P.e0 += (-2.05 - P.e0) * k; P.z0 += (-.25 - P.z0) * k; P.cx -= .16 * k; }
   else if (G.nome === 'come') { const m = S(t * 14) * .12; P.b0 = -1.35 + m; P.e0 = -2 + m; P.z0 = -.22; P.cx = .1 + S(t * 14) * .06; }
   else if (G.nome === 'carinho') { P.tx += .62 * k; P.cx += .1 * k; P.p0 -= .8 * k; P.p1 -= .8 * k; P.k0 += 1.3 * k; P.k1 += 1.3 * k; P.y -= .24 * k; P.b0 += (-1.25 + S(t * 11) * .2 - P.b0) * k; P.e0 += (-.2 - P.e0) * k; }
+  // v1.9.0: os golpes da masmorra. u vai de 0 a 1 rápido no começo (o corpo chega antes do fim do golpe)
+  else if (G.nome === 'corta' || G.nome === 'corta2') { const u = 1 - (1 - lim(G.k * 1.35, 0, 1)) ** 2, s = G.nome === 'corta' ? 1 : -1; P.b0 = -1.45; P.e0 = -.1; P.z0 = s * (1.25 - 2.3 * u); P.ty = s * (-.55 + 1.15 * u); P.tx += .14; P.p0 -= .35 * k; P.p1 += .3 * k; }
+  else if (G.nome === 'estoca') { const u = lim(G.k * 2.6, 0, 1) * (1 - lim((G.k - .6) * 2.5, 0, 1)); P.b0 = -1.5; P.e0 = -1.7 * (1 - u); P.z0 = .05; P.ty = -.5 + .95 * u; P.tx += .2 * u; P.p0 -= .5 * u; P.p1 += .45 * u; }
+  else if (G.nome === 'marreta') { const u = lim((G.k - .3) * 3.2, 0, 1); P.b0 = P.b1 = -3 + 2.2 * u; P.z0 = P.z1 = -.12; P.e0 = P.e1 = -.25; P.tx += -.22 + .62 * u; P.y -= .1 * u; P.k0 += .35 * u; P.k1 += .35 * u; }
+  else if (G.nome === 'atira') { P.b0 = -1.5 - .22 * k; P.e0 = -.05; P.z0 = .02; P.b1 = -1.2; P.e1 = -.8; P.z1 = -.3; }
+  else if (G.nome === 'rola') { P.y = -.18; P.tx = 1; P.cx = .5; P.p0 = P.p1 = -1.9; P.k0 = P.k1 = 2.2; P.b0 = P.b1 = -1.4; P.e0 = P.e1 = -1.5; }
   else if (G.nome === 'susto') { P.b0 -= 2.1 * k; P.b1 -= 2.1 * k; P.z0 += .5 * k; P.z1 += .5 * k; P.tx -= .2 * k; P.y += .06 * k; }
 }
 // em cima do cachorro: cada um tem o seu jeito de ser montado
@@ -191,7 +197,7 @@ function rig(THREE, g, N, extras) {
   return {
     g, nos: N, A,
     poe(e) { Object.assign(A, alvo(e)); aplica(); },
-    pose(dt, e) { const P = alvo(e), k = 1 - Math.exp(-dt * (e.dash || e.pousou > 0 ? 24 : e.mont ? 15 : 13)); for (const c in A) A[c] += (P[c] - A[c]) * k; aplica(); },
+    pose(dt, e) { const P = alvo(e), k = 1 - Math.exp(-dt * (e.gesto && /^(corta|estoca|marreta|atira|rola)/.test(e.gesto.nome) ? 38 : e.dash || e.pousou > 0 ? 24 : e.mont ? 15 : 13)); for (const c in A) A[c] += (P[c] - A[c]) * k; aplica(); },
     forca(o) { Object.assign(A, NEUTRA, o); aplica(); },
     fim() { g.removeFromParent(); g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); for (const m of extras) { m.material.map && m.material.map.dispose(); m.material.dispose(); } },
   };

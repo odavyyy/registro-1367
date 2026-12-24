@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.8.0** (dezembro de 2026).
+> Última revisão: **1.9.0** (dezembro de 2026).
 
 ## 1. Visão geral
 
@@ -34,6 +34,9 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 | `fases/vila.js` (v2.18) | A vila dos Acerolitos, o Brejo das Acerolas e a casa do Rosengo (com o El Larenjo) |
 | `fases/vilarejo.js`, `fases/vilarejo-elenco.js` (1.8) | A Vila do Precipício (embaixo do mirante da floresta): casas, prisão, cinco missões; e os desenhos e conversas soltas dos moradores |
 | `fases/outro-lado.js` (1.8) | O easter egg do boné na floresta e na vila: quem troca de corpo, os desenhos toscos e as falas |
+| `fases/lenda.js` (1.9) | A cutscene do primeiro encontro com o El Rosengo (colinas): 18 quadros em pixel art sépia e a narração |
+| `fases/vida.js`, `fases/vida-falas.js` (1.9) | A vida das vilas: rotas, ações, reações e conversas em balão dos moradores; e as falas |
+| `fases/masmorra.js`, `fases/masmorra-dados.js` (1.9) | A masmorra: sala, combate, chefes e telas; e os dados (armas, melhorias, inimigos, salas, conta das ondas) |
 | `musica-proc.js` (v2.21) | Trilhas geradas na hora (`arvore`, `matagale`, `centro`): `criaMusicaProc(AC).toca(nome, saida)`. Uma fase escolhe a faixa em `MUSICA_FASE` (main.js, nome `proc:...`) e pode definir `L.musicaK()` (0..1) pra subir a camada de perseguição por volume |
 | `cerolitos-man.js` (v2.21) | O desenho original do Homem-Cerolitos, usado nos Portões do Clubex, na vila e no retrato |
 | `idlecam.js` (v2.20) | Câmera de cinema ao ficar parado (`E.idleCam`; opção `OPT.idleCam`; reaproveita `body.cine`/faixas de `cena.js`) |
@@ -217,6 +220,14 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 2. `node ferramentas/montar-sw.mjs <versão>` refaz a lista e o nome do cache.
 3. Rode `testes/` e atualize o log em `README.md` e `index.html`.
 4. A publicação é o push na `main` (GitHub Pages). Para o itch.io, compacte o conteúdo de `download/`: todos os caminhos são relativos.
+
+## v1.9.0 · Notas rápidas
+- **Lenda dos Acerolitos** (`lenda.js`): `cenaLenda(E, alvo)`, chamada pelo `ovo` do Rosengo em `colinas.js`, uma vez por save (`S.flags.cenas.lenda`), nunca no passeio. `LENDA` = `[quem, texto, quadro, opções]`; **o texto da narração não se corrige**. Os quadros pintam em tons de cinza (`T[0..5]`) numa tela de 160×100 e `pinta()` troca por sépia e aplica a distorção (`dist`).
+- **Gravar a narração**: nada a programar. As falas são `NARRAÇÃO|texto` (mais duas do `EL ROSENGO`), no mesmo esquema das conversas: `node testes/auditoria-audio.mjs` lista as que faltam com o nome do arquivo (`f_xxxxxxxx.mp3`). Com o MP3 em `audio/voz/` e a duração em `duracoes.json`, cada quadro espera a voz terminar. Falta escolher a voz da `NARRAÇÃO` em `ferramentas/elenco.mjs`.
+- **Vida das vilas** (`vida.js`): `criaVida(E, L, limites)`, `V.npc(id, {...})`, `V.conversas(lista)`, `V.tick(dt)`, `V.sai()` no `L.exit`. O caminho sai de uma grade montada com `E.blocked` sem os próprios moradores. O círculo de colisão (`g.userData.col`) e a caixa de interação (`g.userData.hit`) acompanham. O Pingo é `tipo: 'proprio'`: a volta dele continua em `vilarejo.js` e ele só espera quando `g.userData.fica`. Balão não tem voz. Conversa nova: uma linha em `vida-falas.js`.
+- **Masmorra** (`masmorra`): fase própria, ligada à `vilarejo`; no save conta como `floresta`. Não usa vida, Alma de Ferro nem save da campanha; o recorde é `META.masmorra`. Câmera: `E.idleAvatar = 1` força a 3ª pessoa, com `L.camD` e `L.camLado` (`extras.js`). `L.pad(P, B, H)` entrega o controle inteiro para a fase (`gamepad.js`). Balanço todo em `masmorra-dados.js` (`aperto(n)` é a curva). Gestos de golpe em `boneco3d.js` (`corta`, `estoca`, `marreta`, `atira`, `rola`).
+- **Pesadelo**: a quantidade de decoração são as constantes `RISCOS`, `CHAO`, `VELAS` e `NV` no topo de `pesadelo.js`.
+- **Testes**: `lenda.mjs [toque]`, `vida.mjs [toque]`, `masmorra.mjs [toque|pad]` (piloto automático); fotos em `foto190.mjs` e `foto190m.mjs`.
 
 ## v1.8.0 · Notas rápidas
 - **Vila do Precipício** (`vilarejo`): fase própria, ligada à `floresta` pela escada de corda do mirante (`S.prevId` decide onde você nasce). Não é capítulo e não entra na campanha: no save ela conta como `floresta` (`MAPA_FASE`, `FASE_ORDER`). No passeio do Clubex a escada funciona e todos conversam, mas ninguém pede favor.

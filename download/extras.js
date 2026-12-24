@@ -78,6 +78,8 @@ export function instalar(E) {
     ['barris', 'Entregue por barril', 'Cruze o sonho inteiro da fita de barril em barril.'],
     // v1.8.0: a Vila do Precipício
     ['vilarejo', 'Morador honorário', 'Ajude os cinco moradores da Vila do Precipício.'],
+    ['masmorra', 'Cliente da masmorra', 'Vença cinco ondas na masmorra da Vila do Precipício.'],
+    ['masmorra15', 'Síndico do subsolo', 'Vença quinze ondas na masmorra numa tentativa só.'],
     ['outroeu', 'Que cara é essa?', 'Converse com os seis moradores que mudam de corpo do outro lado do boné.'],
     // v1.0
     ['ferro', 'O Mais Lendário do Clubex', 'Zere o jogo no modo Alma de Ferro.'],
@@ -196,8 +198,9 @@ export function instalar(E) {
     const by = E.L.vert ? E.L.vert.y : E.ground(p.x, p.z);
     const cavalo = !!(E.L.montaria && E.L.montaria.kind !== 'patinete'); altC += ((cavalo ? 1.4 : 1.05) - altC) * Math.min(1, dt * 6);
     head.set(p.x, by + altC, p.z);                              // o foco é o peito do boneco: ele fica sempre no meio da tela
+    if (m === 1 && E.L.camLado) { head.x += Math.cos(yaw) * E.L.camLado; head.z -= Math.sin(yaw) * E.L.camLado; }   // v1.9.0: a masmorra olha por cima do ombro
     if (m === 1 && E.L.miraPose && E.L.miraPose() !== null) { head.x += Math.cos(yaw) * .8; head.z -= Math.sin(yaw) * .8; }   // mirando: por cima do ombro, para o boneco não tapar o alvo
-    let d = (m === 1 ? 3 : 2.7) + (altC - 1.05) * 1.5, dir;
+    let d = (m === 1 ? E.L.camD || 3 : 2.7) + (altC - 1.05) * 1.5, dir;
     if (m === 1) {   // por trás: a câmera orbita atrás de você, na direção contrária de onde você olha
       dir = back.set(Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
     } else {         // de frente: a câmera fica na sua frente, um pouco acima, olhando pra você

@@ -24,6 +24,7 @@ const CLIMA = {
   avenida: { ar: .0085, brilho: .6, nevoa: .34, corNevoa: 0x5a6699, molhado: .85, frio: [0, .0012, .005] },
   centro: { ar: .0045, brilho: .55, nevoa: .26, corNevoa: 0x5a6699, molhado: .6, frio: [0, .001, .004] },
   vilarejo: { ar: .005, brilho: .65, limiar: .68, nevoa: .3, corNevoa: 0x5a48a8 },
+  masmorra: { ar: .006, brilho: .6, limiar: .7, nevoa: .12, corNevoa: 0x4a3a68, ao: .9 },
   floresta: { ar: .006, brilho: .7, limiar: .66, nevoa: .34, corNevoa: 0x6a4cc0 },
   matagale: { ar: 0.009, brilho: .55, nevoa: .5, corNevoa: 0x3f7a62, frio: [0, .0016, .0012] },
   arvore: { ar: 0.011, brilho: .5, nevoa: .3, corNevoa: 0x5a4030, ao: .95 },

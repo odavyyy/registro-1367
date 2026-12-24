@@ -9,7 +9,10 @@ import { criaInteriores } from './interiores.js';
 import { criaOutroLado, moaiPapelao } from './outro-lado.js';
 import { tela, telaSigma, COR, PAPO, HONRA } from './vilarejo-elenco.js';
 import { cenaVilarejo } from './cenas-novas.js';
+import { criaVida } from './vida.js';
+import { VILAREJO } from './vida-falas.js';
 
+const MASM = { x: 9.5, z: 15.7 };   // v1.9.0: a boca da masmorra, no fim da rua do sul
 const ESCADA = { x: -20.7, z: 0 }, CASA = { x: -10.5, z: 13.6 }, CADEIA = { x: 14.5, z: 11.6 }, FIM = 9;
 const MISSOES = ['pat', 'ped', 'fof', 'col', 'per'];
 const NOME = { pat: 'EXAME DE PATERNIDADE', ped: 'SIGMA PEDRINHAS', fof: 'FOFOCA EXPRESSA', col: 'O PLANO INFALÍVEL', per: 'A PERUCA FUJONA' };
@@ -21,7 +24,7 @@ export function build(E, L) {
   E.scene.background = new THREE.Color(0x1a1450); E.scene.fog = new THREE.FogExp2(0x34286a, .017); E.camera.far = 90;
   L.floor = 'stone'; L.speed = 2.3; L.eye = 1.6; L.reach = 2.7; L.clock = t => (Math.floor(t * 1.3) % 5 === 0 ? '?' : '0') + '0:67';
   E.osd('▶ PLAY', 'VILA DO PRECIPÍCIO · ??:??');
-  L.spawn = { x: ESCADA.x + 1.9, z: ESCADA.z, yaw: -Math.PI / 2 };
+  L.spawn = S.prevId === 'masmorra' ? { x: MASM.x, z: MASM.z - 3, yaw: 0 } : { x: ESCADA.x + 1.9, z: ESCADA.z, yaw: -Math.PI / 2 };
   const Z = kit(E, L), add = o => E.add(o), ruas = (x, z) => x > -20.6 && x < 19.6 && z > -15.4 && z < 18.4 && Math.hypot(x, z * 1.12) < 21.4;
 
   /* ================= o céu, o vale e o paredão da floresta ================= */
@@ -50,7 +53,7 @@ export function build(E, L) {
 
   /* ================= ruas, praça e casas ================= */
   const calc = Z.pedrinhas('#2c2838', ['#6a6078', '#7a6e84', '#584e68', '#847488']);
-  const RUAS = [[[-20.4, 0], [-9, -.4], [0, 0]], [[0, 0], [-6, 6], [-10.5, 10.4]], [[0, 0], [7, 5], [13, 7.6]], [[0, 0], [0, -8.2]], [[-7, -7.4], [7, -7.4]], [[0, 0], [9, -2.6], [16, -2]], [[0, 0], [2.6, 8], [4.4, 13.6]]];
+  const RUAS = [[[-20.4, 0], [-9, -.4], [0, 0]], [[0, 0], [-6, 6], [-10.5, 10.4]], [[0, 0], [7, 5], [13, 7.6]], [[0, 0], [0, -8.2]], [[-7, -7.4], [7, -7.4]], [[0, 0], [9, -2.6], [16, -2]], [[0, 0], [2.6, 8], [4.4, 13.6]], [[3.6, 11.4], [7, 12.6], [MASM.x, MASM.z - 1.8]]];
   RUAS.forEach((r, i) => Z.estrada(L.group, r, i ? 2.1 : 2.6, calc, { y: .03 + i * .003 }));
   Z.malha(L.group, new THREE.CircleGeometry(5.2, 20), lam({ map: calc }), 0, .06, 0).rotation.x = -Math.PI / 2;
   const naRua = (x, z, m = 1.5) => Math.hypot(x, z) < 5.4 || RUAS.some(r => r.some((a, i) => { const b = r[i + 1]; if (!b) return false; const dx = b[0] - a[0], dz = b[1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - dx * k, z - a[1] - dz * k) < m; }));
@@ -97,7 +100,7 @@ export function build(E, L) {
   const OL = criaOutroLado(E, L, { pode: () => I.onde(E.player.pos.x, E.player.pos.z) ? '(Aqui dentro, não. O boné precisa de céu aberto.)' : null }), G = {};
   function figura(nome, alt) { const c = tela(nome), g = add(new THREE.Group()), m = new THREE.Mesh(new THREE.PlaneGeometry(alt * 160 / 222, alt), basic({ map: E.texFrom(c), transparent: true, alphaTest: .5, side: THREE.DoubleSide })); m.position.y = alt / 2; g.add(m); g.userData.semGorro = true; g.userData.m = m; L.billboards.push(g); return g; }
   function morador3(id, nome, x, z, alt, cor, fn, o = {}) {
-    const g = G[id] = figura(nome, alt); g.position.set(x, 0, z); E.retrato.registra(nome, tela(nome), { cor, recorte: { cx: .5, topo: o.topo || 0, lado: o.lado || .95 } }); if (!o.semCol) E.circle(x, z, .34);
+    const g = G[id] = figura(nome, alt); g.position.set(x, 0, z); E.retrato.registra(nome, tela(nome), { cor, recorte: { cx: .5, topo: o.topo || 0, lado: o.lado || .95 } }); if (!o.semCol) g.userData.col = E.circle(x, z, .34);
     const ph = rnd() * 6, m = g.userData.m; Z.anima((dt, t) => { m.position.y = alt / 2 + Math.max(0, Math.sin(t * 2.1 + ph)) * .035; m.rotation.z = Math.sin(t * 1.1 + ph) * .012; });
     const h = o.hit || [1.05, alt + .2, 1.05]; g.userData.hit = ponto(E.hitbox(h[0], h[1], h[2], x + (h[3] || 0), h[1] / 2, z + (h[4] || 0)), () => o.label ? o.label() : 'Falar com ' + (o.art || 'o ') + (o.apelido || nome[0] + nome.slice(1).toLowerCase()), fn); return g;
   }
@@ -125,7 +128,7 @@ export function build(E, L) {
   const poePeruca = () => { const m = G.osso.userData.m, c = tela('ESQUELÊNCIO DE PERUCA'); m.material.map = E.texFrom(c); m.material.needsUpdate = true; E.retrato.registra('ESQUELÊNCIO', c, { cor: COR.osso, recorte: { cx: .5, topo: 0, lado: .95 } }); }; if (q('per') === FIM) poePeruca();
   // Pingo corre em volta da praça
   morador3('pingo', 'PINGO', -3.2, 2.6, .95, COR.goblin, () => papo('pingo'), { semCol: 1 });
-  { const g = G.pingo, h = g.userData.hit; let a = 2.4, para = 0; Z.anima((dt, t) => { const p = E.player.pos, d = Math.hypot(p.x - g.position.x, p.z - g.position.z); if (S.dlg || d < 2.2) { para = 1.2; } para -= dt; if (para < 0) a += dt * .42; g.position.set(Math.cos(a) * 3.3, para < 0 ? Math.abs(Math.sin(t * 9)) * .16 : 0, Math.sin(a) * 3.3); if (Math.hypot(g.position.x - 4, g.position.z - 1.6) < 1.3 && para < 0) a += dt * .9; h.position.set(g.position.x, .6, g.position.z); }); }
+  { const g = G.pingo, h = g.userData.hit; let a = 2.4, para = 0; Z.anima((dt, t) => { const p = E.player.pos, d = Math.hypot(p.x - g.position.x, p.z - g.position.z); if (S.dlg || d < 2.2 || g.userData.fica) { para = 1.2; } para -= dt; if (para < 0) a += dt * .42; g.position.set(Math.cos(a) * 3.3, para < 0 ? Math.abs(Math.sin(t * 9)) * .16 : 0, Math.sin(a) * 3.3); if (Math.hypot(g.position.x - 4, g.position.z - 1.6) < 1.3 && para < 0) a += dt * .9; h.position.set(g.position.x, .6, g.position.z); }); }
 
   /* ---------- a casa do Mago e do Macaco ---------- */
   Z.casinha(L.group, CASA.x, CASA.z, { rotY: Math.PI, w: 5.4, h: 3.3, d: 4.2, reboco: '#9a86c0', telha: '#4a2a9a', telha2: '#6a46c8', torta: .08 }); E.solid(CASA.x - 2.7, CASA.x + 2.7, CASA.z - 2.1, CASA.z + 2.1);
@@ -182,6 +185,16 @@ export function build(E, L) {
   morador3('jerualdo', 'JERUALDO', CELA[q('col') === FIM ? 1 : 0], frente + .75, 1.5, COR.jerualdo, falaJerualdo, { semCol: 1, lado: 1, topo: .1, label: () => 'Falar com o Jerualdo (é um abacaxi)' });
   const hj = G.jerualdo.userData.hit; hj.scale.set(2.2, 1.2, 1.3); const poeHit = () => hj.position.set(G.jerualdo.position.x, 1, frente + .15); poeHit();
   morador3('guarda', 'GUARDA GORGULHO', 9.8, 7.6, 1.5, COR.goblin, falaGuarda, { apelido: 'Guarda Gorgulho', lado: 1 });
+
+  /* ---------- a boca da masmorra (v1.9.0): um pássaro de pedra que engole a escada. Lá dentro: masmorra.js ---------- */
+  { const { x, z } = MASM, frente = z - 1.15, esc = basic({ color: 0x030208 }), cx = (w, h, d, dx, y, dz, m = muro, o = {}) => E.box(w, h, d, m, x + dx, y, z + dz, o); cx(4.2, 3.2, 1.9, 0, 1.6, .25); cx(3.2, .9, 1.7, 0, 3.6, .3); for (const s of [-1, 1]) { cx(.7, 2.7, .7, s * 1.35, 1.35, -.95); cx(.55, 1.1, 2.4, s * 2.05, .55, -1.4, muro, { occ: false }); }
+    cx(2.1, 2.3, .06, 0, 1.15, -.72, esc); const bico = Z.malha(L.group, new THREE.ConeGeometry(1.55, 1.5, 4, 1), lam({ color: 0xc88a2a }), x, 2.72, frente - .15); bico.rotation.set(-Math.PI / 2, Math.PI / 4, 0); bico.scale.set(1, 1, .42); for (let i = 0; i < 5; i++) { const d = Z.malha(L.group, new THREE.ConeGeometry(.13, .38, 4), lam({ color: 0xf0ead8 }), x - .84 + i * .42, 2.2, frente - .02); d.rotation.x = Math.PI; }
+    const olhos = [-1, 1].map(s => { Z.malha(L.group, new THREE.SphereGeometry(.4, 10, 8), lam({ color: 0x2a2440 }), x + s * .95, 3.45, frente + .32); return Z.malha(L.group, new THREE.SphereGeometry(.2, 8, 6), Z.luz('#ff5a3a'), x + s * .95, 3.42, frente + .02); }); Z.anima((dt, t) => { const f = t % 7 < .16 ? .1 : 1; for (const o of olhos) o.scale.y = f; }); Z.brilho(L.group, '#ff5a30', 3.4, x, 3.3, frente - .2, .55);
+    for (let i = 0; i < 4; i++) cx(2, .1, .4, 0, .06 + i * .001, -1.05 - i * .42, lam({ color: 0x7a7690 - i * 0x0a0a0c }), { occ: false }); for (const s of [-1, 1]) { poste(x + s * 2.05, z - 2.6, 1.5); const t = Z.malha(L.group, new THREE.ConeGeometry(.13, .42, 6), Z.luz('#b06aff'), x + s * 2.05, 1.72, z - 2.6); Z.brilho(L.group, '#8a4aff', 2.2, x + s * 2.05, 1.75, z - 2.6, .7); Z.anima((dt, k) => { t.scale.y = 1 + Math.sin(k * 12 + s) * .2; }); }
+    E.solid(x - 2.1, x + 2.1, z - .8, z + 1.2); quad(2.3, .5, placaT([['A MASMORRA', 11]], 96, 21, '#1a1024', '#ff9a6a'), x, 4.32, z - .62, Math.PI, { dupla: true });
+    ponto(E.hitbox(2.2, 2.4, 1.2, x, 1.2, z - .9), 'Entrar na masmorra', async () => { if (PASSEIO) return E.conversa([VC('(Uma corrente e um aviso: “Só um por vez. Volte quando estiver sozinho.” Do lado de dentro, alguma coisa assobiou.)')]); E.noiseHit(.7, .16, 240); E.tone(70, 1, .08, 'sine', null, 0, 0, 38); E.goTo('masmorra'); });
+    quad(1.05, .62, placaT([['ONDAS SEM FIM', 6], ['LEVE UMA ARMA', 5], ['NÃO LEVE A SÉRIO', 5]], 64, 38, '#3a2a1c'), x - 2.75, 1.25, z - 2.45, Math.PI, { dupla: true }); poste(x - 2.75, z - 2.4, 1);
+    ler(E.hitbox(.9, 1.6, .5, x - 2.75, .8, z - 2.5), 'Placa', () => { const M = E.META.masmorra; return [['PLACA', '“MASMORRA MUNICIPAL. Ondas sem fim. A prefeitura não se responsabiliza. A prefeitura não desceu para ver.”'], VC(M && M.pontos ? '(Alguém entalhou o meu recorde na madeira. Dá pra ver que não gostou de entalhar.)' : '(Embaixo, a lápis: “quem desce luta. Quem luta melhora. Quem melhora desce de novo”.)')]; }); }
 
   /* ================= as missões ================= */
   // 1. o exame de paternidade
@@ -281,6 +294,18 @@ export function build(E, L) {
     pel.i = 0; pel.de = null; noLugar(); passa('per', 1); await E.conversa([gz('Eu vi ela passar pro oeste, perto das casas. Chega devagar. Elas sentem o cheiro de pente.')]);
   }
 
+  /* ================= a vida da vila (v1.9.0): quem anda, quem fica e as conversas em balão (vida.js, vida-falas.js) ================= */
+  const vida = criaVida(E, L, { x0: -20, x1: 19, z0: -15, z1: 18, pode: () => !I.dentro() });
+  { const X = VILAREJO, mora = (id, o) => vida.npc(id, { g: G[id], hit: G[id].userData.hit, col: G[id].userData.col, falas: X.solo[id] || [], reage: X.reage[id] || [], ...o }), outro = () => OL.dim();   // do outro lado do boné, os três que trocam de corpo ficam quietos
+    mora('batata', { alt: 1.05, cor: COR.batata, vel: .8, quieto: outro, pontos: [[-13, 9.4], [-8.9, 8.9, 'olha'], [-14.6, 5], [-7.4, 4.6], [-4.4, 2.4, 'olha']] });
+    mora('ourico', { alt: .95, cor: COR.ourico, vel: 1.25, quieto: outro, pontos: [[-7, 8.4], [-1.8, 6.2, 'olha'], [2.6, 9.4], [-3, -6.6, 'olha'], [-8, 2.9], [6.6, 3.4]] });
+    mora('guarda', { alt: 1.5, cor: COR.goblin, vel: .85, pontos: [[9.8, 7.6], [12.6, 7.8, 'olha'], [7.8, 5.4], [16.4, 7.9, 'olha'], [5.8, 10.4]] });
+    mora('imposto', { alt: 1.4, cor: COR.goblin, vel: 1, pontos: [[-12.4, -3.3], [-14.4, -1.4, 'olha'], [-8.6, -.9], [-3.8, -6.9, 'mexe'], [-14.6, 1.9], [3.2, -6.9, 'mexe']] });
+    G.osso.position.set(4, 0, 1.9); G.osso.userData.hit.position.z = 2.1; mora('osso', { alt: 1.75, cor: COR.osso, vel: .7, col: E.circle(4, 1.9, .3), sentado: [4, 1.9, 'senta', .3], pontos: [[4, 1.9, 'senta', .3], [1.6, 4.9, 'olha'], [3.4, -5.2], [8, -3.2, 'olha']] });
+    for (const [id, x, z] of [['grizelda', -6, -10], ['nabuco', 0, -11.45], ['funga', 6, -10]]) mora(id, { tipo: 'balcao', alt: id === 'nabuco' ? 2.1 : 1.5, cor: COR[id] || COR.goblin, vel: .6, presa: 1, pontos: [[x, z], [x - .75, z, 'mexe'], [x + .75, z]] });
+    mora('jerualdo', { tipo: 'fica', alt: 1.5, cor: COR.jerualdo, presa: 1, col: null, semY: 1, livre: () => G.jerualdo.visible }); mora('pingo', { tipo: 'proprio', alt: .95, cor: COR.goblin, presa: 1, col: null, semY: 1 });
+    vida.npc('sigma', { g: sigma, tipo: 'fica', alt: 3.4, cor: COR.sigma, semY: 1, rijo: 1, tom2: 130, quieto: outro, falas: [], reage: X.reage.sigma }); vida.conversas(X.papos); }
+
   /* ================= subir de volta, dicas, objetivo ================= */
   ponto(E.hitbox(.9, 2.6, 1.8, ESCADA.x - .1, 1.3, ESCADA.z), 'Subir a escada de corda até a floresta', () => { E.noiseHit(.4, .12, 900, null, 'bandpass'); E.later(.3, () => E.noiseHit(.4, .12, 700, null, 'bandpass')); E.goTo('floresta'); });
   quad(1.7, .5, placaT([['↑ FLORESTA', 10]], 80, 22), -20.2, 1.5, 1.7, Math.PI / 2 + .35, { dupla: true }); poste(-20.25, 1.72, 1.3);
@@ -302,8 +327,8 @@ export function build(E, L) {
   E.moedas([[-17, null, 3.6], [9.6, null, -7], [-2, null, -12.6], [16.4, null, 4.6], [1.4, null, 15.4]]);
   L.ambience = bus => { E.loopNoise('bandpass', 5000, 9, .009, bus); E.loopNoise('lowpass', 320, 0, .028, bus); };
   L.idle = () => { longe.position.set(E.camera.position.x, 0, E.camera.position.z); Z.tique(1 / 60, performance.now() / 1000); };
-  L.exit = () => { OL.sai(); Z.soltar(); };
+  L.exit = () => { vida.sai(); OL.sai(); Z.soltar(); };
   L.enter = () => { const depois = () => E.later(.8, () => { E.toast('Vila do Precipício<small>converse com os moradores · [H] dica</small>'); if (E.boneComVoce()) E.later(5, () => E.say('(O boné do Rosengo está formigando. Alguém aqui reage a ele.)', 4)); }); cenaVilarejo(E, { SIG, CADEIA, CASA }).then(depois, depois); };
-  L.update = dt => { longe.position.set(E.camera.position.x, 0, E.camera.position.z); Z.tique(dt, L.t); if (L.glitchT > 0) L.glitchT -= dt; L.glitch = L.glitchT > 0 ? .3 : 0; };
-  L.debug = { V, G, I, OL, q, passa, PEDS, per, PER, pel, SIG, sala, escova, falas: { batata: falaBatata, sigma: falaSigma, ourico: falaOurico, funga: falaFunga, osso: falaOsso, guarda: falaGuarda, jerualdo: falaJerualdo, grizelda: falaGrizelda, nabuco: falaNabuco } };
+  L.update = dt => { longe.position.set(E.camera.position.x, 0, E.camera.position.z); Z.tique(dt, L.t); vida.tick(dt); if (L.glitchT > 0) L.glitchT -= dt; L.glitch = L.glitchT > 0 ? .3 : 0; };
+  L.debug = { V, G, vida, I, OL, q, passa, PEDS, per, PER, pel, SIG, sala, escova, falas: { batata: falaBatata, sigma: falaSigma, ourico: falaOurico, funga: falaFunga, osso: falaOsso, guarda: falaGuarda, jerualdo: falaJerualdo, grizelda: falaGrizelda, nabuco: falaNabuco } };
 }
