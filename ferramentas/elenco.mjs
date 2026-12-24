@@ -51,6 +51,19 @@ export const ELENCO = {
   'ESCUDEIRO': { cria: 'male, teenager, moderate pitch', seed: 405, vel: 1.03, amostra: 'Eu carrego o escudo, a espada e o lanche. O lanche é a parte mais importante.' },
   'JARDINEIRA': { cria: 'female, young adult, moderate pitch', seed: 416, vel: .97, amostra: 'As flores daqui abrem quando alguém boceja. Por isso o jardim está tão bonito.' },
   'GALINHA': { cria: 'female, elderly, very high pitch', seed: 427, vel: 1.05, amostra: 'Com licença, eu estou trabalhando. Quem não pagou o pedágio, volte para a fila.' },
+  // v1.8.0: a Vila do Precipício. Vozes sintéticas feitas fora do VoiceStudio (ferramentas/voz-vila.py); a amostra em ferramentas/vozes/ é a mesma voz, para regravar por aqui
+  'SIGMA SIGMA BOY': { cria: 'male, middle-aged, very low pitch', seed: 438, vel: .93, amostra: 'Sigma bem-vindo. Sigma eu sou o Sigma Sigma Boy. Sigma ontem eu segurei a lua com um dedo.' },
+  'SIGMA JÚNIOR': { igual: 'SIGMA SIGMA BOY', semitom: 17 },
+  'BATATA': { cria: 'male, child, moderate pitch', seed: 449, amostra: 'Achei que era o meu pai voltando. Nunca é. Eu sou uma batata, ele é um feiticeiro.' },
+  'OURIÇO': { cria: 'male, young adult, very high pitch', seed: 460, vel: 1.08, amostra: 'Cara nova! Senta que eu conto tudo. Fala baixo, que ele está logo ali.' },
+  'JERUALDO': { cria: 'male, middle-aged, low pitch', seed: 471, vel: .96, amostra: 'Aproxime-se, inseto. Contemple Jerualdo! O maior inimigo que o Mago já teve!' },
+  'GOBLIN DOS IMPOSTOS': { cria: 'male, elderly, high pitch', seed: 482, amostra: 'Alto lá! Taxa de descida, três goiabas. Taxa de subida, três goiabas.' },
+  'GRIZELDA': { cria: 'female, middle-aged, high pitch', seed: 493, vel: 1.05, amostra: 'Peruca! Olha a peruca! Cacheada, lisa, com franja e com opinião!' },
+  'PINGO': { cria: 'child, very high pitch', seed: 504, amostra: 'Eu nasci careca! Aí todo mundo ficou igual a mim! Foi o melhor dia da minha vida!' },
+  'GUARDA GORGULHO': { cria: 'male, middle-aged, low pitch', seed: 515, amostra: 'Prisão da Vila do Precipício. Capacidade, dois presos. Lotação, um abacaxi.' },
+  'NABUCO': { cria: 'male, elderly, very low pitch', seed: 526, vel: .95, amostra: 'Bem-vindo à botica do Nabuco. Tenho remédio para tudo, menos para dor nos olhos.' },
+  'FUNGA': { cria: 'female, elderly, moderate pitch', seed: 537, vel: .94, amostra: 'Goiaba doce, goiaba azeda! Quer uma? Eu sou um cogumelo, meu bem. Nunca tive cabelo.' },
+  'ESQUELÊNCIO': { cria: 'male, elderly, moderate pitch', seed: 548, vel: .95, amostra: 'Todo mundo ficou careca e entrou em pânico. Eu recebi parabéns pela tranquilidade.' },
 };
 // o mesmo personagem com outro nome na tela
 export const APELIDOS = { 'O BICHO QUE SABE': 'BICHO QUE SABE', 'MAGNIFIC CEROLITOS-MAN': 'HOMEM-CEROLITOS', 'SERJÃO DOS ESPETOS': 'SERJÃO', 'RÁDIO CLUBEX FM': 'DJ CEROLITO', 'UPER FLÉGUIS': 'FUNGURURURURURUSUSUSUUP' };
@@ -69,7 +82,7 @@ const UN = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'o
 export const extenso = n => n < 20 ? UN[n] : n < 100 ? DZ[n / 10 | 0] + (n % 10 ? ' e ' + UN[n % 10] : '') : n === 100 ? 'cem' : n < 1000 ? CE[n / 100 | 0] + (n % 100 ? ' e ' + extenso(n % 100) : '') : (n < 2000 ? 'mil' : extenso(n / 1000 | 0) + ' mil') + (n % 1000 ? (n % 1000 < 100 || n % 100 === 0 ? ' e ' : ' ') + extenso(n % 1000) : '');
 // o que a voz lê (o texto da tela não muda)
 export function paraVoz(t) {
-  return t.replace(/\([^)]*\)/g, ' ').replace(/\*[^*]*\*/g, ' ').replace(/<[^>]+>/g, ' ').replace(/[“”"¡¿]/g, '').replace(/\[Q\]/g, 'quê').replace(/IFMS/g, 'ífe eme ésse').replace(/\bIF\b/g, 'ífe').replace(/\bTV\b/g, 'tevê').replace(/\bQG\b/g, 'quartel-general').replace(/([Nn]ota(?: é)?) (A\+|[SABC])(?=[.,])/g, (m, n, l) => n + ' ' + { S: 'ésse', 'A+': 'á mais', A: 'á', B: 'bê', C: 'cê' }[l]).replace(/\bDJ\b/g, 'didjei').replace(/\bMC\b/g, 'ême cê')
+  return t.replace(/U[ÊE]N/g, 'uêin').replace(/[Ss]qui[k]+/gi, 'skuík').replace(/\([^)]*\)/g, ' ').replace(/\*[^*]*\*/g, ' ').replace(/<[^>]+>/g, ' ').replace(/[“”"¡¿]/g, '').replace(/\[Q\]/g, 'quê').replace(/IFMS/g, 'ífe eme ésse').replace(/\bIF\b/g, 'ífe').replace(/\bTV\b/g, 'tevê').replace(/\bQG\b/g, 'quartel-general').replace(/([Nn]ota(?: é)?) (A\+|[SABC])(?=[.,])/g, (m, n, l) => n + ' ' + { S: 'ésse', 'A+': 'á mais', A: 'á', B: 'bê', C: 'cê' }[l]).replace(/\bDJ\b/g, 'didjei').replace(/\bMC\b/g, 'ême cê')
     .replace(/Cerolitos-Man/gi, 'Cerolitos Mén').replace(/(\d+)%/g, '$1 por cento').replace(/\b(\d{1,4})\b/g, (m, n) => extenso(+n)).replace(/Fungurururururusususuup/gi, 'Fungururu sussuúp').replace(/uper fléguis/gi, 'úper fléguis').replace(/upper flégui/gi, 'úper flégui')
     .replace(/^Ah\. Ah, é\? É\?$/, "Ah... Ah, é? É?").replace(/o assobio não/g, "o assobío não")
     .replace(/XIMILIXIRULICIMII/gi, 'ximili xirulicimí').replace(/V, i, t, o, r/gi, 'vê, i, tê, ó, erre')

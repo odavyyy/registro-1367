@@ -1,6 +1,7 @@
 // FASE 8 · A floresta de cogumelos. Igual ao curta em stop motion: o Mago, o Macaco, o Pássaro das Esferas
 // (que só concede se você pedir) e o Pássaro Cocô. Aqui se monta as máquinas de goiaba para a luta.
 import { kit } from './mundo.js';
+import { criaOutroLado } from './outro-lado.js';
 
 export function build(E, L) {
   const { THREE } = E, S = E.state, rnd = E.rnd;
@@ -18,7 +19,7 @@ export function build(E, L) {
   const talos = [0, 1, 2, 3, 4].flatMap(i => [[-1.95, -R + .2 - i * 1.25], [1.95, -R + .2 - i * 1.25]]);
   const barrado = (x, z) => (Q.mata >= 1 ? talos.some(([a, b]) => Math.hypot(x - a, z - b) < .42) : Math.abs(x) < 3.3 && z < -R + .3 && z > -R - 2.4);   // o mato fechado (ou os talos do corredor)
   L.walkable = (x, z) => (Math.hypot(x, z) < R + 5.5 && !barrado(x, z)) || (x > 12 && x < 22 && Math.abs(z + 1.5) < 1.2) || Math.hypot(x - 23.6, z + 1.5) < 2.7 || (Math.abs(x) < 1.6 && z > 0 && z < R + 5) || (Q.mata >= 1 && Math.abs(x) < 1.5 && z < 0 && z > -R - 5);
-  L.spawn = S.prevId === 'matagale' ? { x: 0, z: -R - 2.6, yaw: Math.PI } : { x: 0, z: R + 3.5, yaw: 0 };
+  L.spawn = S.prevId === 'vilarejo' ? { x: 23.8, z: -.9, yaw: Math.PI / 2 } : S.prevId === 'matagale' ? { x: 0, z: -R - 2.6, yaw: Math.PI } : { x: 0, z: R + 3.5, yaw: 0 };
 
   /* ---------- o cenário: um planalto de cogumelos no alto de um penhasco, com vista pro vale, pro castelo e pros dragões ---------- */
   const Z = kit(E, L);
@@ -82,6 +83,14 @@ export function build(E, L) {
     Z.malha(L.group, new THREE.OctahedronGeometry(.24, 0), Z.luz('#ffd060'), 21.2, 2.15, -3); Z.brilho(L.group, '#ffb040', 2.6, 21.2, 2.15, -3, .8);
     E.interact(E.hitbox(1.4, 1.2, 2.4, 26.2, .7, -1.5), { label: () => S.dlg ? '' : '[E] Olhar a vista', act: () => E.conversa([['VOCÊ', '(O vale inteiro. Um rio que brilha, uma vila com as luzes acesas e, lá no alto, o castelo.)'], ['VOCÊ', '(Os dragões nem ligam pra você. Ainda bem.)']]) });
   }
+
+  // v1.8.0: a escada de corda, no canto do mirante: desce até a vila do precipício (vilarejo.js)
+  { const a = .62, ex = 23.6 + Math.sin(a) * 2.72, ez = -1.5 + Math.cos(a) * 2.72, g = E.add(new THREE.Group()); g.position.set(ex, 0, ez); g.rotation.y = a;
+    const mad = Z.solido('#6a4428', { emissive: new THREE.Color('#1c1008') }), corda = Z.solido('#d8b078', { emissive: new THREE.Color('#3a2814') });
+    for (const s of [-1, 1]) { Z.malha(g, new THREE.CylinderGeometry(.07, .09, 1.5, 6), mad, s * .55, .75, 0); Z.malha(g, new THREE.TorusGeometry(.1, .04, 5, 9), corda, s * .55, .95, 0).rotation.x = Math.PI / 2; Z.malha(g, new THREE.CylinderGeometry(.04, .04, .75, 5), corda, s * .45, .72, .3).rotation.x = 1; Z.malha(g, new THREE.CylinderGeometry(.04, .04, 10, 5), corda, s * .42, -4.5, .62); }
+    for (let i = 0; i < 20; i++) Z.malha(g, new THREE.BoxGeometry(.9, .06, .09), mad, 0, .3 - i * .5, .62);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.25, .42), basic({ map: E.canvasTex(80, 26, c => { c.fillStyle = '#4a2e1c'; c.fillRect(0, 0, 80, 26); c.strokeStyle = '#ffe9a8'; c.strokeRect(1.5, 1.5, 77, 23); c.fillStyle = '#ffe9a8'; c.font = 'bold 11px monospace'; c.textAlign = 'center'; c.fillText('VILA ↓', 40, 17); }), side: THREE.DoubleSide })); pl.position.set(0, 1.4, -.06); pl.rotation.y = Math.PI; g.add(pl); Z.brilho(g, '#ffd060', 2, 0, 1.5, 0, .5);
+    E.interact(E.hitbox(1.6, 1.9, 1.1, ex, .9, ez), { mp: true, label: () => S.dlg || C.talking || aflito() ? '' : '[E] Descer a escada de corda até a vila', act: () => { E.noiseHit(.4, .12, 900, null, 'bandpass'); E.later(.3, () => E.noiseHit(.4, .12, 700, null, 'bandpass')); E.goTo('vilarejo'); } }); }
 
   // dragões: um pousado na pedra do lado do castelo, dois rondando a torre e um grande que passa por cima da floresta
   const agulha = [15.5, -27];
@@ -190,7 +199,9 @@ export function build(E, L) {
     return E.add(grp); })();
   coco.position.set(5.6, 0, -3);
   for (const n of [mago, macaco, esferas, coco]) E.circle(n.position.x, n.position.z, .35);
-  const talkBox = (n, label, fn, npc) => E.interact(E.hitbox(.9, 1.8, .9, n.position.x, 1, n.position.z), { npc, label: () => C.talking || S.dlg ? '' : '[E] ' + label, act: () => { if (!C.talking && !S.dlg) { C.talking = true; Promise.resolve(fn()).finally(() => { C.talking = false; }); } } });
+  // v1.8.0 · easter egg: com o boné do Rosengo na cabeça, os três trocam de corpo (outro-lado.js)
+  const OL = criaOutroLado(E, L); OL.troca('mago', mago, 2); OL.troca('macaco', macaco, 1.9); OL.troca('esferas', esferas, 1.25);
+  const talkBox = (n, label, fn, npc) => E.interact(E.hitbox(.9, 1.8, .9, n.position.x, 1, n.position.z), { npc, label: () => C.talking || S.dlg ? '' : '[E] ' + label, act: () => { if (!C.talking && !S.dlg) { C.talking = true; Promise.resolve(OL.conversa(npc).then(outro => outro && !(npc === 'esferas' && Q.st >= 3) ? null : fn())).finally(() => { C.talking = false; }); } } });
   const M = '#c8a0ff', K = '#e8b070', PE = '#9fd8ff', PC = '#d8a070';
   // v2.21 · a outra Naviraí (depois da viagem no tempo): a floresta continua toda explorável e todo mundo daqui conversa de novo
   const ALT = !!Q.alt; let nAlt = 0;
@@ -456,7 +467,7 @@ export function build(E, L) {
 
   L.ambience = bus => { E.loopNoise('bandpass', 5200, 9, .012, bus); E.loopNoise('lowpass', 240, 0, .03, bus); };
   L.idle = () => { longe.position.set(E.camera.position.x, 0, E.camera.position.z); Z.tique(1 / 60, performance.now() / 1000); };
-  L.exit = () => Z.soltar();
+  L.exit = () => { OL.sai(); Z.soltar(); };
   L.enter = () => {
     E.later(1, () => E.toast('Floresta de cogumelos<small>o Mago e o Macaco moram aqui · [H] dica</small>'));
     if (aflito()) { E.later(1.2, () => E.say('MAGO: VIAJANTE! Aqui, rápido!', 3, 'npc')); E.later(4.6, () => E.say('(O Mago está tremendo. As esferas do Pássaro estão pretas.)', 4)); }

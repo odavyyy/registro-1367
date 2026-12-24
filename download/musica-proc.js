@@ -145,6 +145,18 @@ const FAIXAS = {
     } }],
   },
 
+  // ---------- VILA DO PRECIPÍCIO (v1.8.0): alaúde, flautinha desafinada e um tambor de taberna, em ré dórico ----------
+  vilarejo: {
+    eco: .35, ecoT: .27,
+    init(c) { c.drone(c.calma, hz(38), 'sawtooth', .016, { lp: 240, lfo: .09, prof: 80 }); c.drone(c.calma, hz(45), 'triangle', .018, { lp: 420, trem: .14 }); },
+    grades: [{ bpm: 84, fn(c, i, t) {   // 12 passos = um compasso de 6/8
+      const B = c.calma, p = i % 12, bar = Math.floor(i / 12), k = bar % 8, AC_ = [[62, 65, 69], [60, 64, 67], [62, 65, 69], [57, 60, 64], [58, 62, 65], [60, 64, 67], [62, 67, 69], [57, 61, 64]][k], BX = [38, 36, 38, 33, 34, 36, 38, 33][k];
+      const al = [0, 2, 1, 2, 1, 2][p / 2]; if (p % 2 === 0) c.nota(B, hz(AC_[al]), t, .16, { tipo: 'triangle', lp: 2200, v: .042, a: .003, r: .28, eco: .3 });   // alaúde dedilhado
+      if (p === 0 || p === 6) c.nota(B, hz(BX + (p ? 7 : 0)), t, .3, { tipo: 'triangle', lp: 480, v: .15, a: .006, r: .2 });
+      if (p === 0) c.nota(B, 104, t, .16, { f2: 52, v: .17, a: .003 }); if (p === 6 || p === 10) c.nota(B, 150, t, .09, { f2: 90, v: .07, a: .003 }); if (p % 2 === 0) c.rui(B, t, .03, { f: 6800, v: .008 + (p === 4 ? .01 : 0) });
+      if (Math.floor(bar / 8) % 3 !== 2) { const M = { 0: [[74, 0], [77, 4], [76, 6], [74, 10]], 1: [[72, 0], [74, 4], [76, 6]], 2: [[77, 0], [79, 4], [81, 6], [79, 10]], 3: [[76, 0], [72, 6]], 4: [[74, 0], [77, 4], [82, 6], [81, 10]], 5: [[79, 0], [76, 4], [72, 6]], 6: [[74, 0], [79, 4], [77, 6], [76, 10]], 7: [[73, 0], [74, 8]] }[k]; for (const [m, s] of M) if (s === p) c.nota(B, hz(m), t, .3, { tipo: 'sine', v: .046, a: .03, r: .2, det: 9, eco: .5 }); }   // a flauta, um fio acima do tom
+    } }],
+  },
   // ---------- FINAL A: Naviraí de manhã. O mesmo tema do centro, agora em maior, com palmas e sanfona ----------
   aurora: {
     eco: .4, ecoT: .31,

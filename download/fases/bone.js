@@ -127,7 +127,8 @@ export function desenhaMapa(E, L, M, tema) {
   };
 }
 
-/* O boné: troca de dimensão. cfg: { M, D (desenho), tem(), ceuN, ceuD, nevoaN, nevoaD, pode(dim), aoTrocar(dim) } */
+/* O boné: troca de dimensão. cfg: { M, D (desenho), tem(), ceuN, ceuD, nevoaN, nevoaD, pode(dim), aoTrocar(dim) }
+   v1.8.0: cfg.leve = fase sem mapa em grade (floresta, vilarejo): não mexe em colisão, mira nem céu; cfg.aoAplicar(dim) troca o que tiver que trocar */
 export function criaBone(E, L, cfg) {
   const { THREE, $ } = E, S = E.state;
   const B = { dim: false, espera: 0, lista: [], fixos: [] };
@@ -139,6 +140,7 @@ export function criaBone(E, L, cfg) {
   B.some = obj => { B.lista = B.lista.filter(e => e.obj !== obj); B.aplica(); };
   B.aplica = () => {
     const d = B.dim;
+    if (cfg.leve) { veu.style.opacity = d ? 1 : 0; cfg.aoAplicar && cfg.aoAplicar(d); return; }
     cfg.D.soN.visible = !d; cfg.D.soD.visible = d;
     L.interactables = B.lista.filter(e => e.quando === '*' || (e.quando === 'D') === d).map(e => e.obj);
     L.occluders = [cfg.D.inst, ...(L.occExtra || []), ...[...cfg.D.sempre.children, ...(d ? cfg.D.soD : cfg.D.soN).children].filter(o => o.isMesh && o.geometry.type === 'BoxGeometry')];   // occExtra: o que a fase monta fora da grade (a vila de Matagalé)

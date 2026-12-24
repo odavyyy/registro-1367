@@ -1,6 +1,6 @@
 // Memória e desempenho: passa por todas as fases duas vezes e compara.   node memoria.mjs [1|2]   (1 e 2 = metades, dá para rodar juntas)
 import { abre } from './apoio.mjs';
-const A = ['casa', 'colinas', 'amarelas', 'sonho', 'brinquedo', 'upperflags', 'bicho', 'navio', 'salabranca', 'avenida'], B = ['escola', 'pizzaria', 'centro', 'floresta', 'matagale', 'arvore', 'portoes', 'ilha', 'fita', 'arquivo'];
+const A = ['casa', 'colinas', 'amarelas', 'sonho', 'brinquedo', 'upperflags', 'bicho', 'navio', 'salabranca', 'avenida'], B = ['escola', 'pizzaria', 'centro', 'floresta', 'vilarejo', 'matagale', 'arvore', 'portoes', 'ilha', 'fita', 'arquivo'];
 const fases = process.argv[2] === '2' ? B : A; let ruim = 0;
 const j = await abre({ q: 'cap=' + (fases === A ? 'casa' : 'centro') + '&debug', meta: { zerou: 1, tut: { basico: 1, navio: 1 }, tutor: { basico: 1 } }, tela: { width: 960, height: 540 } }); await j.comeca();
 const cdp = await j.ctx.newCDPSession(j.page);

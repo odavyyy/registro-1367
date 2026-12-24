@@ -10,9 +10,19 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.7.2: Tela inteira e vozes novas.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.8.0: A Vila do Precipício.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.8.0 · A Vila do Precipício (dezembro de 2026)
+- **Dá para descer do penhasco**: A cidadezinha que se via do mirante da floresta de cogumelos agora é um lugar: a Vila do Precipício. Desça pela escada de corda. Tem praça, mercado, taberna, prisão, moradores de todo tipo e uma música só dela.
+- **A casa do Mago e do Macaco**: Entre sem bater. Na porta moram o Sigma Sigma Boy (um moai do tamanho de uma casa), o Batata (filho do Mago, dizem) e o Ouriço, que sabe de tudo. Na prisão está o Jerualdo, o maior inimigo do Mago. É um abacaxi.
+- **Cinco favores para a vila**: Um exame de paternidade, três pedrinhas perdidas, uma fofoca que muda no caminho, uma fuga com colher e uma peruca que foge. São curtos, opcionais e têm final.
+- **O outro lado do boné**: Vista o boné do Rosengo na floresta ou na vila e fale com o Mago, o Macaco, o Pássaro das Esferas, o Sigma, o Batata e o Ouriço. Depois tire e fale de novo.
+- **Todo mundo dublado**: 159 falas novas com voz, e o Mago, o Macaco e o Pássaro das Esferas continuam com a voz de sempre.
+- **Calçada Sagrada mais curta**: Agora são três marcas de garra para limpar, e não seis.
+- **Também mudou**: Duas conquistas, quatro lembranças no inventário, três páginas no diário e inglês para tudo o que é novo.
+- **Atualizando**: Se você tinha o jogo aberto, recarregue a página.
 
 ### 1.7.2 · Tela inteira e vozes novas (dezembro de 2026)
 - **Mais de 200 falas novas**: Os moradores do sonho da fita têm voz própria, cada um a sua. Também ganharam voz os personagens que ajudam na batalha do Piado Supremo, o Bicho que Sabe durante a luta, o Serjão gritando na fuga da árvore, o telefone do Plantão e várias falas soltas.

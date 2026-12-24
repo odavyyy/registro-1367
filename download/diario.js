@@ -150,6 +150,16 @@ export function instalarDiario(E) {
       [() => (META.terco || {}).st >= 1, 'Uma moradora da praça perdeu o terço. Deve ter caído em algum lugar da cidade.'] ] },
     { id: 'floresta', tipo: 'lugar', nome: 'A floresta de cogumelos', rabisco: ['floresta', '#7a5ab8', 'cogumelo'], textos: [
       [() => true, 'Cogumelos enormes. O Mago, o Macaco e o Pássaro das Esferas moram aqui.'] ] },
+    { id: 'vilarejo', tipo: 'lugar', nome: 'A Vila do Precipício', rabisco: ['casa', '#c89aff', 'cogumelo'], textos: [
+      [() => true, 'A vila que se vê do mirante da floresta. Desci por uma escada de corda. Um dia um pássaro apareceu e deixou todo mundo careca.'],
+      [() => (META.vilarejo || {}).q && META.vilarejo.q.pat === 9, 'O Batata tem nove por cento de um pai. Ele acha muito. Eu também.'],
+      [() => conq('vilarejo'), 'Cinco favores depois, eu não pago mais taxa. O Goblin dos Impostos chorou assinando.'] ] },
+    { id: 'sigma', tipo: 'pessoa', nome: 'Sigma Sigma Boy', rabisco: ['gente', '#a8b0b8', 'baixo'], textos: [
+      [() => true, 'Um moai do tamanho de uma casa. Segura a lua com um dedo e lava a própria roupa.'],
+      [() => (META.vilarejo || {}).q && META.vilarejo.q.ped === 9, 'Levitou até as nuvens só para ver se ia chover. Ia.'] ] },
+    { id: 'jerualdo', tipo: 'pessoa', nome: 'Jerualdo', rabisco: ['gente', '#f0b030', 'coroa'], textos: [
+      [() => true, 'O maior inimigo do Mago. Tentou roubar o corpo dele. É um abacaxi, e está preso.'],
+      [() => (META.vilarejo || {}).q && META.vilarejo.q.col === 9, 'Fugiu da prisão com uma colher. Saiu na cela do lado.'] ] },
     { id: 'matagale', tipo: 'lugar', nome: 'Matagalé', rabisco: ['floresta', '#3a7a3a', 'labirinto'], textos: [
       [() => true, 'Labirinto de mato, pequeno e cheio de rastro. Os Acerolitos moram nele.'],
       [() => Q().mata >= 5, 'No norte fica a árvore do Passarex, atrás de uma cortina de cipós.'] ] },
@@ -226,10 +236,10 @@ export function instalarDiario(E) {
   /* ------------------------------------------------------------------ como cada página é registrada ------------------------------------------------------------------ */
   const FALANTES = [[/^DONA CIDA/, 'cida'], [/^PASSAREX/, 'passarex'], [/^DOURADEX/, 'douradex'], [/^COLOMBO/, 'colombo'], [/^TONHO/, 'tonho'], [/^HOMEM-DISTINTO/, 'homem'],
     [/^ACEROLIT|^MAGNIFIC|^PORTEIRO|^ZEZÉ|^DONA |^SEU |^DJ |^MC |^MESTRE /, 'acerolito'], [/^EL ROSENGO|^ROSENGO/, 'rosengo'], [/^EL LARENJO|^LARENJO/, 'larenjo'],
-    [/^SERJÃO/, 'serjao'], [/^MAGO$/, 'mago'], [/^MACACO/, 'macaco'], [/^PÁSSARO DAS ESFERAS|^PÁSSARO$/, 'esferas'], [/^PÁSSARO COCÔ/, 'coco'],
+    [/^SERJÃO/, 'serjao'], [/^SIGMA SIGMA/, 'sigma'], [/^JERUALDO/, 'jerualdo'], [/^MAGO$/, 'mago'], [/^MACACO/, 'macaco'], [/^PÁSSARO DAS ESFERAS|^PÁSSARO$/, 'esferas'], [/^PÁSSARO COCÔ/, 'coco'],
     [/^RATABRUMGA/, 'rata'], [/^ORELHA/, 'orelha'], [/^TED$/, 'ted'], [/^MARIVALDA$/, 'mari'], [/^PADRE/, 'padre'], [/^BICHO QUE SABE/, 'bicho'], [/^FUNGU|^UPER/, 'fungu'], [/^MARCÃO/, 'marcao'], [/^PROF. VICTOR/, 'vitor'], [/^PROF. EDY/, 'edy'], [/^MANUEL DA/, 'manuel'], [/^HOMEM-CEROLITOS|^CEROLITOS MAN|^CEROLINO/, 'cerolitosman']];
   const FASES = { casa: 'casa', colinas: 'colinas', amarelas: 'amarelas', sonho: 'sonho', vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', brinquedo: 'brinquedo', navio: 'navio', salabranca: 'salabranca',
-    avenida: 'avenida', centro: 'centro', floresta: 'floresta', matagale: 'matagale', arvore: 'arvore', ilha: 'ilha', portoes: 'portoes', clubex: 'clubex', upperflags: 'upperflags', escola: 'escola', pizzaria: 'pizzaria', plantao: 'plantao' };
+    avenida: 'avenida', centro: 'centro', floresta: 'floresta', vilarejo: 'vilarejo', matagale: 'matagale', arvore: 'arvore', ilha: 'ilha', portoes: 'portoes', clubex: 'clubex', upperflags: 'upperflags', escola: 'escola', pizzaria: 'pizzaria', plantao: 'plantao' };
   const FATOS = [
     ['pistas', () => cl('recorte') || cl('diario') || cl('colorir')], ['notado', () => S.noticed >= 1],
     ['esconderijos', () => Q().st >= 1], ['sequestro', () => Q().sjLevado], ['bone', () => Q().mata >= 2], ['resgate', () => Q().mata >= 5], ['luta', () => Q().st >= 3 && !alt() || conq('nocaute')],

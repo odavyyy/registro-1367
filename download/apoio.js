@@ -2,7 +2,7 @@
 // Regras: nunca dá vantagem no jogo, nunca aparece em susto, luta, conversa ou cena, e no máximo uma vez por dia.
 // Os nomes ficam em colaboradores.json: { "mes": "janeiro de 2027", "nomes": [{ "nome": "Fulano", "msg": "fiu fiu" }] } (só com o ok da pessoa)
 export const LINK = 'https://tipa.ai/oDavyy';
-const CALMAS = ['colinas', 'avenida', 'centro', 'escola', 'pizzaria', 'ilha', 'matagale'], DIA = 864e5, ESPERA = 240, DURA = 6;
+const CALMAS = ['colinas', 'avenida', 'centro', 'escola', 'pizzaria', 'ilha', 'matagale', 'vilarejo'], DIA = 864e5, ESPERA = 240, DURA = 6;
 const limpa = t => String(t || '').slice(0, 120).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 let lista = { mes: '', nomes: [] };
 export const colaboradores = () => lista;

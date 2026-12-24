@@ -76,6 +76,9 @@ export function instalar(E) {
     // v1.5.0
     ['oco', 'Pé de cogumelo', 'Suba o oco da árvore do Passarex sem cair nenhuma vez.'],
     ['barris', 'Entregue por barril', 'Cruze o sonho inteiro da fita de barril em barril.'],
+    // v1.8.0: a Vila do Precipício
+    ['vilarejo', 'Morador honorário', 'Ajude os cinco moradores da Vila do Precipício.'],
+    ['outroeu', 'Que cara é essa?', 'Converse com os seis moradores que mudam de corpo do outro lado do boné.'],
     // v1.0
     ['ferro', 'O Mais Lendário do Clubex', 'Zere o jogo no modo Alma de Ferro.'],
     ['calcada', 'Prossegui', 'Proteja a Calçada Sagrada.'],
@@ -407,12 +410,16 @@ export function instalar(E) {
     carteirinha: { nome: 'Carteirinha de Acerolito honorário', info: 'Válida em Acerolândia e arredores. Não vale como RG.', cor: '#d8c8a0' },
     arco: { nome: 'Arco antigo', info: 'Achado na árvore do Passarex. Com o boné virado, aparece o que mirar.', cor: '#8a5a2a' },
     tenisTerco: { nome: 'Tênis do Terço', info: 'Presente da Dona Cida. Um pouquinho mais rápido (+7%), pra sempre.', cor: '#3a8ad8' },
+    certidao: { nome: 'Certidão do Batata', info: 'Noventa por cento batata, nove por cento Mago, um por cento Ouriço. Autenticada com purê.', cor: '#e8d8a8' },
+    pedraSigma: { nome: 'Pedrinha Sigma', info: 'Não faz nada. Com muita confiança.', cor: '#98a0a8' },
+    cracha: { nome: 'Crachá de Capanga', info: 'Do Jerualdo. Dá direito a carregar o casaco dele, quando ele tiver braços.', cor: '#f0b030' },
+    pente: { nome: 'Pente do Esquelêncio', info: 'Seiscentos anos guardado por teimosia. Nunca foi usado.', cor: '#e8b830' },
     boneRosengo: { nome: 'Boné do Rosengo', info: 'Toque aqui ou aperte Q (no celular, o botão do boné) pra vestir e tirar. El Rosengo.', cor: '#d8b040' },
   };
   META.inv = META.inv || {};
   const invLista = () => {
     const Q = S.flags.centro || {}, out = [];
-    for (const id of ['espeto', 'espetao', 'boloAcerola', 'carteirinha', 'tenisTerco']) if (META.inv[id]) out.push([id, META.inv[id]]);
+    for (const id of ['espeto', 'espetao', 'boloAcerola', 'carteirinha', 'certidao', 'pedraSigma', 'cracha', 'pente', 'tenisTerco']) if (META.inv[id]) out.push([id, META.inv[id]]);
     if (Q.arco) out.push(['arco', 1]);
     if (META.espetoInf) out.unshift(['espetoInf', 1]);
     for (const id of ['refri', 'doces', 'azedas', 'armas']) if (Q[id]) out.push([id, 1]);
@@ -420,7 +427,7 @@ export function instalar(E) {
     if (E.L && E.L.temCafe && E.L.temCafe()) out.push(['cafe', 1]);
     return out;
   };
-  const UNICOS = ['espetao', 'boloAcerola', 'carteirinha'];   // v1.1: item único não é concedido de novo em outra campanha (espeto é consumível: repete)
+  const UNICOS = ['espetao', 'boloAcerola', 'carteirinha', 'certidao', 'pedraSigma', 'cracha', 'pente'];   // v1.1: item único não é concedido de novo em outra campanha (espeto é consumível: repete)
   E.ganhaItem = (id, n = 1) => { META.invDado = META.invDado || {}; if (UNICOS.includes(id) && (META.invDado[id] || META.inv[id])) { META.invDado[id] = 1; salvar(); return; } META.invDado[id] = 1; META.inv[id] = (META.inv[id] || 0) + n; salvar(); E.toast(`🎒 ${ITENS[id].nome}<small>no inventário · ${E.isTouch ? 'botão da mochila' : E.entrada === 'pad' && E.padRotulo ? E.padRotulo('KeyI') : 'tecla I'}</small>`); };
   const ehEspeto = id => id === 'espeto' || id === 'espetoInf';   // os que dá pra comer
   function icone(g, id, w, h) {

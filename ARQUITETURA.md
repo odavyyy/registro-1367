@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.7.2** (dezembro de 2026).
+> Última revisão: **1.8.0** (dezembro de 2026).
 
 ## 1. Visão geral
 
@@ -32,6 +32,8 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 | `fases/serjao.js` (v2.18) | O Serjão e a churrasqueira (`montaChurrasqueira`) e o menu "só asso se pedirem" (`pedido`) |
 | `fases/praca-serjao.js` (v2.18) | O Serjão na praça e a cutscene do sequestro |
 | `fases/vila.js` (v2.18) | A vila dos Acerolitos, o Brejo das Acerolas e a casa do Rosengo (com o El Larenjo) |
+| `fases/vilarejo.js`, `fases/vilarejo-elenco.js` (1.8) | A Vila do Precipício (embaixo do mirante da floresta): casas, prisão, cinco missões; e os desenhos e conversas soltas dos moradores |
+| `fases/outro-lado.js` (1.8) | O easter egg do boné na floresta e na vila: quem troca de corpo, os desenhos toscos e as falas |
 | `musica-proc.js` (v2.21) | Trilhas geradas na hora (`arvore`, `matagale`, `centro`): `criaMusicaProc(AC).toca(nome, saida)`. Uma fase escolhe a faixa em `MUSICA_FASE` (main.js, nome `proc:...`) e pode definir `L.musicaK()` (0..1) pra subir a camada de perseguição por volume |
 | `cerolitos-man.js` (v2.21) | O desenho original do Homem-Cerolitos, usado nos Portões do Clubex, na vila e no retrato |
 | `idlecam.js` (v2.20) | Câmera de cinema ao ficar parado (`E.idleCam`; opção `OPT.idleCam`; reaproveita `body.cine`/faixas de `cena.js`) |
@@ -215,6 +217,15 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 2. `node ferramentas/montar-sw.mjs <versão>` refaz a lista e o nome do cache.
 3. Rode `testes/` e atualize o log em `README.md` e `index.html`.
 4. A publicação é o push na `main` (GitHub Pages). Para o itch.io, compacte o conteúdo de `download/`: todos os caminhos são relativos.
+
+## v1.8.0 · Notas rápidas
+- **Vila do Precipício** (`vilarejo`): fase própria, ligada à `floresta` pela escada de corda do mirante (`S.prevId` decide onde você nasce). Não é capítulo e não entra na campanha: no save ela conta como `floresta` (`MAPA_FASE`, `FASE_ORDER`). No passeio do Clubex a escada funciona e todos conversam, mas ninguém pede favor.
+- **Missões**: `E.META.vilarejo.q` = `{ pat, ped, fof, col, per }`, de 0 (não pediram) a 9 (pronta); `V.ativa` é a que aparece no OBJETIVO e na dica (tabela `alvo`). Missão nova: id em `MISSOES`, nome em `NOME`, texto e alvo em `alvo`, quem pede em `QUEM` (dentro de `L.hint`), e `conclui(id, item)` no fim. A 1ª conversa com quem pede é solta; o pedido vem na 2ª.
+- **Morador**: desenho em `DESENHO` (160 x 222) e conversas em `PAPO`, os dois em `vilarejo-elenco.js`; `morador3(id, 'NOME', x, z, altura, cor, fn)` põe no mundo, com retrato.
+- **Boné nas fases sem grade**: `criaBone(..., { leve: true, aoAplicar(dim) })` não mexe em colisão, mira nem céu. `criaOutroLado` usa isso: `OL.troca(id, grupo, altura | malha)` e, no começo da conversa, `await OL.conversa(id)`. Vistos em `META.outroEu`.
+- **Calçada Sagrada**: a quantidade de marcas é a constante `NMK` (`upperflags.js`). Save antigo com mais marcas limpas é ajustado ao abrir.
+- **Vozes**: `ferramentas/voz-vila.py` grava sem o VoiceStudio (Kokoro e Piper; Mago, Macaco e Pássaro das Esferas convertidos para a voz que já tinham). As amostras em `ferramentas/vozes/` deixam o `dublagem.mjs refaz` usar as mesmas vozes.
+- **Teste**: `node testes/vilarejo.mjs [toque]` joga tudo; `testes/foto180.mjs` tira as fotos.
 
 ## v1.7.2 · Notas rápidas
 - **Forma da tela** (`resize` em `main.js`): o `#wrap` ocupa a janela inteira entre 1:1 e 2,8:1. `camera.aspect` segue a tela e `camera.zoom` guarda o campo de visão: abaixo de 16:9 os lados são os mesmos e sobra em cima e embaixo; acima de 2,2 aproxima um pouco. Ninguém mexe no `camera.fov` por causa da tela, mas quem usar `camera.fov` num shader tem que dividir por `camera.zoom` (`pesadelo.js`).

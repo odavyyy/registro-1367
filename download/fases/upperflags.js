@@ -234,8 +234,10 @@ export function build(E, L) {
 
   /* ---------- marcas de garra do Passarex ---------- */
   const markT = E.canvasTex(32, 32, g => { for (const [c, o] of [['rgba(190,70,120,.55)', 1], ['rgba(36,10,30,.92)', 0]]) { g.strokeStyle = c; g.lineWidth = 2.2; for (const [a, b] of [[6, 4, 14, 28], [13, 3, 21, 29], [20, 4, 27, 27]].map(v => [[v[0] + o, v[1]], [v[2] + o, v[3]]])) { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } } });
-  const CFG = { mkGap: 9 }, MK = []; let mkIdx = U.mk, mkT = 0, mkMoveT = 14, lampT = 22, whiT = 12, lampDica = false;
-  for (let i = 0; i < 6; i++) {
+  const CFG = { mkGap: 9 }, MK = [], NMK = 3;   // v1.8.0: três marcas (eram seis)
+  if (U.mk > NMK) U.mk = NMK;   // save antigo com mais marcas já limpas
+  let mkIdx = U.mk, mkT = 0, mkMoveT = 14, lampT = 22, whiT = 12, lampDica = false;
+  for (let i = 0; i < NMK; i++) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), basic({ map: markT, transparent: true, depthWrite: false, opacity: 1 })); m.rotation.x = -Math.PI / 2; m.visible = false; E.add(m);
     const hit = E.hitbox(1.3, .6, 1.3, 0, .3, 0), o = { m, hit, on: false, clean: i < U.mk, fade: 0, x: 0, z: 0 };
     E.interact(hit, { label: () => o.on && !o.clean && !o.fade && !S.dlg ? (U.obj.esc ? '[E] Esfregar a marca' : '[E] Marca de garra') : '', act: () => esfrega(o) });
@@ -297,7 +299,7 @@ export function build(E, L) {
   /* ---------- progresso ---------- */
   const nObj = () => (U.obj.cad ? 1 : 0) + (U.obj.esc ? 1 : 0) + (U.obj.cai ? 1 : 0);
   function setSt(n) { U.st = n; atores(); E.save({ pos: curPos() }); }
-  let busy = false, retomou = !((U.st === 1 && U.obj.cad && U.obj.esc && U.obj.cai) || (U.st === 2 && U.mk >= 6));   // false: o save parou entre duas etapas
+  let busy = false, retomou = !((U.st === 1 && U.obj.cad && U.obj.esc && U.obj.cai) || (U.st === 2 && U.mk >= NMK));   // false: o save parou entre duas etapas
   const lock = async fn => { if (busy || S.dlg) return; busy = true; try { await fn(); } catch (e) { console.error('upperflags', e); } finally { busy = false; } };
   async function acha(k) {
     if (U.st < 1 || U.obj[k]) return;
@@ -864,7 +866,7 @@ export function build(E, L) {
     for (let i = chuva.length - 1; i >= 0; i--) { const c = chuva[i]; if (!c.pouso) { c.v += 9.8 * dt; c.m.position.y -= c.v * dt; if (c.m.position.y <= .15) { c.m.position.y = .15; c.pouso = true; E.noiseHit(.08, .05, 300); } } else { c.t += dt; if (c.t > 25) { c.m.scale.multiplyScalar(1 - dt * 1.5); if (c.m.scale.x < .05) { c.m.parent.remove(c.m); chuva.splice(i, 1); } } } }
     // Passarex e as marcas
     if (U.st === 2) {
-      mkT -= dt; if (mkT <= 0 && abertas().length < 3 && mkIdx < 6) { const fz = -22 - mkIdx * 8; if (Math.abs(p.z - fz) > 7) { spawnMark(); mkT = CFG.mkGap; } else mkT = 2; }
+      mkT -= dt; if (mkT <= 0 && abertas().length < 3 && mkIdx < NMK) { const fz = -22 - mkIdx * 8; if (Math.abs(p.z - fz) > 7) { spawnMark(); mkT = CFG.mkGap; } else mkT = 2; }
       if (!PX.vis) { PX.cd -= dt; const fz = Math.max(-70, frontZ()); if (PX.cd <= 0 && Math.abs(p.z - fz) > 17) { PX.vis = true; px.visible = true; px.position.set(PX.side * 5.5, 0, fz); if (!PX.falou) { PX.falou = true; E.say('(Lá longe, uma silhueta de pé no campo. Ela some quando eu chego perto.)', 4.5); } } }
       else if (Math.hypot(px.position.x - p.x, px.position.z - p.z) < 13) { PX.vis = false; px.visible = false; PX.cd = 5 + rnd() * 4; PX.side = -PX.side; E.whistle(.03, { pan: E.pan(px.position) }); }
       if (PX.vis) { PX.whi -= dt; if (PX.whi <= 0) { PX.whi = 18 + rnd() * 8; E.whistle(.03, { pan: E.pan(px.position) }); } }
@@ -872,9 +874,9 @@ export function build(E, L) {
       lampT -= dt; if (lampT <= 0) { lampT = 22 + rnd() * 6; const fz = px.visible ? px.position.z : frontZ(); const c = LAMPS.filter(l => l.on && l.z < -14 && l.z > -72).sort((a, b) => Math.abs(a.z - fz) - Math.abs(b.z - fz))[0]; if (c) { c.on = false; lampOnLook(c, false); E.noiseHit(.15, .06, 900); if (!lampDica) { lampDica = true; E.later(1, () => E.say('(Um poste apagou sozinho. Dá para acender de novo.)', 4)); } } }
     } else if (PX.vis && U.st !== 2) { PX.vis = false; px.visible = false; }
     LAMPS.forEach(l => { if (!l.on && l.bulb.material.color.getHex() !== 0x3a3340) lampOnLook(l, false); else if (l.on && !l.h.visible) lampOnLook(l, true); });
-    for (const o of MK) if (o.fade) { o.fade += dt * 1.3; o.m.material.opacity = Math.max(0, 1 - o.fade); if (o.fade >= 1) { o.fade = 0; o.clean = true; o.m.visible = false; o.on = false; E.unInteract(o.hit); U.mk++; E.toast('Marca limpa<small>' + U.mk + '/6</small>'); E.save({ pos: curPos() }); if (U.mk === 1) E.say('(A marca sai fácil. É isso que me incomoda.)', 4); if (U.mk >= 6) { LAMPS.forEach(l => { l.on = true; }); fimMarcas(); } } }
+    for (const o of MK) if (o.fade) { o.fade += dt * 1.3; o.m.material.opacity = Math.max(0, 1 - o.fade); if (o.fade >= 1) { o.fade = 0; o.clean = true; o.m.visible = false; o.on = false; E.unInteract(o.hit); U.mk++; E.toast('Marca limpa<small>' + U.mk + '/' + NMK + '</small>'); E.save({ pos: curPos() }); if (U.mk === 1) E.say('(A marca sai fácil. É isso que me incomoda.)', 4); if (U.mk >= NMK) { LAMPS.forEach(l => { l.on = true; }); fimMarcas(); } } }
     // retomada: o save pode ter parado entre o último item e a conversa que abre a etapa seguinte
-    if (!busy && !S.dlg && !retomou && L.t > 3 && ((U.st === 1 && nObj() >= 3) || (U.st === 2 && U.mk >= 6))) { retomou = true; if (U.st === 1) { setSt(2); mkT = 3; } else fimMarcas(); }
+    if (!busy && !S.dlg && !retomou && L.t > 3 && ((U.st === 1 && nObj() >= 3) || (U.st === 2 && U.mk >= NMK))) { retomou = true; if (U.st === 1) { setSt(2); mkT = 3; } else fimMarcas(); }
     // gatilhos do caminho
     if (U.st < 3 && p.z < Z_MURO + 1.2 && L.t > (L.muroT || 0)) { L.muroT = L.t + 9; E.say('(Não está certo chegar ao santuário com a calçada ainda suja.)', 3.5); }
     if (U.st === 3 && !U.intro && p.z < -72 && !busy && !S.dlg) lock(falaFungu);
@@ -887,12 +889,12 @@ export function build(E, L) {
 
   /* ---------- guia, missão e moedas ---------- */
   E.moedas([[-10, null, -4], [10.5, null, -22], [-12.5, null, -47], [11, null, -68]]);
-  L.objetivoProg = () => U.st === 1 ? [nObj(), 3] : U.st === 2 ? [U.mk, 6] : null;
+  L.objetivoProg = () => U.st === 1 ? [nObj(), 3] : U.st === 2 ? [U.mk, NMK] : null;
   L.objetivo = () => {
     const st = U.st;
     if (st === 0) return 'Fale com o Marcão da Calçaria, perto do começo da calçada.';
     if (st === 1) return 'Ache os três objetos de cuidado espalhados pelo campo: cadarço, escova e caixa (' + nObj() + '/3).';
-    if (st === 2) return 'Limpe as marcas de garra do Passarex na calçada (' + U.mk + '/6).';
+    if (st === 2) return 'Limpe as marcas de garra do Passarex na calçada (' + U.mk + '/' + NMK + ').';
     if (st === 3) return 'Siga a calçada até o santuário e fale com a Upper Flégui.';
     if (!U.bat) return B.on ? 'Derrote a Upper Flégui: Atacar, Item ou Dica, e só Fugir se for preciso.' : 'Prove sua força à Upper Flégui na batalha.';
     return 'Os tênis estão ao alcance, e ninguém está olhando. Decida.';

@@ -63,3 +63,22 @@ export function cenaChegada(E, L, ctx) {
     await c.espera(.6);
   });
 }
+
+/* ---------- Vila do Precipício (v1.8.0): desce o paredão e passa pela praça, pela casa do Mago e pela prisão ---------- */
+export function cenaVilarejo(E, { SIG, CADEIA, CASA }) {
+  const S = E.state;
+  if (S.clubex || vista(S, 'vilarejo')) return Promise.resolve();
+  return E.cena(async c => {
+    c.corta({ x: -19, y: 14.5, z: -1 }, { x: 0, y: 2, z: 0 });
+    c.titulo('VILA DO PRECIPÍCIO');
+    await c.espera(.8);
+    await c.camera({ x: -12, y: 9, z: -5 }, { x: 2, y: 1, z: 1 }, 3.4);                                        // a vila vista de cima
+    await c.camera({ x: SIG.x + 1.4, y: 2.2, z: SIG.z - 8 }, { x: (SIG.x + CASA.x) / 2, y: 1.9, z: SIG.z }, 3);     // a casa e o moai
+    c.titulo('A CASA DO MAGO E DO MACACO');
+    await c.espera(1.4);
+    await c.camera({ x: CADEIA.x - 4.4, y: 1.9, z: CADEIA.z - 6.6 }, { x: CADEIA.x - 1.2, y: 1.1, z: CADEIA.z - 1.5 }, 3);
+    c.titulo('A PRISÃO · UM DETENTO');
+    await c.espera(1.4);
+    await c.camera({ x: -19, y: 2.2, z: .2 }, { x: -8, y: 1.6, z: 0 }, 2.6);
+  });
+}

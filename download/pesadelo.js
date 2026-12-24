@@ -11,7 +11,7 @@ export const DICAS = 10;
 // [quanto sobra de luz sem a lanterna, força da lanterna, ao ar livre?]. L.escuro = [resto, ganho] muda no meio da fase
 const LUGAR = {   // a conta é em luz linear: .02 já é noite fechada, .2 é uma sala com abajur
   casa: [.2, 1.6], colinas: [.018, .62, 1], amarelas: [.05, .9], sonho: [.075, 1.1, 1], brinquedo: [.022, .72], upperflags: [.05, .95, 1], bicho: [.14, 1.5], navio: [.02, .85, 1], salabranca: [.026, .66],
-  avenida: [.24, 3.2, 1], centro: [.24, 3.2, 1], floresta: [.11, 1.5, 1], matagale: [.2, 2, 1], arvore: [.42, 1.4], portoes: [.035, .7, 1], ilha: [.026, .8, 1], escola: [.075, 1.1], pizzaria: [.12, 1.2],
+  avenida: [.24, 3.2, 1], centro: [.24, 3.2, 1], floresta: [.11, 1.5, 1], vilarejo: [.13, 1.6, 1], matagale: [.2, 2, 1], arvore: [.42, 1.4], portoes: [.035, .7, 1], ilha: [.026, .8, 1], escola: [.075, 1.1], pizzaria: [.12, 1.2],
   fita: [.6, 1], arquivo: [.34, 1.4], ruinas: [.42, 1.3], conexao: [.62, .9],
 };
 const SEM_VULTO = ['arvore', 'ruinas', 'conexao', 'fita', 'arquivo', 'portoes', 'clubex'];   // já têm perigo ou silêncio próprios

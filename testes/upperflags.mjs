@@ -86,7 +86,7 @@ async function cenarioBom() {
     if (n > 8) break;
   }
   console.log('  (marcas feitas)'); await h.fala();
-  console.log('  (esperando st3)'); await esp(3500); await h.fala(); U = await h.U(); ok(U.st === 3 && U.mk === 6, 'seis marcas limpas e st=3 (st=' + U.st + ' mk=' + U.mk + ')');
+  console.log('  (esperando st3)'); await esp(3500); await h.fala(); U = await h.U(); ok(U.st === 3 && U.mk === 3, 'três marcas limpas e st=3 (st=' + U.st + ' mk=' + U.mk + ')');
   // santuário e a Upper Flégui (intro automática + ovo de 3 nomes)
   await h.tp(0, -70.5); await h.olha([0, 1.5, -88]); await esp(300); await j.foto('upper-05-santuario-longe');
   await h.tp(0, -75); await esp(1500); await h.fala([2, 3, 3, 3, 4]);  // intro, depois a Upper: pergunta sobre os tênis (2) e chama o nome 3 vezes (3,3,3), fecha com 'Agora não' automático
@@ -216,7 +216,7 @@ async function cenarioRetoma() {
   let j = await abre({ srv, nav, q: 'debug' + (TOQUE ? '&touch' : ''), save, meta: { zerou: true, tut: { basico: 1 } }, ...OPC }); await j.page.evaluate(() => document.getElementById('mCont').click());
   await j.page.waitForFunction(() => G.state.started, null, { timeout: 30000 }); await esp(1500);
   const U = await j.jogo(() => ({ st: G.L.debug.U.st, mk: G.L.debug.U.mk, z: G.player.pos.z, abertas: G.L.debug.MK.filter(o => o.on && !o.clean).length, limpas: G.L.debug.MK.filter(o => o.clean).length, objs: Object.values(G.L.debug.OBJS).filter(o => o.g.visible).length, obj: G.L.objetivo() }));
-  ok(U.st === 2 && U.mk === 2 && Math.abs(U.z + 30) < .5, 'voltou na posição e no estágio (z=' + U.z.toFixed(1) + ')'); ok(U.limpas === 2 && U.objs === 0, 'duas marcas já limpas, objetos não reaparecem'); ok(/2\/6/.test(U.obj), 'objetivo: ' + U.obj);
+  ok(U.st === 2 && U.mk === 2 && Math.abs(U.z + 30) < .5, 'voltou na posição e no estágio (z=' + U.z.toFixed(1) + ')'); ok(U.limpas === 2 && U.objs === 0, 'duas marcas já limpas, objetos não reaparecem'); ok(/2\/3/.test(U.obj), 'objetivo: ' + U.obj);
   await esp(4000); ok(await j.jogo(() => G.L.debug.MK.filter(o => o.on && !o.clean).length) >= 1, 'as marcas restantes voltam a aparecer');
   await j.foto('upper-14-retoma'); await j.fecha();
   // vigília: o save guarda o estágio 3 no santuário
