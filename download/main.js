@@ -59,7 +59,7 @@ const RW = 426, RH = 240;   // medida de partida (16:9). v1.7.2: a forma da imag
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 // v2.25: etiqueta de versão no canto da tela (pra saber qual versão está rodando)
-const VERSAO = 'v1.11.0';
+const VERSAO = 'v1.12.0';
 { const d = document.createElement('div'); d.id = 'versao'; d.textContent = VERSAO; d.style.cssText = 'position:fixed;right:6px;bottom:2px;z-index:99999;font:11px VT323,monospace;letter-spacing:.08em;color:#ece6cf;opacity:.5;pointer-events:none;text-shadow:0 1px 0 #000'; document.body.appendChild(d); }
 
 const E = { THREE, $, VERSAO };
@@ -821,6 +821,7 @@ function hint() {
   const pts = h.path || (h.target ? [h.target] : null);
   if (pts) E.guide(pts);
 }
+E.dica = () => { hintCd = 0; hint(); }; E.guiaAtual = () => guide;   // para os testes
 
 /* ============ jogador ============ */
 const player = E.player = { pos: new THREE.Vector3(), yaw: 0, pitch: 0, bob: 0, camY: 1.58 };

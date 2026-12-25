@@ -103,7 +103,9 @@ export function instalar(E) {
     g.fillStyle = '#a8700a'; g.font = 'bold 13px monospace'; g.textAlign = 'center'; g.fillText('67', 16, 21);
   });
   E.totalMoedas = () => Object.keys(META.coins).length;
-  E.saldo = () => E.totalMoedas() - (META.gastas || 0);
+  // META.ganhas (v1.12): moedas ganhas jogando os modos sem fim. Contam no saldo, não na coleção do mapa
+  E.saldo = () => E.totalMoedas() + (META.ganhas || 0) - (META.gastas || 0);
+  E.ganhaMoedas = n => { if (!(n > 0)) return; META.ganhas = (META.ganhas || 0) + Math.round(n); salvar(); E.tone(1320, .08, .05, 'square'); E.tone(1760, .12, .05, 'square', null, .07); hudMoedas(true); };
   // E.moedas([[x, y, z], ...]): moedas girando que você pega só de passar por cima (ficam pegas pra sempre)
   E.moedas = lista => {
     const L = E.L;
@@ -654,7 +656,7 @@ export function instalar(E) {
       await E.conversa([
         ['CARTAZ', 'PROCURA-SE: CAVALO CAPINHA. Marrom, crina escura, usa uma capinha vermelha nas costas.', '#efe2b8'],
         ['CARTAZ', '“Ele fugiu de mim. Correu de mim. Se você ver ele por aí, por favor, avise.”', '#efe2b8'],
-        ['VOCÊ', n >= CAPINHA_TOTAL ? '(Esse é o último cartaz. O Cavalo Capinha continua sumido... por enquanto.)' : `(Mais um cartaz do Cavalo Capinha. ${n} de ${CAPINHA_TOTAL}.)`],
+        ['VOCÊ', META.capinhaVisto ? '(Eu sei onde ele está. E ele está bem.)' : n >= CAPINHA_TOTAL ? '(Esse é o último cartaz. O Cavalo Capinha continua sumido... por enquanto.)' : `(Mais um cartaz do Cavalo Capinha. ${n} de ${CAPINHA_TOTAL}.)`],
       ]);
       if (novo && n >= CAPINHA_TOTAL) E.conquista('capinha');
     } });

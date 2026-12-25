@@ -6,6 +6,7 @@
 //      as pedras que cantam e a gruta escondida.
 // O progresso daqui fica em E.META.vila (vale pra todos os saves): acerolas douradas, segredos, atividades.
 // Tudo é opcional: a história do resgate do Serjão não depende da vila.
+import { terra } from './texturas.js';
 import { criaInteriores } from './interiores.js';
 import { criaVida } from './vida.js';
 import { MATAGALE, NOVOS } from './vida-falas.js';
@@ -72,10 +73,10 @@ export function montaVila(E, L, ctx) {
     copa.count = k; copa.instanceMatrix.needsUpdate = true; copa.computeBoundingSphere(); add(copa);
   }
   // chão: grama da vila e do brejo (o chão do labirinto acaba no x 29)
-  { const t = E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = '#3a5a2c'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 240, ['#2e4c24', '#4a7034', '#5a7a30', '#6a5a2a']); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(30, 40);
+  { const t = E.canvasTex(96, 96, (g, w, h) => { E.speckle(g, w, h, 240, ['#2e4c24', '#4a7034', '#5a7a30', '#6a5a2a']); terra(g, w, h, { base: '#3a5a2c', manchas: ['#2e4c24', '#4a7034', '#3f6230', '#54602a'], folhas: ['#6a8a3c', '#7a6a30', '#2a4420'] }); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(30, 40);
     const c = add(new THREE.Mesh(new THREE.PlaneGeometry(64, 82), lam({ map: t }))); c.rotation.x = -Math.PI / 2; c.position.set(57, .004, 9); }
   // caminho de terra batida até a praça e dela pra cada casa
-  const terraT = E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = '#7a5a3a'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 200, ['#6a4a2e', '#8a6a44', '#5a4028', '#9a7a52']); });
+  const terraT = E.canvasTex(96, 96, (g, w, h) => { E.speckle(g, w, h, 200, ['#6a4a2e', '#8a6a44', '#5a4028', '#9a7a52']); terra(g, w, h, { base: '#7a5a3a', manchas: ['#6a4a2e', '#8a6a44', '#5e4229', '#8e6e48'], folhas: ['#9a7a52', '#5a4028'], pedra: '#8a7c6c' }); });
   const trilha = (pts, larg = 1.8) => { for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], l = Math.hypot(bx - ax, bz - az); const m = add(new THREE.Mesh(new THREE.PlaneGeometry(larg, l + larg * .6), lam({ map: terraT }))); m.rotation.set(-Math.PI / 2, 0, Math.atan2(bx - ax, bz - az)); m.position.set((ax + bx) / 2, .012 + i * .0004, (az + bz) / 2); } };
   trilha([[17, -6], [26, -6], [PRACA.x - 5, PRACA.z - .6]]);
   // o arco da vila: "Só entra quem tem aura"

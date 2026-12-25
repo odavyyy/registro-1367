@@ -10,9 +10,22 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.11.0: Mar aberto e o Manto Sagrado.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.12.0: Presente de Natal.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.12.0 · Presente de Natal (dezembro de 2026)
+- **Cidade de verdade**: O centro e a avenida ganharam casas e lojas com vitrine, toldo e janelas acesas, fios nos postes, estrelas e a cidade no horizonte.
+- **Natureza viva**: As colinas e a Calçada Sagrada agora têm capim que balança com o vento, flores e borboletas ou pétalas. Os Portões do Clubex têm nuvens macias e raios de sol.
+- **Ilha dos Passarex**: Coqueiros novos, espuma na praia, nuvens e gaivotas. O mar não cobre mais a areia, e você não nasce mais dentro do morro.
+- **Cenários refeitos**: A sala de casa, a sala de brincar, o arquivo do Bicho que Sabe, o corredor do IFMS, o Matagalé, a Árvore e os chãos de várias fases têm texturas e objetos novos.
+- **Mar sem fim**: Depois de vencer a batalha de 1491, use a luneta ao lado do leme. Os navios não param de vir, e o seu recorde fica guardado.
+- **Torneio do Clubex**: Toque o sino dourado nos Portões do Clubex e enfrente Ratabrumga, Colombo e Passarex em sequência. Vale medalha e melhor tempo.
+- **Moedas que não acabam**: A Masmorra, o mar sem fim e o torneio pagam moedas a cada tentativa.
+- **Salas Amarelas**: O labirinto original voltou como quarto ambiente. O passarinho da dica voltou a guiar até a porta do arco-íris quando você chama.
+- **Inglês**: Uns quarenta textos que ainda apareciam em português foram traduzidos.
+- **Segredo**: Tem alguém novo por aí. Ninguém vai dizer onde.
+- **Atualizando**: Se você tinha o jogo aberto, recarregue a página. Seu progresso, suas moedas e suas roupas continuam.
 
 ### 1.11.0 · Mar aberto e o Manto Sagrado (dezembro de 2026)
 - **Batalha no mar em 1491**: No meio da travessia aparecem outros navios. Olhe para eles e atire; quando eles atirarem, vire o leme para desviar. São três levas, com o casco e os alvos na tela. Depois da vitória o mar abre e você leva o navio até a ilha.

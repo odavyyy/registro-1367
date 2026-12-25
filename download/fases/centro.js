@@ -1,3 +1,5 @@
+import { asfalto, terra } from './texturas.js';
+import { urbano } from './urbano.js';
 import { despertar } from './despertar.js';
 import { img as pxImg } from '../ui.js';
 // FASE 7 · O centro de Naviraí: a praça redonda com a catedral, a Pobresa Conveniência e o IFMS.
@@ -47,9 +49,9 @@ export function build(E, L) {
     return false;
   };
   L.spawn = ALT && S.prevId === 'floresta' ? { x: 13.4, z: -6.9, yaw: Math.PI / 2 } : S.prevId === 'pizzaria' ? { x: 12.2, z: 12.2, yaw: Math.PI / 4 } : S.prevId === 'escola' ? { x: 1, z: IFZ - 2.6, yaw: 0 } : APOC || ALT ? { x: 0, z: 17, yaw: 0 } : { x: 0, z: 34, yaw: 0, pitch: -.02 };
-  const asph = E.canvasTex(64, 64, (g, w, h) => { g.fillStyle = APOC ? '#2e2824' : '#3a3a40'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 600, ['#2c2c32', '#48484e', '#333338']); }, [24, 24]);
+  const asph = E.canvasTex(160, 160, (g, w, h) => { g.fillStyle = APOC ? '#2e2824' : '#3a3a40'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 600, ['#2c2c32', '#48484e', '#333338']); asfalto(g, w, h, APOC ? ['#2e2824', '#241e1a', '#3a322c', '#463c34', '#1c1714'] : undefined, APOC ? '#120c0a' : undefined); }, [24, 24]);
   const road = E.add(new THREE.Mesh(new THREE.PlaneGeometry(160, 160, 40, 40), lam({ map: asph }))); road.rotation.x = -Math.PI / 2; road.position.z = 20;
-  const grassT = E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = APOC ? '#5a5030' : '#3f6a34'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 300, APOC ? ['#4a4028', '#6a5a38'] : ['#36602e', '#4a7a3c', '#2f5a2a']); }, [10, 10]);
+  const grassT = E.canvasTex(96, 96, (g, w, h) => { g.fillStyle = APOC ? '#5a5030' : '#3f6a34'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 300, APOC ? ['#4a4028', '#6a5a38'] : ['#36602e', '#4a7a3c', '#2f5a2a']); terra(g, w, h, APOC ? { base: '#5a5030', manchas: ['#4a4028', '#6a5a38', '#3e3420'], folhas: ['#7a6438', '#3a2e1c'], pedra: '#6a6258' } : { base: '#3f6a34', manchas: ['#36602e', '#4a7a3c', '#2f5a2a', '#466a30'], folhas: ['#6a9a4a', '#8a7a3a', '#2a5026'], pedra: '#6a6a5a' }); }, [10, 10]);
   const praca = E.add(new THREE.Mesh(new THREE.CircleGeometry(RP, 8), lam({ map: grassT }))); praca.rotation.x = -Math.PI / 2; praca.rotation.z = Math.PI / 8; praca.position.y = .03;
   const pave = lam({ color: APOC ? 0x6a5a4a : 0xb8b0a0 });
   for (const r of [0, Math.PI / 2]) { const p = E.add(new THREE.Mesh(new THREE.PlaneGeometry(2.4, RP * 2), pave)); p.rotation.set(-Math.PI / 2, 0, r); p.position.y = .07 + r * .01; }
@@ -61,7 +63,6 @@ export function build(E, L) {
   const ceuT = E.canvasTex(512, 128, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h); const cs = FIM === 'A' ? ['#4a6ab0', '#f0a878', '#f8d8a0'] : FIM === 'B' ? ['#000000', '#3a0a24', '#1a0612'] : APOC ? ['#2a0a08', '#7a2a14', '#6a3a22'] : ['#05070f', '#1c2244', '#1c2244']; gr.addColorStop(0, cs[0]); gr.addColorStop(.5, cs[1]); gr.addColorStop(1, cs[2]);
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    if (!APOC && FIM !== 'A') for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(255,255,240,${.3 + Math.random() * .6})`; g.fillRect((Math.random() * w) | 0, (Math.random() * h * .45) | 0, 1, 1); }
   });
   const ceu = new THREE.Group(); E.add(ceu);
   ceu.add(new THREE.Mesh(new THREE.SphereGeometry(120, 16, 12), new THREE.MeshBasicMaterial({ map: ceuT, side: THREE.BackSide, fog: false, depthWrite: false })));
@@ -71,6 +72,9 @@ export function build(E, L) {
   const nuvT2 = E.canvasTex(64, 32, g => { g.fillStyle = APOC ? 'rgba(40,20,16,.9)' : 'rgba(60,70,110,.85)'; for (const [x, y, r] of [[18, 20, 10], [30, 14, 13], [44, 19, 11], [52, 23, 8], [10, 24, 7]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } });
   const nuvs = []; for (let k = 0; k < 10; k++) { const n = new THREE.Mesh(new THREE.PlaneGeometry(36 + Math.random() * 24, 12 + Math.random() * 6), new THREE.MeshBasicMaterial({ map: nuvT2, transparent: true, fog: false, depthWrite: false })); n.userData = { a: k / 10 * Math.PI * 2, h: 38 + Math.random() * 25 }; ceu.add(n); nuvs.push(n); }
   ceu.children.forEach(m => m.renderOrder = -1);
+  const URB = urbano(E, L, { noite: FIM !== 'A', triste: APOC });   // v1.12: a cidade em volta (urbano.js)
+  if (!APOC && FIM !== 'A') URB.estrelas(ceu);
+  URB.horizonte(ceu, FIM === 'A' ? { corpo: '#a86a62', janela: ['#ffe8b0'], acesas: .08 } : FIM === 'B' ? { corpo: '#0c0208', janela: ['#ff3a4a'], acesas: .06 } : APOC ? { corpo: '#2a120c', janela: ['#ff9a3a', '#ff5a1a'], acesas: .1 } : {});
   L.ceuTick = t => { ceu.position.set(E.camera.position.x, 0, E.camera.position.z); for (const n of nuvs) { const a = n.userData.a + t * .006; n.position.set(Math.sin(a) * 100, n.userData.h, Math.cos(a) * 100); n.lookAt(0, n.userData.h * .4, 0); } };
 
   /* luz */
@@ -267,19 +271,8 @@ export function build(E, L) {
   }
 
   /* ---------------- prédios em volta da praça ---------------- */
-  const facadeTex = (name, wall, accent) => E.canvasTex(96, 56, (g, w, h) => {
-    g.fillStyle = wall; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 140, ['rgba(0,0,0,.08)', 'rgba(255,255,255,.08)']);
-    g.fillStyle = accent; g.fillRect(4, 26, w - 8, 9); g.fillStyle = '#fff'; g.font = 'bold 7px monospace'; g.textAlign = 'center'; g.fillText(name, w / 2, 33);
-    g.fillStyle = '#6a6a70'; g.fillRect(14, 37, w - 28, 19); g.fillStyle = '#58585e'; for (let y = 39; y < h; y += 3) g.fillRect(14, y, w - 28, 1);
-    g.fillStyle = APOC ? '#1a1010' : '#1a1c28'; for (const x of [18, 54]) g.fillRect(x, 6, 22, 14);
-    if (APOC) { g.fillStyle = 'rgba(20,10,5,.55)'; for (let i = 0; i < 6; i++) g.fillRect(Math.random() * w, 0, 8 + Math.random() * 14, h); }
-  });
-  function predio(ang, name, wall, accent, h = 6, w = 13) {
-    const grp = E.add(new THREE.Group()); grp.rotation.y = ang; grp.position.set(Math.sin(ang) * -(RR + 4.2), 0, Math.cos(ang) * -(RR + 4.2));
-    const wm = lam({ color: new THREE.Color(wall).multiplyScalar(APOC ? .5 : .85) });
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 8), [wm, wm, wm, wm, lam({ map: facadeTex(name, wall, accent) }), wm]); m.position.y = h / 2; grp.add(m); L.occluders.push(m);
-    return grp;
-  }
+  // v1.12: as mesmas fachadas da avenida (urbano.js): vitrine, toldo e janelas
+  const predio = (ang, name, wall, accent, h = 6, w = 13) => URB.predio({ x: Math.sin(ang) * -(RR + .2), z: Math.cos(ang) * -(RR + .2), ry: ang, w, h, d: 8, nome: name, cor: wall, faixa: accent });
   // diagonais: lojas
   // ACADEMIA CORPOLEO SAUDÁVEL (noroeste da praça): aberta na frente, dá pra entrar e treinar (supino e agachamento)
   const GY = { a: Math.PI / 4 }; GY.x = Math.sin(GY.a) * -(RR + 4.2); GY.z = Math.cos(GY.a) * -(RR + 4.2);
@@ -325,6 +318,11 @@ export function build(E, L) {
   predio(-Math.PI / 4, 'SORVETERIA', '#f8d8e8', '#4080c0');
   predio(Math.PI * .75, 'FARMÁCIA', '#e8eee6', '#2a8a4a', 5);
   predio(-Math.PI * .75, 'PIZZARIA DO MANUEL', '#e9d6a8', '#a8402c', 5);
+  // v1.12: a avenida até o IF tem casas e lojas dos dois lados (antes eram só fundos cinza e o vazio)
+  { const D = Math.PI / 2, f = (x, z, o) => URB.predio({ x, z, ry: x < 0 ? D : -D, ...o });
+    f(-6.2, 30.4, { w: 10.6, h: 6.2, nome: 'CASA DO TERERÉ', cor: '#d8c49a', faixa: '#2f6a3a' }); f(-6.6, 40.6, { w: 9, h: 3.9, tipo: 'casa', cor: '#b8cfd8', faixa: '#6a4a8a' }); f(-6.2, 50.1, { w: 9.2, h: 6.6, nome: 'PAPELARIA DO IF', cor: '#e4b8a4', faixa: '#a03a4a' });
+    f(6.6, 29.6, { w: 9, h: 4, tipo: 'casa', cor: '#e0d0a8', faixa: '#a8502c' }); f(6.2, 39.6, { w: 10.2, h: 6.4, nome: 'ELETRÔNICA 1367', cor: '#a8b4cc', faixa: '#26407a' }); f(6.9, 48.6, { w: 6.8, h: 3.8, tipo: 'casa', cor: '#c8d8b0', faixa: '#3a6a5a' });
+    for (const s of [-1, 1]) URB.fios([[s * 3.4, 4.1, 20], [s * 3.4, 4.1, 26], [s * 3.4, 4.1, 40], [s * 3.4, 4.1, 54]]); URB.fios([[-3.4, 4.2, 40], [3.4, 4.2, 40]], 1, .3); }
   // v1.0: a porta da pizzaria (de dia, padaria) e a do IFMS. Com a cidade em chamas e nos finais, fechadas
   { const a = Math.PI / 4, aberta = !APOC && !FIM, r = 19.55, dx = Math.sin(a), dz = Math.cos(a);
     const pt = box(1.5, 2.3, .12, basic({ color: aberta ? 0xffd9a0 : 0x2a1a14 }), dx * r, 1.15, dz * r, { occ: false }); pt.rotation.y = a; const ml = box(.08, 2.3, .16, lam({ color: 0x5a2a1a }), dx * (r - .03), 1.15, dz * (r - .03), { occ: false }); ml.rotation.y = a;

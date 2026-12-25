@@ -2,6 +2,7 @@
 // O arquivo impossível do BICHO QUE SABE: estantes altíssimas, escadas que não chegam, uma porta azul no alto.
 // Uma ficha amanheceu escrita com XIMILIXIRULICIMII. Ninguém confirma o que significa (e nunca confirma).
 // Estado salvo em S.flags.bichoF = { pistas:{}, teoria, rota, fim, teorias, intro, contou, duvida, passarex }.
+import { papel as papelT, persa, tabuas } from './texturas.js';
 import { desenhaPassaro } from '../passaro.js';
 const PALAVRA = 'XIMILIXIRULICIMII';
 const NOTAS = [600, 700, 800, 650, 760, 640, 540, 680, 880];   // o assobio do Passarex: 9 sons, um por sílaba (xi-mi-li-xi-ru-li-ci-mi-i)
@@ -499,14 +500,14 @@ export function build(E, L) {
   L.clock = t => '00:' + String(59 - (Math.floor(t) % 60)).padStart(2, '0');   // o tempo anda para trás
   L.missaoNome = 'O Bicho que Não Sabe';
 
-  const wallT = E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = '#25402f'; g.fillRect(0, 0, w, h); g.fillStyle = '#2d4b39'; for (let x = 0; x < w; x += 8) g.fillRect(x, 0, 3, h); E.speckle(g, w, h, 60, ['#12201a', '#203327']); }, [6, 4]);
-  const floorT = E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = '#4a3322'; g.fillRect(0, 0, w, h); g.fillStyle = '#35241a'; for (let y = 0; y < h; y += 8) g.fillRect(0, y, w, 1); for (let k = 0; k < 4; k++) g.fillRect((k * 11 + 5) % w, k * 8, 1, 8); E.speckle(g, w, h, 70, ['#33241a', '#241811']); }, [9, 13]);
+  const wallT = E.canvasTex(160, 160, (g, w, h) => { E.speckle(g, w, h, 60, ['#12201a', '#203327']); papelT(g, w, h, { base: '#25402f', faixa: '#2d4b39', flor: '#1a3024', claro: '#385a45', n: 4, mancha: 'rgba(4,12,8,.25)' }); }, [6, 4]);
+  const floorT = E.canvasTex(160, 160, (g, w, h) => { E.speckle(g, w, h, 70, ['#33241a', '#241811']); tabuas(g, w, h, 5, ['#4a3322', '#402b1d', '#523a27', '#463020'], true); }, [6, 9]);
   const woodM = lam({ color: 0x5a4330 }), woodL = lam({ color: 0x7a5c3c });
   const fl = E.add(new THREE.Mesh(new THREE.PlaneGeometry(2 * X, ZN - ZF), lam({ map: floorT }))); fl.rotation.x = -Math.PI / 2; fl.position.z = (ZN + ZF) / 2;
   const ce = E.add(new THREE.Mesh(new THREE.PlaneGeometry(2 * X, ZN - ZF), basic({ color: 0x050908 }))); ce.rotation.x = Math.PI / 2; ce.position.set(0, H, (ZN + ZF) / 2);
   const wallM = lam({ map: wallT });
   box(2 * X, H, .4, wallM, 0, H / 2, ZF - .2); box(2 * X, H, .4, wallM, 0, H / 2, ZN + .2); box(.4, H, ZN - ZF, wallM, -X - .2, H / 2, (ZN + ZF) / 2); box(.4, H, ZN - ZF, wallM, X + .2, H / 2, (ZN + ZF) / 2);
-  const tapete = E.add(new THREE.Mesh(new THREE.PlaneGeometry(3.2, 22), lam({ color: 0x6a2428 }))); tapete.rotation.x = -Math.PI / 2; tapete.position.set(0, .012, -3);
+  const tapete = E.add(new THREE.Mesh(new THREE.PlaneGeometry(3.2, 22), lam({ map: E.canvasTex(96, 640, (g, w, h) => persa(g, w, h, ['#6a2428', '#4a181c', '#b08a4a', '#26364a'])) }))); tapete.rotation.x = -Math.PI / 2; tapete.position.set(0, .012, -3);
   E.add(new THREE.HemisphereLight(0xb4d8c4, 0x4a3828, 3.4));
   const lampC = E.add(new THREE.PointLight(0x7dffb0, 3, 13, 1.3)); lampC.position.set(0, 2.9, -3);
   const lampE = E.add(new THREE.PointLight(0x7dffb0, 2.2, 11, 1.3)); lampE.position.set(0, 2.6, 6.5);

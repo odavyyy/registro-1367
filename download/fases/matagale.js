@@ -1,6 +1,7 @@
 // MATAGALÉ (Acerolândia) · no rastro do Serjão. v1.5.0: o labirinto encolheu e ninguém mais coleta pistas.
 // A árvore aparece por cima das copas desde a chegada; palitos com farofa, pegadas, uma sombra e assobios levam até ela.
 // Os Acerolitos contam o que viram (se você quiser ouvir), o ancião explica a cortina de cipós, o Rosengo empresta o boné.
+import { sebe, terra } from './texturas.js';
 import { criaMapa, desenhaMapa, criaBone, T } from './bone.js';
 import { montaVila } from './vila.js';
 import { cenaMatagale } from './cenas-novas.js';
@@ -43,9 +44,9 @@ export function build(E, L) {
   E.osd('▶ PLAY', 'MATAGALÉ · ACEROLÂNDIA');
   L.clock = () => '03:67';
 
-  const chaoT = E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = '#35532a'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 260, ['#2c4623', '#456a33', '#5a7a30', '#4a3a22']); });
+  const chaoT = E.canvasTex(96, 96, (g, w, h) => { E.speckle(g, w, h, 260, ['#2c4623', '#456a33', '#5a7a30', '#4a3a22']); terra(g, w, h); });
   chaoT.wrapS = chaoT.wrapT = THREE.RepeatWrapping;
-  const folhaT = E.canvasTex(32, 48, (g, w, h) => { g.fillStyle = '#17301c'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 420, ['#1f4226', '#2c5a30', '#0e2012', '#3a6a2e']); });
+  const folhaT = E.canvasTex(96, 144, (g, w, h) => { E.speckle(g, w, h, 420, ['#1f4226', '#2c5a30', '#0e2012', '#3a6a2e']); sebe(g, w, h); });
   const D = desenhaMapa(E, L, M, {
     chao: 0xffffff, chaoTex: chaoT, alturaParede: 3.4,
     geoParede: () => new THREE.BoxGeometry(T, 3.4, T),

@@ -1,4 +1,6 @@
 // FASE 0 · A sala de casa (1997). Achar a fita, colocar no videocassete, ser puxado pela TV.
+import { papel, persa, tabuas } from './texturas.js';
+import { urbano } from './urbano.js';
 import { casaFinal } from './finais.js';
 export function build(E, L) {
   const { THREE } = E, S = E.state, rnd = E.rnd;
@@ -15,27 +17,10 @@ export function build(E, L) {
     birdGone: false, tvStaticT: 0, figLookT: 0, figCounted: false, figAwayT: 0, figWas: false, nextLine: 0, noteT: 0, noteIdx: 0, pulled: false };
 
   const T = {
-    wood: E.canvasTex(64, 64, (g, w, h) => {
-      g.fillStyle = '#6a4a30'; g.fillRect(0, 0, w, h);
-      for (let y = 0; y < h; y += 16) {
-        g.fillStyle = ['#5f412a', '#715036', '#664630', '#6e4b31'][(y / 16) % 4]; g.fillRect(0, y, w, 15);
-        g.fillStyle = '#3a271a'; g.fillRect(0, y + 15, w, 1); g.fillRect(((y * 7) % 48) + 8, y, 1, 15);
-      }
-      E.speckle(g, w, h, 260, ['#4c3322', '#7d5a3e', '#58402b']);
-    }, [6, 6]),
-    paper: E.canvasTex(64, 64, (g, w, h) => {
-      g.fillStyle = '#c3b48c'; g.fillRect(0, 0, w, h);
-      for (let x = 0; x < w; x += 16) { g.fillStyle = '#b4a47b'; g.fillRect(x, 0, 6, h); }
-      for (let i = 0; i < 18; i++) { g.fillStyle = '#9d8762'; const x = (i * 23) % 64, y = (i * 37) % 64; g.fillRect(x + 10, y, 2, 2); }
-      E.speckle(g, w, h, 200, ['#b8a982', '#cdbe96', '#a99a72']);
-    }, [5, 2]),
+    wood: E.canvasTex(192, 192, (g, w, h) => { E.speckle(g, w, h, 260, ['#4c3322', '#7d5a3e', '#58402b']); tabuas(g, w, h, 7, ['#5f412a', '#715036', '#664630', '#6e4b31', '#5a3d28'], true); }, [3, 3]),
+    paper: E.canvasTex(192, 192, (g, w, h) => { E.speckle(g, w, h, 200, ['#b8a982', '#cdbe96', '#a99a72']); papel(g, w, h, { base: '#c3b48c', faixa: '#b2a178', flor: '#96805a', claro: '#d8cba6', n: 5 }); }, [3, 1.4]),
     ceiling: E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = '#b5ad98'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 120, ['#a59d88', '#bfb7a2']); }, [6, 6]),
-    rug: E.canvasTex(64, 64, (g, w, h) => {
-      g.fillStyle = '#6e2a27'; g.fillRect(0, 0, w, h);
-      g.strokeStyle = '#c9a25d'; g.lineWidth = 2; g.strokeRect(4, 4, w - 8, h - 8);
-      g.strokeStyle = '#2f3a5a'; g.strokeRect(9, 9, w - 18, h - 18);
-      E.speckle(g, w, h, 300, ['#5a2220', '#7d3431']);
-    }),
+    rug: E.canvasTex(160, 160, (g, w, h) => { E.speckle(g, w, h, 300, ['#5a2220', '#7d3431']); persa(g, w, h, ['#6e2a27', '#54201f', '#c9a25d', '#2f3a5a']); }),
     fabric: E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = '#56603f'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 300, ['#4a5336', '#646f4b']); }, [2, 1]),
     asphalt: E.canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#3a3a3e'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 500, ['#2a2a2e', '#46464a']); }, [20, 20]),
     dark: E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = '#26221f'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 150, ['#1c1a18', '#302b27']); }),
@@ -53,6 +38,9 @@ export function build(E, L) {
   box(.1, 1.0, 1.2, wallMat, -W - .05, .5, -1.0);
   box(.1, .6, 1.2, wallMat, -W - .05, 2.3, -1.0);
   const frameMat = lam({ color: 0xd8d0bc });
+  // v1.12: rodapé, roda-teto e um vaso de samambaia no canto
+  { const B = urbano(E, L, {}).lote(); for (const q of [-1, 1]) { B.cx(6, .13, .035, 0, .065, q * (W - .017), '#5a3d28').cx(.035, .13, 6, q * (W - .017), .065, 0, '#5a3d28').cx(6, .07, .05, 0, HGT - .035, q * (W - .025), '#d8d0bc').cx(.05, .07, 6, q * (W - .025), HGT - .035, 0, '#d8d0bc'); }
+    const VX = -2.72, VZ = 2.7; B.geo(new THREE.CylinderGeometry(.17, .12, .3, 9), '#a85a3a', new THREE.Matrix4().makeTranslation(VX, .15, VZ)).geo(new THREE.CylinderGeometry(.19, .19, .05, 9), '#b8684a', new THREE.Matrix4().makeTranslation(VX, .3, VZ)); for (let i = 0; i < 15; i++) { const a = i * 2.399, l = .3 + (i % 4) * .06; for (let k = 0; k < 4; k++) { const u = (k + .5) / 4, m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(.95 - u * 1.9, a, 0, 'YXZ')).setPosition(VX + Math.sin(a) * l * u * .62, .34 + Math.sin(u * 2.5) * l * .8, VZ + Math.cos(a) * l * u * .62); B.geo(new THREE.BoxGeometry(.075 * (1.25 - u), .012, l * .34), ['#3f6a34', '#4e7d3e', '#345a2c'][i % 3], m); } } E.add(B.fim()); }
   box(.14, .06, 1.3, frameMat, -W, 1.0, -1.0); box(.14, .06, 1.3, frameMat, -W, 2.0, -1.0);
   box(.14, 1.0, .06, frameMat, -W, 1.5, -1.62); box(.14, 1.0, .06, frameMat, -W, 1.5, -.38);
   box(.1, 1.0, .04, frameMat, -W, 1.5, -1.0, { occ: false }); box(.1, .04, 1.2, frameMat, -W, 1.5, -1.0, { occ: false });

@@ -1,17 +1,17 @@
 // FASE 2 · As salas amarelas. Dentro da casinha não tem casinha: tem um lugar que não acaba.
-// v1.11.0: três ambientes com planta, medidas e aparência próprias (amarelas-presets.js). Aqui fica o que vale nos três: as penas, o telefone,
+// v1.12: quatro ambientes com planta, medidas e aparência próprias (amarelas-presets.js). Aqui fica o que vale nos quatro: as penas, o telefone,
 // a saída, o Passarex que observa de longe (passarex.js) e a fuga. Nenhum deles tem marca, seta ou luz mostrando o caminho.
 import { modeloPassarex } from '../passarex.js';
 import { PRESETS, criaPlanta } from './amarelas-presets.js';
 export function build(E, L) {
   const { THREE } = E, S = E.state, rnd = E.rnd;
-  // o sorteio fica em S.flags.backrooms (o mesmo ambiente em todo o save). No passeio com amigos vale sempre o 0 (todo mundo no mesmo mapa). ?bk=0..2 escolhe
+  // o sorteio fica em S.flags.backrooms (o mesmo ambiente em todo o save). No passeio com amigos vale sempre o 0 (todo mundo no mesmo mapa). ?bk=0..3 escolhe
   const BK = (() => {
     const q = new URLSearchParams(location.search).get('bk');
     let v = S.flags.backrooms;
     if (S.clubex) return 0;
-    if (q !== null && q !== '' && !isNaN(+q)) v = ((+q % 3) + 3) % 3;
-    else if (v === undefined) v = (Math.random() * 3) | 0;
+    if (q !== null && q !== '' && !isNaN(+q)) v = ((+q % PRESETS.length) + PRESETS.length) % PRESETS.length;
+    else if (v === undefined) v = (Math.random() * PRESETS.length) | 0;
     S.flags.backrooms = v; return v;
   })();
   const PRE = PRESETS[BK], MUDO = !!PRE.mudo;
@@ -213,9 +213,17 @@ export function build(E, L) {
   const EST = { dentro: 0, vezes: 0, t: 0, disse: false }, ES = PRE.estica;
   function estica(dt) {
     if (!ES) return;
-    const p = E.player.pos, [i, j] = cellOf(p.x, p.z), dentro = i === ES.i && j >= ES.de && j <= ES.ate;
+    // o corredor pode ir de norte a sul (ES.i) ou de leste a oeste (ES.j)
+    const p = E.player.pos, [i, j] = cellOf(p.x, p.z), dentro = ES.j !== undefined ? j === ES.j && i >= ES.de && i <= ES.ate : i === ES.i && j >= ES.de && j <= ES.ate;
     if (CH.phase !== 'idle' || !dentro || px.visible) { if (!dentro) { EST.dentro = 0; EST.vezes = 0; } return; }
-    if (!EST.dentro) { EST.dentro = 1; EST.z = p.z; }
+    if (!EST.dentro) { EST.dentro = 1; EST.z = p.z; EST.x = p.x; }
+    if (ES.j !== undefined) {   // as salas de sempre: as paredes dos dois lados são idênticas, então basta voltar uma sala
+      const andou = p.x - EST.x; EST.t -= dt; if (Math.abs(andou) <= CS * 2.4 || EST.vezes >= 3 || EST.t > 0) return;
+      const s = Math.sign(andou), ni = i - s; if (ni < ES.de || ni > ES.ate) return;
+      EST.t = 5; EST.vezes++; EST.x = p.x - s * CS; C.flick = .4; E.later(.06, () => { p.x -= s * CS; });
+      if (EST.vezes === 2 && !EST.disse) { EST.disse = true; E.later(1.5, () => E.say(ES.frase, 3.2)); }
+      return;
+    }
     const andou = p.z - EST.z; EST.t -= dt;
     if (Math.abs(andou) > CS * 3.2 && EST.vezes < 3 && EST.t <= 0) {
       const s = Math.sign(andou), nj = j - s * 2; if (nj < ES.de || nj > ES.ate) return;
@@ -276,7 +284,8 @@ export function build(E, L) {
     E.later(1.8, () => {
       placeChaser(); chaser.visible = true; CH.phase = 'run'; CH.t = 0;
       E.voice('p_corre', 'Corre, amiguinho. Corre!', 'tv', { vol: 1.2 });
-      E.toast('CORRE!<small>Shift para correr · ache a porta do arco-íris</small>');
+      E.toast('CORRE!<small>Shift para correr · siga para a porta do arco-íris</small>');
+      const h = L.hint(); if (h && h.path) E.guide(h.path);   // o passarinho sai voando na frente
     });
   }
   function updateChase(dt) {
@@ -350,7 +359,7 @@ export function build(E, L) {
   L.enter = () => {
     E.later(5, () => E.tutorial('amarelas', 'As salas amarelas', [['Shift', 'botão correr', 'correr'], ['H', 'botão dica', 'o passarinho guia mostra a saída'], ['E', 'botão da mão', 'pegar as penas escondidas (3)'], ['não olhe', '', 'se ele aparecer no fim do corredor, não fique olhando']], 'Ache a saída: a porta com arco-íris. Perto dela, ele vai correr atrás de você.'));
     E.later(1, () => E.voice('n_amarelas', 'Nenhuma planta da casa tem esses corredores.', 'nar'));
-    E.later(5, () => { E.say('(Isso não é a casinha.)', 3); E.toast('As salas amarelas<small>explore</small>'); });
+    E.later(5, () => { E.say('(Isso não é a casinha.)', 3); E.toast('As salas amarelas<small>explore · [H] dica</small>'); });
     E.later(11, () => E.toast(PRE.nome + '<small>' + PRE.dica + '</small>'));   // v2.19: a pista do preset sorteado
   };
   const tmp = new THREE.Vector3();
@@ -388,11 +397,14 @@ export function build(E, L) {
   { const q = E.add(E.quadro('homemDistinto', .7, .95, '#efe6c8', 'EU SEI.')); q.position.set(pX, 1.6, cz(start[1]) + 1.15); q.rotation.y = pRY;
     E.ovo('distinto', q, 'Quadro', () => E.say('(O Homem-Distinto, guardião dos portões. Enquanto todo mundo pergunta “que isso?”, ele já sabe.)', 4.5)); }
   E.moedas(PRE.moedas.map(([i, j]) => [cx(i), null, cz(j)]));
-  // a dica não mostra caminho nenhum: aqui se perder faz parte
+  // o passarinho da dica: nada no cenário aponta o caminho, mas quem CHAMA o passarinho é levado, sala por sala
   L.hint = () => {
     const p = E.player.pos;
-    if (C.ringing && p.distanceTo(phonePos) < 12) return { text: 'Tem um telefone tocando aqui perto.', target: null };
+    if (C.ringing && p.distanceTo(phonePos) < 12) return { text: 'Atende o telefone no salão.', target: phonePos.clone().setY(.4) };
+    const { prev } = bfs(cellOf(p.x, p.z)), path = []; let c = exit;
+    while (c) { path.unshift(new THREE.Vector3(cx(c[0]), 1.4, cz(c[1]))); c = prev[c[0] + ',' + c[1]]; }
+    path.push(exitPos.clone());
     const pen = S.penas < 3 ? ` (Penas: ${S.penas}/3, são opcionais.)` : '';
-    return { text: 'Existe uma porta com arco-íris em algum lugar daqui.' + pen, target: null };
+    return { text: (MUDO ? 'Siga o passarinho até a porta com arco-íris.' : 'Siga o zumbido até a porta com arco-íris.') + pen, path: path.slice(1, 7) };
   };
 }

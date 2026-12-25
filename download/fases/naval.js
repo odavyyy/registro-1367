@@ -1,3 +1,4 @@
+// v1.12: MAR SEM FIM · depois de vencer a batalha, a luneta ao lado do leme chama navios sem parar (N.comecaSemFim). Não vale para a Alma de Ferro nem mexe na viagem; o recorde fica em E.META.mar.
 // A BATALHA NO MAR (v1.11.0) · acontece no leme do navio de 1491, no meio da travessia. Uma vez por campanha (S.flags.naval).
 // Regra inteira: olhe para um navio e aperte [E] (o tiro sai para onde você olha) · A e D viram o leme, que é o que desvia dos tiros deles.
 // Três levas. Casco no zero: a leva recomeça (na Alma de Ferro, acabou). No fim o mar abre e a viagem segue no mesmo lugar em que parou.
@@ -66,15 +67,19 @@ export function criaNaval(E, L, { C, wrap, velas, aoVencer }) {
   function pintaHud() {
     const k = N.inimigos.map(e => e.vida + '' + (e === N.mira ? 'm' : '')).join() + '|' + N.casco; if (k !== chaveHud) { chaveHud = k; const pt = (n, m) => Array.from({ length: m }, (_, i) => `<i class="${i < n ? '' : 'o'}"></i>`).join('');
       q('.topo').innerHTML = N.inimigos.map(e => `<div class="alvo ${e.vida <= 0 ? 'morto' : e === N.mira ? 'on' : ''}"><span>${e.max > 4 ? 'NAVIO GRANDE' : 'NAVIO'}</span><div class="p">${pt(Math.max(0, e.vida), e.max)}</div></div>`).join(''); q('.casco .p').innerHTML = pt(N.casco, CASCO); q('.casco').classList.toggle('mal', N.casco <= 2); }
-    const r = q('.mira .r'); r.style.strokeDashoffset = 150.8 * Math.max(0, Math.min(1, N.recarga / 1.05)); r.style.stroke = N.recarga > 0 ? '#a89878' : N.mira ? '#ffd23a' : '#ffe9a8'; q('.mira').style.transform = `scale(${N.mira && N.recarga <= 0 ? 1.12 : 1})`;
+    const r = q('.mira .r'); r.style.strokeDashoffset = 150.8 * Math.max(0, Math.min(1, N.recarga / RECARGA())); r.style.stroke = N.recarga > 0 ? '#a89878' : N.mira ? '#ffd23a' : '#ffe9a8'; q('.mira').style.transform = `scale(${N.mira && N.recarga <= 0 ? 1.12 : 1})`;
     const a = N.ameaca; q('.av').classList.toggle('on', !!a); if (a) { const ok = a.virou >= a.precisa; q('.av span').textContent = ok ? 'DESVIOU' : E.isTouch ? '◀ VIRE O LEME ▶' : '◀ A · VIRE · D ▶'; q('.av').style.color = ok ? '#9fe3aa' : '#ff8f6a'; q('.av i').style.width = Math.min(100, a.virou / a.precisa * 100) + '%'; }
   }
   const bat = document.getElementById('bAct'), rotulo = on => { if (!bat) return; if (on) { if (bat.dataset.antes === undefined) bat.dataset.antes = bat.innerHTML; bat.textContent = '💣'; } else if (bat.dataset.antes !== undefined) { bat.innerHTML = bat.dataset.antes; delete bat.dataset.antes; } };
 
   /* ---------- começo, levas e fim ---------- */
+  // o mar sem fim: cada onda pede mais tiros e eles atiram mais vezes. A cada cinco, um navio grande
+  const onda = k => { const n = Math.min(3, 1 + Math.floor((k + 1) / 3)), v = Math.min(6, 2 + Math.floor(k / 3)), l = Array.from({ length: n }, () => v); if ((k + 1) % 5 === 0) l[n >> 1] = Math.min(14, 7 + Math.floor(k / 3)); return l; }; N.onda = onda;
+  const ultima = () => !N.semFim && N.leva >= LEVAS.length - 1, pressa = () => N.semFim ? Math.max(.55, Math.pow(.95, N.leva)) : 1, RECARGA = () => N.semFim ? Math.max(.62, 1.05 - Math.floor(N.leva / 3) * .08) : 1.05;
   function leva(n) {
     N.leva = n; for (const e of N.inimigos) e.g.removeFromParent(); for (const b of N.balas) b.m.removeFromParent(); N.balas.length = 0; N.ameaca = null; N.respiro = 0;
-    N.inimigos = LEVAS[n].map((v, i) => navio(v, i, LEVAS[n].length)); chaveHud = '';
+    const l = N.semFim ? onda(n) : LEVAS[n]; N.inimigos = l.map((v, i) => navio(v, i, l.length)); chaveHud = '';
+    if (N.semFim) { E.toast(`Onda ${n + 1}<small>${n && n % 3 === 0 ? 'Tonho lubrificou os canhões: recarga mais rápida' : (n + 1) % 5 === 0 ? 'navio grande à vista' : 'velas no horizonte'}</small>`); return; }
     E.toast(n === 0 ? 'Navio à vista<small>olhe para ele e atire · vire o leme quando ele atirar</small>' : n === 1 ? 'Vêm mais dois<small>um de cada lado</small>' : 'O maior deles<small>e dois na escolta</small>');
   }
   const aperta = e => { if (N.ativa && !S.paused && !S.dlg && !S.noteOpen && e.button === 0) N.fogo(); }, tecla = e => { if (N.ativa && e.code === 'Space' && !e.repeat && !S.paused) { e.preventDefault(); N.fogo(); } };
@@ -85,12 +90,22 @@ export function criaNaval(E, L, { C, wrap, velas, aoVencer }) {
     E.say('TONHO: Vela no horizonte, chefe! Eles não têm bandeira!', 3.6, 'npc'); E.later(3.8, () => { if (N.ativa) E.say('COLOMBO: Isso não estava no mapa. Atirem! Atirem!', 3.2, 'npc'); });
     addEventListener('mousedown', aperta); addEventListener('keydown', tecla); leva(0);
   };
+  N.comecaSemFim = () => {
+    if (N.ativa) return; const REC = E.META.mar = Object.assign({ ondas: 0, navios: 0, vezes: 0 }, E.META.mar); REC.vezes++; Object.assign(N, { ativa: true, fim: false, semFim: true, casco: CASCO, afundados: 0, troca: false, pausa: 0, recarga: 0, tiros: 0, acertos: 0 }); L.noTiro = true; L.noIdle = true; document.body.classList.add('naval'); grupo.visible = true; canhoes.forEach(c => { c.visible = true; }); hud.classList.remove('hidden'); rotulo(true);
+    q('.dica').textContent = E.isTouch ? 'arraste para mirar · 💣 atira · joystick vira o leme' : 'mouse mira · [E] ou clique atira · [A] [D] viram o leme'; E.perigo('naval'); E.atualizaMusica(); L.glitchT = .3; for (let k = 0; k < 2; k++) E.tone(98, 1.4, .1, 'sawtooth', null, k * 1.6, 0, 92); E.say('TONHO: Você que pediu, chefe!', 2.6, 'npc'); addEventListener('mousedown', aperta); addEventListener('keydown', tecla); leva(0);
+  };
+  function encerraSemFim() {
+    const REC = E.META.mar, k = N.leva, novo = k > REC.ondas, ganho = Math.min(12, Math.ceil(k * .7)); REC.ondas = Math.max(REC.ondas, k); REC.navios = Math.max(REC.navios, N.afundados); N.ativa = false; N.semFim = false; N.ameaca = null; N.inimigos.forEach(e => { if (e.st !== 'afunda') e.st = 'fora'; });
+    E.perigo(null); L.noTiro = false; L.noIdle = false; document.body.classList.remove('naval'); hud.classList.add('hidden'); rotulo(false); limpaEventos(); E.atualizaMusica(); E.glitchText('O CASCO ABRIU', .9); if (ganho) E.ganhaMoedas(ganho); E.salvarMeta(); N.ultimo = { ondas: k, navios: N.afundados, ganho, novo };
+    E.later(1, () => E.toast(`${novo && k ? '★ Novo recorde ★' : 'Mar sem fim'}<small>${k} ${k === 1 ? 'onda' : 'ondas'} · ${N.afundados} ${N.afundados === 1 ? 'navio' : 'navios'}${ganho ? ` · 🪙 +${ganho}` : ''}</small>`)); E.later(1.4, () => E.say('TONHO: Tapei com a outra mesa. Quando quiser de novo, chefe, a luneta tá aí.', 4, 'npc')); E.later(7, () => { if (!N.ativa) { canhoes.forEach(c => { c.visible = false; }); grupo.visible = false; } });
+  }
   function vence() {
     N.ativa = false; N.fim = true; S.flags.naval = 1; E.perigo(null); E.save(); L.noTiro = false; L.noIdle = false; document.body.classList.remove('naval'); hud.classList.add('hidden'); rotulo(false); limpaEventos(); E.atualizaMusica(); E.sfx.chime();
     let n = 0; for (let k = 0; k < 3; k++) { const id = 'navio:naval' + k; if (!E.META.coins[id]) { E.META.coins[id] = 1; n++; } } if (n) E.salvarMeta();
     E.toast(`Mar aberto<small>siga para a ilha${n ? ` · 🪙 +${n} moedas` : ''}</small>`); E.later(1.6, () => E.say('TONHO: Mar limpo, chefe! O leme é seu de novo.', 3.4, 'npc')); E.later(9, () => { canhoes.forEach(c => { c.visible = false; }); grupo.visible = false; }); aoVencer && aoVencer();
   }
   function perde() {
+    if (N.semFim) return encerraSemFim();
     if (E.derrota('naval')) { N.ativa = false; return; }
     N.casco = CASCO; E.glitchText('O CASCO ABRIU', .9); L.glitchT = .9; const n = N.leva; N.inimigos.forEach(e => { e.st = 'fora'; }); N.ameaca = null; N.pausa = 1.6;
     E.later(1.4, () => { if (N.ativa) { leva(n); E.say('TONHO: Tapei o buraco com a mesa! De novo, chefe!', 3.4, 'npc'); } });
@@ -101,19 +116,19 @@ export function criaNaval(E, L, { C, wrap, velas, aoVencer }) {
   /* ---------- tiros ---------- */
   const mirado = () => { const a = -E.player.yaw; let m = null, md = 9; for (const e of vivos()) { if (e.st === 'vem' && e.r > 70) continue; const d = Math.abs(wrap(e.B - C.H - a)), tol = .035 + 3.6 * e.s / e.r; if (d < tol && d < md) { md = d; m = e; } } return m; };
   N.fogo = () => {
-    if (!N.ativa || N.recarga > 0 || S.cine || N.pausa > 0) return; N.recarga = 1.05; N.tiros++; const c = canhoes[vez = 1 - vez], de = new V3(0, 0, -1.3).applyEuler(c.rotation).add(c.position), alvo = mirado(), a = -E.player.yaw, r = 40;
+    if (!N.ativa || N.recarga > 0 || S.cine || N.pausa > 0) return; N.recarga = RECARGA(); N.tiros++; const c = canhoes[vez = 1 - vez], de = new V3(0, 0, -1.3).applyEuler(c.rotation).add(c.position), alvo = mirado(), a = -E.player.yaw, r = 40;
     c.userData.coice = 1; canhao(de, true); sopro(fogoT, de, 1.5, .16, { luz: 1, cresce: 1, sobe: 0 }); for (let k = 0; k < 4; k++) sopro(fumoT, de.clone().add(new V3((Math.random() - .5) * .5, (Math.random() - .5) * .3, -k * .4)), .9 + k * .2, .8 + k * .12, { cresce: 2, sobe: .5, op: .6 }); N.tremor = Math.max(N.tremor, .25);
     const m = new THREE.Mesh(gBala, mBala); m.position.copy(de); grupo.add(m); const fim = new V3(Math.sin(a) * r, -1.4, -Math.cos(a) * r); N.balas.push({ m, de, fim, alvo, t: 0, T: .4 + (alvo ? alvo.r : r) / 85, meu: true, alto: 3 });
   };
   function atiraEles(e) {
-    const de = e.pos.clone().setY(1.6), T = 2.5; e.tiro = (5.6 + Math.random() * 2.4) * CAD; N.respiro = 2.9 * CAD; N.ameaca = { t: 0, T, virou: 0, precisa: .52, de: e };
+    const de = e.pos.clone().setY(1.6), pr = pressa(), T = N.semFim ? 1.35 + 1.15 * (pr - .55) / .45 : 2.5; e.tiro = (5.6 + Math.random() * 2.4) * CAD * pressa(); N.respiro = Math.max(T + .25, 2.9 * CAD * pr); N.ameaca = { t: 0, T, virou: 0, precisa: N.semFim ? .52 + .24 * (1 - pr) / .45 : .52, de: e };
     sopro(fogoT, de, 4.4, .3, { luz: 1, cresce: .8, sobe: 0 }); for (let k = 0; k < 5; k++) sopro(fumoT, de.clone().add(new V3((Math.random() - .5) * 4, Math.random(), 0)), 2 + Math.random(), 1.3, { cresce: 1.6, sobe: .8, op: .7 }); E.later(.12, () => canhao(de, false));
     for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(gBala, mBala); m.position.copy(de); grupo.add(m); N.balas.push({ m, de: de.clone().add(new V3((k - 1) * 1.6, 0, 0)), fim: new V3((k - 1) * 1.7, .6, -2 + k * 2.6), t: -k * .1, T, meu: false, alto: 11, pri: k === 0, am: N.ameaca }); }
     E.tone(1500, T * .9, .02, 'sine', null, .35, 0, 420);   // o assovio da bala chegando
   }
   function acerta(e) {
     e.vida--; N.acertos++; e.tomou = .35; const p = e.pos.clone().setY(1.4 + Math.random()); sopro(fogoT, p, 5, .35, { luz: 1, cresce: 1.2, sobe: .4 }); for (let k = 0; k < 6; k++) sopro(fumoT, p.clone().add(new V3((Math.random() - .5) * 4, Math.random() * 2, .5)), 1.6 + Math.random(), 1.1 + Math.random() * .5, { cor: k % 2 ? 0x6a5a50 : 0xb8a898, cresce: 1.8, sobe: 1.6, op: .8 }); E.noiseHit(.5, .4, 320); E.noiseHit(.25, .26, 1800, null, 'bandpass'); E.tone(140, .3, .1, 'square', null, 0, 0, 50); E.vibra && E.vibra(.2, 90);
-    const f = e.furos[(e.max - e.vida - 1) % 5]; if (f) f.visible = true; if (e.vida <= 0) { e.st = 'afunda'; e.t = 0; E.noiseHit(1.4, .4, 160); }
+    const f = e.furos[(e.max - e.vida - 1) % 5]; if (f) f.visible = true; if (e.vida <= 0) { N.afundados = (N.afundados || 0) + 1; e.st = 'afunda'; e.t = 0; E.noiseHit(1.4, .4, 160); }
   }
   function toma() {
     N.casco--; N.tremor = 1; E.noiseHit(.7, .75, 170); E.noiseHit(.3, .4, 1100, null, 'bandpass'); E.tone(60, .5, .2, 'sine', null, 0, 0, 28); E.vibra && E.vibra(.8, 260); L.glitchT = .2; const b = q('.batida'); b.style.transition = 'none'; b.style.opacity = E.calma() < 1 ? .35 : .85; requestAnimationFrame(() => { b.style.transition = 'opacity .7s'; b.style.opacity = 0; });
@@ -146,7 +161,7 @@ export function criaNaval(E, L, { C, wrap, velas, aoVencer }) {
     });
     N.efeitos = N.efeitos.filter(f => { f.t += dt; const k = f.t / f.dur; if (k >= 1) { f.sp.removeFromParent(); f.sp.material.dispose(); return false; } f.sp.scale.setScalar(f.s0 * (1 + k * f.cresce)); f.sp.position.y += f.sobe * dt; f.sp.material.opacity = (1 - k) * f.op; return true; });
     if (!N.ativa) return; N.mira = mirado(); pintaHud();
-    if (!N.pausa && !vivos().length && !N.troca) { N.troca = true; if (N.casco < CASCO && N.leva < LEVAS.length - 1) { N.casco++; } E.later(N.leva < LEVAS.length - 1 ? 2.4 : 2.8, () => { N.troca = false; if (!N.ativa) return; if (N.leva < LEVAS.length - 1) leva(N.leva + 1); else vence(); }); }
+    if (!N.pausa && !vivos().length && !N.troca) { N.troca = true; if (N.casco < CASCO && !ultima()) { N.casco++; } E.later(!ultima() ? 2.4 : 2.8, () => { N.troca = false; if (!N.ativa) return; if (!ultima()) leva(N.leva + 1); else vence(); }); }
   };
   N.LEVAS = LEVAS; N.vivos = vivos; return N;
 }

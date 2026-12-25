@@ -1,5 +1,6 @@
 // FASE 8 · A floresta de cogumelos. Igual ao curta em stop motion: o Mago, o Macaco, o Pássaro das Esferas
 // (que só concede se você pedir) e o Pássaro Cocô. Aqui se monta as máquinas de goiaba para a luta.
+import { terra } from './texturas.js';
 import { kit } from './mundo.js';
 import { criaOutroLado } from './outro-lado.js';
 import { cenaFloresta } from './cenas-novas.js';
@@ -40,7 +41,7 @@ export function build(E, L) {
 
   // o planalto e o paredão
   const BORDA = R + 6.6;
-  const moss = E.canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#1f4a3a'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 1100, ['#173c32', '#2a5e42', '#38704a', '#3a3a78', '#245046']); }, [11, 11]);
+  const moss = E.canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#1f4a3a'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 1100, ['#173c32', '#2a5e42', '#38704a', '#3a3a78', '#245046']); terra(g, w, h, { base: '#1f4a3a', manchas: ['#173c32', '#2a5e42', '#38704a', '#30406e', '#245046'], folhas: ['#4a8a5a', '#4a4a8a', '#5a9a6a', '#7a5a9a'], pedra: '#4a5a6a' }); }, [11, 11]);
   const gr = E.add(new THREE.Mesh(new THREE.CircleGeometry(BORDA, 40), lam({ map: moss }))); gr.rotation.x = -Math.PI / 2;
   const pedraM = Z.solido('#2c2a5e', { emissive: new THREE.Color('#0e0c2a') });
   const pared = Z.malha(L.group, new THREE.CylinderGeometry(BORDA, BORDA - 4, 12, 40, 3, true), pedraM, 0, -6.02, 0);

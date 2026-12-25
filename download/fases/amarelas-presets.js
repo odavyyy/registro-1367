@@ -1,7 +1,8 @@
-// SALAS AMARELAS · os três ambientes (v1.11.0). Cada um tem planta, medidas, paredes, luz e som próprios; o jogo (penas, Passarex, fuga) continua em amarelas.js.
+// SALAS AMARELAS · os quatro ambientes (v1.12). Cada um tem planta, medidas, paredes, luz e som próprios; o jogo (penas, Passarex, fuga) continua em amarelas.js.
 //   0 · O pátio das janelas   um pátio enorme cercado de prédios; quatro alas que só se ligam pelo pátio
 //   1 · O corredor infantil   um corredor de escola comprido demais, vazio e mudo; a saída fica atrás de uma das salas
 //   2 · A locadora sem fim    um galpão escuro com estantes de fitas no lugar das paredes
+//   3 · As salas de sempre    o labirinto amarelo original (v1.0 a v1.10), de volta na v1.12: a mesma planta, papel de parede e corredor que estica
 // Nada aqui aponta o caminho: sem seta, rastro ou luz guia.
 //
 // planta(P) recebe { NX, NZ, vW, hW, vazio, rnd } com tudo fechado e abre o que quiser:
@@ -277,4 +278,38 @@ const LOCADORA = {
 };
 const NXt = A => A.HX * 2;
 
-export const PRESETS = [PATIO, CORREDOR, LOCADORA];
+/* ================================================================== 3 · AS SALAS DE SEMPRE ================================================================== */
+// o labirinto original. A planta sai da MESMA semente e na mesma ordem de sorteio da versão antiga: é sala por sala o mapa que existia antes da v1.11
+const JC3 = 5, SALOES3 = [[1, 7, 3, 9], [5, 1, 8, 3]], noCorr3 = (i, j) => j === JC3 && i >= 1 && i <= 8;
+const CLASSICA = {
+  id: 'classica', nome: 'As salas de sempre', dica: 'Papel de parede amarelo. Carpete molhado. O zumbido das lâmpadas.', seed: 1367,
+  NX: 10, NZ: 10, CS: 4.8, H: 3, inicio: [0, 9], saida: [9, 0], fone: [6, 2], longe: 60, zumbe: 1,
+  moedas: [[1, 8], [3, JC3], [3, 3], [7, 1], [6, JC3]], fundo: 0xa89a5c, nevoa: [.046, .046], luz: [1.12, 1.2], corLuz: 0xfff0c0, estica: { j: JC3, de: 1, ate: 8, frase: '(Eu já passei por esta lâmpada.)' },
+  planta({ vW, hW, rnd }) {
+    const N = 10, seen = matriz(N, N, false), st = [[0, N - 1]]; seen[0][N - 1] = true;
+    for (let i = 0; i < N; i++) if (noCorr3(i, JC3)) seen[i][JC3] = true;   // o corredor fica fora do sorteio (paredes fechadas dos dois lados)
+    while (st.length) {
+      const [i, j] = st[st.length - 1], nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [i + a, j + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < N && b < N && !seen[a][b]);
+      if (!nb.length) { st.pop(); continue; }
+      const [a, b] = nb[(rnd() * nb.length) | 0]; if (a !== i) vW[Math.min(a, i)][j] = false; else hW[i][Math.min(b, j)] = false; seen[a][b] = true; st.push([a, b]);
+    }
+    for (let i = 0; i < N - 1; i++) for (let j = 0; j < N; j++) if (vW[i][j] && rnd() < .22) vW[i][j] = false;
+    for (let i = 0; i < N; i++) for (let j = 0; j < N - 1; j++) if (hW[i][j] && rnd() < .22 && !noCorr3(i, j) && !noCorr3(i, j + 1)) hW[i][j] = false;
+    for (let i = 0; i < N - 1; i++) vW[i][JC3] = false;   // aberto de ponta a ponta
+    for (const [a, b, c, d] of SALOES3) for (let i = a; i <= c; i++) for (let j = b; j <= d; j++) { if (i < c) vW[i][j] = false; if (j < d) hW[i][j] = false; }
+  },
+  monta(A) {
+    const { E, CS, H, HX, HZ } = A, { lam } = E, B = lote(A);
+    const papel = lam({ map: E.canvasTex(32, 64, (g, w, h) => {
+      g.fillStyle = '#d4c77e'; g.fillRect(0, 0, w, h); g.fillStyle = '#c1b46c';
+      for (let y = -8; y < h; y += 8) for (let x = 0; x < w; x += 8) { g.fillRect(x + 1, y + (x % 16 ? 2 : 6), 2, 2); g.fillRect(x + 3, y + 4, 2, 2); g.fillRect(x + 5, y + (x % 16 ? 6 : 2), 2, 2); }
+      E.speckle(g, w, h, 90, ['#c9bc74', '#ddd18a']); g.fillStyle = '#9a8a4c'; g.fillRect(0, h - 3, w, 3); }, [1, 1]) });
+    const carp = lam({ map: E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = '#a99559'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 400, ['#9c8850', '#b5a265', '#93804a']); }, [30, 30]) });
+    const forro = lam({ map: E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = '#ddd5ae'; g.fillRect(0, 0, w, h); g.fillStyle = '#b9b08a'; g.fillRect(0, 0, w, 1); g.fillRect(0, 0, 1, h); E.speckle(g, w, h, 80, ['#cfc7a0', '#e6dfba']); }, [30, 30]) });
+    plano(A, carp, HX * 2, HZ * 2, 0, 0, 0); plano(A, forro, HX * 2, HZ * 2, 0, H, 0, true);
+    divisas(A, d => { if (d.fechada) parede(B, papel, d, CS, H, .24, { tu: 1.26, tv: H }); }); B.fecha();
+    return { ...lampadas(A, H, .24, () => true), tick() {} };
+  },
+};
+
+export const PRESETS = [PATIO, CORREDOR, LOCADORA, CLASSICA];

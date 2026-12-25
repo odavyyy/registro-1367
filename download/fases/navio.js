@@ -1,5 +1,6 @@
 // FASE 5 · Registro 1491. A fita pula para um convés no meio do oceano: Douradex aponta, Colombo duvida,
 // Tonho entrega o leme e o Passarex, lá no alto do mastro, assobia na direção da terra. Um ano antes de Colombo.
+import { tabuas } from './texturas.js';
 import { cenaChegada } from './cenas-novas.js';
 import { criaNaval } from './naval.js';
 
@@ -27,10 +28,8 @@ export function build(E, L) {
   L.ground = (x, z) => PRAIA ? -1 : z > 4.2 ? 1.05 : z > 3 ? (z - 3) / 1.2 * 1.05 : 0;
   L.spawn = { x: .8, z: 1.5, yaw: .2, pitch: -.02 };
 
-  const plank = E.canvasTex(32, 32, (g, w, h) => {
-    g.fillStyle = '#8a5f3a'; g.fillRect(0, 0, w, h);
-    for (let x = 0; x < w; x += 8) { g.fillStyle = ['#7d5532', '#936741', '#86603b', '#7a5230'][(x / 8) % 4]; g.fillRect(x, 0, 7, h); g.fillStyle = '#4a3220'; g.fillRect(x + 7, 0, 1, h); }
-    E.speckle(g, w, h, 90, ['#6a4628', '#9a6e48']);
+  const plank = E.canvasTex(128, 128, (g, w, h) => {
+    E.speckle(g, w, h, 90, ['#6a4628', '#9a6e48']); tabuas(g, w, h, 5, ['#7d5532', '#936741', '#86603b', '#7a5230', '#8c6238']);
   }, [3, 12]);
   const wood = lam({ map: plank }), darkWood = lam({ color: 0x5a3a22 }), rope = lam({ color: 0xc8b088 });
   const deck = E.add(new THREE.Mesh(new THREE.PlaneGeometry(deckW * 2, 19, 1, 10), wood)); deck.rotation.x = -Math.PI / 2; deck.position.z = -1;
@@ -227,6 +226,12 @@ export function build(E, L) {
 
   /* v1.11.0: no meio da travessia aparecem outros navios (naval.js). O leme continua na sua mão; a viagem só anda de novo quando o mar limpar */
   NB = criaNaval(E, L, { C, wrap: a => wrap(a), velas });
+  // v1.12: a luneta. Depois de vencida a batalha, ela chama o mar sem fim (naval.js)
+  { const g = E.add(new THREE.Group()); g.position.set(1.75, 1.05, 6.9); const lat = lam({ color: 0xc8963a, emissive: 0x2a1a04 }), mad = lam({ color: 0x4e3428 }), mm = (geo, m, x, y, z, rx = 0, rz = 0) => { const k = new THREE.Mesh(geo, m); k.position.set(x, y, z); k.rotation.set(rx, 0, rz); g.add(k); };
+    for (const a of [0, 2.1, 4.2]) mm(new THREE.CylinderGeometry(.025, .03, 1.1, 5), mad, Math.sin(a) * .16, .52, Math.cos(a) * .16, Math.cos(a) * .3, -Math.sin(a) * .3); mm(new THREE.CylinderGeometry(.06, .06, .42, 9), lat, 0, 1.12, .12, Math.PI / 2 - .12); mm(new THREE.CylinderGeometry(.08, .08, .46, 9), mad, 0, 1.17, -.28, Math.PI / 2 - .12); mm(new THREE.CylinderGeometry(.1, .1, .06, 9), lat, 0, 1.2, -.52, Math.PI / 2 - .12); E.circle(1.75, 6.9, .28);
+    E.interact(E.hitbox(.8, 1.5, .8, 1.75, 1.05 + .75, 6.9), { label: () => S.dlg || S.choosing || C.arrived || NB.ativa || C.helm || S.clubex ? '' : S.flags.naval ? '[E] Luneta: mar sem fim' : '[E] Luneta', act: async () => {
+      if (S.dlg || S.choosing || C.arrived || NB.ativa || C.helm || S.clubex) return; if (!S.flags.naval) { E.say('(Água. Água. Uma vela? Não: água.)', 3); return; }
+      const r = E.META.mar; if (await E.choice(r && r.ondas ? `Tem velas no horizonte, muitas. Seu recorde: ${r.ondas} ondas` : 'Tem velas no horizonte. Muitas. Chamar pra briga?', ['Chamar pra briga', 'Deixar pra lá'], 1, 20) !== 0 || NB.ativa || C.arrived) return; toggleHelm(); if (C.helm) NB.comecaSemFim(); } }); }
   /* v1.11.0: a ilha dos Passarex, a pé. Depois da chegada o bote te deixa na areia; o mesmo bote te traz de volta */
   function desembarque() {
     if (S.clubex) return Promise.resolve();

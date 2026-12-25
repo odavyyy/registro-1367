@@ -1,3 +1,5 @@
+import { asfalto } from './texturas.js';
+import { urbano } from './urbano.js';
 import { montaChurrasqueira, pedido, SJ } from './serjao.js';
 // FASE 4 · A avenida de Naviraí. Lojas fechadas, postes, um orelhão que toca, a escola com a página de colorir
 // e, no fim da avenida, a sua casa. De tardinha ou de noite, conforme a porta que você escolheu.
@@ -25,7 +27,7 @@ export function build(E, L) {
     if (x >= 6.6 && x < 7.7 && Math.abs(z - SCH.door) < .42) return true;                     // porta da escola
     return x >= 7.7 && x < SCH.x1 - .35 && z > SCH.z0 + .35 && z < SCH.z1 - .35;              // dentro da escola
   };
-  const asph = E.canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#3a3a40'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 600, ['#2c2c32', '#48484e', '#333338']); g.fillStyle = '#2a2a2e'; g.fillRect(10, 40, 20, 1); g.fillRect(40, 12, 1, 14); }, [6, 60]);
+  const asph = E.canvasTex(192, 192, (g, w, h) => { g.fillStyle = '#3a3a40'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 600, ['#2c2c32', '#48484e', '#333338']); asfalto(g, w, h); }, [6, 60]);
   const road = E.add(new THREE.Mesh(new THREE.PlaneGeometry(14, 190, 4, 95), lam({ map: asph }))); road.rotation.x = -Math.PI / 2; road.position.z = -30;
   const sideT = E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = '#8c8578'; g.fillRect(0, 0, w, h); g.fillStyle = '#6f695e'; g.fillRect(0, 0, w, 1); g.fillRect(0, 0, 1, h); E.speckle(g, w, h, 120, ['#7e776b', '#9a9386']); }, [2, 75]);
   for (const sx of [-1, 1]) {
@@ -39,7 +41,7 @@ export function build(E, L) {
   const skyTex = E.canvasTex(512, 128, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, TOP); gr.addColorStop(.48, noite ? '#0d1330' : '#c46a7a'); gr.addColorStop(.5, HOR); gr.addColorStop(1, HOR);
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    if (noite) for (let i = 0; i < 260; i++) { g.fillStyle = 'rgba(255,255,240,.7)'; g.fillRect((E.rnd() * w) | 0, (E.rnd() * h * .42) | 0, 1, 1); }
+    if (noite) for (let i = 0; i < 520; i++) E.rnd();   // o sorteio das estrelas antigas: mantém o resto da rua igual
   });
   const sky = new THREE.Group(); E.add(sky);
   sky.add(new THREE.Mesh(new THREE.SphereGeometry(115, 16, 12), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false })));   // sem o tremido PS1 (esticava faixas no céu)
@@ -48,6 +50,7 @@ export function build(E, L) {
   { const nT = E.canvasTex(64, 32, g => { g.fillStyle = noite ? 'rgba(50,56,90,.85)' : 'rgba(255,214,200,.9)'; for (const [x, y, r] of [[18, 20, 10], [30, 14, 13], [44, 19, 11], [52, 23, 8], [10, 24, 7]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } });
     for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, n = new THREE.Mesh(new THREE.PlaneGeometry(34 + k * 3, 12), new THREE.MeshBasicMaterial({ map: nT, transparent: true, fog: false, depthWrite: false })); n.position.set(Math.sin(a) * 95, 34 + (k % 3) * 8, Math.cos(a) * 95); n.lookAt(0, 20, 0); sky.add(n); } }
   sky.children.forEach(m => m.renderOrder = -1);
+  const URB = urbano(E, L, { noite }); if (noite) URB.estrelas(sky); URB.horizonte(sky, noite ? {} : { corpo: '#7a4660', janela: ['#ffe0a0', '#ffc080'], acesas: .1 });
 
   /* luz */
   E.add(new THREE.HemisphereLight(noite ? 0x5a6aa0 : 0xffc6a8, noite ? 0x22222e : 0x6a4a5a, noite ? 1.7 : 2.1));
@@ -64,23 +67,10 @@ export function build(E, L) {
     ['CORREIOS', '#f0e070', '#2050a0'], null /* escola */, ['BRINQUEDOS', '#d0f0d8', '#d05090'],
     ['SORVETERIA', '#f8d8e8', '#4080c0'], ['FOTO 1 HORA', '#e0e0e0', '#c02020'], ['MERCEARIA', '#e6dcc0', '#8a5a2a'],
   ];
-  const facade = (name, wall, accent, h) => E.canvasTex(96, Math.round(96 * h / 11.5), (g, w, hh) => {
-    g.fillStyle = wall; g.fillRect(0, 0, w, hh); E.speckle(g, w, hh, 160, ['rgba(0,0,0,.08)', 'rgba(255,255,255,.08)']);
-    const base = hh - 30;
-    g.fillStyle = accent; g.fillRect(4, base - 10, w - 8, 9);
-    g.fillStyle = accent; g.fillRect(4, base - 13, w - 8, 12); g.fillStyle = '#fff'; g.font = 'bold 9px monospace'; g.textAlign = 'center'; g.fillText(name, w / 2, base - 4, w - 12);
-    g.fillStyle = '#6a6a70'; g.fillRect(14, base, w - 28, 28);                                  // porta de enrolar fechada
-    g.fillStyle = '#58585e'; for (let y = base + 2; y < hh; y += 3) g.fillRect(14, y, w - 28, 1);
-    g.fillStyle = '#4a4a50'; g.fillRect(w / 2 - 4, hh - 4, 8, 2);
-    if (hh > 60) { g.fillStyle = noite ? '#1a1c28' : '#5a6a8a'; for (const x of [18, 54]) g.fillRect(x, 10, 22, 16); g.fillStyle = 'rgba(255,255,255,.15)'; for (const x of [18, 54]) g.fillRect(x, 10, 22, 2); }
-  });
+  // v1.12: vitrine, toldo, janelas, ar-condicionado e caixa d'água (urbano.js). Só o que fica além da calçada muda
   const shops = [];
   function building(side, zc, w, s) {
-    const h = 4.2 + rnd() * 2.6, cx = side * 10;
-    const wallM = lam({ color: new THREE.Color(s[1]).multiplyScalar(.8) });
-    const faceM = lam({ map: facade(s[0], s[1], s[2], h) });
-    const mats = [wallM, wallM, wallM, wallM, wallM, wallM]; mats[side < 0 ? 0 : 1] = faceM;
-    box(6, h, w, mats, cx, h / 2, zc);
+    const h = 4.2 + rnd() * 2.6; URB.predio({ x: side * 7, z: zc, ry: -side * Math.PI / 2, w, h, d: 6, nome: s[0], cor: s[1], faixa: s[2] });
     const b = { side, z: zc, name: s[0], tv: s[3] === 'tv' };
     shops.push(b); return b;
   }
@@ -147,6 +137,8 @@ export function build(E, L) {
     const li = E.add(new THREE.PointLight(0xffa860, noite ? 70 : 25, 16, 1.6)); li.position.set(hx, 4.6, z);
     LAMPS.push({ x: hx * .8, z, head, pool, li, flick: 0 });
   }
+  for (const sx of [-1, 1]) URB.fios(Array.from({ length: 7 }, (_, k) => [sx * 6.3, 4.98, (sx > 0 ? 15 : 27) - k * 24]).filter(q => q[2] > -118), 2, .7);
+  URB.carro(-2.6, 17, .06, '#8a2a24'); URB.carro(2.7, 23, Math.PI + .04, '#c8c4b4');
   /* placa NAVIRAÍ */
   const signT = E.canvasTex(64, 24, g => { g.fillStyle = '#1f6a3a'; g.fillRect(0, 0, 64, 24); g.strokeStyle = '#fff'; g.strokeRect(1.5, 1.5, 61, 21); g.fillStyle = '#fff'; g.font = 'bold 11px monospace'; g.textAlign = 'center'; g.fillText('NAVIRAÍ', 32, 12); g.font = 'bold 7px monospace'; g.fillText('CENTRO →', 32, 20); });
   { const sp = E.add(new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 3, 6), poleM)); sp.position.set(5.2, 1.5, 4); E.circle(5.2, 4, .15);

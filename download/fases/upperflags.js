@@ -2,6 +2,8 @@
 // Marcão da Calçaria, três objetos de cuidado, marcas de garra do Passarex, o Acerolito Descalço e, no fim, a BATALHA POR TURNOS (v1.1) contra a Upper Flégui, antes dos tênis (as uper fléguis).
 // Progresso em S.flags.upper.st: 0 chegou · 1 falou com o Marcão · 2 achou os três objetos (marcas) · 3 calçada limpa (santuário) · 4 batalha em curso (ou vencida: U.bat) · 5 acabou.
 // U.bat (v1.1): '' ainda não lutou · 'venceu' (escolha final dos tênis) · 'fugiu' (a fase acaba sem a escolha). U.bats = tentativas, U.bhp = % de vida que sobrou, U.bt = turnos. Save antigo em st 4 sem U.bat retoma direto na batalha.
+import { terra } from './texturas.js';
+import { relva } from '../relva.js';
 import { desenhaPassaro } from '../passaro.js';
 
 /* ---------- regras da batalha (puras, sem motor: dá pra simular fora do jogo) ---------- */
@@ -127,8 +129,22 @@ export function build(E, L) {
   const stars = E.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false })));
 
   /* ---------- chão rosado, calçada branca e praça do santuário ---------- */
-  const gT = E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = '#cf8fa6'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 180, ['#c5849d', '#d99bb0', '#bf7c96']); }, [70, 70]);
+  const gT = E.canvasTex(96, 96, (g, w, h) => { g.fillStyle = '#cf8fa6'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 180, ['#c5849d', '#d99bb0', '#bf7c96']); terra(g, w, h, { base: '#cb8ba2', manchas: ['#c07e98', '#d69ab0', '#b8748e', '#cf90a4'], folhas: ['#f0c0d0', '#a8647e', '#ffe0ea'], pedra: '#d8b0be' }); }, [70, 70]);
   const fl = E.add(new THREE.Mesh(new THREE.PlaneGeometry(300, 300), lam({ map: gT }))); fl.rotation.x = -Math.PI / 2; fl.position.set(0, 0, -40);
+  // v1.12: o campo ganhou vida: capim rosado ao vento, flores claras, árvores floridas e morros lá longe (nada disso encosta na calçada nem barra o passo)
+  { const fora = (x, z) => Math.abs(x) > 2.1 && Math.hypot(x - PC.x, z - PC.z) > 9, moita = (x, z) => .5 + .5 * Math.sin(x * .33 + Math.sin(z * .21) * 2.2) * Math.cos(z * .29);
+    relva(E, L, { n: 5600, vista: 38, seed: 19, alt: .5, larg: .03, folhas: 5, forca: 1.3, cores: ['#d98fae', '#e8a8c0', '#c87a9c', '#f0bccc', '#b8708f'], pos: (i, R) => { const x = (R() - .5) * 64, z = 20 - R() * 128; if (!fora(x, z) || R() > .2 + moita(x, z) * .95) return null; return [x, -.02, z, (Math.abs(x) < 3.4 ? .5 : .75) + moita(x, z) * .8]; } });
+    let sd = 313; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, ob = new THREE.Object3D(), c = new THREE.Color(), copia = (geo, mat, n, f) => { const m = new THREE.InstancedMesh(geo, mat, n); for (let i = 0; i < n; i++) { f(ob, i, c); ob.updateMatrix(); m.setMatrixAt(i, ob.matrix); m.setColorAt(i, c); } m.computeBoundingSphere(); E.add(m); return m; };
+    const petT = E.canvasTex(16, 16, g => { g.fillStyle = '#fff'; for (let k = 0; k < 5; k++) { const a = k / 5 * 6.283; g.beginPath(); g.ellipse(8 + Math.cos(a) * 4, 8 + Math.sin(a) * 4, 3.4, 2.5, a, 0, 7); g.fill(); } g.fillStyle = '#f0b040'; g.beginPath(); g.arc(8, 8, 2, 0, 7); g.fill(); });
+    copia(new THREE.PlaneGeometry(.26, .26), lam({ map: petT, transparent: true, alphaTest: .5, side: THREE.DoubleSide, emissive: 0x4a3a48 }), E.isTouch ? 160 : 360, (o, i, c) => { let x, z, t = 0; do { x = (R() - .5) * 44; z = 14 - R() * 112; } while ((!fora(x, z) || moita(x, z) > .7) && ++t < 9); o.position.set(x, .28 + R() * .2, z); o.rotation.set(-.9 + R() * .5, R() * 6.28, 0, 'YXZ'); o.scale.setScalar(.7 + R() * .7); c.set(['#ffffff', '#fff0d0', '#ffd8ec'][R() * 3 | 0]); });
+    // árvores floridas, só do lado de fora de onde dá pra andar
+    const AR = []; for (let i = 0; i < 30; i++) { const s = i % 2 ? 1 : -1; AR.push([s * (20.5 + R() * 24), 16 - i * 4.1 - R() * 3, .85 + R() * .7]); } for (let i = 0; i < 9; i++) AR.push([-26 + i * 6.5, -102 - R() * 12, 1 + R() * .6]);
+    copia(new THREE.CylinderGeometry(.13, .24, 2.6, 6), lam({ color: 0xffffff }), AR.length, (o, i, c) => { const [x, z, e] = AR[i]; o.position.set(x, 1.25 * e, z); o.rotation.set((R() - .5) * .16, R() * 6, (R() - .5) * .16); o.scale.setScalar(e); c.set('#5a4456'); });
+    copia(new THREE.IcosahedronGeometry(1, 1), lam({ color: 0xffffff, emissive: 0x2a1420 }), AR.length * 5, (o, i, c) => { const [x, z, e] = AR[i / 5 | 0], k = i % 5, a = k * 1.57 + (i / 5 | 0), d = k ? .95 : 0; o.position.set(x + Math.cos(a) * d * e, (k ? 2.7 + R() * .5 : 3.4) * e, z + Math.sin(a) * d * e); o.rotation.set(0, R() * 6, 0); const q = (k ? .85 + R() * .3 : 1.25) * e; o.scale.set(q, q * .78, q); c.set(['#f4a8c4', '#ffc2d6', '#e88fb2', '#ffd6e0'][R() * 4 | 0]); });
+    copia(new THREE.SphereGeometry(1, 14, 8), lam({ color: 0xffffff }), 14, (o, i, c) => { const s = i % 2 ? 1 : -1; o.position.set(s * (62 + R() * 40), -5, 30 - i * 13); o.rotation.set(0, R() * 3, 0); o.scale.set(26 + R() * 16, 11 + R() * 9, 22 + R() * 14); c.set(['#c884a0', '#b87494', '#d090aa'][i % 3]); });
+    // pétalas no vento
+    const NP = E.isTouch ? 50 : 120, a = new Float32Array(NP * 3), q = Array.from({ length: NP }, () => [R() * 40, R() * 6, R() * 40, R() * 6, .5 + R()]), pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(a, 3)); const po = E.add(new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xffc8dc, size: .1, transparent: true, opacity: .9, depthWrite: false }))); po.frustumCulled = false;
+    (L._anims || (L._anims = [])).push(() => { const t = L.t, P = E.player.pos; for (let i = 0; i < NP; i++) { const k = q[i]; a[i * 3] = P.x + (((k[0] + t * 1.1 * k[4] - P.x) % 40) + 40) % 40 - 20; a[i * 3 + 1] = 5.6 - (k[1] + t * .45 * k[4]) % 5.6 + Math.sin(t * 2 + k[3]) * .15; a[i * 3 + 2] = P.z + (((k[2] + t * .4 + Math.sin(t + k[3]) * .4 - P.z) % 40) + 40) % 40 - 20; } pg.attributes.position.needsUpdate = true; }); }
   const tileT = rep => E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = '#f6f3ef'; g.fillRect(0, 0, w, h); g.fillStyle = '#dcd6d2'; g.fillRect(0, 0, w, 1); g.fillRect(0, 0, 1, h); E.speckle(g, w, h, 20, ['#efebe6', '#ffffff']); }, rep);
   const pavM = lam({ map: tileT([2, 75]), emissive: 0x1a1a24 }), pavM2 = lam({ map: tileT([6, 6]), emissive: 0x1a1a24 });
   const pav = E.add(new THREE.Mesh(new THREE.PlaneGeometry(3, 112), pavM)); pav.rotation.x = -Math.PI / 2; pav.position.set(0, .012, -42);

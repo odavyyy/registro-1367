@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.11.0** (dezembro de 2026).
+> Última revisão: **1.12.0** (dezembro de 2026).
 
 ## 1. Visão geral
 
@@ -360,3 +360,13 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 - No navio (`fases/navio.js`): sprite `download/img/tuctuc.png` no convés (billboard) + 4 jacarés (`crocs`) que pulam e levam soco; contador `C.defended`. Arte gerada em pixel art cartoon a partir das fotos do Davy.
 - v2.24: quadro movido pra z=.35 (a estante tampava), áudio `audio/sfx/tuctuc.mp3` ao falar com o TUCTUC (`E.somGravado('tuctuc')`), 6 jacarés nadando junto do casco (`bx`/`bz`), lunge a cada 2-4 s. Cuidado: o timer `c.t` dos jacarés só desce no estado `nada`.
 - v2.25: etiqueta de versão (`#versao`, constante `VERSAO` no topo do `main.js`). A cada versão nova, troque `VERSAO`, o `CACHE` do `sw.js` e o log do `index.html`.
+
+## v1.12.0 · Notas rápidas
+
+- **`relva.js`**: `relva(E, L, { n, pos(i, R), cores, alt, larg, folhas, forca, brilho, seed })` planta capim em lotes de 22 m (InstancedMesh por lote) e balança no vertex shader. `pos` devolve `[x, y, z, escala?]` ou `null`. No celular planta 45%, na qualidade leve metade.
+- **`fases/urbano.js`**: `urbano(E, L, { noite, triste })` dá `estrelas(grupo)`, `horizonte(grupo, cores)`, `predio({ x, z, ry, w, h, d, nome, cor, faixa, tipo })`, `fios(pts)`, `carro(...)` e `lote()` (malha única com cor por vértice). Não cria colisão.
+- **`fases/texturas.js`**: `sebe`, `casca`, `terra`, `asfalto`, `tabuas`. Sorteio próprio: não gasta o `E.rnd`. Nas fases em que a textura antiga gastava sorteios, o `E.speckle` antigo continua sendo chamado antes, para o mapa sorteado não mudar.
+- **Salas amarelas**: quatro ambientes (`?bk=0..3`). O 3, "As salas de sempre", é o labirinto da v1.0 a v1.10, com a mesma semente e a mesma ordem de sorteio (sem as setas de giz). A dica (`L.hint`) voltou a devolver `path`: o cenário não aponta caminho, só o passarinho, e só quando chamado.
+- **Segredo da masmorra** (`fases/masmorra-capinha.js`): as regras estão no próprio arquivo. Não anunciar em lugar nenhum do jogo nem nas notas.
+- **Modos que pagam moedas**: `E.ganhaMoedas(n)` soma em `META.ganhas` (entra em `E.saldo`, não em `E.totalMoedas`, que é a coleção do mapa). Masmorra: metade das ondas, até 12. Mar sem fim (`NB.comecaSemFim`, luneta do navio, recorde em `META.mar`): até 12. Torneio (`C.torneio` em `portoes.js`, medalha em `META.torneio`): 5, 8 ou 12.
+- **Testes novos**: `capinha.mjs`, `mar.mjs`, `torneio.mjs`, e `backrooms.mjs [0..3]`. `piado.mjs rota` precisa rodar **sem** `SEM_DESENHO` (sem desenho, as matrizes não atualizam e a mira erra os alvos).

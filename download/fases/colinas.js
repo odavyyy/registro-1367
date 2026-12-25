@@ -1,4 +1,6 @@
 // FASE 1 · As colinas. Mesas verdes de sonho, pirulitos gigantes, uma TV na grama e a casinha rosa lá no alto.
+import { terra } from './texturas.js';
+import { relva } from '../relva.js';
 import { cenaLenda } from './lenda.js';
 export function build(E, L) {
   const { THREE } = E, S = E.state, rnd = E.rnd;
@@ -71,7 +73,7 @@ export function build(E, L) {
   }
   geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
   geo.computeVertexNormals();
-  const grass = E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = '#d8e8d0'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 220, ['#c2d8b8', '#eef6e6', '#b4cca8']); }, [90, 90]);
+  const grass = E.canvasTex(96, 96, (g, w, h) => { g.fillStyle = '#d8e8d0'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 220, ['#c2d8b8', '#eef6e6', '#b4cca8']); terra(g, w, h, { base: '#d6e6ce', manchas: ['#c6dabc', '#e6f0dc', '#bcd2b0', '#ccdcb4'], folhas: ['#f4fae8', '#aac69c', '#e8e8b8'], pedra: '#c8ccc0' }); }, [90, 90]);
   E.add(new THREE.Mesh(geo, lam({ vertexColors: true, map: grass })));
 
   // caminho de terra (fita sobre o chão)
@@ -95,6 +97,18 @@ export function build(E, L) {
     E.add(new THREE.Mesh(pg, lam({ map: dirt, side: THREE.DoubleSide })));
   }
   const pathPts = (() => { const out = []; for (let i = 1; i < PATH.length; i++) { const [ax, az] = PATH[i - 1], [bx, bz] = PATH[i], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 4); for (let k = 0; k < n; k++) out.push(new THREE.Vector3(ax + (bx - ax) * k / n, 0, az + (bz - az) * k / n)); } out.push(new THREE.Vector3(PATH.at(-1)[0], 0, PATH.at(-1)[1])); out.forEach(v => v.y = ground(v.x, v.z) + 1.4); return out; })();
+
+  // v1.12: o morro deixou de ser um tapete liso: capim ao vento, margaridas, sementes no ar e borboletas
+  { const naTrilha = (x, z, m) => { for (let i = 1; i < PATH.length; i++) { const [ax, az] = PATH[i - 1], [bx, bz] = PATH[i], dx = bx - ax, dz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); if (Math.hypot(x - ax - dx * k, z - az - dz * k) < m) return true; } return false; };
+    const lugar = R => { const r = R(); if (r < .56) { const a = R() * 6.283, d = Math.sqrt(R()) * 25; return [Math.cos(a) * d, Math.sin(a) * d]; } if (r < .78) { const a = R() * 6.283, d = Math.sqrt(R()) * 15.5; return [6 + Math.cos(a) * d, -74 + Math.sin(a) * d]; } const i = 1 + (R() * (RIDGE.length - 1) | 0), k = R(), [ax, az] = RIDGE[i - 1], [bx, bz] = RIDGE[i]; return [ax + (bx - ax) * k + (R() - .5) * 11, az + (bz - az) * k + (R() - .5) * 5]; };
+    const touca = (x, z) => .5 + .5 * Math.sin(x * .55 + Math.sin(z * .4) * 2) * Math.cos(z * .5);   // o capim cresce em manchas
+    relva(E, L, { n: 6500, seed: 5, alt: .27, larg: .022, folhas: 5, brilho: 0x24401e, cores: ['#a4e08e', '#b8ea9c', '#92d484', '#cdf2ae'], pos: (i, R) => { const [x, z] = lugar(R); if (naTrilha(x, z, 1.35) || R() > .25 + touca(x, z) * .9) return null; return [x, ground(x, z) - .02, z, .6 + touca(x, z) * .8]; } });
+    const petT = E.canvasTex(16, 16, g => { g.fillStyle = '#fff'; for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283; g.beginPath(); g.ellipse(8 + Math.cos(a) * 4.4, 8 + Math.sin(a) * 4.4, 3, 1.9, a, 0, 7); g.fill(); } g.fillStyle = '#ffd24a'; g.beginPath(); g.arc(8, 8, 2.4, 0, 7); g.fill(); }), fm = basic({ map: petT, transparent: true, alphaTest: .5, side: THREE.DoubleSide }), NF = E.isTouch ? 170 : 380, ob = new THREE.Object3D(), c = new THREE.Color(), fl = new THREE.InstancedMesh(new THREE.PlaneGeometry(.27, .27), fm, NF); let sd = 77; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < NF; i++) { let x, z, t = 0; do { [x, z] = lugar(R); } while ((naTrilha(x, z, 1.2) || touca(x, z) > .62) && ++t < 12); ob.position.set(x, ground(x, z) + .2 + R() * .14, z); ob.rotation.set(-1 + R() * .5, R() * 6.28, 0, 'YXZ'); ob.scale.setScalar(.7 + R() * .7); ob.updateMatrix(); fl.setMatrixAt(i, ob.matrix); fl.setColorAt(i, c.set(['#ffffff', '#ffd6e8', '#fff2b8', '#d8d0ff'][R() * 4 | 0])); } fl.computeBoundingSphere(); E.add(fl);
+    const NS = 90, sp = new Float32Array(NS * 3), ini = Array.from({ length: NS }, () => [R() * 40 - 20, R() * 5, R() * 40 - 20, R() * 6]), sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); const sem = E.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: .055, transparent: true, opacity: .85, depthWrite: false }))); sem.frustumCulled = false;
+    const asaT = E.canvasTex(16, 16, g => { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(6, 5, 6, 4.6, -.4, 0, 7); g.fill(); g.beginPath(); g.ellipse(5, 11, 4.2, 3.6, .5, 0, 7); g.fill(); g.fillStyle = 'rgba(40,20,50,.55)'; g.fillRect(9, 3, 2, 2); }), bor = [0xff9ac0, 0xffe07a, 0x9ad0ff, 0xc8a0ff, 0xffb47a].map((cr, k) => { const g = E.add(new THREE.Group()), m = basic({ map: asaT, color: cr, transparent: true, alphaTest: .4, side: THREE.DoubleSide }), as = [-1, 1].map(s => { const q = new THREE.Group(), w = new THREE.Mesh(new THREE.PlaneGeometry(.16, .16), m); w.position.x = .08; w.rotation.x = -Math.PI / 2; q.add(w); q.scale.x = s; g.add(q); return q; }); return { g, as, ph: k * 2.1, cx: [-5, 6, -9, 4, 9][k], cz: [4, 1, -9, -13, -74][k] }; });
+    (L._anims || (L._anims = [])).push(() => { const t = L.t, P = E.player.pos; for (let i = 0; i < NS; i++) { const q = ini[i], x = P.x + ((q[0] + t * .5 - P.x) % 40 + 60) % 40 - 20, z = P.z + ((q[2] + t * .22 - P.z) % 40 + 60) % 40 - 20; sp[i * 3] = x; sp[i * 3 + 1] = Math.max(ground(x, z), P.y || 0) + .4 + (q[1] + Math.sin(t * .6 + q[3]) * .5) * .8; sp[i * 3 + 2] = z; } sg.attributes.position.needsUpdate = true;
+      for (const b of bor) { const a = t * .5 + b.ph, x = b.cx + Math.sin(a) * 3 + Math.sin(a * 2.7) * .8, z = b.cz + Math.cos(a * .8) * 3; b.g.rotation.y = Math.atan2(x - b.g.position.x, z - b.g.position.z); b.g.position.set(x, ground(x, z) + .9 + Math.sin(t * 2.3 + b.ph) * .35, z); const f = Math.sin(t * 15 + b.ph) * 1.05; b.as.forEach((q, i) => { q.rotation.z = i ? -f : f; }); } }); }
 
   /* céu de sonho */
   const skyTex = E.canvasTex(4, 64, g => {

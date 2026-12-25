@@ -2,6 +2,7 @@
 // a RataBrumga, o resgate do Serjão e a fuga. (v1.5.0: mapa bem menor; os selos de brasa, folha e osso saíram.)
 // Progresso em S.flags.centro.arv: p1 (portão do labirinto) · p3 (salão do assobio) · topo (saiu da cavidade) · cp (ponto de controle)
 //   cp 0 entrada · 1 raízes vivas · 2 salão · 3 cavidade (cav: qual ponto dela) · 4 ninho
+import { casca as cascaT, terra } from './texturas.js';
 import { modeloPassarex } from '../passarex.js';
 import { criaMapa, desenhaMapa, criaBone, T } from './bone.js';
 import { EXPLORA, FUGA, LAB } from './arvore-mapas.js';
@@ -40,8 +41,8 @@ export function build(E, L) {
   L.clock = t => (Math.floor(t * 2) % 7 === 0 ? '??' : '03') + ':67';
 
   /* ---------------- o lado de dentro da árvore ---------------- */
-  const casca = E.canvasTex(32, 48, (g, w, h) => { g.fillStyle = '#2a1a10'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 3) { g.fillStyle = ['#1a0f08', '#3a2616', '#231509'][(x / 3) % 3]; g.fillRect(x + (rnd() * 2 | 0), 0, 1 + (rnd() * 2 | 0), h); } E.speckle(g, w, h, 160, ['#120a05', '#46301a', '#1e2a14']); });
-  const chaoT = E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = '#4a3220'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 240, ['#3a2616', '#5a3e28', '#2a1a0e', '#3a3a1a']); });
+  const casca = E.canvasTex(96, 144, (g, w, h) => { for (let x = 0; x < 32; x += 3) { rnd(); rnd(); } E.speckle(g, w, h, 160, ['#120a05', '#46301a', '#1e2a14']); cascaT(g, w, h); });   // os sorteios antigos continuam sendo gastos: o labirinto é o mesmo
+  const chaoT = E.canvasTex(96, 96, (g, w, h) => { E.speckle(g, w, h, 240, ['#3a2616', '#5a3e28', '#2a1a0e', '#3a3a1a']); terra(g, w, h, { base: '#4a3220', manchas: ['#3a2616', '#5a3e28', '#2a1a0e', '#54381f'], folhas: ['#6a4a24', '#4a4a20', '#7a5228'], pedra: '#5e5248' }); });
   chaoT.wrapS = chaoT.wrapT = THREE.RepeatWrapping;
   const raizM = lam({ color: 0x4a2e1a });
   const D = desenhaMapa(E, L, M, {
