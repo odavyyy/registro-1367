@@ -22,14 +22,14 @@ export const SECOES = [
     ['Site e hospedagem', 'Davy'],
     ['Iniciativa, investimento e marketing', 'Davy'],
     ['Vozes', 'Sintéticas, geradas localmente no VoiceStudio'],
-    ['Voz do Prof. Victor Hugo e do Prof. Édy', 'A deles mesmos, com autorização'],
+    ['Voz do Prof. Victor Hugo e do Prof. Edy', 'A deles mesmos, com autorização'],
     ['Agradecimento', 'Ao Claude', null, null],
   ]],
   ['AGRADECIMENTOS ESPECIAIS', [
     ['Guilherme (Rosinha) e Kaiky', 'Pela bênção para adicionar o Ted', 'ted', 'Valeu, Rosinha! Valeu, Kaiky!'],
     ['Eduardo Yamanaka', 'Primeiro speedrunner do jogo', 'acerolito', 'Ele passou correndo!', 'corre'],
     ['Luís Eduardo', 'Por ceder seu rosto para o Passarex e o Douradex', 'passarex douradex', 'Belo rosto. | Confia, belo mesmo.'],
-    ['Prof. Victor Hugo e Prof. Édy', 'Por não processarem a gente por usar a voz deles e, de quebra, por às vezes transmitirem seus conhecimentos aos Bacanos durante as aulas', 'profVictor profEdy', 'É Victor! | Próxima pergunta.'],
+    ['Prof. Victor Hugo e Prof. Edy', 'Por não processarem a gente por usar a voz deles e, de quebra, por às vezes transmitirem seus conhecimentos aos Bacanos durante as aulas', 'profVictor profEdy', 'É Victor! | Próxima pergunta.'],
   ]],
 ];
 

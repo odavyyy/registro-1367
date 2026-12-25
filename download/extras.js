@@ -85,7 +85,7 @@ export function instalar(E) {
     ['ferro', 'O Mais Lendário do Clubex', 'Zere o jogo no modo Alma de Ferro.'],
     ['calcada', 'Prossegui', 'Proteja a Calçada Sagrada.'],
     ['quenada', 'QUE NADA!', 'Esteja lá quando o Bicho que Sabe não souber.'],
-    ['pastel', 'A pontinha do pastel', 'Assista à aula do professor Édy até o fim.'],
+    ['pastel', 'A pontinha do pastel', 'Assista à aula do professor Edy até o fim.'],
     ['evitor', 'É Victor!', 'Acerte o nome dele. Uma hora.'],
   ];
   E.CONQ = CONQ;
@@ -470,7 +470,7 @@ export function instalar(E) {
     if (aba === 'diario') {
       pInv.querySelector('.grid3').style.display = 'block';
       E.diario.render(pInv.querySelector('.grid3'), pInv.querySelector('.dim'), () => E.abrirInventario());
-      pInv.classList.remove('hidden'); try { document.exitPointerLock && document.exitPointerLock(); } catch (er) {}
+      pInv.classList.remove('hidden'); dica(); if (!pInv.querySelector('.dFolha')) marcaDiario(); try { document.exitPointerLock && document.exitPointerLock(); } catch (er) {}
       return;
     }
     pInv.querySelector('.grid3').style.display = ''; pInv.querySelector('.grid3').classList.remove('dBox');
@@ -487,20 +487,32 @@ export function instalar(E) {
       };
     });
     pInv.classList.remove('hidden');
-    invFoco = Math.min(invFoco, Math.max(0, lista.length - 1)); marcaFoco();
+    invFoco = Math.min(invFoco, Math.max(0, lista.length - 1)); marcaFoco(); dica();
   };
   // inventário pelo teclado: TAB ou I fecha, setas escolhem, Enter / E / espaço usa, Esc fecha
   let invFoco = 0;
   const invCards = () => [...pInv.querySelectorAll('.c')];
   function marcaFoco() { invCards().forEach((c, i) => c.classList.toggle('foco', i === invFoco)); const c = invCards()[invFoco]; if (c) c.scrollIntoView({ block: 'nearest' }); }
   E.invAberto = () => !pInv.classList.contains('hidden');
+  // o diário pelas setas (e pelo controle, que manda as mesmas teclas): na lista, escolhem a página e Enter abre; na página, ← → viram, ↑ ↓ rolam e Enter volta (v1.10.0)
+  let dFoco = '';
+  const chaveD = b => b.dataset.id || b.dataset.k || '', alvosD = () => [...pInv.querySelectorAll('.dTipos button, .dPag:not(.lock)')];
+  function marcaDiario() { const l = alvosD(); if (!l.length) return; if (!l.some(b => chaveD(b) === dFoco)) dFoco = chaveD(l.find(b => b.dataset.id) || l[0]); for (const b of l) b.classList.toggle('foco', chaveD(b) === dFoco); const b = l.find(q => chaveD(q) === dFoco); b.scrollIntoView({ block: 'nearest' }); }
+  function teclaDiario(k) {
+    const g = pInv.querySelector('.grid3'), dx = /^(ArrowLeft|KeyA)$/.test(k) ? -1 : /^(ArrowRight|KeyD)$/.test(k) ? 1 : 0, dy = /^(ArrowUp|KeyW)$/.test(k) ? -1 : /^(ArrowDown|KeyS)$/.test(k) ? 1 : 0, usa = /^(Enter|KeyE|Space)$/.test(k), som = () => E.sfx && E.sfx.click && E.sfx.click();
+    if (g.querySelector('.dFolha')) { const b = dx ? g.querySelector(dx < 0 ? '.dAnt' : '.dProx') : usa ? g.querySelector('.dVolta') : null; if (b) { b.click(); som(); } if (dy) { g.scrollBy(0, dy * 90); pInv.scrollBy(0, dy * 90); } return; }
+    const l = alvosD(), at = l.find(b => chaveD(b) === dFoco && b.classList.contains('foco')); if (!at) { if (dx || dy || usa) marcaDiario(); return; } if (usa) { at.click(); som(); return; } if (!dx && !dy) return;
+    const c = b => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [x, y] = c(at); let m = null, ms = 1e9; for (const b of l) { if (b === at) continue; const [bx, by] = c(b), av = (bx - x) * dx + (by - y) * dy, la = Math.abs((bx - x) * dy) + Math.abs((by - y) * dx); if (av < 8 || (dx && la > 30)) continue; const q = av + la * 2; if (q < ms) { ms = q; m = b; } }
+    if (!m && dx) m = l[l.indexOf(at) + dx]; if (m) { dFoco = chaveD(m); marcaDiario(); som(); }
+  }
+  const dica = () => { const el = pInv.querySelector('#invDica'); if (!el) return; const folha = pInv.querySelector('.dFolha'), j = E.diario && E.diario.aberto() ? ' · <span>[J] troca de aba</span>' : ''; el.innerHTML = aba === 'diario' ? (folha ? '<span>←→ viram a página</span> · <span>[E] volta pra lista</span>' : '<span>↑↓←→ escolhem</span> · <span>[E] abre a página</span>') + j : '<span>↑↓←→ escolhem</span> · <span>[E] usa o item</span> · <span>[I] fecha a mochila</span>' + j; };
   addEventListener('keydown', e => {
     if (!E.invAberto()) return;
     const k = e.code, cs = invCards();
     if (k === 'KeyJ' && E.diario && E.diario.aberto()) { aba = aba === 'diario' ? 'mochila' : 'diario'; if (aba === 'mochila') E.diario.fecha(); E.abrirInventario(); }
     else if (aba === 'diario' && k === 'Escape' && E.diario.voltar()) { E.abrirInventario(); }
     else if (k === 'Tab' || k === 'KeyI' || k === 'Escape') { pInv.classList.add('hidden'); }
-    else if (aba === 'diario') { /* o diário engole as outras teclas (nada anda por trás dele) */ }
+    else if (aba === 'diario') teclaDiario(k);   // o diário fica com todas as teclas (nada anda por trás dele)
     else if (/^Arrow/.test(k) || /^Key[WASD]$/.test(k)) {
       if (cs.length) {
         const cols = Math.max(1, getComputedStyle(pInv.querySelector('.grid3')).gridTemplateColumns.split(' ').length);

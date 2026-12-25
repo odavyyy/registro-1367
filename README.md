@@ -10,9 +10,19 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.9.0: A masmorra e a lenda dos Acerolitos.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.10.0: Chefes e armas novas na masmorra.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.10.0 · Chefes e armas novas na masmorra (dezembro de 2026)
+- **O grito não toca mais a música**: A habilidade El Rosengo! chamava a canção inteira dele, e cada uso somava mais uma. Agora é só o grito, um por vez, e a trilha da masmorra continua. As outras habilidades foram conferidas.
+- **Sete armas novas**: Chute Fléguis, Microfone do Rosengo, Cartola Bumerangue, Caminhanão de Brinquedo, Espetão Sessenta e Sete, Cajado do Mago e Pena do Passarex. Elas aparecem entre as recompensas, comparadas com a arma que está na sua mão. Trocar mantém a habilidade e as melhorias. As raras começam na onda 4, e as lendárias, na onda 9.
+- **Nove inimigos novos**: Tem quem corre em zigue-zague, quem aguenta pancada, quem atira por cima, quem atropela, quem quica nas paredes, quem se divide, quem protege os outros e quem invoca ajuda. A dificuldade agora vem mais da mistura do que da vida deles.
+- **Quatro chefes novos**: O falso Passarex, o Acerolito maligno da cartola invertida, o Homem Não Distinto e a Narradronga, com golpes avisados no chão, barra de vida própria e um prêmio só deles. A ordem dos chefes muda a cada tentativa.
+- **Recomeço limpo**: Som, inimigo, tiro ou efeito da tentativa anterior não passa para a próxima.
+- **Diário no controle**: O direcional, o A e o B agora funcionam na aba do diário, e a dica mostra os botões. As setas do teclado também funcionam.
+- **Prof. Victor Hugo**: Ganhou o porte físico forte que faltava. O nome do Prof. Edy ficou igual em todo lugar.
+- **Atualizando**: Se você tinha o jogo aberto, recarregue a página.
 
 ### 1.9.0 · A masmorra e a lenda dos Acerolitos (dezembro de 2026)
 - **A história dos Acerolitos, segundo El Rosengo**: Fale com ele nas colinas. No primeiro encontro ele conta a lenda inteira, em dezoito ilustrações em pixel art de sépia, com música própria e a maior seriedade do mundo. Dá para pular segurando o botão. A narração em voz vem numa próxima atualização.

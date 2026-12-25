@@ -11,12 +11,14 @@ const barbaV1 = (g, hx, hy, look, aberta) => {
 function drawVitor(g, t, o = {}) {
   const br = Math.sin(t * 1.8) * 4, bravo = o.bravo || 0, u = cyc(t, 3.4), ap = pulse(u, .2, .75);
   contact(g, 104); pernasV1(g, '#3a4258', '#2e2420');
-  limb(g, [[-92, -450], [-120, -380], [-74, -318]], '#e9e4d4', 40);
-  shape(g, [[-126, -366], [-28, -372], [-22, -272], [-120, -266]], '#8a2f2a', 10); stroke(g, [[-108, -350], [-40, -354]], 5, '#e9c86a'); dot(g, -70, -316, 19, '#c98f67');
-  const tp = bean(0, -370 + br * .5, 124, 142, 2, 2.4, .1); shape(g, tp, '#e9e4d4', 12);
-  g.save(); path(g, tp); g.clip(); g.fillStyle = '#4b6a4a'; g.fillRect(-140, -520, 104, 320); g.fillRect(36, -520, 104, 320); g.restore(); path(g, tp); g.lineWidth = 12; g.strokeStyle = INK; g.stroke();
-  [-440, -390, -340].forEach(y => dot(g, 0, y, 6));
-  g.save(); g.translate(96, -450); g.rotate(-(bravo ? 1.9 + Math.sin(t * 16) * .12 : ap * 1.2) + .05); limb(g, [[0, 0], [34, 84], [38, 160]], '#e9e4d4', 40); dot(g, 39, 168, 21, '#c98f67'); g.restore();
+  // porte de quem carrega a geografia nas costas: ombro largo, peito marcado, cintura fina e braço grosso (v1.10.0)
+  const oy = br * .5; limb(g, [[-128, -462 + oy], [-164, -384], [-112, -314]], '#e9e4d4', 60);
+  shape(g, [[-146, -366], [-46, -372], [-40, -272], [-140, -266]], '#8a2f2a', 10); stroke(g, [[-128, -350], [-58, -354]], 5, '#e9c86a'); dot(g, -92, -314, 25, '#c98f67');
+  shape(g, [[-48, -540], [48, -540], [58, -486], [-58, -486]], '#c98f67', 10);
+  const tp = [[-150, -474 + oy], [-112, -506 + oy], [-46, -518 + oy], [0, -508 + oy], [46, -518 + oy], [112, -506 + oy], [150, -474 + oy], [146, -418], [122, -350], [100, -286], [92, -232], [-92, -232], [-100, -286], [-122, -350], [-146, -418]]; shape(g, tp, '#e9e4d4', 12);
+  g.save(); path(g, tp); g.clip(); g.fillStyle = '#4b6a4a'; g.beginPath(); g.moveTo(-170, -540); g.lineTo(-52, -540); g.lineTo(-20, -400); g.lineTo(-34, -210); g.lineTo(-170, -210); g.fill(); g.beginPath(); g.moveTo(170, -540); g.lineTo(52, -540); g.lineTo(20, -400); g.lineTo(34, -210); g.lineTo(170, -210); g.fill(); g.restore(); path(g, tp); g.closePath(); g.lineWidth = 12; g.strokeStyle = INK; g.stroke();
+  stroke(g, [[-112, -410], [-72, -392], [-34, -402]], 6, '#35503a'); stroke(g, [[112, -410], [72, -392], [34, -402]], 6, '#35503a'); [-1, 1].forEach(s => stroke(g, [[s * 52, -512], [s * 20, -400], [s * 32, -238]], 7)); [-380, -330, -280].forEach(y => dot(g, 0, y, 6));
+  g.save(); g.translate(132, -458); g.rotate(-(bravo ? 1.9 + Math.sin(t * 16) * .12 : ap * 1.2) + .05); limb(g, [[0, 0], [38, 80], [30, 158]], '#e9e4d4', 60); dot(g, 30, 170, 27, '#c98f67'); g.restore();
   const tr = bravo ? Math.sin(t * 40) * 3 : 0;
   head(g, { skin: bravo > 1 ? '#e08a66' : '#d9a27a', hx: tr, hy: -600 + br * .3, look: 5, mouth: bravo ? 'o' : ap > .3 ? 'o' : 'flat', blink: blinkAt(t, 1.2), browTilt: bravo ? 12 : 2, lidH: bravo ? 19 : 12,
     hair: (g, hx, hy) => { [-1, 1].forEach(s => shape(g, [[hx + s * 96, hy - 60], [hx + s * 124, hy + 10], [hx + s * 120, hy + 110], [hx + s * 94, hy + 150], [hx + s * 76, hy + 60]], '#3a2a20', 10)); shape(g, [[hx - 106, hy - 10], [hx - 104, hy - 80], [hx - 50, hy - 126], [hx + 46, hy - 124], [hx + 104, hy - 76], [hx + 106, hy - 14], [hx + 70, hy - 58], [hx - 20, hy - 66], [hx - 74, hy - 46]], '#3a2a20', 10); } });

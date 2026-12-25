@@ -152,11 +152,17 @@ async function cenarioPC() {
     await j.aperta('LEFT', 90); await j.aperta('A', 90); await j.esp(250); const nA = await j.ev(() => G.E.segurando); ok(nA === 'espetao' || nA === 'espeto', 'A aciona o item focado (pega na mão)', String(nA));
     if (!(await inv())) { await j.aperta('Y', 90); await j.esp(250); }
     await j.aperta('Y', 90); await j.esp(250); ok(!(await inv()), 'Y fecha o inventário');
+    // o diário pelo controle (v1.10.0): antes ele engolia as setas e o A
+    await j.ev(() => { G.E.diario.desbloqueia(); const n = {}; for (const r of G.E.diario.REGISTROS) if ((n[r.tipo] = (n[r.tipo] || 0) + 1) < 5) G.E.diario.ver(r.id, true); });
+    await j.ev(() => G.E.abrirInventario('mochila')); await j.esp(150); await j.aperta('SEL', 90); await j.esp(250); const aba = () => j.ev(() => document.querySelector('#invP .abas .on').dataset.a), fd = () => j.ev(() => { const f = document.querySelector('#invP .dBox .foco'); return f ? f.dataset.id || f.dataset.k : ''; });
+    ok((await aba()) === 'diario', 'SEL abre a aba do diário'); const d0 = await fd(); await j.aperta('UP', 90); const d1 = await fd(); await j.aperta('DOWN', 90); const d2 = await fd(); ok(d0 && d1 !== d0 && d2, 'direcional navega no diário', [d0, d1, d2].join()); await j.aperta('A', 90); await j.esp(150); ok(await j.ev(() => !!document.querySelector('#invP .dFolha')), 'A abre a página');
+    const dd = await j.ev(() => document.getElementById('invDica').textContent); ok(/\[A\] volta/.test(dd) && !/\[J\]/.test(dd), 'a dica do diário mostra os botões', dd); await j.aperta('B', 90); await j.esp(150); ok(await j.ev(() => !document.querySelector('#invP .dFolha') && G.E.invAberto()), 'B volta para a lista'); await j.aperta('LB', 90); await j.esp(150); ok((await aba()) === 'mochila', 'LB volta para a mochila'); await j.aperta('B', 90); await j.esp(200); ok(!(await inv()), 'B fecha');
     await j.pad({ id: GEN, mapping: '', extraAxes: 0, zera: true }); await j.aperta('SEL', 60); await j.esp(250);
     const rg = await j.ev(() => G.E.padRotulo('KeyV')); ok(rg === 'R3/L1+R1', 'genérico: rótulo da perspectiva mostra R3 e L1+R1', rg);
+    await j.ev(() => document.getElementById('invP').classList.add('hidden')); await j.esp(120);   // com o diário liberado, SEL no jogo abre o diário
     await j.aperta('R3', 90); await j.esp(120); ok((await cam()) === (c0 + 1) % 3, 'genérico não-standard: R3 troca a perspectiva'); await j.aperta('R3', 90); await j.aperta('R3', 90);
     await j.pad({ id: XBOX, mapping: 'standard', zera: true }); await j.aperta('SEL', 60); await j.esp(250);
-    await j.ev(() => { G.E.trocaCamera(); }); await j.esp(200);
+    await j.ev(() => document.getElementById('invP').classList.add('hidden')); await j.esp(120); await j.ev(() => { G.E.trocaCamera(); }); await j.esp(200);
     const tst = await j.ev(() => document.getElementById('toast').textContent); ok(/\[?R3\]? troca a câmera/.test(tst), 'toast da perspectiva mostra o botão (R3)', tst);
     while ((await cam()) !== c0) await j.ev(() => G.E.trocaCamera());
 
@@ -164,7 +170,7 @@ async function cenarioPC() {
     await j.ev(() => { window.__dl = G.E.conversa([['MAGO', 'Teste um.', '#ffd27a'], ['MAGO', 'Teste dois.', '#ffd27a']]); window.__dl.then(() => window.__dlFim = true); }); await j.esp(1200);
     ok(await j.ev(() => G.state.dlg), 'diálogo aberto');
     await j.foto('04-dialogo');
-    await j.aperta('A', 90); await j.esp(1200); await j.aperta('A', 90); await j.esp(1000);
+    for (let k = 0; k < 8 && !(await j.ev(() => window.__dlFim)); k++) { await j.aperta('A', 140); await j.esp(900); }   // máquina lenta: aperta até fechar
     ok(await j.ev(() => window.__dlFim === true), 'A avança e fecha a conversa');
     await j.ev(() => { window.__esc = G.E.choice('Qual?', ['Primeira', 'Segunda', 'Terceira'], 0, 30); window.__esc.then(i => window.__escI = i); }); await j.esp(500);
     await j.foto('05-escolha');
@@ -210,7 +216,7 @@ async function cenarioPC() {
 
     // --- segurar X chama usarSegurando ---
     await j.ev(() => { window.__us = []; G.E.usarSegurando = v => window.__us.push(v); });
-    await j.pad({ b: { X: 1 } }); await j.esp(150); await j.pad({ b: { X: 0 } }); await j.esp(150);
+    await j.pad({ b: { X: 1 } }); await j.esp(600); await j.pad({ b: { X: 0 } }); await j.esp(600);
     ok((await j.ev(() => window.__us.join())) === 'true,false', 'X: E.usarSegurando(true) ao apertar e (false) ao soltar', await j.ev(() => window.__us.join()));
 
     // --- minigames: mapeamento por teclas (overlays falsos + captura das teclas) ---

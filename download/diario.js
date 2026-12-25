@@ -395,7 +395,7 @@ export function instalarDiario(E) {
   #invP .dPag.novo::after{content:'NOVO';position:absolute;right:-4px;top:-6px;background:#c8302c;color:#fff;font-size:.8em;padding:0 .4em;transform:rotate(6deg)}
   #invP .dPag.lock{background:#2a2438;color:#7a7090;background-image:none;cursor:default}
   #invP .dPag.lock canvas{opacity:.18;filter:grayscale(1)}
-  #invP .dPag.foco{outline:3px solid #ffd94a;outline-offset:2px}
+  #invP .dTipos button.foco,#invP .dPag.foco{outline:3px solid #ffd94a;outline-offset:2px}
   #invP .dPag small{display:block;opacity:.7;font-size:.8em}
   #invP .dFolha{max-width:760px;margin:0 auto;background:#e8dcc0;color:#3a2a1a;padding:14px 18px 18px;text-align:left;box-shadow:5px 6px 0 rgba(0,0,0,.6);transform:rotate(-.4deg);
     background-image:repeating-linear-gradient(transparent 0 25px,rgba(80,110,160,.25) 25px 26px);display:grid;grid-template-columns:min(36%,190px) 1fr;gap:6px 16px;font-size:1.35em;line-height:26px}

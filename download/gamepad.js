@@ -496,7 +496,8 @@ export function instalarGamepad(E, { state, player, keys, touch, OPT, fechaNota 
     if (!tela) return;
     const eInv = tela.id === 'invP', temGrade = eInv && tela.querySelector('.grid3');
     moveCursor(dt, rx, ry, rk);
-    if (eInv && temGrade) {   // o inventário guarda a própria seleção: manda as setas pra ele
+    if (eInv && temGrade) {   // o inventário guarda a própria seleção: manda as setas pra ele (mochila e diário)
+      if (modoCursor && (P(B.A) || P(B.RT))) { clicaEm(cx, cy); return; }   // com o cursor do analógico direito na tela, A clica onde ele está
       const d = dirNav(dt, lx, ly);
       if (d) toca(d[0] < 0 ? 'ArrowLeft' : d[0] > 0 ? 'ArrowRight' : d[1] < 0 ? 'ArrowUp' : 'ArrowDown');
       if (P(B.A)) toca('Enter');

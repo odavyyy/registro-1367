@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.9.0** (dezembro de 2026).
+> Última revisão: **1.10.0** (dezembro de 2026).
 
 ## 1. Visão geral
 
@@ -220,6 +220,17 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 2. `node ferramentas/montar-sw.mjs <versão>` refaz a lista e o nome do cache.
 3. Rode `testes/` e atualize o log em `README.md` e `index.html`.
 4. A publicação é o push na `main` (GitHub Pages). Para o itch.io, compacte o conteúdo de `download/`: todos os caminhos são relativos.
+
+## v1.10.0 · Notas rápidas
+- **Masmorra, dados** (`masmorra-dados.js`): `ARMAS` ganhou `rar` (0 inicial a 3 lendária), `tiro` (`goiaba`, `volta`, `bomba`, `guia`), `gesto`, `fura` e `rouba`. `sorteiaArma()` escolhe pela onda (`pesoRaro`), `atributos()` dá os números da carta. `PREMIOS` = um por chefe. `ordemChefes(U, ultima)` embaralha a tentativa inteira; os três primeiros ficam em `META.masmorra.chefes` para não repetir na próxima.
+- **Recompensas** (`sorteiaCartas`, `telaMelhoria`, `trocaArma`): três cartas; no máximo uma oferta seguida sem arma; depois de um chefe vêm o prêmio dele e uma arma. Trocar zera só a variação (`m.vari`).
+- **Avisos no chão** (`zona()`, `tickZonas()`): `circ`, `faixa` e `anel`, soltos do inimigo. `prepara()` desenha o aviso de cada golpe; `padrao()` escolhe o golpe do chefe. Todo golpe novo precisa passar por `prepara`.
+- **Inimigos novos**: desenhos próprios em `masmorra-elenco.js`; os outros vêm do elenco tingido. `desde: 99` = só nasce de outro (esporo, metade). `MAXI` limita quantos por onda.
+- **Recomeço**: tudo que é adiado usa `depois()` (guarda `R.vez` e `R.n`), nunca `E.later` direto. `zera()` limpa inimigos, zonas, tiros, números, brilho e voz.
+- **O grito** usa a fala curta (`E.falaDe`) e som sintetizado. `rosengo_gajo.mp3` é a música inteira: não use como efeito.
+- **Diário no inventário** (`extras.js`, `teclaDiario`): setas, Enter e Esc; o controle manda as mesmas teclas.
+- **"É por ali, confia"** (`d_por_ali.mp3`): é a gravação anterior à dublagem (v2.10), restaurada na v1.1.0. Não troque.
+- Testes: `masmorra2.mjs [toque|pad]` (cada arma, inimigo, chefe, troca, grito e recomeço) e `masmorra.mjs`. Em máquina lenta, `SEM_DESENHO=1 node gamepad.mjs`.
 
 ## v1.9.0 · Notas rápidas
 - **Lenda dos Acerolitos** (`lenda.js`): `cenaLenda(E, alvo)`, chamada pelo `ovo` do Rosengo em `colinas.js`, uma vez por save (`S.flags.cenas.lenda`), nunca no passeio. `LENDA` = `[quem, texto, quadro, opções]`; **o texto da narração não se corrige**. Os quadros pintam em tons de cinza (`T[0..5]`) numa tela de 160×100 e `pinta()` troca por sépia e aplica a distorção (`dist`).
