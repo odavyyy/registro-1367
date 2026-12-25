@@ -180,7 +180,7 @@ export function decorar(E, L) {
   const semGorro = new Set(L.billboards);
   function gorro(grp) {
     if (grp.userData.semGorro) return true;   // já tem chapéu próprio (o de festa do El Larenjo)
-    if (sagrado(grp.position.x, grp.position.z)) return true;
+    { const w = grp.getWorldPosition(new THREE.Vector3()); if (sagrado(w.x, w.z)) return true; }
     const m = grp.children.find(c => c.isMesh && c.material.map && c.geometry.parameters && c.geometry.parameters.height);
     if (!m) return true;
     const img = m.material.map.image, W = img && img.width, H = img && img.height;
@@ -222,7 +222,7 @@ export function decorar(E, L) {
       for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         if (andavel((i + di) * P, (j + dj) * P)) poe(i + di, j + dj); else { fx += di; fz += dj; }
       }
-      if ((fx || fz) && andavel(i * P, j * P)) beira.push({ x: i * P, z: j * P, fx: Math.sign(fx), fz: Math.sign(fz) });
+      if ((fx || fz) && andavel(i * P, j * P) && !(L.semNatal && L.semNatal(i * P, j * P))) beira.push({ x: i * P, z: j * P, fx: Math.sign(fx), fz: Math.sign(fz) });
     }
     for (let i = beira.length - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [beira[i], beira[j]] = [beira[j], beira[i]]; }
     const livre = (p, usados, d) => usados.every(q => Math.hypot(p.x - q.x, p.z - q.z) > d)
@@ -296,8 +296,9 @@ export function decorar(E, L) {
       resto -= d;
     }
   }
-  const RETA = { colinas: [22, 2], avenida: [30, 3.1], centro: [24, 3.4], floresta: [12, 2], portoes: null };
+  const RETA = { colinas: [22, 2], centro: [24, 3.4], floresta: [12, 2], portoes: null };
   if (L.trechos) for (const t of L.trechos) corredor(t.g, t.g.position, t.caminho.map(([x, z]) => [x + t.ox, z]), Math.min(2.6, (t.larg || 4.4) / 2 + .25), (x, z) => t.ground(x - t.ox, z));
+  else if (L.avenida) { corredor(L.group, new THREE.Vector3(), [[138, 0], [108, 0]], 3.1, E.ground); corredor(L.group, new THREE.Vector3(), [[0, 34], [0, 10]], 3.4, E.ground); }   // Naviraí: uma fila em cada avenida
   else if (RETA[L.id]) {
     const [d, larg] = RETA[L.id], { x, z, yaw = 0 } = L.spawn;
     corredor(L.group, new THREE.Vector3(), [[x, z], [x - Math.sin(yaw) * d, z - Math.cos(yaw) * d]], larg, E.ground);
@@ -318,8 +319,9 @@ export function decorar(E, L) {
       enfeita(t.g, t.g.getWorldPosition(new THREE.Vector3()), sementes, anda, (x, z) => t.ground(x - t.ox, z));
     }
   } else {
-    const sementes = [[L.spawn.x, L.spawn.z], ...(L.sementesNatal || [])];
-    enfeita(L.group, zero, sementes, (x, z) => Math.abs(x) < 80 && Math.abs(z) < 80 && !E.blocked(x, z), E.ground);
+    const sementes = L.avenida ? [[0, 34]] : [[L.spawn.x, L.spawn.z], ...(L.sementesNatal || [])];
+    if (L.avenida) enfeita(L.group, zero, [[138, 0]], (x, z) => x > 17.5 && !E.blocked(x, z), E.ground);
+    enfeita(L.group, zero, sementes, (x, z) => Math.abs(x) < 80 && Math.abs(z) < 80 && !(L.avenida && x > 26) && !E.blocked(x, z), E.ground);
   }
 
   junta();

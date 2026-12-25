@@ -53,8 +53,8 @@ const PADRAO = c => [['?', c.sozinho ? 'Que isso? Alguém do Clubex.' : `Que iss
 
 // lugares das goiabas douradas do Clubex em cada fase (posições onde dá pra andar nessas fases)
 const GOIABAS = {
-  centro: [[-11, 8], [12, -10], [0, 44]], floresta: [[8, 6], [-9, -8], [20, -1.5]], matagale: [[-4, -14], [40, 2], [66, 40]],
-  avenida: [[-4, -30], [4, -80], [11, -50]], navio: null, casa: null, colinas: null, amarelas: null, sonho: null, brinquedo: null, salabranca: null, portoes: null, ilha: null,
+  centro: [[-11, 8], [10, -12], [0, 44], [101, 4], [51, -4], [81, -11]] /* as três últimas na avenida */, floresta: [[8, 6], [-9, -8], [20, -1.5]], matagale: [[-4, -14], [40, 2], [66, 40]],
+  navio: null, casa: null, colinas: null, amarelas: null, sonho: null, brinquedo: null, salabranca: null, portoes: null, ilha: null,
 };
 
 /* ---------- uma vez por sessão: o que o anfitrião decide (quem pegou a goiaba, o caldeirão, a jukebox, a fogueira) ---------- */
@@ -104,7 +104,7 @@ export function explorarFase(E, L) {
 
   /* ---------- goiabas douradas do Clubex (só no passeio; o anfitrião decide quem pegou) ---------- */
   const X = L.xp = { on: {} };
-  const lugares = (GOIABAS[F] || autoLugares()).slice(0, 3);
+  const lugares = (GOIABAS[F] || autoLugares()).slice(0, 6);
   function autoLugares() {   // fases sem lugar marcado: três pontos andáveis espalhados (sempre os mesmos pra todo mundo)
     const out = [], sp = L.spawn || { x: 0, z: 0 };
     for (let k = 0; k < 200 && out.length < 3; k++) { const a = k * 2.399, r = 3 + (k % 17) * .9, x = sp.x + Math.cos(a) * r, z = sp.z + Math.sin(a) * r; if (!E.blocked(x, z) && out.every(([a2, b2]) => Math.hypot(a2 - x, b2 - z) > 4)) out.push([x, z]); }

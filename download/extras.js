@@ -107,11 +107,12 @@ export function instalar(E) {
   E.saldo = () => E.totalMoedas() + (META.ganhas || 0) - (META.gastas || 0);
   E.ganhaMoedas = n => { if (!(n > 0)) return; META.ganhas = (META.ganhas || 0) + Math.round(n); salvar(); E.tone(1320, .08, .05, 'square'); E.tone(1760, .12, .05, 'square', null, .07); hudMoedas(true); };
   // E.moedas([[x, y, z], ...]): moedas girando que você pega só de passar por cima (ficam pegas pra sempre)
-  E.moedas = lista => {
-    const L = E.L;
-    META.coinTot = META.coinTot || {}; if (META.coinTot[L.id] !== lista.length) { META.coinTot[L.id] = lista.length; salvar(); }
+  // id: de que lugar elas são (a avenida continua com as moedas dela mesmo estando no mapa do centro)
+  E.moedas = (lista, de) => {
+    const L = E.L, lugar = de || L.id;
+    META.coinTot = META.coinTot || {}; if (META.coinTot[lugar] !== lista.length) { META.coinTot[lugar] = lista.length; salvar(); }
     lista.forEach(([x, y, z], i) => {
-      const id = L.id + ':' + i; if (META.coins[id]) return;
+      const id = lugar + ':' + i; if (META.coins[id]) return;
       const m = E.add(new THREE.Group());
       const aro = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .05, 12), E.lam({ color: 0xc8901a })); aro.rotation.x = Math.PI / 2; m.add(aro);
       for (const s of [1, -1]) { const f = new THREE.Mesh(new THREE.CircleGeometry(.22, 12), E.basic({ map: coinTex, transparent: true, alphaTest: .5 })); f.position.z = s * .027; if (s < 0) f.rotation.y = Math.PI; m.add(f); }
@@ -616,7 +617,7 @@ export function instalar(E) {
     const sc = document.createElement('canvas'); sc.width = 256; sc.height = 56; const sg = sc.getContext('2d');
     sg.fillStyle = '#140c1c'; sg.fillRect(0, 0, 256, 56); sg.strokeStyle = cor; sg.lineWidth = 4; sg.strokeRect(3, 3, 250, 50);
     sg.fillStyle = '#ffffff'; sg.font = 'bold 26px monospace'; sg.textAlign = 'center'; sg.textBaseline = 'middle'; sg.fillText(texto, 128, 29);
-    const placa = new THREE.Mesh(new THREE.PlaneGeometry(3.4, .75), mb({ map: new THREE.CanvasTexture(sc), side: THREE.DoubleSide })); placa.position.y = 3.65; grp.add(placa);
+    const placa = new THREE.Mesh(new THREE.PlaneGeometry(3.4, .75), mb({ map: new THREE.CanvasTexture(sc) })); placa.position.y = 3.65; grp.add(placa); { const v = placa.clone(); v.rotation.y = Math.PI; v.position.z = -.02; grp.add(v); }   // por trás também se lê
     const luz = new THREE.PointLight(c3, 10, 9, 1.4); luz.position.y = 1.4; grp.add(luz);
     const fa = []; for (let k = 0; k < 16; k++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(.07, .07), mb({ color: k % 3 ? c3 : 0xffffff, transparent: true, side: THREE.DoubleSide, depthWrite: false })); f.userData = { a: Math.random() * 6.28, r: .9 + Math.random() * .6, y: Math.random() * 3, v: .5 + Math.random() * .8 }; grp.add(f); fa.push(f); }
     let t = 0;

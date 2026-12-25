@@ -43,12 +43,11 @@ export function umPasso(piso, sr, corre = 0) {
 }
 
 const LUGARES = {
-  avenida: (x, z) => x > 7.7 ? 'azulejo' : Math.abs(x) < 4 ? 'asfalto' : 'concreto',
   centro: (x, z) => { const r = Math.hypot(x, z); if (Math.abs(x) < 6.2 && z < -21 && z > -33) return 'azulejo'; if (x < -19.2 && Math.abs(z) < 4) return 'azulejo'; if (r < 13) return Math.abs(x) < 1.25 || Math.abs(z) < 1.25 || r > 12.4 ? 'concreto' : 'grama'; if (r > 19.6 && Math.abs(x) > 2.4 && z < 56) return 'concreto'; return z > 56 ? 'concreto' : 'asfalto'; },
   floresta: (x, z) => (Math.abs(x) < 1.5 && z > 2) || (x > 12 && Math.abs(z + 1.5) < 3.2) || (x > 0 && x <= 12 && z > -3 && z < 9 && Math.abs(z - (8 - x * .77)) < 1.1) ? 'concreto' : 'grama',
   matagale: () => 'terra', arvore: () => 'terra', masmorra: () => 'concreto', upperflags: (x) => Math.abs(x) < 2.2 ? 'concreto' : 'grama', ilha: (x, z) => Math.hypot(x + 2, z - 9.5) < 5.4 ? 'grama' : 'areia',
 };
-export function chaoEm(E, L, x, z) { const f = L.chao || LUGARES[L.id]; return (f && f(x, z)) || DE[L.floor] || 'madeira'; }
+export function chaoEm(E, L, x, z) { const f = LUGARES[L.id]; return (L.chao && L.chao(x, z)) || (f && f(x, z)) || DE[L.floor] || 'madeira'; }
 
 export function criaPassos(E, o) {
   const { ac, dest } = o;

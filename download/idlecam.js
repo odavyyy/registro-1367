@@ -137,7 +137,7 @@ export function instalarIdleCam(E, { state: S, player, camera, OPT, post }) {
       const atras = (camera.position.x - p.x) * fx + (camera.position.z - p.z) * fz < 0;
       E.idleAvatar = shot.avatar === 1 ? 1 : atras ? 1 : 2;
     } else E.idleAvatar = 0;
-    for (const b of E.L.billboards) b.rotation.y = Math.atan2(camera.position.x - b.position.x, camera.position.z - b.position.z);
+    E.viraPlacas();
   }
   E.idleCam = { tick, ativo: () => ativo || w > 0, forca: () => { parado = ESPERA; }, espera: ESPERA, proximo: (t) => { if (!ativo) return; if (t) ultimoTipo = ''; novoShot(); if (t) { shot.tipo === t || Object.assign(shot, {}); } }, debugTipo: () => shot && shot.tipo };
 }

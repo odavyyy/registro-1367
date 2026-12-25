@@ -9,7 +9,7 @@ const j = await abre({ q: 'cap=centro&' + (process.env.Q || 'natal'), opcoes: { 
 await j.comeca(); await j.page.waitForTimeout(1200);
 for (const f of fases) {
   await j.jogo(f => { G.E.cenaPular && G.E.cenaPular(); G.E.dlgFechar(); G.E.goTo(f); }, f);
-  if (!await j.espera(f => G.L.id === f && G.L.t > 1.2 && !G.state.trans, 15000, f).then(() => 1, () => 0)) { ruim++; console.log('FALHA', f, 'não abriu'); continue; }
+  if (!await j.espera(f => G.E.faseId() === f && G.L.t > 1.2 && !G.state.trans, 15000, f).then(() => 1, () => 0)) { ruim++; console.log('FALHA', f, 'não abriu'); continue; }
   const r = await j.jogo(sem => {
     G.E.cenaPular && G.E.cenaPular();
     if (sem) G.L.group.traverse(o => { if (o.isLight) o.castShadow = false; });

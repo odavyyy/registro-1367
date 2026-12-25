@@ -1,60 +1,55 @@
 import { asfalto } from './texturas.js';
 import { urbano } from './urbano.js';
 import { montaChurrasqueira, pedido, SJ } from './serjao.js';
-// FASE 4 · A avenida de Naviraí. Lojas fechadas, postes, um orelhão que toca, a escola com a página de colorir
-// e, no fim da avenida, a sua casa. De tardinha ou de noite, conforme a porta que você escolheu.
-export function build(E, L) {
+import { referencial } from './referencial.js';
+// A avenida de Naviraí. Lojas fechadas, postes, um orelhão que toca, a escola com a página de colorir, a sua casa trancada
+// e, no fim, a praça. De tardinha ou de noite, conforme a porta que você escolheu.
+// v1.13: não é mais uma fase à parte. Quem monta é o centro.js, no mesmo mapa: aqui tudo continua em coordenadas da rua (x de -6.6 a 6.6,
+// andando de z 7 até z -109), e o referencial.js encaixa a ponta dela no leste da praça. Chegar na praça não troca de tela.
+export const DX = 131, INICIO = { x: 7 + DX, z: 0, yaw: Math.PI / 2, pitch: -.02 };
+export const posAntiga = p => p && { x: p.z + DX, z: -p.x, yaw: (p.yaw || 0) + Math.PI / 2 };   // lugar salvo na v1.12 e antes
+// o = { naAvenida: está fazendo a campanha dela agora, hemi: a luz do céu do centro, ceu: o céu do centro }
+export function montaAvenida(E0, L0, o) {
+  const F = referencial(E0, L0, DX), E = F.E2, L = F.L2, nBill = L0.billboards.length;
   const { THREE } = E, S = E.state, rnd = E.rnd;
   E.seed(97);
-  const noite = (S.flags.rota || 'noite') !== 'entardecer';
-  const HOR = noite ? '#1c2244' : '#f0a68a', TOP = noite ? '#03050c' : '#4a3266';
-  E.scene.background = new THREE.Color(HOR);
-  E.scene.fog = new THREE.FogExp2(HOR, noite ? .05 : .034);
-  E.camera.far = 130;
-  L.floor = 'rua'; L.speed = 2.2; L.eye = 1.6; L.reach = 2.2;
-  E.osd('▶ PLAY', 'REGISTRO 1367 · NAVIRAÍ — MS');
-  L.clock = t => noite ? `23:${String(Math.min(59, 58 + Math.floor(t / 300))).padStart(2, '0')}` : '17:46';
+  const noite = !o.naAvenida || (S.flags.rota || 'noite') !== 'entardecer';   // depois que a noite caiu, a rua fica de noite
+  const HOR = '#f0a68a', TOP = '#4a3266';
   const { lam, basic, box } = E;
-  const C = { ring: false, called: false, calling: false, page: false, eyes: false, lookT: 0, counted: false, pxCd: 3, spot: -1, said: {} };
+  const C = { ring: false, called: !o.naAvenida || !!S.flags.orelhao, calling: false, page: !!S.clues.colorir || !o.naAvenida, eyes: !!S.flags.olhos, lookT: 0, counted: false, pxCd: 3, spot: -1, said: {} };
   const END_Z = -109;
 
   /* chão e limites */
   const SCH = { x0: 7, x1: 15, z0: -54, z1: -44, door: -49 };
-  L.spawn = { x: 0, z: 7, yaw: 0, pitch: -.02 };
   E.cartazCapinha('a1', -6.1, -10, Math.PI / 2); E.cartazCapinha('a2', 6.1, -42, -Math.PI / 2);
-  L.walkable = (x, z) => {
-    if (x > -6.6 && x < 6.6 && z > END_Z + .6 && z < 9.6) return true;
+  const passa = (x, z) => {
+    if (x > -6.6 && x < 6.6 && z < 9.6 && (C.abre || z > END_Z + .3)) return true;                   // com a obra aberta a rua segue até a praça
     if (x >= 6.6 && x < 7.7 && Math.abs(z - SCH.door) < .42) return true;                     // porta da escola
     return x >= 7.7 && x < SCH.x1 - .35 && z > SCH.z0 + .35 && z < SCH.z1 - .35;              // dentro da escola
   };
   const asph = E.canvasTex(192, 192, (g, w, h) => { g.fillStyle = '#3a3a40'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 600, ['#2c2c32', '#48484e', '#333338']); asfalto(g, w, h); }, [6, 60]);
-  const road = E.add(new THREE.Mesh(new THREE.PlaneGeometry(14, 190, 4, 95), lam({ map: asph }))); road.rotation.x = -Math.PI / 2; road.position.z = -30;
+  const road = E.add(new THREE.Mesh(new THREE.PlaneGeometry(14, 175, 4, 88), lam({ map: asph }))); road.rotation.x = -Math.PI / 2; road.position.set(0, .006, -22.5);
   const sideT = E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = '#8c8578'; g.fillRect(0, 0, w, h); g.fillStyle = '#6f695e'; g.fillRect(0, 0, w, 1); g.fillRect(0, 0, 1, h); E.speckle(g, w, h, 120, ['#7e776b', '#9a9386']); }, [2, 75]);
   for (const sx of [-1, 1]) {
-    const sw = E.add(new THREE.Mesh(new THREE.PlaneGeometry(3, 190, 1, 95), lam({ map: sideT }))); sw.rotation.x = -Math.PI / 2; sw.position.set(sx * 5.5, .03, -30);
-    for (let z = 60; z > -120; z -= 10) box(.18, .12, 10, lam({ color: 0x9a948a }), sx * 4, .06, z - 5, { occ: false });   // em pedaços: o tremido PS1 estica peças longas
+    const sw = E.add(new THREE.Mesh(new THREE.PlaneGeometry(3, 174, 1, 87), lam({ map: sideT }))); sw.rotation.x = -Math.PI / 2; sw.position.set(sx * 5.5, .03, -23);
+    for (let z = 60; z > -109; z -= 10) box(.18, .12, 10, lam({ color: 0x9a948a }), sx * 4, .06, z - 5, { occ: false });   // em pedaços: o tremido PS1 estica peças longas
   }
   const dashM = basic({ color: noite ? 0x8a7a30 : 0xd8b848 });
-  for (let z = 58; z > END_Z; z -= 4) { const d = E.add(new THREE.Mesh(new THREE.PlaneGeometry(.15, 2), dashM)); d.rotation.x = -Math.PI / 2; d.position.set(0, .012, z); }
+  for (let z = 58; z > END_Z; z -= 4) { const d = E.add(new THREE.Mesh(new THREE.PlaneGeometry(.15, 2), dashM)); d.rotation.x = -Math.PI / 2; d.position.set(0, .022, z); }
 
-  /* céu (vai junto com a câmera) */
-  const skyTex = E.canvasTex(512, 128, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, TOP); gr.addColorStop(.48, noite ? '#0d1330' : '#c46a7a'); gr.addColorStop(.5, HOR); gr.addColorStop(1, HOR);
-    g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    if (noite) for (let i = 0; i < 520; i++) E.rnd();   // o sorteio das estrelas antigas: mantém o resto da rua igual
-  });
-  const sky = new THREE.Group(); E.add(sky);
-  sky.add(new THREE.Mesh(new THREE.SphereGeometry(115, 16, 12), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false })));   // sem o tremido PS1 (esticava faixas no céu)
-  const orb = new THREE.Mesh(new THREE.CircleGeometry(noite ? 4 : 9, 20), new THREE.MeshBasicMaterial({ color: noite ? 0xf2eedc : 0xffd27a, fog: false, depthWrite: false })); L.luaVelha = [orb];
-  orb.position.set(noite ? 18 : 0, noite ? 34 : 7, -108); sky.add(orb);
-  { const nT = E.canvasTex(64, 32, g => { g.fillStyle = noite ? 'rgba(50,56,90,.85)' : 'rgba(255,214,200,.9)'; for (const [x, y, r] of [[18, 20, 10], [30, 14, 13], [44, 19, 11], [52, 23, 8], [10, 24, 7]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } });
-    for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, n = new THREE.Mesh(new THREE.PlaneGeometry(34 + k * 3, 12), new THREE.MeshBasicMaterial({ map: nT, transparent: true, fog: false, depthWrite: false })); n.position.set(Math.sin(a) * 95, 34 + (k % 3) * 8, Math.cos(a) * 95); n.lookAt(0, 20, 0); sky.add(n); } }
-  sky.children.forEach(m => m.renderOrder = -1);
-  const URB = urbano(E, L, { noite }); if (noite) URB.estrelas(sky); URB.horizonte(sky, noite ? {} : { corpo: '#7a4660', janela: ['#ffe0a0', '#ffc080'], acesas: .1 });
-
-  /* luz */
-  E.add(new THREE.HemisphereLight(noite ? 0x5a6aa0 : 0xffc6a8, noite ? 0x22222e : 0x6a4a5a, noite ? 1.7 : 2.1));
-  if (!noite) { const sun = E.add(new THREE.DirectionalLight(0xffb080, 1.2)); sun.position.set(0, 8, -60); }
+  /* céu: de noite é o do centro, que é o mesmo. No entardecer, este cobre o de lá e vai sumindo enquanto você anda */
+  const URB = urbano(E, L, { noite }), sky = new THREE.Group(), esmaece = [];
+  if (noite) for (let i = 0; i < 520; i++) E.rnd();   // o sorteio das estrelas antigas: mantém o resto da rua igual
+  if (!noite) {
+    const skyTex = E.canvasTex(512, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, TOP); gr.addColorStop(.48, '#c46a7a'); gr.addColorStop(.5, HOR); gr.addColorStop(1, HOR); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+    sky.add(new THREE.Mesh(new THREE.SphereGeometry(110, 16, 12), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false, transparent: true })));
+    const orb = new THREE.Mesh(new THREE.CircleGeometry(9, 20), new THREE.MeshBasicMaterial({ color: 0xffd27a, fog: false, depthWrite: false, transparent: true })); orb.position.set(-104, 7, 0); orb.rotation.y = Math.PI / 2; sky.add(orb); (L0.luaVelha || (L0.luaVelha = [])).push(orb);
+    const nT = E.canvasTex(64, 32, g => { g.fillStyle = 'rgba(255,214,200,.9)'; for (const [x, y, r] of [[18, 20, 10], [30, 14, 13], [44, 19, 11], [52, 23, 8], [10, 24, 7]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } });
+    for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, n = new THREE.Mesh(new THREE.PlaneGeometry(34 + k * 3, 12), new THREE.MeshBasicMaterial({ map: nT, transparent: true, fog: false, depthWrite: false })); n.position.set(Math.sin(a) * 95, 34 + (k % 3) * 8, Math.cos(a) * 95); n.lookAt(0, 20, 0); sky.add(n); }
+    URB.horizonte(sky, { corpo: '#7a4660', janela: ['#ffe0a0', '#ffc080'], acesas: .1, r: 98 });
+    sky.children.forEach((m, i) => { m.renderOrder = -.9 + i * .01; esmaece.push(m.material); });
+    L0.group.add(sky);
+  }
 
   /* fachadas */
   const SHOPS_L = [
@@ -77,6 +72,7 @@ export function build(E, L) {
   const BW = 12.2;
   SHOPS_L.forEach((s, i) => building(-1, 2 - i * BW, BW - .5, s));
   SHOPS_R.forEach((s, i) => { if (s) building(1, 2 - i * BW, BW - .5, s); });
+  URB.predio({ x: 7, z: -105.5, ry: -Math.PI / 2, w: 7.2, h: 5.2, d: 6, nome: 'RELOJOARIA', cor: '#d8d0c0', faixa: '#3a4a5a' });   // de frente para a sua casa
   // atrás de você: mais lojas, um quarteirão fechando a rua lá no fundo e um cavalete de obra
   [['AÇOUGUE BOI GORDO', '#f0d8d0', '#a02828'], ['LAN HOUSE', '#c8d8f0', '#2a3a6a'], ['BARBEARIA', '#e8e0d0', '#2a5a8a']].forEach((s, i) => building(-1, 2 + (i + 1) * BW, BW - .5, s));
   [['PAPELARIA', '#f0f0d0', '#4a7a2a'], ['AUTO PEÇAS', '#d8d8d8', '#c06020'], ['LOTERIA', '#e0f0e0', '#1a6a9a']].forEach((s, i) => building(1, 2 + (i + 1) * BW, BW - .5, s));
@@ -327,37 +323,43 @@ export function build(E, L) {
     <p>${C.eyes ? 'Você pintou os olhos.' : 'Você não pintou os olhos.'}</p>
     <p class="hand">depois da aula, cada um vai direto pra casa</p>`;
 
-  /* a sua casa, no fim da avenida */
-  const houseT = E.canvasTex(128, 48, g => {
-    g.fillStyle = '#e8c8b8'; g.fillRect(0, 0, 128, 48); E.speckle(g, 128, 48, 300, ['#dcb8a8', '#f0d4c4']);
-    g.fillStyle = '#b05a4a'; g.fillRect(0, 0, 128, 4);
-    g.fillStyle = '#8a8070'; g.fillRect(0, 40, 128, 8);
+  /* a sua casa: a última da calçada esquerda, já na boca da praça (v1.13: antes ela fechava a rua) */
+  const casa = E.add(new THREE.Group()); casa.position.set(-7, 0, -105.5); casa.rotation.y = Math.PI / 2; const CP = { parent: casa }, CO = { parent: casa, occ: false };
+  const houseT = E.canvasTex(64, 48, g => {
+    g.fillStyle = '#e8c8b8'; g.fillRect(0, 0, 64, 48); E.speckle(g, 64, 48, 150, ['#dcb8a8', '#f0d4c4']);
+    g.fillStyle = '#b05a4a'; g.fillRect(0, 0, 64, 4);
+    g.fillStyle = '#8a8070'; g.fillRect(0, 40, 64, 8);
   });
-  box(16, 3.4, .6, lam({ map: houseT }), 0, 1.7, END_Z - .3);
-  { const rg = new THREE.CylinderGeometry(.01, 5, 2.2, 4, 1); rg.rotateY(Math.PI / 4); const roof = E.add(new THREE.Mesh(rg, lam({ color: 0x9a4a3a }))); roof.position.set(0, 4.5, END_Z - 3.45); roof.scale.set(2.4, 1, 1); }
-  box(16, 3.4, 6, lam({ color: 0xd8b8a8 }), 0, 1.7, END_Z - 3.6, { occ: false });
-  const hdoor = box(1.1, 2.1, .1, lam({ color: 0x7a5636 }), 1.8, 1.05, END_Z + .02);
-  box(.07, .07, .07, lam({ color: 0xc8b070 }), 1.4, 1.0, END_Z + .1, { occ: false });
+  box(7.2, 3.4, .6, lam({ map: houseT }), 0, 1.7, -.3, CP); box(7.2, 3.4, 5.4, lam({ color: 0xd8b8a8 }), 0, 1.7, -3.3, CO);
+  { const rg = new THREE.CylinderGeometry(.01, 5, 2.2, 4, 1); rg.rotateY(Math.PI / 4); const roof = new THREE.Mesh(rg, lam({ color: 0x9a4a3a })); roof.position.set(0, 4.5, -2.9); roof.scale.set(1.1, 1, .92); casa.add(roof); }
+  const hdoor = box(1.1, 2.1, .1, lam({ color: 0x7a5636 }), 1.8, 1.05, .02, CP);
+  box(.07, .07, .07, lam({ color: 0xc8b070 }), 1.4, 1.0, .1, CO);
   const winC = document.createElement('canvas'); winC.width = 32; winC.height = 24; const winT = E.texFrom(winC), winG = winC.getContext('2d');
-  const win = E.add(new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.0), basic({ map: winT, fog: false }))); win.position.set(-2.4, 1.6, END_Z + .05);
-  for (const [w, h, x, y] of [[1.55, .08, -2.4, 2.12], [1.55, .08, -2.4, 1.08], [.08, 1.1, -3.13, 1.6], [.08, 1.1, -1.67, 1.6], [.05, 1, -2.4, 1.6]]) box(w, h, .06, lam({ color: 0xe8e0d0 }), x, y, END_Z + .05, { occ: false });
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.0), basic({ map: winT, fog: false })); win.position.set(-1.6, 1.6, .05); casa.add(win);
+  for (const [w, h, x, y] of [[1.55, .08, -1.6, 2.12], [1.55, .08, -1.6, 1.08], [.08, 1.1, -2.33, 1.6], [.08, 1.1, -.87, 1.6], [.05, 1, -1.6, 1.6]]) box(w, h, .06, lam({ color: 0xe8e0d0 }), x, y, .05, CO);
   const numT = E.canvasTex(16, 8, g => { g.fillStyle = '#2a4a8a'; g.fillRect(0, 0, 16, 8); g.fillStyle = '#fff'; g.font = '7px monospace'; g.fillText('1367', 0, 7); });
-  { const n = E.add(new THREE.Mesh(new THREE.PlaneGeometry(.4, .2), basic({ map: numT }))); n.position.set(2.8, 2.0, END_Z + .06); }
-  const winLight = E.add(new THREE.PointLight(0x9fb4ff, 0, 7, 1.6)); winLight.position.set(-2.4, 1.6, END_Z + 1.2);
+  { const n = new THREE.Mesh(new THREE.PlaneGeometry(.4, .2), basic({ map: numT })); n.position.set(2.8, 2.0, .06); casa.add(n); }
+  const PORTA = new THREE.Vector3(-6.4, 1.2, -107.3), winLight = E.add(new THREE.PointLight(0x9fb4ff, 0, 7, 1.6)); winLight.position.set(-5.8, 1.6, -103.9);
   E.interact(hdoor, {
-    label: () => C.page ? '[E] Abrir a porta de casa' : 'A porta de casa',
+    label: () => C.page && !C.going ? '[E] Abrir a porta de casa' : 'A porta de casa',
     act: () => {
       if (!C.page) { E.sfx.knob(); E.say(C.called ? '(Ainda não. A folhinha tá me esperando na escola.)' : '(Trancada. E aquele orelhão não para de tocar...)', 3.5); return; }
       if (C.going) return; C.going = true; E.sfx.knob();
       E.say('(Trancada. A chave ficou no centro. O rádio do vizinho chia: “atenção, centro de Naviraí...”)', 4.5);
-      E.later(4, () => { E.glitchText('CENTRO', .6); E.later(.5, () => E.goTo('centro')); });
+      E.later(4.4, () => { C.going = false; if (L0.naAvenida) E.toast('O centro de Naviraí<small>a praça fica logo ali, no fim da avenida</small>'); });
     }
   });
-  function finale() {
-    if (C.going) return; C.going = true;
-    S.flags.final = E.calculaFinal(); E.sfx.knob(); E.sfx.creak();
-    E.later(.6, () => E.goTo('casa'));
+  /* a obra na boca da praça: só deixa passar depois da folhinha. Os cavaletes saem da frente sozinhos */
+  const obras = [], obraM = lam({ map: E.canvasTex(64, 16, (g, w, h) => { for (let x = -16; x < w + 16; x += 12) { g.fillStyle = '#f0f0f0'; g.fillRect(x, 0, 6, h); g.fillStyle = '#d02020'; g.fillRect(x + 6, 0, 6, h); } g.fillStyle = 'rgba(0,0,0,.75)'; g.fillRect(14, 3, 36, 10); g.fillStyle = '#ffd23a'; g.font = 'bold 8px monospace'; g.textAlign = 'center'; g.fillText('OBRAS', 32, 11); }) });
+  C.abre = C.page;
+  for (const x of [-4.95, -1.65, 1.65, 4.95]) {
+    const c = E.add(new THREE.Group()); c.position.set(x, 0, END_Z - .3); box(3, .5, .12, obraM, 0, .85, 0, { parent: c, occ: false });
+    for (const dx of [-1.2, 1.2]) box(.08, .9, .5, lam({ color: 0x8a8a8a }), dx, .45, 0, { parent: c, occ: false });
+    const s = Math.sign(x), fora = Math.abs(x) > 3 ? 6.05 : 5.35; obras.push({ c, x0: x, x1: s * fora, z0: END_Z - .3, z1: END_Z + (Math.abs(x) > 3 ? .2 : -.9), r: s * 1.45 });
   }
+  const poeObra = k => { const e = k * k * (3 - 2 * k); for (const b of obras) { b.c.position.set(b.x0 + (b.x1 - b.x0) * e, 0, b.z0 + (b.z1 - b.z0) * e); b.c.rotation.y = b.r * e; } };
+  C.kObra = C.abre ? 1 : 0; poeObra(C.kObra);
+  E.interact(E.hitbox(12.4, 1.3, .5, 0, .65, END_Z - .3), { label: () => C.abre ? '' : 'Rua em obras', act: () => { if (!C.abre) E.say(C.called ? '(Fechado. A folhinha tá me esperando na escola.)' : '(Fechado. E aquele orelhão não para de tocar...)', 3.5); } });
 
   /* ele, sempre um poste à frente */
   const px = E.add(E.sticker(1.8, { sil: true, eyes: true, s: .14 }));
@@ -370,11 +372,11 @@ export function build(E, L) {
       const d = Math.hypot(px.position.x - p.x, px.position.z - p.z);
       const look = E.looking(tmp.set(px.position.x, 1.4, px.position.z), .97);
       if (look) { C.lookT += dt; if (C.lookT > 2.6 && !C.counted) { C.counted = true; S.noticed++; E.say('(Não olha muito tempo pra ele.)', 3); E.whistle(.03, { pan: E.pan(px.position) }); } }
-      if (d < 10 || inSchool || C.going) {
+      if (d < 10 || inSchool || p.z < END_Z - 14) {
         px.visible = false; C.pxCd = 5 + rnd() * 4; L.glitchT = .35;
         E.whistle(.045, { pan: E.pan(px.position) }); E.noiseHit(.3, .12, 2500, null, 'highpass');
       }
-    } else if (C.pxCd <= 0 && !inSchool && !C.going && !C.calling) {
+    } else if (C.pxCd <= 0 && p.z > END_Z - 4 && !inSchool && !C.calling) {
       const opts = LAMPS.map((l, i) => i).filter(i => LAMPS[i].z < p.z - 16 && LAMPS[i].z > p.z - 30 && i !== C.spot);
       if (opts.length) {
         const i = opts[(rnd() * opts.length) | 0], l = LAMPS[i];
@@ -386,8 +388,7 @@ export function build(E, L) {
 
   /* som: vento, cigarras (de tarde) ou grilos (de noite), cachorro longe */
   L.ambience = bus => {
-    E.loopNoise('lowpass', 300, 0, .045, bus);
-    E.loopNoise('bandpass', noite ? 4200 : 6200, 8, noite ? .02 : .016, bus);
+    if (!noite) { C.cigarras = E.gain(1, bus); E.loopNoise('bandpass', 6200, 8, .016, C.cigarras); }   // o vento e os grilos são os do centro
     C.ringBus = E.gain(0, bus);
   };
   let bark = 9, chirp = 0, ringT = 0;
@@ -399,7 +400,11 @@ export function build(E, L) {
   };
   L.update = dt => {
     const p = E.player.pos, ac = E.ac();
-    sky.position.set(E.camera.position.x, 0, E.camera.position.z);
+    if (!noite) sky.position.set(E.camera.position.x, 0, E.camera.position.z);
+    anoitece(p.z);
+    for (const t of trechos) t.g.visible = Math.abs(t.z - p.z) < 88;   // o resto está dentro da névoa
+    if (C.page && !C.abre && p.z < END_Z + 16) { C.abre = true; for (let k = 0; k < 4; k++) E.later(k * .28, () => E.noiseHit(.3, .13, 700, null, 'bandpass')); E.later(.8, () => E.say('(Os cavaletes saíram da frente. Ninguém empurrou.)', 3.5)); }
+    if (C.abre && C.kObra < 1) { C.kObra = Math.min(1, C.kObra + dt / 1.6); poeObra(C.kObra); }
     drawTVs(L.t);
     // orelhão
     if (!C.ring && !C.called && !C.calling && p.z < -4 && !S.flags.orelhao) { C.ring = true; ringT = 0; }
@@ -412,15 +417,15 @@ export function build(E, L) {
       C.handset.position.x = .21 + (ph < 1.2 ? (Math.random() - .5) * .01 : 0);
     } else if (C.ringBus) C.ringBus.gain.value = 0;
     // falas soltas
-    if (!C.said.loc && Math.abs(p.z - shops[1].z) < 4 && p.x < -2) { C.said.loc = true; E.say('(A locadora. As TVs da vitrine tão ligadas.)', 3.5); }
-    if (!C.said.pad && p.z < shops[8].z + 4) { C.said.pad = true; E.say('(Essa padaria de novo? Eu já passei por ela.)', 3.5); }
-    if (!C.said.esc && p.x > 7.8) { C.said.esc = true; E.say('(A minha escola. A luz ficou acesa.)', 3); }
-    if (C.page && !C.said.casa && p.x < 6) { C.said.casa = true; E.later(1, () => E.voice('p_vai_pra_casa', 'Tá ficando tarde. Vai pra casa, amiguinho.', 'tv')); }
+    if (o.naAvenida && !C.said.loc && Math.abs(p.z - shops[1].z) < 4 && p.x < -2) { C.said.loc = true; E.say('(A locadora. As TVs da vitrine tão ligadas.)', 3.5); }
+    if (o.naAvenida && !C.said.pad && p.z < shops[8].z + 4) { C.said.pad = true; E.say('(Essa padaria de novo? Eu já passei por ela.)', 3.5); }
+    if (o.naAvenida && !C.said.esc && p.x > 7.8) { C.said.esc = true; E.say('(A minha escola. A luz ficou acesa.)', 3); }
+    if (C.page && o.naAvenida && !C.said.casa && p.x < 6) { C.said.casa = true; E.later(1, () => E.voice('p_vai_pra_casa', 'Tá ficando tarde. Vai pra casa, amiguinho.', 'tv')); }
     // postes: piscam devagar quando ele aparece
     for (const l of LAMPS) {
       if (l.flick > 0) l.flick -= dt;
       const on = !(l.flick > 0 && Math.floor(l.flick / .25) % 2);
-      l.li.intensity = on ? (noite ? 70 : 25) : 2; l.pool.visible = on; l.head.material.color.setHex(on ? 0xffc27a : 0x3a3020);
+      l.li.intensity = on ? (noite ? 70 : 25 + 45 * K.v) : 2; l.pool.visible = on; l.head.material.color.setHex(on ? 0xffc27a : 0x3a3020);
     }
     // escola: uma lâmpada fraquejando, sem piscar rápido
     const fk = (Math.sin(L.t * .7) + Math.sin(L.t * 1.9)) > 1.5;
@@ -432,24 +437,25 @@ export function build(E, L) {
     winT.needsUpdate = true; winLight.intensity = 2 + tf * 4;
     // ele
     updatePx(dt, p);
-    L.serjTick && L.serjTick(L.t);
+    if (!C.semSerj) L.serjTick(L.t);
     L.heliTick && L.heliTick(dt);
-    if (L.glitchT > 0) L.glitchT -= dt;
-    L.glitch = L.glitchT > 0 ? .5 : 0;
+    if (L.glitchT > 0) { L.glitchT -= dt; L0.glitch = Math.max(L0.glitch || 0, .5); }
     // grilos / cachorro
-    chirp -= dt; if (chirp <= 0 && noite) { chirp = .9 + rnd() * 2; E.tone(4300, .05, .012, 'sine', null, 0); E.tone(4300, .05, .012, 'sine', null, .09); }
+    chirp -= dt; if (chirp <= 0 && K.v > .6) { chirp = .9 + rnd() * 2; E.tone(4300, .05, .012, 'sine', null, 0); E.tone(4300, .05, .012, 'sine', null, .09); }
     bark -= dt; if (bark <= 0) { bark = 14 + rnd() * 16; for (let k = 0; k < 2; k++) { E.noiseHit(.12, .05, 500, null, 'bandpass'); E.tone(320, .1, .02, 'sawtooth', null, k * .22, 0, 200); } }
   };
   L.exit = () => { const ov = document.getElementById('colorir'); if (ov) ov.remove(); S.painting = false; };
   /* segredos do Clubex na avenida */
   { const sj = shops.find(b => b.name.startsWith('ESPETINHO'));
-    E.ovo('serjao', E.hitbox(.3, 2.2, 6, 6.9, 1.2, sj.z), 'Espetinho do Serjão', () => E.say('(Na porta, uma plaquinha nova: “VOLTEI. Mas só asso se pedirem.” — Serjão)', 4.5));
+    E.ovo('serjao', E.hitbox(.3, 2.2, 6, 6.9, 1.2, sj.z), 'Espetinho do Serjão', () => E.say('(Na porta, uma plaquinha nova: “VOLTEI. Mas só asso se pedirem.” — Serjão)', 4.5), 'avenida');
     // o Serjão voltou! Na calçada, assando espeto (mas só se você pedir) · a churrasqueira e o menu ficam em serjao.js
     const sjG = montaChurrasqueira(E, L, { x: 5.5, z: sj.z + 2.4 });
     L.serjTick = sjG.tick;
+    C.serjVai = () => { C.semSerj = true; sjG.some(); for (const m of [sjG.brasa, ...sjG.fumaca]) m.visible = false; sjG.luz.intensity = 0; };   // chegou na praça: ele fecha a grelha aqui e vai assar lá
+    if (!o.naAvenida) C.serjVai();
     let ocupado = false;
-    E.interact(sjG.hitbox(), { npc: 'serjao', label: () => S.dlg ? '' : '[E] Falar com o Serjão', act: async () => {
-      if (ocupado || S.dlg) return; ocupado = true;
+    E.interact(sjG.hitbox(), { npc: 'serjao', label: () => S.dlg || C.semSerj ? '' : '[E] Falar com o Serjão', act: async () => {
+      if (ocupado || S.dlg || C.semSerj) return; ocupado = true;
       try {
         await pedido(E, { espetos: sjG.espetos, saudacao: [
           ['SERJÃO', 'Boa noite, boa noite! Serjão dos Espetos, rei da churrasqueira, mestre do espeto e do molho.', SJ],
@@ -463,7 +469,7 @@ export function build(E, L) {
     } });
     const az = 2 - 3 * BW + BW / 2;
     const rat = E.add(E.club('ratabrumga', .32)); rat.position.set(-6.85, 0, az);
-    E.ovo('rata', E.hitbox(.6, .5, .8, -6.85, .25, az), 'Tem algo no beco', () => { E.say('(A Ratabrumga. Índole questionável. Ela olha pro seu boné.)', 4); E.tone(1800, .08, .03, 'square'); }); }
+    E.ovo('rata', E.hitbox(.6, .5, .8, -6.85, .25, az), 'Tem algo no beco', () => { E.say('(A Ratabrumga. Índole questionável. Ela olha pro seu boné.)', 4); E.tone(1800, .08, .03, 'square'); }, 'avenida'); }
   /* um helicóptero vazio, sem ninguém dentro, passa engasgando e cai atrás dos prédios */
   const heli = new THREE.Group(); E.add(heli); heli.visible = false;
   { const cor = lam({ color: 0x3a4a5a }), escuro = lam({ color: 0x15181c }), vidro = basic({ color: 0x8ab0c8, transparent: true, opacity: .55 });
@@ -477,7 +483,7 @@ export function build(E, L) {
     const luz = new THREE.Mesh(new THREE.SphereGeometry(.12, 6, 4), basic({ color: 0xff3030 })); luz.position.set(0, -.6, 0); heli.add(luz);
     const holo = new THREE.Mesh(new THREE.CylinderGeometry(.15, 3.2, 14, 10, 1, true), basic({ color: 0x8a8060, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     holo.position.set(0, -7.5, -1); heli.add(holo);
-    const farol = new THREE.PointLight(0xfff0c0, 30, 30, 1.4); farol.position.set(0, -2, -1); heli.add(farol);
+    const farol = C.farol = E.add(new THREE.PointLight(0xfff0c0, 0, 30, 1.4));
     heli.userData = { rotor, luz }; heli.scale.setScalar(1.3); }
   const fumaca = [], fogoL = E.add(new THREE.PointLight(0xff6a1a, 0, 30, 1.4));
   const fumM = basic({ color: 0x2a2624, transparent: true, opacity: .5, depthWrite: false });
@@ -486,10 +492,10 @@ export function build(E, L) {
     if (H || S.flags.heli) return; S.flags.heli = true;
     H = { t: 0 }; heli.visible = true; heli.position.set(-40, 19, -84);
   }
-  E.trigger(p => p.z < -58 && C.page, () => heliCai());
+  E.trigger(p => p.z < -58 && p.z > -112 && C.page && o.naAvenida, () => heliCai());
   L.heliTick = dt => {
     if (!H) return;
-    H.t += dt; const t = H.t, ud = heli.userData;
+    H.t += dt; const t = H.t, ud = heli.userData; C.farol.intensity = heli.visible ? 30 : 0; C.farol.position.copy(heli.position).y -= 2.6;
     ud.rotor.rotation.y += dt * (t < 4 ? 26 : 26 * Math.max(.2, 1 - (t - 4) / 3));
     ud.luz.visible = Math.floor(t * 2) % 2 === 0;
     if (t < 4) {   // passa engasgando, com o motor falhando
@@ -512,7 +518,7 @@ export function build(E, L) {
       for (const f of fumaca) { const k = (L.t * .08 + f.userData.ph) % 1; f.position.set(14 + Math.sin(k * 5 + f.userData.ph * 9) * 1.5, 2 + k * 26, -92 + Math.cos(k * 4) * 1.2); f.scale.setScalar(1 + k * 3); f.material.opacity = .5 * (1 - k); }
     }
   };
-  E.moedas([[-3, null, -15], [-3, null, -35], [3, null, -55], [0, null, -75], [0, null, -95], [10, null, -47]]);
+  E.moedas([[-3, null, -15], [-3, null, -35], [3, null, -55], [0, null, -75], [0, null, -95], [10, null, -47]], 'avenida');
   L.hint = () => {
     const p = E.player.pos;
     if (!C.called) return { text: C.ring ? 'Tem um orelhão tocando na calçada da esquerda.' : 'Siga pela avenida.', target: OR.clone().setY(1.4) };
@@ -520,8 +526,30 @@ export function build(E, L) {
       const door = new THREE.Vector3(6.2, 1.2, D), desk = new THREE.Vector3(12.6, 1, D);
       return { text: 'A escola fica do lado direito da avenida. A folhinha está na mesa da professora.', path: p.x > 7 ? [desk] : [door, new THREE.Vector3(8.5, 1.2, D), desk] };
     }
-    if (p.x > 7) return { text: 'Saia da escola e siga a avenida até o fim. Sua casa está lá.', path: [new THREE.Vector3(6, 1.2, D), new THREE.Vector3(1.8, 1.2, END_Z + 1.5)] };
-    return { text: 'Siga a avenida até o fim. Sua casa está lá.', target: new THREE.Vector3(1.8, 1.2, END_Z + 1.5) };
+    if (p.x > 7) return { text: 'Saia da escola e siga a avenida até o fim. Sua casa e a praça do centro ficam lá.', path: [new THREE.Vector3(6, 1.2, D), new THREE.Vector3(0, 1.2, END_Z - 6)] };
+    return { text: 'Siga a avenida até o fim. Ela desemboca na praça do centro.', target: new THREE.Vector3(0, 1.2, END_Z - 6) };
   };
-  L.debug = { C, paintAll: eyes => { for (const k of [1, 2, 3, 6]) paint[k] = '#5a9be0'; if (eyes) { paint[9] = '#f4e2a8'; C.eyes = true; S.noticed++; } C.called = true; S.flags.orelhao = true; C.page = true; S.clues.colorir = true; renderPage(pageC); pageT.needsUpdate = true; }, finale, openPaint };
+  L.debug = { C, F, paintAll: eyes => { for (const k of [1, 2, 3, 6]) paint[k] = '#5a9be0'; if (eyes) { paint[9] = '#f4e2a8'; C.eyes = true; S.noticed++; } C.called = true; S.flags.orelhao = true; C.page = true; S.clues.colorir = true; renderPage(pageC); pageT.needsUpdate = true; }, openPaint };
+
+  /* o entardecer vira noite enquanto você anda; a névoa da rua é um pouco mais fechada que a da praça */
+  const K = L.debug.K = { v: noite ? 1 : 0, n: -1 }, A = { fog: new THREE.Color(0x1c2244), sol: new THREE.Color(HOR), hc: o.hemi.color.clone(), hg: o.hemi.groundColor.clone(), hi: o.hemi.intensity, sc: new THREE.Color(0xffc6a8), sg: new THREE.Color(0x6a4a5a) };
+  function anoitece(z) {
+    const s = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }, perto = s((-62 - z) / 48);
+    if (!noite) K.v = Math.max(K.v, s((-46 - z) / 56));
+    const n = perto + K.v * 10; if (n === K.n) return; K.n = n;
+    const fog = E.scene.fog; fog.density = noite ? .046 + (.03 - .046) * perto : .034 + (.03 - .034) * perto;
+    if (noite) return;
+    fog.color.copy(A.sol).lerp(A.fog, K.v); E.scene.background.copy(fog.color);
+    o.hemi.color.copy(A.sc).lerp(A.hc, K.v); o.hemi.groundColor.copy(A.sg).lerp(A.hg, K.v); o.hemi.intensity = 2.5 + (A.hi - 2.5) * K.v;
+    for (const m of esmaece) m.opacity = 1 - K.v; sky.visible = K.v < .999;
+    for (const l of LAMPS) l.pool.material.opacity = .45 + .55 * K.v;
+    if (C.cigarras) C.cigarras.gain.value = 1 - K.v;
+  }
+
+  /* em trechos: o que está longe nem entra na fila de desenho */
+  const trechos = Array.from({ length: 8 }, (_, i) => { const g = new THREE.Group(); F.g.add(g); return { g, z: 34 - i * 22 }; }), solto = new Set([px, heli, road, trechos.map(t => t.g)].flat());
+  for (const m of [...F.g.children]) if (!solto.has(m) && !(m.isLine || m.isLineSegments) && !(Math.abs(m.position.z) < 1e-6 && !m.position.x)) trechos.reduce((a, b) => Math.abs(b.z - m.position.z) < Math.abs(a.z - m.position.z) ? b : a).g.add(m);
+  for (const b of L0.billboards.slice(nBill)) if (!b.userData.ref) b.userData.ref = c => [-c.z, c.x - DX];
+
+  return { F, C, K, passa, enter: L.enter, update: L.update, exit: L.exit, ambience: L.ambience, hint: () => { const h = L.hint(); if (h.target) h.target = F.mundoV(h.target); if (h.path) h.path = h.path.map(F.mundoV); return h; }, debug: L.debug, clock: t => noite ? `23:${String(Math.min(59, 58 + Math.floor(t / 300))).padStart(2, '0')}` : (m => `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60 | 0).padStart(2, '0')}`)(1066 + K.v * 373) };
 }

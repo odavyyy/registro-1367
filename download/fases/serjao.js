@@ -24,7 +24,7 @@ export function montaChurrasqueira(E, L, o) {
     luz.intensity = 7 + Math.sin(t * 9) * 1.5 + forte * 8; if (forte > 0) forte = Math.max(0, forte - .01);
   };
   return {
-    serj, espetos, luz, brasa, tick, pe, tampo, SX, SZ,
+    serj, espetos, fumaca: smoke, luz, brasa, tick, pe, tampo, SX, SZ,
     hitbox: (w = 1.2, h = 1.9, d = 1) => E.hitbox(w, h, d, SX, .95, SZ),
     fumacaForte: () => { forte = 1; },
     // o Serjão sai de cena (levado pelo Passarex): some o boneco e a colisão dele

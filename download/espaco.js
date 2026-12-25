@@ -30,10 +30,10 @@ export function criaEspaco(E, { leve }) {
     // liga o som da fase ao eco do lugar
     liga(L, ac, master) {
       if (!conv) { AC = ac; ent = AC.createGain(); conv = AC.createConvolver(); volta = AC.createGain(); volta.gain.value = 0; ent.connect(conv).connect(volta).connect(master); }
-      L.bus.connect(ent); poe(L.id, LUGAR[L.id]);
+      L.bus.connect(ent); poe(E.faseId(), LUGAR[E.faseId()]);
     },
     // dentro da catedral o eco é o dela
-    tick(L, p) { if (conv && L.bus) { const c = !!(L.zonaCalma && L.zonaCalma(p.x, p.z)); poe(c ? 'catedral' : L.id, c ? CATEDRAL : LUGAR[L.id]); } },
+    tick(L, p) { if (conv && L.bus) { const c = !!(L.zonaCalma && L.zonaCalma(p.x, p.z)); poe(c ? 'catedral' : E.faseId(), c ? CATEDRAL : LUGAR[E.faseId()]); } },
     get atual() { return atual; },
   };
 }

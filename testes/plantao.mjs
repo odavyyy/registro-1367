@@ -88,7 +88,7 @@ async function secSaida() {
   // sair pelo Esc da fase (L.exit com plantão aberto)
   await abreJogo(j); await comecaNoite(j); await j.page.waitForTimeout(500); await j.jogo(() => G.load('avenida')); await j.page.waitForTimeout(1800);
   ok(await j.jogo(() => !document.getElementById('plantao') && G.E.plantaoPad === null && !G.E.MUS.cala.has('plantao')), 'trocar de fase com o plantão aberto limpa tudo');
-  ok(await j.jogo(() => !G.L.bus || G.L.bus.gain.value < .05 || G.L.id === 'avenida'), 'zumbido da sala não vaza na fase seguinte');
+  ok(await j.jogo(() => !G.L.bus || G.L.bus.gain.value < .05 || G.E.faseId() === 'avenida'), 'zumbido da sala não vaza na fase seguinte');
   console.log('   erros:', j.erros.length ? j.erros : 'nenhum'); ok(!j.erros.length, 'sem erros de console'); await j.fecha();
 }
 

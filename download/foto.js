@@ -60,7 +60,7 @@ export function instalarFoto(E, { state, player, nomes }) {
       <div class="baixo"><button data-h="KeyW">▲ FRENTE</button><button data-h="KeyS">▼ TRÁS</button><button data-h="KeyA">◀</button><button data-h="KeyD">▶</button><button data-h="KeyE">SOBE</button><button data-h="KeyQ">DESCE</button><button data-h="Minus">ZOOM −</button><button data-h="Equal">ZOOM +</button><button data-h="KeyZ">⟲</button><button data-h="KeyC">⟳</button><button class="salvar" data-a="salvar">SALVAR FOTO</button><button data-a="sair">SAIR</button></div>`;
     document.body.appendChild(ov);
     const q = ov.querySelector('canvas.q'), $a = a => ov.querySelector(`[data-a="${a}"]`);
-    const texto = () => (nomes[E.L.id] || '').replace(/^./, c => c.toUpperCase());
+    const texto = () => (nomes[E.faseId()] || '').replace(/^./, c => c.toUpperCase());
     let area = { x: 0, y: 0, w: 1, h: 1 };
     function layout() {
       tamanho();
@@ -135,7 +135,7 @@ export function instalarFoto(E, { state, player, nomes }) {
       fov = Math.max(20, Math.min(95, fov + ((aperta.Minus ? 1 : 0) - (aperta.Equal ? 1 : 0)) * dt * 30));
       roll += ((aperta.KeyZ ? 1 : 0) - (aperta.KeyC ? 1 : 0)) * dt * .8;
       camera.rotation.set(pitch, yaw, roll); camera.fov = fov; camera.updateProjectionMatrix();
-      for (const b of E.L.billboards) b.rotation.y = Math.atan2(p.x - b.position.x, p.z - b.position.z);
+      E.viraPlacas();
     }
     layout(); raf = requestAnimationFrame(laco);
     aviso('Arraste pra olhar · Enter salva · H esconde botões');

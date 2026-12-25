@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.12.0** (dezembro de 2026).
+> Última revisão: **1.13.0** (dezembro de 2026).
 
 ## 1. Visão geral
 
@@ -107,7 +107,7 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 
 ## 4. Fases e história
 
-Ordem da campanha (`CAPS` em `main.js`): casa → colinas → amarelas → sonho → brinquedo → **uma rota** (navio, `upperflags` ou `bicho`) → sala branca → avenida → **centro** (3 esconderijos) → **floresta** (goiabas, máquinas) → *sequestro do Serjão na praça* → **floresta** (o Mago conta) → **Matagalé** (rastros, boné do Rosengo) → **árvore** (labirinto, raízes vivas, salão do assobio, parkour, Ratabrumga, resgate, fuga) → Matagalé (devolver o boné) → **centro** (luta) → centro destruído (café) → casa (finais) / Portões do Clubex.
+Ordem da campanha (`CAPS` em `main.js`): casa → colinas → amarelas → sonho → brinquedo → **uma rota** (navio, `upperflags` ou `bicho`) → sala branca → avenida (mesmo mapa do centro) → **centro** (3 esconderijos) → **floresta** (goiabas, máquinas) → *sequestro do Serjão na praça* → **floresta** (o Mago conta) → **Matagalé** (rastros, boné do Rosengo) → **árvore** (labirinto, raízes vivas, salão do assobio, parkour, Ratabrumga, resgate, fuga) → Matagalé (devolver o boné) → **centro** (luta) → centro destruído (café) → casa (finais) / Portões do Clubex.
 
 O estado da segunda metade fica em `state.flags.centro` (apelido `Q` nas fases):
 
@@ -360,6 +360,16 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 - No navio (`fases/navio.js`): sprite `download/img/tuctuc.png` no convés (billboard) + 4 jacarés (`crocs`) que pulam e levam soco; contador `C.defended`. Arte gerada em pixel art cartoon a partir das fotos do Davy.
 - v2.24: quadro movido pra z=.35 (a estante tampava), áudio `audio/sfx/tuctuc.mp3` ao falar com o TUCTUC (`E.somGravado('tuctuc')`), 6 jacarés nadando junto do casco (`bx`/`bz`), lunge a cada 2-4 s. Cuidado: o timer `c.t` dos jacarés só desce no estado `nada`.
 - v2.25: etiqueta de versão (`#versao`, constante `VERSAO` no topo do `main.js`). A cada versão nova, troque `VERSAO`, o `CACHE` do `sw.js` e o log do `index.html`.
+
+## v1.13.0 · Notas rápidas (a avenida dentro do centro)
+
+- **Um mapa, dois lugares.** `L.id` é sempre `'centro'`. `L.naAvenida` é verdadeiro enquanto o jogador faz a parte da avenida; `E.faseId()` devolve `'avenida'` ou `'centro'` e é o que save, capítulo, nome da fase, trilha, dicas do Pesadelo e eco usam. `E.goTo('avenida')`, `?fase=avenida` e saves com `fase: 'avenida'` caem em `load()`, que carrega o centro com `naAvenida`.
+- **`fases/avenida.js`** exporta `montaAvenida(E, L, { naAvenida, hemi })`, chamada no fim do `centro.js` (só com `Q.st < 2`, sem cidade em chamas nem finais; nos outros casos é `ruaFechada()`). Ela continua escrita em coordenadas da rua, rumo a -z.
+- **`fases/referencial.js`** faz a ponte: local `(x, z)` vira mundo `(z + 131, -x)`. Desenho vai num grupo girado; colisão, gatilho, moeda, dica, `looking` e `pan` são convertidos. Figurinhas ganham `userData.ref` e quem vira todas é `E.viraPlacas()`: não gire `L.billboards` na mão.
+- **Luzes.** Na avenida, `E.add(PointLight)` não vai para a cena: vira ficha do `criaLuzes`, que move 10 luzes de verdade para os postes mais próximos. O número de luzes visíveis não pode mudar no caminho, senão o three.js recompila tudo no meio da rua (`testes/avenida.mjs` confere).
+- **Chegada.** Pisar na praça chama `E.chegouNoCentro()` (fase feita, capítulo, diário, save, trilha) e `entraCentro()` (cena aérea e avisos).
+- **Entardecer.** `anoitece(z)` mistura céu, névoa, luz e relógio conforme o quanto o jogador andou. Só avança.
+- **Moedas e segredos** continuam com os ids `avenida:0..5` (`E.moedas(lista, 'avenida')`, `E.ovo(..., 'avenida')`). Lugar salvo antes da v1.13 é convertido por `posAntiga`.
 
 ## v1.12.0 · Notas rápidas
 

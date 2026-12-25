@@ -11,7 +11,7 @@ import { abrirMural } from './mural.js';
 import * as brinquedo from './fases/brinquedo.js';
 import * as upperflags from './fases/upperflags.js';
 import * as bicho from './fases/bicho.js';
-import * as avenida from './fases/avenida.js';
+import { posAntiga } from './fases/avenida.js';
 import * as navio from './fases/navio.js';
 import * as salabranca from './fases/salabranca.js';
 import * as centro from './fases/centro.js';
@@ -53,13 +53,13 @@ import { instalarIdleCam } from './idlecam.js';
 import { instalarApoio } from './apoio.js';
 import { instalarTelefone } from './telefone.js';
 
-const FASES = { casa, colinas, amarelas, sonho, brinquedo, upperflags, bicho, navio, salabranca, avenida, centro, floresta, vilarejo, masmorra, matagale, arvore, portoes, ilha, escola, pizzaria, fita, arquivo, ruinas, conexao, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
+const FASES = { casa, colinas, amarelas, sonho, brinquedo, upperflags, bicho, navio, salabranca, avenida: centro /* v1.13: a avenida fica no mapa do centro (ver load) */, centro, floresta, vilarejo, masmorra, matagale, arvore, portoes, ilha, escola, pizzaria, fita, arquivo, ruinas, conexao, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
 const $ = id => document.getElementById(id);
 const RW = 426, RH = 240;   // medida de partida (16:9). v1.7.2: a forma da imagem segue a tela (resize, abaixo)
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 // v2.25: etiqueta de versão no canto da tela (pra saber qual versão está rodando)
-const VERSAO = 'v1.12.0';
+const VERSAO = 'v1.13.0';
 { const d = document.createElement('div'); d.id = 'versao'; d.textContent = VERSAO; d.style.cssText = 'position:fixed;right:6px;bottom:2px;z-index:99999;font:11px VT323,monospace;letter-spacing:.08em;color:#ece6cf;opacity:.5;pointer-events:none;text-shadow:0 1px 0 #000'; document.body.appendChild(d); }
 
 const E = { THREE, $, VERSAO };
@@ -365,7 +365,7 @@ E.quadro = (name, w, h, bg = '#e9dcc0', caption = '') => {
 const OVOS_TOTAL = 12;
 E.OVOS_TOTAL = OVOS_TOTAL;
 E.ovosAchados = () => Object.keys(state.flags.ovos || {}).length;
-E.ovo = (id, obj, label, fn) => { if (E.META) { E.META.ovoLvl = E.META.ovoLvl || {}; if (E.META.ovoLvl[id] !== L.id) { E.META.ovoLvl[id] = L.id; E.salvarMeta(); } } return E.interact(obj, {
+E.ovo = (id, obj, label, fn, lugar = L.id) => { if (E.META) { E.META.ovoLvl = E.META.ovoLvl || {}; if (E.META.ovoLvl[id] !== lugar) { E.META.ovoLvl[id] = lugar; E.salvarMeta(); } } return E.interact(obj, {
   label: () => '[E] ' + (typeof label === 'function' ? label() : label),
   act: () => {
     fn && fn();
@@ -380,6 +380,8 @@ E.ovo = (id, obj, label, fn) => { if (E.META) { E.META.ovoLvl = E.META.ovoLvl ||
 }); };
 
 /* ============ construção dentro da fase atual ============ */
+// figurinhas viradas para a câmera. userData.ref: a figurinha mora num grupo girado (referencial.js) e olha pela conta dele
+E.viraPlacas = () => { const c = camera.position; for (const b of L.billboards) { const r = b.userData.ref; if (r) { const [x, z] = r(c); b.rotation.y = Math.atan2(x - b.position.x, z - b.position.z); } else b.rotation.y = Math.atan2(c.x - b.position.x, c.z - b.position.z); } };
 E.add = obj => { L.group.add(obj); return obj; };
 E.box = (w, h, d, mat, x, y, z, o = {}) => {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -493,7 +495,7 @@ function duckMusic() {   // abaixa a música enquanto uma voz fala
 }
 E.setMusic = setMusic; E.MUS = MUS; E.loadSfx = loadSfx;
 // a trilha toca em loop o jogo inteiro; a floresta e os lugares do sonho têm a música dark fantasy deles
-const MUSICA_FASE = { colinas: () => (L && L.lenda ? ['proc:lenda', .7] : ['trilha', .22]), masmorra: ['proc:masmorra', .6], amarelas: null /* Backrooms: só o zumbido */, navio: () => (L && L.noTiro ? ['proc:naval', .62] : L && L.noLeme ? ['proc:navio', .6] : ['trilha', .22]), clubex: ['musica', .1], arvore: ['proc:arvore', .6], matagale: ['proc:matagale', .6], vilarejo: ['proc:vilarejo', .55], fita: null, arquivo: ['proc:registro', .55], conexao: null, ruinas: () => (L && L.musicaR ? ['proc:saudade', .6] : [null, 0]) /* a batalha tem tema próprio */, escola: null, pizzaria: ['proc:pizzaria', .5], centro: () => (L && L.musicaFim ? [L.musicaFim === 'A' ? 'proc:aurora' : 'proc:ruina', .6] : L && L.musicaApoc ? ['trilha', .22] : ['proc:centro', .6]), floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
+const MUSICA_FASE = { colinas: () => (L && L.lenda ? ['proc:lenda', .7] : ['trilha', .22]), masmorra: ['proc:masmorra', .6], amarelas: null /* Backrooms: só o zumbido */, navio: () => (L && L.noTiro ? ['proc:naval', .62] : L && L.noLeme ? ['proc:navio', .6] : ['trilha', .22]), clubex: ['musica', .1], arvore: ['proc:arvore', .6], matagale: ['proc:matagale', .6], vilarejo: ['proc:vilarejo', .55], fita: null, arquivo: ['proc:registro', .55], conexao: null, ruinas: () => (L && L.musicaR ? ['proc:saudade', .6] : [null, 0]) /* a batalha tem tema próprio */, escola: null, pizzaria: ['proc:pizzaria', .5], centro: () => (L && L.naAvenida ? ['trilha', .22] : L && L.musicaFim ? [L.musicaFim === 'A' ? 'proc:aurora' : 'proc:ruina', .6] : L && L.musicaApoc ? ['trilha', .22] : ['proc:centro', .6]), floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
 // v1.2.0: tema de batalha (audio/batalha/<nome>.mp3), em loop no lugar da música da fase; E.temaFim() devolve a da fase.
 // Baixa só quando a batalha começa. Com a rádio ligada a música de fundo continua calada.
 let TEMA = null;
@@ -943,7 +945,7 @@ E.save = (extra = {}) => {
   if (REPLAY || state.fitaMorta) return;   // repetindo uma fase (ou Alma de Ferro já perdida): não mexe no save
   try {
     localStorage.setItem(saveKey(), JSON.stringify({
-      fase: L.id, noticed: state.noticed, clues: state.clues, penas: state.penas, flags: state.flags,
+      fase: E.faseId(), av: L.naAvenida ? 2 : undefined, noticed: state.noticed, clues: state.clues, penas: state.penas, flags: state.flags,
       pos: extra.pos || null, t: Date.now()
     }));
     $('saved').classList.add('on'); savedT = 2;
@@ -954,6 +956,8 @@ function salvaFlags() {
   if (REPLAY || !state.started || state.fitaMorta) return;
   try { const s = JSON.parse(localStorage.getItem(saveKey())); if (s) { s.flags = state.flags; localStorage.setItem(saveKey(), JSON.stringify(s)); } } catch (e) {}
 }
+// a avenida e o centro são o mesmo mapa (L.id 'centro'), mas continuam sendo dois lugares da campanha: save, capítulo, nome e menu usam este id
+E.faseId = () => L.naAvenida ? 'avenida' : L.id;
 E.salvaFlags = salvaFlags;
 E.repetindo = () => REPLAY;
 E.clearSave = () => { if (REPLAY) return; try { localStorage.removeItem(saveKey()); } catch (e) {} };
@@ -1295,7 +1299,7 @@ async function begin(cont, dif) {   // dif: 'facil' | 'normal' | 'dificil' | 'pe
   if (!IS_TOUCH) lock();
   if (cont && SAVE0) {
     state.noticed = SAVE0.noticed || 0; state.clues = SAVE0.clues || {}; state.penas = SAVE0.penas || 0; state.flags = SAVE0.flags || {};
-    resumePos = ['vilasol', 'estrelas', 'reino'].includes(SAVE0.fase) ? null : SAVE0.pos; load(SAVE0.fase);   // save antigo de um sonho começa o sonho novo do início
+    resumePos = ['vilasol', 'estrelas', 'reino'].includes(SAVE0.fase) ? null : SAVE0.fase === 'avenida' && SAVE0.av !== 2 ? posAntiga(SAVE0.pos) : SAVE0.pos; load(SAVE0.fase);   // save antigo de um sonho começa o sonho novo do início
   } else if (SAVE0) { E.clearSave(); load(L.id); }
   if (!cont && !REPLAY && dif) {   // a dificuldade vale pra campanha inteira, desde o começo. Alma de Ferro é sempre no Pesadelo
     if (dif === 'ferro') state.flags.ferro = 1; state.flags.modo = dif === 'ferro' ? 'pesadelo' : DIFS[dif] ? dif : 'normal';
@@ -1309,7 +1313,7 @@ async function begin(cont, dif) {   // dif: 'facil' | 'normal' | 'dificil' | 'pe
   if (!E.META.corpo && E.criarPersonagem && !REPLAY) await E.criarPersonagem();
   if (cont && SAVE0 && !(SAVE0.flags || {}).t) state.flags.semRecorde = true;
   state.started = true; if (!IS_TOUCH) lock();
-  E.sr.sair(); E.sr.entrou(L.id, !(cont && SAVE0 && SAVE0.pos));
+  E.sr.sair(); E.sr.entrou(E.faseId(), !(cont && SAVE0 && SAVE0.pos));
   E.save(cont && SAVE0 && SAVE0.pos ? { pos: SAVE0.pos } : {});
   if (E.ferroConfere()) return;
   L.enter && L.enter();
@@ -1446,6 +1450,7 @@ const HIST = {
 };
 function capituloAtual() {
   if ((L.id === 'casa' && state.flags.final) || (L.id === 'centro' && (state.flags.centro || {}).fim) || L.id === 'conexao') return null;
+  if (L.naAvenida) return 'avenida';
   if (L.id === 'centro') { const st = (state.flags.centro || {}).st || 0; return (st >= 3 && (state.flags.centro || {}).alt) ? 'volta' : st >= 3 ? 'apoc' : st >= 2 ? 'luta' : 'centro'; }
   return L.id;
 }
@@ -1490,8 +1495,9 @@ function load(id) {
   // nada da fase anterior continua soando: vozes, sons avulsos e músicas especiais
   E.falaPara(); cortaVoz(); SOLTOS.forEach(s => { try { s.stop(); } catch (e) {} }); SOLTOS.clear(); MUS.cala.clear();
   E.diario && E.diario.entrouFase(id);   // v2.19: cada lugar novo vira uma página do diário
-  if (L && state.started && L.id !== id && !state.clubex) markDone(L.id);
+  if (L && state.started && E.faseId() !== id && !state.clubex) markDone(E.faseId());
   if (FASES[id] && ['casa', 'colinas', 'amarelas', 'sonho', 'brinquedo', 'upperflags', 'bicho', 'navio', 'salabranca', 'avenida', 'floresta', 'matagale', 'arvore', 'portoes'].includes(id) && !(id === 'casa' && state.flags.final)) E.marcaCap && E.marcaCap(id);
+  const naAvenida = id === 'avenida'; if (naAvenida) id = 'centro';
   if (L) {
     L.exit && L.exit(); TEMA = null;   // tema de batalha não atravessa a troca de fase (levelMusic de lá assume)
     scene.remove(L.group);
@@ -1501,7 +1507,7 @@ function load(id) {
   if (guide) { scene.remove(guide.sp); guide = null; }
   $('toast').classList.remove('on'); toastT = 0; $('sub').innerHTML = ''; subT = 0;
   L = E.L = {
-    id, group: new THREE.Group(), colliders: [], circles: [], occluders: [], interactables: [], triggers: [],
+    id, naAvenida, group: new THREE.Group(), colliders: [], circles: [], occluders: [], interactables: [], triggers: [],
     billboards: [], events: [], t: 0, rect: { x0: -3, x1: 3, z0: -3, z1: 3 }, eye: 1.58, speed: 1.5,
     floor: 'wood', reach: 1.9, spawn: { x: 0, z: 0, yaw: 0 }
   };
@@ -1524,13 +1530,20 @@ function load(id) {
   camera.updateProjectionMatrix();
   if (E.pesadeloFase) try { E.pesadeloFase(L); } catch (e) { console.error('pesadelo ' + id, e); }
   E.grafico && E.grafico.fase(L); E.pixel.fase(L);
-  if (state.started && E.sr && !state.clubex) E.sr.entrou(L.id, !resumePos);
+  if (state.started && E.sr && !state.clubex) E.sr.entrou(E.faseId(), !resumePos);
   player.pos.set(L.spawn.x, 0, L.spawn.z); player.yaw = L.spawn.yaw || 0; player.pitch = L.spawn.pitch || 0;
   if (resumePos) { if (!L.semRetoma && !blocked(resumePos.x, resumePos.z)) { player.pos.set(resumePos.x, 0, resumePos.z); player.yaw = resumePos.yaw || 0; } resumePos = null; }   // v1.5.0: mapa mudou e o lugar salvo virou parede? começa do ponto da fase
   player.camY = E.ground(player.pos.x, player.pos.z) + L.eye;
   if (AC) startAmb();
   if (state.started) { E.save(); levelMusic(); L.enter && L.enter(); capituloEntra(); }
 }
+// v1.13: saiu da avenida andando e pisou na praça. Mesmo mapa, sem troca de tela: só o que a troca de fase fazia por fora
+E.chegouNoCentro = () => {
+  if (!state.clubex) markDone('avenida');
+  if (REPLAY && CAP0 && CAP0.id === 'avenida') CAP0 = CAPS.find(c => c.id === 'centro');   // repetindo o capítulo da avenida: segue no do centro
+  E.marcaCap('centro'); E.diario && E.diario.entrouFase('centro'); if (E.sr && !state.clubex) E.sr.entrou('centro', true);
+  E.save(); levelMusic(); capituloEntra();
+};
 E.goTo = id => {
   if (REPLAY && L && !state.clubex) {
     const Q = state.flags.centro || {};
@@ -1573,14 +1586,14 @@ function update(dt, pausado = false) {
   E.extrasTick && E.extrasTick(dt); E.pesadeloTick && E.pesadeloTick(dt); E.folegoTick(dt);
   E.netTick && E.netTick(dt);
 
-  for (const b of L.billboards) b.rotation.y = Math.atan2(camera.position.x - b.position.x, camera.position.z - b.position.z);
+  E.viraPlacas();
   for (const t of L.triggers) if (!t.done && t.test(p)) { t.fn(); if (t.once) t.done = true; }
   for (let i = L.events.length - 1; i >= 0; i--) if (L.t >= L.events[i].at) { const ev = L.events.splice(i, 1)[0]; ev.fn(); }
   // um erro numa fase não pode congelar o jogo: registra uma vez e segue desenhando
   if (MUS.proc) MUS.proc.intens(L.musicaK ? L.musicaK() : 0);   // v2.21: a camada de perseguição da trilha entra só com o volume (sem corte)
   try { L.update && L.update(dt); } catch (e) { if (!L.erroLogado) { L.erroLogado = true; console.error('fase ' + L.id, e); } }
   try { L.natal && L.natal(dt); } catch (e) { L.natal = null; console.error('natal', e); }
-  if (state.cine) { E.cenaTick(dt); camera.getWorldDirection(fwd); for (const b of L.billboards) b.rotation.y = Math.atan2(camera.position.x - b.position.x, camera.position.z - b.position.z); }   // cutscene: a câmera é da cena (cena.js)
+  if (state.cine) { E.cenaTick(dt); camera.getWorldDirection(fwd); E.viraPlacas(); }   // cutscene: a câmera é da cena (cena.js)
   else E.idleCam && E.idleCam.tick(dt);   // v2.20: câmera de cinema quando você fica parado (idlecam.js)
   updateGuide(dt);
 

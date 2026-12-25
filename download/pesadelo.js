@@ -13,7 +13,7 @@ export const RISCOS = [2, 3], CHAO = [3, 6], VELAS = [1, 2], NV = 4;
 // [quanto sobra de luz sem a lanterna, força da lanterna, ao ar livre?]. L.escuro = [resto, ganho] muda no meio da fase
 const LUGAR = {   // a conta é em luz linear: .02 já é noite fechada, .2 é uma sala com abajur
   casa: [.2, 1.6], colinas: [.018, .62, 1], amarelas: [.05, .9], sonho: [.075, 1.1, 1], brinquedo: [.022, .72], upperflags: [.05, .95, 1], bicho: [.14, 1.5], navio: [.02, .85, 1], salabranca: [.026, .66],
-  avenida: [.24, 3.2, 1], centro: [.24, 3.2, 1], floresta: [.11, 1.5, 1], vilarejo: [.13, 1.6, 1], masmorra: [.62, .9], matagale: [.2, 2, 1], arvore: [.42, 1.4], portoes: [.035, .7, 1], ilha: [.026, .8, 1], escola: [.075, 1.1], pizzaria: [.12, 1.2],
+  centro: [.24, 3.2, 1], floresta: [.11, 1.5, 1], vilarejo: [.13, 1.6, 1], masmorra: [.62, .9], matagale: [.2, 2, 1], arvore: [.42, 1.4], portoes: [.035, .7, 1], ilha: [.026, .8, 1], escola: [.075, 1.1], pizzaria: [.12, 1.2],
   fita: [.6, 1], arquivo: [.34, 1.4], ruinas: [.42, 1.3], conexao: [.62, .9],
 };
 const SEM_VULTO = ['arvore', 'ruinas', 'conexao', 'fita', 'arquivo', 'portoes', 'clubex', 'masmorra'];   // já têm perigo ou silêncio próprios
@@ -49,11 +49,11 @@ export function instalarPesadelo(E, { state: S }) {
 
   /* ---------- as dicas: 10 por fase ---------- */
   const usadas = () => { const f = S.flags.dicas = S.flags.dicas || {}; return f; };
-  E.dicasRestam = () => E.pesadelo() ? Math.max(0, DICAS - (usadas()[E.L.id] || 0)) : Infinity;
+  E.dicasRestam = () => E.pesadelo() ? Math.max(0, DICAS - (usadas()[E.faseId()] || 0)) : Infinity;
   E.dicaGasta = () => {
-    if (!E.pesadelo()) return true; const u = usadas(), n = u[E.L.id] || 0;
+    if (!E.pesadelo()) return true; const u = usadas(), n = u[E.faseId()] || 0;
     if (n >= DICAS) { E.say('(Eu chamei o passarinho. Quem respondeu não foi ele.)', 3.5); E.whistle(.09, { pitch: .62, pan: U() < .5 ? -.9 : .9 }); if (E.L) E.L.glitchT = .3; return false; }
-    u[E.L.id] = n + 1; E.salvaFlags && E.salvaFlags(); const r = DICAS - n - 1; E.later(.1, () => E.toast(r ? `Dicas nesta fase: ${r} de ${DICAS}` : 'Era a última dica desta fase')); return true;
+    u[E.faseId()] = n + 1; E.salvaFlags && E.salvaFlags(); const r = DICAS - n - 1; E.later(.1, () => E.toast(r ? `Dicas nesta fase: ${r} de ${DICAS}` : 'Era a última dica desta fase')); return true;
   };
 
   /* ---------- a lanterna ---------- */
@@ -114,9 +114,9 @@ export function instalarPesadelo(E, { state: S }) {
     { const ps = pontos(L, L.semMarcas ? 0 : fora ? CHAO[1] : CHAO[0], sala ? 7 : 26, fora ? 7 : 4); let rodas = 0; ps.forEach(([x, z], i) => { const y = E.ground(x, z) || 0; if (y > .3) return; if (i % 3 === 1 && rodas < VELAS[+fora]) { rodas++; return velas(x, z, y); } const m = E.add(decal(i % 5 === 3 ? risco(i + 4) : mancha(), i % 5 === 3 ? 1.7 : 1.3, i % 5 === 3 ? .85 : 1.3)); m.rotation.set(-Math.PI / 2, 0, U() * 6.283); m.position.set(x, y + .06, z); }); }
     // cartazes e aves nos postes e troncos
     { const post = L.circles.filter(c => c.r >= .1 && c.r <= .3 && Math.hypot(c.x - L.spawn.x, c.z - L.spawn.z) < 60).slice(0, 40); post.forEach((c, i) => { if (!fora) return; if (i % 2 === 0) { const a = Math.atan2(L.spawn.x - c.x, L.spawn.z - c.z) + (U() - .5), m = E.add(new THREE.Mesh(new THREE.PlaneGeometry(.52, .7), new THREE.MeshBasicMaterial({ map: cartaz(i >> 1), side: THREE.DoubleSide }))); m.position.set(c.x + Math.sin(a) * (c.r + .03), (E.ground(c.x, c.z) || 0) + 1.5, c.z + Math.cos(a) * (c.r + .03)); m.rotation.set(0, a, (U() - .5) * .12); } });
-      if (['centro', 'avenida'].includes(L.id)) P0.poleiro = post.filter((c, i) => i % 2).map(c => [c.x, 4.42, c.z]); }
+      if (L.id === 'centro') P0.poleiro = post.filter((c, i) => i % 2).map(c => [c.x, 4.42, c.z]); }
     // metade dos postes morreu
-    if (['centro', 'avenida'].includes(L.id)) { let i = 0; L.group.traverse(o => { if (o.isPointLight && o.position.y > 2.5 && o.distance <= 16 && i++ % 2) o.visible = false; }); }
+    if (L.id === 'centro') { let i = 0; L.group.traverse(o => { if (o.isPointLight && o.position.y > 2.5 && o.distance <= 16 && i++ % 2) o.visible = false; }); }
     if (fora) lua(L);
   };
   function velas(x, z, y) {

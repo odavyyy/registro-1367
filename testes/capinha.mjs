@@ -7,7 +7,7 @@ const novo = (fase, meta = {}) => jogo({ q: 'debug&semnatal', meta: { tut: { mas
 { const j = await novo('avenida'); await j.comeca(true); await j.passo(2);
   const le = k => j.jogo(async k => { const c = G.L.interactables.filter(o => /PROCURA-SE/.test(o.userData.it.label()))[k]; if (!c) return -1; c.userData.it.act(); for (let i = 0; i < 200 && (G.state.dlg || i < 5); i++) { toca('KeyE'); passo(20); await new Promise(r => setTimeout(r, 0)); } return Object.keys(G.E.META.capinha || {}).length; }, k);
   const a = await le(0), b = await le(0), c = await le(0), d = await le(1); ok(a === 1 && b === 1 && c === 1, `o mesmo cartaz lido três vezes conta uma (${a}, ${b}, ${c})`); ok(d === 2, `outro cartaz soma (${d})`);
-  ok(await j.jogo(() => Object.values(localStorage).some(v => /"capinha":\{[^}]*a1[^}]*a2/.test(v))), 'fica gravado no progresso'); ok(!j.erros.length, 'avenida sem erros ' + j.erros.slice(0, 2)); await j.fecha(); }
+  ok(await j.jogo(() => Object.values(localStorage).some(v => /"capinha":\{[^}]*:[^}]*,[^}]*:/.test(v))), 'fica gravado no progresso'); ok(!j.erros.length, 'avenida sem erros ' + j.erros.slice(0, 2)); await j.fecha(); }
 // 2 · na masmorra
 const sala = async (meta, nome) => { const j = await novo('masmorra', meta); await j.comeca(true); await j.passo(2);
   const r = await j.jogo(async () => { const R = G.L.debug, P = G.player, o = { luta: 0, vezes: [], onda: [] }; const foto = []; if (R.fase === 'menu') { R.comeca('pente'); passo(2); }

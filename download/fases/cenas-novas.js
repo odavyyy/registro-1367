@@ -18,7 +18,7 @@ export function cenaCentro(E) {
     await c.camera({ x: -22, y: 16, z: -6 }, { x: 0, y: 8, z: -27 }, 3.6);        // a catedral, pelo oeste
     c.titulo('A CATEDRAL DE NAVIRAÍ');
     await c.espera(1.2);
-    await c.camera({ x: 3, y: 6, z: 44 }, { x: 0, y: 1.6, z: 30 }, 3);            // desce até onde você está
+    { const p = E.player.pos, s = Math.sin(E.player.yaw), k = Math.cos(E.player.yaw); await c.camera({ x: p.x + s * 10 + k * 3, y: 6, z: p.z + k * 10 - s * 3 }, { x: p.x - s * 4, y: 1.6, z: p.z - k * 4 }, 3); }   // desce até onde você está
   });
 }
 

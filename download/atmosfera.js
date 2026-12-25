@@ -21,7 +21,6 @@ const CLIMA = {
   bicho: { ar: .0035, brilho: .6, frio: [0, .002, .001] },
   navio: { ar: 0, brilho: .35, limiar: .95, molhado: .16 },
   ilha: { ar: 0, brilho: .35, limiar: .95 },
-  avenida: { ar: .0085, brilho: .6, nevoa: .34, corNevoa: 0x5a6699, molhado: .85, frio: [0, .0012, .005] },
   centro: { ar: .0045, brilho: .55, nevoa: .26, corNevoa: 0x5a6699, molhado: .6, frio: [0, .001, .004] },
   vilarejo: { ar: .005, brilho: .65, limiar: .68, nevoa: .3, corNevoa: 0x5a48a8 },
   masmorra: { ar: .006, brilho: .6, limiar: .7, nevoa: .12, corNevoa: 0x4a3a68, ao: .9 },

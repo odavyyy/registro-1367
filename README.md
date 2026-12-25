@@ -10,9 +10,19 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.12.0: Presente de Natal.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.13.0: Naviraí inteira.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.13.0 · Naviraí inteira (dezembro de 2026)
+- **Um mapa só**: A avenida de Naviraí desemboca na praça redonda do centro. Da praça sai a outra avenida, que vai até o IF. Dá para ir a pé de uma ponta à outra, sem tela preta no meio.
+- **A noite cai enquanto você anda**: Quem chega no fim da tarde vê o sol ir embora ao longo da avenida. O relógio da fita corre junto, e na praça já é noite.
+- **Rua em obras**: Cavaletes fecham a boca da praça até você pintar a folhinha da escola. Depois a passagem abre.
+- **Sua casa**: Ela continua trancada, agora na última calçada da avenida, à esquerda, bem perto da praça.
+- **Dá para voltar**: Até a hora da luta, você pode voltar da praça para a avenida quando quiser.
+- **Delegacia**: Mudou para o nordeste da praça, ao lado da trilha da floresta, para abrir espaço para a avenida.
+- **Mais leve no centro**: Os postes agora dividem as luzes entre si, então o centro desenha com menos luzes de uma vez.
+- **Atualizando**: Se você tinha o jogo aberto, recarregue a página. Quem estava na avenida ou no centro continua de onde parou, com as mesmas moedas.
 
 ### 1.12.0 · Presente de Natal (dezembro de 2026)
 - **Cidade de verdade**: O centro e a avenida ganharam casas e lojas com vitrine, toldo e janelas acesas, fios nos postes, estrelas e a cidade no horizonte.

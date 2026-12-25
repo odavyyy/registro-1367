@@ -17,7 +17,7 @@ export function instalarFolego(E, { state: S }) {
   const toca = (b, vol, rate = 1) => { const AC = E.ac(), s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b[Math.random() * b.length | 0]; s.playbackRate.value = rate * (.95 + Math.random() * .1); g.gain.value = vol; s.connect(g).connect(G); s.start(); };
   const bate = (vol, forte) => { E.tone(66, .15, vol, 'sine', G, 0, 0, 38); E.tone(124, .075, vol * .34, 'triangle', G, 0, 0, 62); const d = forte ? .17 : .25; E.tone(58, .13, vol * .68, 'sine', G, d, 0, 36); E.tone(108, .06, vol * .2, 'triangle', G, d, 0, 58); };   // tum-tum. O pouco de médio é para o coração existir no alto-falante do celular
   function quantoVe(L) {
-    const p = PESO[L.id]; if (!p || !L.passaros || S.clubex) return 0;
+    const p = PESO[E.faseId()]; if (!p || !L.passaros || S.clubex) return 0;
     if (L.id === 'centro' && ((S.flags.centro || {}).alt || (S.flags.centro || {}).fim)) return 0;   // na outra Naviraí ele é amigo
     let m = 0;
     for (const o of L.passaros) {
