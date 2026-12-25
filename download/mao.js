@@ -71,7 +71,7 @@ export function instalarMao(E, api) {   // api: { temComida(), comer(), elemento
     if (mao.visible) {   // preso à câmera, no canto esquerdo (a direita é do espeto), com o balanço do passo
       const cam = E.camera, b = E.player.bob || 0, k = 1 - Math.pow(1 - entra, 3);
       v.set(-.165 + Math.sin(b * .5) * .004, -.115 - (1 - k) * .16 + Math.abs(Math.sin(b * .5)) * .006 + Math.sin(L.t * 1.6) * .0015, -.27).applyQuaternion(cam.quaternion); mao.position.copy(cam.position).add(v); mao.quaternion.copy(cam.quaternion);
-      const c = E.avatar && E.avatar.corpo ? E.avatar.corpo() : null; if (c && c.pele && mao.userData.p !== c.pele + c.camisa) { mao.userData.p = c.pele + c.camisa; mao.userData.pele.color.set(c.pele); mao.userData.pele.emissive.set(c.pele); mao.userData.manga.color.set(c.camisa); mao.userData.manga.emissive.set(c.camisa); }
+      const c = E.avatar && E.avatar.corpo ? E.avatar.corpo() : null; if (c && c.pele && mao.userData.p !== c.pele + E.avatar.manga()) { const m = E.avatar.manga(); mao.userData.p = c.pele + m; mao.userData.pele.color.set(c.pele); mao.userData.pele.emissive.set(c.pele); mao.userData.manga.color.set(m); mao.userData.manga.emissive.set(m); }
     }
     if (solto.visible) {
       const p = E.player.pos, y = E.player.yaw, ch = L.vert ? L.vert.y : E.ground(p.x, p.z), lx = -Math.cos(y), lz = Math.sin(y);

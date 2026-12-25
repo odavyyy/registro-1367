@@ -10,9 +10,23 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.10.0: Chefes e armas novas na masmorra.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.11.0: Mar aberto e o Manto Sagrado.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.11.0 · Mar aberto e o Manto Sagrado (dezembro de 2026)
+- **Batalha no mar em 1491**: No meio da travessia aparecem outros navios. Olhe para eles e atire; quando eles atirarem, vire o leme para desviar. São três levas, com o casco e os alvos na tela. Depois da vitória o mar abre e você leva o navio até a ilha.
+- **A ilha dos Passarex a pé**: Na chegada, um bote te deixa na areia. Dá para andar pela praia, falar com o bando e voltar para o navio quando quiser.
+- **Três salas amarelas de verdade**: Cada campanha sorteia um lugar com planta própria: o pátio das janelas, um corredor infantil comprido demais e sem som nenhum, ou uma locadora sem fim. Nenhum tem seta, rastro ou luz mostrando o caminho, e a dica também não mostra.
+- **Quem é você?**: A tela do personagem foi refeita: grupos, foto de cada peça, zoom no rosto, provar antes de comprar e três conjuntos para guardar. São onze rostos, quinze penteados, barbas, cor dos olhos, porte e mais de quarenta peças novas, grátis e por moedas. Entre elas, o Manto Sagrado do Clubex.
+- **O Passarex desce na praça**: Antes da luta, ele sai da torre da catedral, dá a volta na praça e pousa na sua frente, junto com a música. A luta só começa quando ele termina. Dá para pular segurando o botão.
+- **A vila do penhasco aparece**: Uma trilha com lampiões sai do caminho da floresta de cogumelos, e dá para ver de longe o moinho, a fumaça e as janelas da Vila do Precipício. A entrada ganhou um pórtico, e o Mago fala dela se você perguntar. Continua opcional.
+- **Apresentação da floresta**: A primeira chegada à floresta de cogumelos agora tem uma cena, como nos outros lugares.
+- **Passos novos**: Asfalto, concreto, madeira, grama, terra, areia, tapete e azulejo têm cada um o seu som, e nenhum passo repete o anterior.
+- **Respiração e coração**: Quando o Passarex entra na tela, você ouve o próprio corpo. Aumenta com o perigo, passa quando ele some e não toca à toa.
+- **Corrigido**: O retrato da Dona Cida depois da batalha do final neutro (aparecia um Acerolito). Na sala de brincar, o passarinho só incentiva a escolher uma porta, sem levar até nenhuma, e a fala do cheiro de mar saiu. Os cartões de tutorial não abrem mais por cima de uma cena.
+- **Ainda sem voz**: As falas novas do Mago, do Macaco, do Tonho e do Colombo estão só em texto por enquanto.
+- **Atualizando**: Se você tinha o jogo aberto, recarregue a página. Seu progresso, suas moedas e suas roupas continuam.
 
 ### 1.10.0 · Chefes e armas novas na masmorra (dezembro de 2026)
 - **O grito não toca mais a música**: A habilidade El Rosengo! chamava a canção inteira dele, e cada uso somava mais uma. Agora é só o grito, um por vez, e a trilha da masmorra continua. As outras habilidades foram conferidas.

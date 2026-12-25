@@ -93,7 +93,7 @@ export function criaMaquina(E) {
   add(vox(THREE, 9, 9, 9, u, (x, y, z, a, b, c) => { const d = Math.hypot(x, y * .9, z); if (d > 4.4) return 0; if (Math.abs(y) > 3.4) return 0xc8a040; return paleta([0xc8506a, 0xe8708a, 0xff9ab0, 0x9ac850], ruido(a, b, c)); }), 0, .13, .03);
   add(vox(THREE, 5, 3, 5, u, () => 0x9a7430), 0, .21, .03);
   const man = new THREE.Group(); man.position.set(.075, .01, .06); g.add(man); add(vox(THREE, 1, 6, 1, u, (x, y, z, a, b) => b > 4 ? 0xb03020 : 0x9aa0ac, { oy: 0 }), 0, 0, 0, man);
-  const c = E.avatar && E.avatar.corpo ? E.avatar.corpo() : null, pele = new THREE.Color((c && c.pele) || '#e8b48c').getHex(), manga = new THREE.Color((c && c.camisa) || '#3a4a6a').getHex();
+  const c = E.avatar && E.avatar.corpo ? E.avatar.corpo() : null, pele = new THREE.Color((c && c.pele) || '#e8b48c').getHex(), manga = new THREE.Color((c && E.avatar.manga()) || '#3a4a6a').getHex();
   add(vox(THREE, 6, 6, 14, u, (x, y, z, a, b, k) => k > 4 ? (Math.hypot(x, y) < 3 ? manga : 0) : Math.abs(x) < 2.6 ? pele : 0), .01, -.1, .17); add(vox(THREE, 5, 5, 12, u, (x, y, z, a, b, k) => k > 4 ? (Math.hypot(x, y) < 2.6 ? manga : 0) : pele), -.09, -.075, -.03).rotation.set(.35, -.55, 0);
   g.scale.setScalar(.62); g.visible = false; E.add(g); let coice = 0, gira = 0; const v = new THREE.Vector3();
   return { g, tiro() { coice = 1; }, boca: o => o.set(0, .012, -.38).applyMatrix4(g.matrixWorld),

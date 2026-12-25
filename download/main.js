@@ -47,6 +47,8 @@ import { instalarDiario } from './diario.js';
 import { instalarEscolhas } from './escolhas.js';
 import { instalarFerro } from './ferro.js';
 import { criaMusicaProc } from './musica-proc.js';
+import { criaPassos } from './passos.js';
+import { instalarFolego } from './folego.js';
 import { instalarIdleCam } from './idlecam.js';
 import { instalarApoio } from './apoio.js';
 import { instalarTelefone } from './telefone.js';
@@ -57,7 +59,7 @@ const RW = 426, RH = 240;   // medida de partida (16:9). v1.7.2: a forma da imag
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 // v2.25: etiqueta de versão no canto da tela (pra saber qual versão está rodando)
-const VERSAO = 'v1.10.0';
+const VERSAO = 'v1.11.0';
 { const d = document.createElement('div'); d.id = 'versao'; d.textContent = VERSAO; d.style.cssText = 'position:fixed;right:6px;bottom:2px;z-index:99999;font:11px VT323,monospace;letter-spacing:.08em;color:#ece6cf;opacity:.5;pointer-events:none;text-shadow:0 1px 0 #000'; document.body.appendChild(d); }
 
 const E = { THREE, $, VERSAO };
@@ -271,6 +273,7 @@ E.sticker = (height, o = {}) => {
     const e = new THREE.Mesh(new THREE.PlaneGeometry(w, height), E.basic({ map: texFrom(c), transparent: true, alphaTest: .3, fog: false }));
     e.position.set(0, lift, .01); grp.add(e);
   }
+  grp.userData.alt = height; grp.userData.sil = !!o.sil; (L.passaros || (L.passaros = [])).push(grp);   // quem o fôlego (folego.js) procura na tela
   L.billboards.push(grp);
   return grp;
 };
@@ -490,7 +493,7 @@ function duckMusic() {   // abaixa a música enquanto uma voz fala
 }
 E.setMusic = setMusic; E.MUS = MUS; E.loadSfx = loadSfx;
 // a trilha toca em loop o jogo inteiro; a floresta e os lugares do sonho têm a música dark fantasy deles
-const MUSICA_FASE = { colinas: () => (L && L.lenda ? ['proc:lenda', .7] : ['trilha', .22]), masmorra: ['proc:masmorra', .6], amarelas: null /* Backrooms: só o zumbido */, navio: () => (L && L.noLeme ? ['proc:navio', .6] : ['trilha', .22]), clubex: ['musica', .1], arvore: ['proc:arvore', .6], matagale: ['proc:matagale', .6], vilarejo: ['proc:vilarejo', .55], fita: null, arquivo: ['proc:registro', .55], conexao: null, ruinas: () => (L && L.musicaR ? ['proc:saudade', .6] : [null, 0]) /* a batalha tem tema próprio */, escola: null, pizzaria: ['proc:pizzaria', .5], centro: () => (L && L.musicaFim ? [L.musicaFim === 'A' ? 'proc:aurora' : 'proc:ruina', .6] : L && L.musicaApoc ? ['trilha', .22] : ['proc:centro', .6]), floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
+const MUSICA_FASE = { colinas: () => (L && L.lenda ? ['proc:lenda', .7] : ['trilha', .22]), masmorra: ['proc:masmorra', .6], amarelas: null /* Backrooms: só o zumbido */, navio: () => (L && L.noTiro ? ['proc:naval', .62] : L && L.noLeme ? ['proc:navio', .6] : ['trilha', .22]), clubex: ['musica', .1], arvore: ['proc:arvore', .6], matagale: ['proc:matagale', .6], vilarejo: ['proc:vilarejo', .55], fita: null, arquivo: ['proc:registro', .55], conexao: null, ruinas: () => (L && L.musicaR ? ['proc:saudade', .6] : [null, 0]) /* a batalha tem tema próprio */, escola: null, pizzaria: ['proc:pizzaria', .5], centro: () => (L && L.musicaFim ? [L.musicaFim === 'A' ? 'proc:aurora' : 'proc:ruina', .6] : L && L.musicaApoc ? ['trilha', .22] : ['proc:centro', .6]), floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
 // v1.2.0: tema de batalha (audio/batalha/<nome>.mp3), em loop no lugar da música da fase; E.temaFim() devolve a da fase.
 // Baixa só quando a batalha começa. Com a rádio ligada a música de fundo continua calada.
 let TEMA = null;
@@ -547,6 +550,7 @@ E.pan = p => {
   PAN.x = tmpA.x * c - tmpA.z * s; PAN.z = tmpA.x * s + tmpA.z * c; PAN.q = quadroN; return (PAN.v = PAN.x);
 };
 E.near = (p, ref = 1.5, max = 1) => Math.min(max, ref / (1 + camera.position.distanceTo(p)));
+const passo = criaPassos(E, { ac: () => AC, dest: () => dest() });
 E.sfx = {
   click: () => E.noiseHit(.04, .35, 3500, null, 'highpass'),
   pick: () => { E.noiseHit(.05, .25, 1800); E.tone(220, .08, .05, 'square'); },
@@ -555,12 +559,10 @@ E.sfx = {
   creak: () => { E.tone(180, .7, .05, 'sawtooth', null, 0, 0, 120); E.noiseHit(.5, .06, 700, null, 'bandpass'); },
   boing: () => E.tone(260, .25, .08, 'triangle', null, 0, 0, 520),
   chime: () => { E.tone(1320, .9, .06, 'triangle'); E.tone(1980, .7, .03, 'sine', null, .08); },
+  // v1.11.0: um som por piso (passos.js). Rua molhada ganha o respingo por cima
   step: () => {
-    const f = L.floor, v = .85 + Math.random() * .3, k = player.run ? 1.35 : 1;   // nenhum passo é igual ao outro
-    if (f === 'grass') { E.noiseHit(.14 * v, .06 * k, 1400 * v, null, 'bandpass'); E.noiseHit(.05, .02 * k, 3800 * v, null, 'highpass'); }
-    else if (f === 'carpet') E.noiseHit(.1 * v, .09 * k, 260 * v);
-    else { E.noiseHit(.09 * v, .12 * k, 380 * v); E.noiseHit(.025, .035 * k, 1900 * v, null, 'bandpass'); }
-    if (OPT.grafico !== 'fita' && atmosfera.clima.molhado > .4 && !(L.zonaCalma && L.zonaCalma(player.pos.x, player.pos.z))) E.noiseHit(.16 * v, .028 * k, 2600 * v, null, 'highpass');   // rua molhada
+    const f = passo(), k = player.run ? 1.35 : 1;
+    if (f && f !== 'tapete' && f !== 'madeira' && OPT.grafico !== 'fita' && atmosfera.clima.molhado > .4 && !(L.zonaCalma && L.zonaCalma(player.pos.x, player.pos.z))) E.noiseHit(.14 + Math.random() * .06, .024 * k, 2300 + Math.random() * 700, null, 'highpass');
   }
 };
 
@@ -854,7 +856,7 @@ function move(dt) {
     if (!blocked(p.x + vx * sp, p.z)) p.x += vx * sp;
     if (!blocked(p.x, p.z + vz * sp)) p.z += vz * sp;
     player.run = !!run && !L.speedFixa;
-    player.bob += dt * (run ? 13 : 8.5); stepT -= dt; if (stepT <= 0) { E.sfx.step(); stepT = run ? .3 : .5; }
+    player.bob += dt * (run ? 13 : 8.5); stepT -= dt; if (stepT <= 0) { E.sfx.step(); stepT = (run ? .3 : .5) * (.95 + Math.random() * .1); }
   } else player.run = false;
 }
 
@@ -1567,7 +1569,7 @@ function update(dt, pausado = false) {
   const fovAlvo = 62 + rk * 7 * bal; if (Math.abs(camera.fov - fovAlvo) > .05) { camera.fov = fovAlvo; camera.updateProjectionMatrix(); }
   camera.getWorldDirection(fwd);
   E.cameraTerceira && E.cameraTerceira();
-  E.extrasTick && E.extrasTick(dt); E.pesadeloTick && E.pesadeloTick(dt);
+  E.extrasTick && E.extrasTick(dt); E.pesadeloTick && E.pesadeloTick(dt); E.folegoTick(dt);
   E.netTick && E.netTick(dt);
 
   for (const b of L.billboards) b.rotation.y = Math.atan2(camera.position.x - b.position.x, camera.position.z - b.position.z);
@@ -1637,6 +1639,7 @@ instalarPesadelo(E, { state });
 instalarEscolhas(E);
 instalarFerro(E, { state, repetindo: () => REPLAY, apagaSave: () => { try { localStorage.removeItem(saveKey()); } catch (e) {} SAVE0 = null; }, voltarMenu });
 instalarCena(E);
+instalarFolego(E, { state });
 instalarDiario(E);
 instalarIdleCam(E, { state, player, camera, OPT, post: postU });
 instalarApoio(E);

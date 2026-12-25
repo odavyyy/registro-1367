@@ -2,6 +2,7 @@
 // (que só concede se você pedir) e o Pássaro Cocô. Aqui se monta as máquinas de goiaba para a luta.
 import { kit } from './mundo.js';
 import { criaOutroLado } from './outro-lado.js';
+import { cenaFloresta } from './cenas-novas.js';
 
 export function build(E, L) {
   const { THREE } = E, S = E.state, rnd = E.rnd;
@@ -61,6 +62,13 @@ export function build(E, L) {
   Z.brilho(L.group, '#ff9a48', 26, 38, VY + 1, -1, .28);
   { const torre = [40, 3]; Z.malha(L.group, new THREE.CylinderGeometry(1.1, 1.4, 9, 8), Z.solido('#3a3874', { emissive: new THREE.Color('#141240'), fog: false }), torre[0], VY + 4.5, torre[1]); Z.malha(L.group, new THREE.ConeGeometry(1.6, 3.4, 8), Z.solido('#5a2a6a', { emissive: new THREE.Color('#200c30'), fog: false }), torre[0], VY + 10.6, torre[1]); Z.brilho(L.group, '#ffb040', 3.6, torre[0] - 1.4, VY + 7.4, torre[1], .8); }
 
+  // v1.11.0: o que passa da beirada do penhasco e se vê da floresta: o moinho girando, a fumaça das chaminés e o clarão das janelas
+  { Z.moinho(L.group, 33, VY, -15.5, -.86);
+    // fumaça: baforadas que sobem das casas e passam da altura da floresta
+    const fT = Z.tela(32, 32, g => { const r = g.createRadialGradient(16, 16, 1, 16, 16, 16); r.addColorStop(0, 'rgba(255,255,255,.8)'); r.addColorStop(.6, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); }), N = E.isTouch ? 7 : 11, quente = new THREE.Color('#ffb070'), fria = new THREE.Color('#8a7ab8');
+    for (const [x, z, f] of [[35, -5, 0], [41.5, 3.6, .4], [32.8, 6.4, .7]]) for (let k = 0; k < N; k++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: fT, transparent: true, depthWrite: false, fog: false })); L.group.add(s); Z.anima((dt, t) => { const u = (t * .055 + k / N + f) % 1; s.position.set(x + u * u * 3.4 + Math.sin(u * 9 + k) * .25, VY + 3.2 + u * 12.5, z - u * 1.6); s.scale.setScalar(.8 + u * 2.9); s.material.opacity = Math.min(1, u * 7) * (1 - u) * .5; s.material.color.copy(quente).lerp(fria, Math.min(1, u * 2.4)); }); }
+    Z.brilho(L.group, '#ffa048', 17, 34, VY + 6.6, -3, .26); }
+
   // o castelo no pico e os picos de pedra
   Z.castelo(L.group, { x: -22, y: 1.2, z: -45, s: 1.18, pedra: '#2a2c78', pedra2: '#3c3e98', telhado: '#171448' }).rotation.y = .42;
   Z.brilho(L.group, '#7a68ff', 34, -23, 8, -50, .34);
@@ -89,7 +97,16 @@ export function build(E, L) {
     const mad = Z.solido('#6a4428', { emissive: new THREE.Color('#1c1008') }), corda = Z.solido('#d8b078', { emissive: new THREE.Color('#3a2814') });
     for (const s of [-1, 1]) { Z.malha(g, new THREE.CylinderGeometry(.07, .09, 1.5, 6), mad, s * .55, .75, 0); Z.malha(g, new THREE.TorusGeometry(.1, .04, 5, 9), corda, s * .55, .95, 0).rotation.x = Math.PI / 2; Z.malha(g, new THREE.CylinderGeometry(.04, .04, .75, 5), corda, s * .45, .72, .3).rotation.x = 1; Z.malha(g, new THREE.CylinderGeometry(.04, .04, 10, 5), corda, s * .42, -4.5, .62); }
     for (let i = 0; i < 20; i++) Z.malha(g, new THREE.BoxGeometry(.9, .06, .09), mad, 0, .3 - i * .5, .62);
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.25, .42), basic({ map: E.canvasTex(80, 26, c => { c.fillStyle = '#4a2e1c'; c.fillRect(0, 0, 80, 26); c.strokeStyle = '#ffe9a8'; c.strokeRect(1.5, 1.5, 77, 23); c.fillStyle = '#ffe9a8'; c.font = 'bold 11px monospace'; c.textAlign = 'center'; c.fillText('VILA ↓', 40, 17); }), side: THREE.DoubleSide })); pl.position.set(0, 1.4, -.06); pl.rotation.y = Math.PI; g.add(pl); Z.brilho(g, '#ffd060', 2, 0, 1.5, 0, .5);
+// v1.11.0: a entrada da vila: um pórtico de madeira com a placa, um lampião de cada lado, a roldana do cesto e o que os moradores deixam aqui em cima
+    for (const s of [-1, 1]) { Z.malha(g, new THREE.BoxGeometry(.16, 2.9, .16), mad, s * .98, 1.45, -.02); Z.malha(g, new THREE.CylinderGeometry(.1, .12, .24, 6), Z.luz('#ffc860'), s * .98, 2.02, -.2); Z.malha(g, new THREE.ConeGeometry(.17, .13, 6), mad, s * .98, 2.21, -.2); Z.brilho(g, '#ffa838', 1.9, s * .98, 2.02, -.24, .6); }
+    Z.malha(g, new THREE.BoxGeometry(2.5, .16, .2), mad, 0, 2.86, -.02); { const t = Z.malha(g, new THREE.ConeGeometry(1.62, .55, 4), Z.solido('#7a2a4a', { emissive: new THREE.Color('#2a0c1c') }), 0, 3.2, -.02); t.rotation.y = Math.PI / 4; t.scale.z = .42; }
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.76, .5), basic({ map: E.canvasTex(120, 34, c => { c.fillStyle = '#4a2e1c'; c.fillRect(0, 0, 120, 34); c.strokeStyle = '#ffe9a8'; c.strokeRect(2, 2, 116, 30); c.fillStyle = '#ffe9a8'; c.font = 'bold 9px monospace'; c.textAlign = 'center'; c.fillText('VILA DO PRECIPÍCIO', 60, 16); c.font = '7px monospace'; c.fillText('CUIDADO COM O DEGRAU', 60, 27); }), side: THREE.DoubleSide })); pl.position.set(0, 2.5, -.14); pl.rotation.y = Math.PI; g.add(pl);
+    { const palha = Z.solido('#b08a4a', { emissive: new THREE.Color('#3a2a10') }), cx = -1.75; Z.malha(g, new THREE.CylinderGeometry(.06, .08, 2.3, 6), mad, cx, 1.15, -.5); Z.malha(g, new THREE.BoxGeometry(.08, .08, 1.7), mad, cx, 2.25, .2); Z.malha(g, new THREE.TorusGeometry(.13, .035, 5, 10), mad, cx, 2.12, .9).rotation.y = Math.PI / 2;
+      const ces = new THREE.Group(); ces.position.set(cx, 0, .9); g.add(ces); Z.malha(ces, new THREE.CylinderGeometry(.34, .25, .36, 9), palha, 0, 0, 0); Z.malha(ces, new THREE.CylinderGeometry(.018, .018, 1, 4), corda, 0, .66, 0); for (const [a, b, c] of [[-.1, .2, '#c83a4a'], [.12, .22, '#e0b83a'], [0, .24, '#6ac85a']]) Z.malha(ces, new THREE.SphereGeometry(.1, 7, 5), Z.solido(c, { emissive: new THREE.Color(c).multiplyScalar(.25) }), a, b, (a * 5) % .1); Z.anima((dt, t) => { ces.position.y = .95 + Math.sin(t * .5) * .16; ces.rotation.y = Math.sin(t * .7) * .3; }); }
+    // caixotes, um barril e o varal dos moradores, encostados no parapeito
+    { const cxT = Z.solido('#8a6038', { emissive: new THREE.Color('#241608') }); for (const [x, z, t, r] of [[22.1, .72, .56, .2], [22.62, .86, .42, -.3], [22.3, .76, .34, .7]]) Z.malha(L.group, new THREE.BoxGeometry(t, t, t), cxT, x, t === .34 ? .73 : t / 2, z).rotation.y = r; E.circle(22.3, .8, .5);
+      const V0 = [21.9, -3.75], V1 = [24.9, -3.95]; for (const [x, z] of [V0, V1]) Z.malha(L.group, new THREE.CylinderGeometry(.05, .06, 2, 5), mad, x, 1, z); Z.malha(L.group, new THREE.BoxGeometry(3, .02, .02), corda, 23.4, 1.92, -3.85).rotation.y = .066;
+      [['#c8485a', .62, .55], ['#e8dcc0', .5, .8], ['#4a78c8', .66, .5], ['#e0b040', .3, .42]].forEach(([c, w, h], i) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 3, 2), Z.solido(c, { emissive: new THREE.Color(c).multiplyScalar(.28), side: THREE.DoubleSide })); p.geometry.translate(0, -h / 2, 0); p.position.set(22.35 + i * .72, 1.9, -3.86 - i * .012); L.group.add(p); Z.anima((dt, t) => { p.rotation.x = Math.sin(t * 1.7 + i * .8) * .16; }); }); }
     E.interact(E.hitbox(1.6, 1.9, 1.1, ex, .9, ez), { mp: true, label: () => S.dlg || C.talking || aflito() ? '' : '[E] Descer a escada de corda até a vila', act: () => { E.noiseHit(.4, .12, 900, null, 'bandpass'); E.later(.3, () => E.noiseHit(.4, .12, 700, null, 'bandpass')); E.goTo('vilarejo'); } }); }
 
   // dragões: um pousado na pedra do lado do castelo, dois rondando a torre e um grande que passa por cima da floresta
@@ -130,7 +147,9 @@ export function build(E, L) {
   }
   // os dois gigantes que emolduram a entrada
   gigante(-5.2, 17.6, 2.7, 1); gigante(5.4, 18.2, 2.2, 3);
-  for (let i = 0; i < 9; i++) { const a = rnd() * 6.28, r = 5 + rnd() * 8; gigante(Math.sin(a) * r, Math.cos(a) * r, .35 + rnd() * .5, i); }
+  // v1.11.0: a trilha da vila. Sai da trilha principal e curva até o mirante; nada grande nasce em cima dela
+  const TV = [[-.3, 8.4], [2.6, 6.4], [5.4, 4.2], [8.4, 1.4], [10.6, -.6], [13, -1.5]], naTV = (x, z, m) => TV.some(([ax, az], i) => { const b = TV[i + 1]; if (!b) return false; const dx = b[0] - ax, dz = b[1] - az, k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - ax - dx * k, z - az - dz * k) < m; });
+  for (let i = 0; i < 9; i++) { const a = rnd() * 6.28, r = 5 + rnd() * 8; if (naTV(Math.sin(a) * r, Math.cos(a) * r, 1.9)) { rnd(); continue; } gigante(Math.sin(a) * r, Math.cos(a) * r, .35 + rnd() * .5, i); }
   const troncoM = lam({ color: 0x2a1c3a, emissive: 0x0c0818 });
   for (const [x, z, s] of [[-17.8, 8.6, 1.5], [-19.6, -11.5, 1.8], [18.4, 10.5, 1.4], [19.2, -8.6, 1.1], [-11.5, 16.4, 1.2], [12.6, 15.6, 1.35]]) { Z.galhada(L.group, x, z, s, troncoM); E.circle(x, z, .3 * s); }
   // as casinhas tortas do Mago e do Macaco, na beirada do planalto
@@ -138,7 +157,7 @@ export function build(E, L) {
   Z.casinha(L.group, -16.6, -7.6, { rotY: 1.02, w: 2.6, h: 2, d: 2.2, reboco: '#9a7a62', telha: '#7a2a5a', telha2: '#a83a72', torta: -.1 });
   Z.cogumelo(L.group, -19.4, 4.4, 2.3, '#c83a8a'); E.circle(-19.4, 4.4, .85);
   for (const [x, z, r] of [[-18.2, -.7, 1.7], [-18.2, .6, 1.7], [-18.2, 1.9, 1.7], [-16.6, -7.6, 1.35]]) E.circle(x, z, r);   // as duas casinhas
-  const longeDaTrilha = (x, z) => !(Math.abs(x) < 1.7 && (z > 1 || z < -R + 1));
+  const longeDaTrilha = (x, z) => !(Math.abs(x) < 1.7 && (z > 1 || z < -R + 1)) && !naTV(x, z, 1.4);
   const touceiras = [...Array(34)].map((_, i) => { const a = i / 34 * 6.28 + rnd() * .3, r = i % 3 ? R - 1.2 + rnd() * 6 : 5 + rnd() * 9; return [Math.sin(a) * r, Math.cos(a) * r]; }).filter(([x, z]) => longeDaTrilha(x, z));
   Z.flores(L.group, 520, i => { const [cx, cz] = touceiras[i % touceiras.length], x = cx + (Z.R() - .5) * 1.7, z = cz + (Z.R() - .5) * 1.7; return longeDaTrilha(x, z) ? [x, .08 + Z.R() * .22, z] : [x, -1, z]; }, ['#6ac8ff', '#a8e8ff', '#7a8aff', '#c89aff', '#8affd8']);
   Z.capim(L.group, 700, () => { const a = Z.R() * 6.28, r = 2.5 + Math.sqrt(Z.R()) * (BORDA - 3.4), x = Math.sin(a) * r, z = Math.cos(a) * r; return longeDaTrilha(x, z) ? [x, 0, z] : [x, -1, z]; }, ['#2a6a52', '#3a8a62', '#2a5a7a', '#5a4a9a']);
@@ -146,6 +165,13 @@ export function build(E, L) {
   const trilhaT = Z.pedrinhas('#241c3e', ['#5a4a72', '#6a5880', '#4a3e68', '#74608a']);
   Z.estrada(L.group, [[0, R + 6.4], [.25, 13], [-.3, 8], [-.9, 3], [-1.7, -2.6]], 2.5, trilhaT, { y: .035 });
   for (let i = 0; i < 18; i++) { const z = R + 5.6 - i * 1.3, x = (i % 2 ? 1 : -1) * (1.15 + Z.R() * .2) - Math.max(0, 8 - z) * .1; Z.brilho(L.group, i % 4 ? '#ff9a2a' : '#ffd24a', .55, x, .1, z, .95); Z.brilho(L.group, '#ff6a10', 1.5, x, .08, z, .22); }
+  // a trilha da vila: as mesmas pedras, mais gastas, com lampiões de poste que alguém acende toda noite
+  Z.estrada(L.group, TV, 2, trilhaT, { y: .03 });
+  { const pau = Z.solido('#4a3020', { emissive: new THREE.Color('#140c08') }), vidro = Z.luz('#ffc860'), POS = [[3.6, 7.3, -1], [5, 2.7, 1], [9.5, 2.3, -1], [10.4, -2.4, 1], [14.6, .3, -1]];
+    for (const [x, z, s] of POS) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = Math.atan2(1, -.8) + (s > 0 ? Math.PI : 0); L.group.add(g);
+      Z.malha(g, new THREE.CylinderGeometry(.06, .09, 2.5, 6), pau, 0, 1.25, 0); Z.malha(g, new THREE.BoxGeometry(.07, .07, .7), pau, 0, 2.42, .28); Z.malha(g, new THREE.BoxGeometry(.05, .5, .05), pau, 0, 2.2, .16).rotation.x = .7;
+      const l = new THREE.Group(); l.position.set(0, 2.4, .56); g.add(l); Z.malha(l, new THREE.CylinderGeometry(.015, .015, .2, 4), pau, 0, -.1, 0); Z.malha(l, new THREE.CylinderGeometry(.11, .13, .26, 6), vidro, 0, -.32, 0); Z.malha(l, new THREE.ConeGeometry(.19, .14, 6), pau, 0, -.13, 0); Z.brilho(l, '#ffa838', 2.1, 0, -.32, 0, .62); Z.brilho(g, '#ff9a30', 2.6, 0, .1, .5, .16);
+      const ph = x; Z.anima((dt, t) => { l.rotation.x = Math.sin(t * 1.3 + ph) * .09; l.rotation.z = Math.sin(t * .9 + ph) * .05; }); E.circle(x, z, .14); } }
   for (const [x, z, c] of [[-3.4, -4, '#6aff8a'], [3.4, -6, '#6ab8ff'], [-7.2, 3.4, '#8ae8c8']]) Z.brilho(L.group, c, 3, x, .9, z, .3);
   Z.vagalumes(L.group, 70, [-16, 16, .3, 3.4, -16, 18], '#fff2a0', .04);
   Z.vagalumes(L.group, 50, [-20, 20, .2, 9, -22, 18], '#9ad8ff', .035, .35);
@@ -248,11 +274,21 @@ export function build(E, L) {
     }
     return E.conversa([['MAGO', 'O Serjão está esperando. Matagalé fica no fim da floresta, pelo corredor.', M]]);
   }
+  // v1.11.0: conversa opcional sobre a Vila do Precipício. Só aparece quando ele não tem nada mais urgente, e some depois que você ouviu
+  async function sobreVila() {
+    if (S.flags.magoVila || S.clubex || L.id !== E.L.id) return;
+    const foi = Object.keys(((E.META.vilarejo || {}).q) || {}).length > 0;
+    if (await E.choice('Falar mais com o Mago?', ['“Que luzes são aquelas lá embaixo?”', 'Deixa pra lá'], 1, 14) !== 0 || E.L !== L) return;
+    S.flags.magoVila = 1; E.save();
+    await E.conversa([['VOCÊ', 'Que luzes são aquelas, depois do penhasco?'], ['MAGO', 'Ah. Você reparou. É a Vila do Precipício. A minha casa fica lá, aliás. Esta aqui é o escritório.', M], ['MACACO', 'Escritório! É um caldeirão no mato!', K, { anim: 'pulo' }],
+      ['MAGO', 'É gente boa. Um pouco careca. Desce quem quer, volta quem consegue subir a escada.', M], ...(foi ? [['VOCÊ', '(Eu já estive lá. Ele tem razão sobre a escada.)']] : [['MAGO', 'Se passar por lá, não fale do meu cabelo com ninguém. Nem do dos outros.', M]])]);
+  }
+  const eDepois = async p => { await p; if (!S.dlg && !S.cine) await sobreVila(); };
   talkBox(mago, 'Falar com o Mago', async () => {
-    if (ALT) return falaAlt('mago');
-    if (precisaMata()) return sequestro();
-    if (Q.st === 0) return E.conversa([['MAGO', 'Ainda não é hora, viajante.', M], ['MAGO', 'O pássaro de Naviraí ainda está escondido pela cidade: na praça, na Pobresa e no IF. Ache ele primeiro.', M]]);
-    if (Q.armas) return E.conversa([['MAGO', 'Vá até o centro da praça. E lembre: pena rosa dá pra rebater no ar.', M]]);
+    if (ALT) return eDepois(falaAlt('mago'));
+    if (precisaMata()) return Q.mata ? eDepois(sequestro()) : sequestro();
+    if (Q.st === 0) return eDepois(E.conversa([['MAGO', 'Ainda não é hora, viajante.', M], ['MAGO', 'O pássaro de Naviraí ainda está escondido pela cidade: na praça, na Pobresa e no IF. Ache ele primeiro.', M]]));
+    if (Q.armas) return eDepois(E.conversa([['MAGO', 'Vá até o centro da praça. E lembre: pena rosa dá pra rebater no ar.', M]]));
     if (Q.doces && Q.azedas) return E.conversa([['MAGO', 'As duas goiabas! Entregue ao Macaco. Ele monta as máquinas.', M]]);
     if (!Q.plano) {
       await E.conversa([
@@ -269,7 +305,7 @@ export function build(E, L) {
       E.toast('Missão das goiabas<small>doces: Pássaro das Esferas · azedas: Pássaro Cocô</small>');
       return;
     }
-    return E.conversa([['MAGO', `Ainda falta${Q.doces ? '' : ' a doce'}${!Q.doces && !Q.azedas ? ' e' : ''}${Q.azedas ? '' : ' a azeda'}. As doces estão com o Pássaro das Esferas; as azedas, com o Pássaro Cocô.`, M]]);
+    return eDepois(E.conversa([['MAGO', `Ainda falta${Q.doces ? '' : ' a doce'}${!Q.doces && !Q.azedas ? ' e' : ''}${Q.azedas ? '' : ' a azeda'}. As doces estão com o Pássaro das Esferas; as azedas, com o Pássaro Cocô.`, M]]));
   }, 'mago');
   talkBox(macaco, 'Falar com o Macaco', async () => {
     if (ALT) return falaAlt('macaco');
@@ -459,8 +495,8 @@ export function build(E, L) {
     livres: [[-2.2, -5.2, 2.4], [-.6, -4.4, 2.2], [3.4, -6, 2.4], [5.6, -3, 2.4], [-3.4, -4, 2], [-2.4, -4.7, 1.6], [5.6, -6, 1.6], [-6.4, -9.2, 1.8], [-7.2, 3.4, 2.2],
       [-11.2, -5.8, 1.6], [10.6, 7.4, 1.6], [1.8, -12.8, 1.6], [-4.6, -10.2, 2.6], [-18.2, .6, 4.2], [-16.6, -7.6, 3.4], [-19.4, 4.4, 2.4], [0, 10, 1.4], [-8, -1, 1.4], [0, -9, 1.6], [6, -9.5, 1.6],
       [0, -R - 4.9, 3], [0, R + 4.9, 3], [1.8, R + 2, 1.6], [0, -2, 2]],
-    trilhas: [[[[0, R + 6.4], [.25, 13], [-.3, 8], [-.9, 3], [-1.7, -2.6]], 2.2], [[[-1.7, -2.6], [0, -R - 5.5]], 2.6], [[[12.5, -1.5], [24, -1.5]], 2.2]],
-    perto: [[-1.7, -2.6], [-.3, 8], [.25, 13], [2.6, 17], [-2.6, 17.5], [12.6, 2], [18, -4], [-6, 8]],   // moitas que acompanham os caminhos
+    trilhas: [[TV, 2.4], [[[0, R + 6.4], [.25, 13], [-.3, 8], [-.9, 3], [-1.7, -2.6]], 2.2], [[[-1.7, -2.6], [0, -R - 5.5]], 2.6], [[[12.5, -1.5], [24, -1.5]], 2.8]],
+    perto: [[-1.7, -2.6], [-.3, 8], [.25, 13], [2.6, 17], [-2.6, 17.5], [12.6, 3.4], [18, -4.6], [-6, 8]],   // moitas que acompanham os caminhos
   });
 
   E.moedas([[0, null, 10], [-8, null, -1], [0, null, -9], [6, null, -9.5]]);
@@ -469,6 +505,7 @@ export function build(E, L) {
   L.idle = () => { longe.position.set(E.camera.position.x, 0, E.camera.position.z); Z.tique(1 / 60, performance.now() / 1000); };
   L.exit = () => { OL.sai(); Z.soltar(); };
   L.enter = () => {
+    if (!Q.plano && !ALT && S.prevId !== 'vilarejo') cenaFloresta(E, R);   // só na primeira chegada
     E.later(1, () => E.toast('Floresta de cogumelos<small>o Mago e o Macaco moram aqui · [H] dica</small>'));
     if (aflito()) { E.later(1.2, () => E.say('MAGO: VIAJANTE! Aqui, rápido!', 3, 'npc')); E.later(4.6, () => E.say('(O Mago está tremendo. As esferas do Pássaro estão pretas.)', 4)); }
     if (Q.st >= 1 && !Q.plano) E.later(3, () => E.say('(Uma luzinha verde perto do caldeirão. Alguém está mexendo uma poção.)', 4));

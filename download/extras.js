@@ -243,7 +243,7 @@ export function instalar(E) {
     pConq.querySelector('.grid3').innerHTML = CONQ.map(([id, t, d]) => `<div class="c ${META.conq[id] ? 'ok' : 'lock'}">${META.conq[id] ? '🏆' : '🔒'} ${t}<small>${d}</small></div>`).join('');
     pConq.classList.remove('hidden');
   };
-  E.abrirSkins = () => AV.abrir(skinsLista, 'chapeu');
+  E.abrirSkins = () => AV.abrir(skinsLista, 'roupa');
 
   /* ---------------- tutoriais, objetivo na tela e cartão de capítulo ---------------- */
   const css2 = document.createElement('style');
@@ -336,6 +336,7 @@ export function instalar(E) {
   E.tutorial = (id, titulo, linhas, extra = '', sempre = false) => {
     META.tut = META.tut || {};
     if (META.tut[id] && !sempre) return;
+    if (S.cine || S.painting) { const L0 = E.L; E.later(2, () => { if (E.L === L0) E.tutorial(id, titulo, linhas, extra, sempre); }); return; }   // v1.11.0: nunca por cima de uma cena ou de uma luta
     META.tut[id] = 1; salvar();
     if (performance.now() < capAte && capUlt) { capEl.style.opacity = 0; capAte = 0; setTimeout(() => E.capCard(...capUlt), 0); }   // título no meio: volta depois do cartão
     const t = E.isTouch;

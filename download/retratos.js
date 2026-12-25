@@ -8,6 +8,7 @@
 //   2. se ele é desenhado na própria fase (canvas): E.retrato.registra('NOME NA CONVERSA', canvas, { recorte })
 //      na hora de montar a fase (veja o padre em centro.js).
 // Falantes sem desenho (placas, cartazes, o arquivo) ganham um ícone.
+import { desenhaCida } from './fases/aliados.js';
 export function instalarRetratos(E) {
   const LADO = 48;   // resolução do retrato (pixels "de verdade"); a tela amplia sem suavizar
   // recorte da cabeça: cx = centro (0..1 da largura do desenho), topo (0..1 da altura), lado (0..1 da largura)
@@ -24,7 +25,7 @@ export function instalarRetratos(E) {
   const FALANTES = [
     [/^MAGO$/, 'mago', '#c8a0ff'], [/^MACACO/, 'macaco', '#e8b070'], [/^PÁSSARO DAS ESFERAS|^PÁSSARO$/, 'passaroEsferas', '#9fd8ff'],
     [/^SERJÃO/, 'serjao', '#ffb070'], [/^EL ROSENGO|^ROSENGO/, 'rosengo', '#ff8fb1'], [/^EL LARENJO|^LARENJO/, 'larenjo', '#ffa94a'],
-    [/^CEROLINO/, 'acerolito', '#c8a0ff'],
+    [/^DONA CIDA/, 'cida', '#f0a8c8'], [/^CEROLINO/, 'acerolito', '#c8a0ff'],
     [/^ACEROLIT|^MAGNIFIC CEROLITOS|^DONA |^SEU |^VÓ |^TIO /, 'acerolito', '#ffd23a'], [/^HOMEM-DISTINTO/, 'homemDistinto', '#ffe9a8'],
     [/^RATABRUMGA/, 'ratabrumga', '#c8c8c8'], [/^DOURADEX/, 'douradex', '#ffd23a'], [/^PASSAREX/, 'passarex', '#ff6f5e'],
     [/^ORELHA/, 'orelha', '#e8b070'], [/^TED$/, 'ted', '#e8b070'], [/^MARIVALDA$/, 'marivalda', '#e8e1d5'], [/^BICHO QUE SABE/, 'bicho', '#9fe3aa'],
@@ -118,7 +119,8 @@ export function instalarRetratos(E) {
       const sk = E.skinCanvas && E.skinCanvas();
       if (!sk) return null;
       return { canvas: pixeliza(sk, RECORTE.voce), cor: q.cor || '#9fd8ff', vivo: true };
-    } else if (q.id === 'coco') r = { canvas: pixeliza(coco(), RECORTE._canvas), cor: q.cor };
+    } else if (q.id === 'cida') r = { canvas: pixeliza(desenhaCida(), RECORTE._canvas), cor: q.cor };   // a Dona Cida é gente, não Acerolito, em qualquer fase
+    else if (q.id === 'coco') r = { canvas: pixeliza(coco(), RECORTE._canvas), cor: q.cor };
     else if (q.id.startsWith('fig:')) { const f = figura(q.id.slice(4)); r = f ? { canvas: pixeliza(f, RECORTE._figura), cor: q.cor } : null; }
     else if (window.CLUBEX && (window.CLUBEX[q.id] || q.id === 'ted' || q.id === 'marivalda' || q.id === 'passarex')) {
       const ci = E.clubImg(q.id), ok = ci.img && (ci.img.complete !== false) && (ci.img.naturalWidth || ci.img.width);

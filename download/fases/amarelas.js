@@ -1,71 +1,45 @@
-// FASE 2 · As salas amarelas. Dentro da casinha não tem casinha: tem um labirinto de salas iguais.
-// v1.0: maior, mais vazio e quieto. Dois salões sem nada, um corredor que estica no escuro, sem pegadas mostrando o caminho,
-// e o mesmo Passarex da Árvore (passarex.js) observando de longe, espiando nas quinas e vindo atrás quando você não olha.
+// FASE 2 · As salas amarelas. Dentro da casinha não tem casinha: tem um lugar que não acaba.
+// v1.11.0: três ambientes com planta, medidas e aparência próprias (amarelas-presets.js). Aqui fica o que vale nos três: as penas, o telefone,
+// a saída, o Passarex que observa de longe (passarex.js) e a fuga. Nenhum deles tem marca, seta ou luz mostrando o caminho.
 import { modeloPassarex } from '../passarex.js';
+import { PRESETS, criaPlanta } from './amarelas-presets.js';
 export function build(E, L) {
   const { THREE } = E, S = E.state, rnd = E.rnd;
-  // v2.19 · TRÊS PRESETS: a cada partida nova as salas amarelas sorteiam uma das três configurações (labirinto, começo, saída e pistas próprios).
-  //   0 · Corredor de giz   (o labirinto de sempre; setas de giz no chão)
-  //   1 · Ala do zumbido    (começa no canto oposto; nenhuma marca: só o som da saída)
-  //   2 · O rastro de luz   (outro labirinto; só as lâmpadas do caminho certo estão acesas)
-  // O sorteio fica em S.flags.backrooms (o mesmo preset em todo o save). No passeio com amigos vale sempre o 0 (todo mundo no mesmo mapa).
-  const PRESETS = [
-    { nome: 'Corredor de giz', seed: 1367, start: [0, 9], exit: [9, 0], dica: 'Tem setas de giz no chão. Alguém passou por aqui.' },
-    { nome: 'Ala do zumbido', seed: 4242, start: [9, 9], exit: [0, 0], dica: 'Nenhuma marca no chão. Só o zumbido. Ele muda quando você chega perto da porta.' },
-    { nome: 'O rastro de luz', seed: 9091, start: [0, 9], exit: [4, 0], dica: 'Só algumas lâmpadas estão acesas. Elas parecem te levar a algum lugar.' },
-  ];
+  // o sorteio fica em S.flags.backrooms (o mesmo ambiente em todo o save). No passeio com amigos vale sempre o 0 (todo mundo no mesmo mapa). ?bk=0..2 escolhe
   const BK = (() => {
     const q = new URLSearchParams(location.search).get('bk');
     let v = S.flags.backrooms;
     if (S.clubex) return 0;
     if (q !== null && q !== '' && !isNaN(+q)) v = ((+q % 3) + 3) % 3;
-    else if (v === undefined) v = (S.flags.penas && S.flags.penas.length) || S.penas > 0 ? 0 : (Math.random() * 3) | 0;   // save antigo no meio da fase continua no labirinto de sempre
+    else if (v === undefined) v = (Math.random() * 3) | 0;
     S.flags.backrooms = v; return v;
   })();
-  const PRE = PRESETS[BK];
+  const PRE = PRESETS[BK], MUDO = !!PRE.mudo;
   E.seed(PRE.seed);
-  E.scene.background = new THREE.Color(0xb3a466);
-  E.scene.fog = new THREE.FogExp2(0xa89a5c, .046);
+  E.scene.background = new THREE.Color(PRE.fundo);
+  E.scene.fog = new THREE.FogExp2(PRE.fundo, PRE.nevoa[0]);
+  L.semMarcas = true; L.mudo = MUDO;   // nem o Pesadelo põe marca no chão daqui; e no corredor infantil ele também fica calado
   L.semAssombro = true;   // aqui ele tem um comportamento próprio (não o vulto genérico)
-  E.camera.far = 60;
-  L.floor = 'carpet'; L.speed = 1.8; L.eye = 1.6;
+  E.camera.far = PRE.longe;
+  L.floor = 'carpet'; L.chao = (x, z) => BK === 1 ? 'azulejo' : BK === 0 && AMB_.noPatio(...cellOf(x, z)) ? 'concreto' : 'tapete'; L.speed = 1.8; L.eye = 1.6;
   E.osd('▶ PLAY', 'REGISTRO 1367 · ??/??/??');
   L.clock = t => Math.floor(t * 2) % 9 === 0 ? '--:--' : '03:33';
   const { lam, basic } = E;
 
-  const N = 10, CS = 4.8, H = 3, half = N * CS / 2, JC = 5;   // JC: a fileira do corredor comprido
-  const SALOES = [[1, 7, 3, 9], [5, 1, 8, 3]];   // [i0, j0, i1, j1]: salas enormes sem nada
-  const noCorredor = (i, j) => j === JC && i >= 1 && i <= N - 2;
-  L.rect = { x0: -half, x1: half, z0: -half, z1: half };
-  const cx = i => -half + CS / 2 + i * CS, cz = j => -half + CS / 2 + j * CS;
-  const cellOf = (x, z) => [Math.max(0, Math.min(N - 1, Math.floor((x + half) / CS))), Math.max(0, Math.min(N - 1, Math.floor((z + half) / CS)))];
-
-  /* labirinto: DFS e depois abre paredes extras (backrooms são abertos) */
-  const vW = [...Array(N - 1)].map(() => Array(N).fill(true));   // parede entre (i,j) e (i+1,j)
-  const hW = [...Array(N)].map(() => Array(N - 1).fill(true));   // parede entre (i,j) e (i,j+1)
-  {
-    const seen = [...Array(N)].map(() => Array(N).fill(false)), st = [[0, N - 1]]; seen[0][N - 1] = true;
-    for (let i = 0; i < N; i++) if (noCorredor(i, JC)) seen[i][JC] = true;   // o corredor fica fora do sorteio (paredes fechadas dos dois lados)
-    while (st.length) {
-      const [i, j] = st[st.length - 1];
-      const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [i + a, j + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < N && b < N && !seen[a][b]);
-      if (!nb.length) { st.pop(); continue; }
-      const [a, b] = nb[(rnd() * nb.length) | 0];
-      if (a !== i) vW[Math.min(a, i)][j] = false; else hW[i][Math.min(b, j)] = false;
-      seen[a][b] = true; st.push([a, b]);
-    }
-    for (let i = 0; i < N - 1; i++) for (let j = 0; j < N; j++) if (vW[i][j] && rnd() < .22) vW[i][j] = false;
-    for (let i = 0; i < N; i++) for (let j = 0; j < N - 1; j++) if (hW[i][j] && rnd() < .22 && !noCorredor(i, j) && !noCorredor(i, j + 1)) hW[i][j] = false;
-    for (let i = 0; i < N - 1; i++) vW[i][JC] = false;   // aberto de ponta a ponta
-    for (const [a, b, c, d] of SALOES) for (let i = a; i <= c; i++) for (let j = b; j <= d; j++) { if (i < c) vW[i][j] = false; if (j < d) hW[i][j] = false; }
-  }
+  const { NX, NZ, CS, H } = PRE, HX = NX * CS / 2, HZ = NZ * CS / 2;
+  L.rect = { x0: -HX, x1: HX, z0: -HZ, z1: HZ };
+  const cx = i => -HX + CS / 2 + i * CS, cz = j => -HZ + CS / 2 + j * CS;
+  const cellOf = (x, z) => [Math.max(0, Math.min(NX - 1, Math.floor((x + HX) / CS))), Math.max(0, Math.min(NZ - 1, Math.floor((z + HZ) / CS)))];
+  const PL = criaPlanta(PRE, rnd), { vW, hW, vazio } = PL;
   const open = (i, j, a, b) => {
-    if (a < 0 || b < 0 || a >= N || b >= N) return false;
+    if (a < 0 || b < 0 || a >= NX || b >= NZ || vazio[a][b] || vazio[i][j]) return false;
     if (a !== i) return !vW[Math.min(a, i)][j];
     return !hW[i][Math.min(b, j)];
   };
+  const todas = []; for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) if (!vazio[i][j]) todas.push([i, j]);
+  for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) if (vazio[i][j]) { let k = j; while (k + 1 < NZ && vazio[i][k + 1]) k++; E.solid(cx(i) - CS / 2, cx(i) + CS / 2, cz(j) - CS / 2, cz(k) + CS / 2); j = k; }   // o que é maciço
   function bfs(from) {
-    const dist = [...Array(N)].map(() => Array(N).fill(-1)), prev = {};
+    const dist = [...Array(NX)].map(() => Array(NZ).fill(-1)), prev = {};
     const q = [from]; dist[from[0]][from[1]] = 0;
     while (q.length) {
       const [i, j] = q.shift();
@@ -74,44 +48,24 @@ export function build(E, L) {
     return { dist, prev };
   }
 
-  /* materiais */
-  const wallTex = E.canvasTex(32, 64, (g, w, h) => {
-    g.fillStyle = '#d4c77e'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#c1b46c';
-    for (let y = -8; y < h; y += 8) for (let x = 0; x < w; x += 8) { g.fillRect(x + 1, y + (x % 16 ? 2 : 6), 2, 2); g.fillRect(x + 3, y + 4, 2, 2); g.fillRect(x + 5, y + (x % 16 ? 6 : 2), 2, 2); }
-    E.speckle(g, w, h, 90, ['#c9bc74', '#ddd18a']);
-    g.fillStyle = '#9a8a4c'; g.fillRect(0, h - 3, w, 3);
-  }, [4, 1]);
-  const carpet = E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = '#a99559'; g.fillRect(0, 0, w, h); E.speckle(g, w, h, 400, ['#9c8850', '#b5a265', '#93804a']); }, [N * 3, N * 3]);
-  const tiles = E.canvasTex(32, 32, (g, w, h) => { g.fillStyle = '#ddd5ae'; g.fillRect(0, 0, w, h); g.fillStyle = '#b9b08a'; g.fillRect(0, 0, w, 1); g.fillRect(0, 0, 1, h); E.speckle(g, w, h, 80, ['#cfc7a0', '#e6dfba']); }, [N * 3, N * 3]);
-  const wallMat = lam({ map: wallTex });
-
-  const floor = E.add(new THREE.Mesh(new THREE.PlaneGeometry(N * CS, N * CS), lam({ map: carpet }))); floor.rotation.x = -Math.PI / 2;
-  const ceil = E.add(new THREE.Mesh(new THREE.PlaneGeometry(N * CS, N * CS), lam({ map: tiles }))); ceil.rotation.x = Math.PI / 2; ceil.position.y = H;
-  E.box(N * CS + .3, H, .3, wallMat, 0, H / 2, -half - .15); E.box(N * CS + .3, H, .3, wallMat, 0, H / 2, half + .15);
-  E.box(.3, H, N * CS + .3, wallMat, -half - .15, H / 2, 0); E.box(.3, H, N * CS + .3, wallMat, half + .15, H / 2, 0);
-  for (let i = 0; i < N - 1; i++) for (let j = 0; j < N; j++) if (vW[i][j]) E.box(.24, H, CS + .24, wallMat, -half + (i + 1) * CS, H / 2, cz(j), { solid: true });
-  for (let i = 0; i < N; i++) for (let j = 0; j < N - 1; j++) if (hW[i][j]) E.box(CS + .24, H, .24, wallMat, cx(i), H / 2, -half + (j + 1) * CS, { solid: true });
-
-  // lâmpadas fluorescentes
-  const panelOn = basic({ color: 0xfffbe2 }), panelOff = basic({ color: 0x6f6a48 });
-  const panels = [];
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-    const m = E.add(new THREE.Mesh(new THREE.PlaneGeometry(.7, 1.4), rnd() < .24 ? panelOff : panelOn));
-    m.rotation.x = Math.PI / 2; m.position.set(cx(i), H - .03, cz(j)); panels.push(m);
-  }
-  const AMB = 1.12, HEMI = 1.2;   // mais baixo que antes: as pontas dos corredores somem
-  const amb = E.add(new THREE.AmbientLight(0xfff0c0, AMB));
+  /* o ambiente sorteado */
+  const AMB_ = {}, CTX = Object.assign({ E, L, THREE, PRE, HX, HZ, cx, cz, open, abre: 0 }, PRE, PL);
+  Object.assign(AMB_, PRE.monta(CTX));
+  const { panels, liga: panelOn, desl: panelOff } = AMB_, corLuz = PRE.corLuz;
+  const AMB = PRE.luz[0], HEMI = PRE.luz[1];
+  const amb = E.add(new THREE.AmbientLight(corLuz, AMB));
   const hemi = E.add(new THREE.HemisphereLight(0xfff6d6, 0x7a6a35, HEMI));
 
   /* início e saída */
-  const start = PRE.start, exit = PRE.exit, ladoE = start[0] === 0;   // ladoE: o começo fica no lado esquerdo (parede oeste) ou direito (parede leste)
+  const start = PRE.inicio, exit = PRE.saida, sul = cz(start[1]) + CS / 2, norte = cz(exit[1]) - CS / 2;
+  // a parede do começo onde ficam o desenho e o quadro
+  const ladoE = !open(start[0], start[1], start[0] - 1, start[1]), pX = cx(start[0]) + (ladoE ? -1 : 1) * (CS / 2 - .15), pRY = ladoE ? Math.PI / 2 : -Math.PI / 2;
   L.spawn = { x: cx(start[0]), z: cz(start[1]) + 1, yaw: 0 };
   // a porta rosa por onde você entrou (atrás de você)
-  E.box(.95, 2.05, .08, lam({ color: 0x9fcfe0 }), cx(start[0]), 1.03, half - .02);
-  E.interact(E.hitbox(1, 2, .3, cx(start[0]), 1, half - .1), { label: () => '[E] Porta', act: () => { E.sfx.knob(); E.say('(Não abre. Do outro lado era a casinha.)', 3); } });
+  E.box(.95, 2.05, .08, lam({ color: 0x9fcfe0 }), cx(start[0]), 1.03, sul - .16);
+  E.interact(E.hitbox(1, 2, .3, cx(start[0]), 1, sul - .24), { label: () => '[E] Porta', act: () => { E.sfx.knob(); E.say('(Não abre. Do outro lado era a casinha.)', 3); } });
   // a saída: porta pastel com arco-íris, num mundo amarelo ela brilha
-  const exitX = cx(exit[0]), exitZ = -half;
+  const exitX = cx(exit[0]), exitZ = norte;
   const arch = E.canvasTex(48, 24, g => {
     ['#ff8f9f', '#ffc07a', '#fff07a', '#9fe39a', '#8fc8ff', '#c79bff'].forEach((c, k) => { g.strokeStyle = c; g.lineWidth = 3; g.beginPath(); g.arc(24, 24, 22 - k * 3, Math.PI, 0); g.stroke(); });
   });
@@ -130,27 +84,14 @@ export function build(E, L) {
     g.strokeStyle = '#4e4358'; g.lineWidth = 2; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(34 + k * 9, 40); g.lineTo(38 + k * 9, 32); g.stroke(); }
   });
   const drawing = E.add(new THREE.Mesh(new THREE.PlaneGeometry(.8, .6), basic({ map: draw })));
-  drawing.rotation.y = ladoE ? Math.PI / 2 : -Math.PI / 2; drawing.position.set(ladoE ? -half + .02 : half - .02, 1.5, cz(N - 1) - .6);
+  drawing.rotation.y = pRY; drawing.position.set(pX, 1.5, cz(start[1]) - .6);
   E.interact(drawing, { label: () => '[E] Desenho', act: () => E.say('(“Acha as 3 penas”. Letra de criança.)', 3.5) });
 
   /* penas: escondidas nos becos sem saída */
   const { dist: dStart, prev: pStart } = bfs(start);
-  /* as pistas de cada preset: o caminho certo (da entrada até a porta do arco-íris), sem rnd (não mexe nas penas) */
-  const solucao = []; { let c = exit; while (c) { solucao.unshift(c); c = pStart[c[0] + ',' + c[1]]; } }
-  const h2 = (a, b) => { let x = Math.sin(a * 127.1 + b * 311.7 + BK * 17.3) * 43758.5453; return x - Math.floor(x); };
-  const gizTex = () => E.canvasTex(32, 32, g => { g.strokeStyle = 'rgba(255,250,240,.6)'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(16, 28); g.lineTo(16, 6); g.moveTo(8, 14); g.lineTo(16, 5); g.lineTo(24, 14); g.stroke(); });
-  // preset 2 (rastro de luz): só as lâmpadas do caminho certo ficam acesas; as outras salas quase todas no escuro
-  panels.forEach(m => { if (BK === 2) { const i = Math.round((m.position.x + half - CS / 2) / CS), j = Math.round((m.position.z + half - CS / 2) / CS); if (!solucao.some(([a, b]) => a === i && b === j)) { if (h2(i, j) < .85) m.material = panelOff; } else m.material = panelOn; } m.userData.base = m.material; });
-  if (BK === 0) {
-    const tex = gizTex();
-    for (let k = 1; k < solucao.length - 1; k += 3) {   // uma seta a cada três salas, já meio apagada
-      const [i, j] = solucao[k], [a, b] = solucao[k + 1], dx = a - i, dz = b - j, yaw = Math.atan2(dx, dz);
-      const d = E.add(new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), basic({ map: tex, transparent: true, alphaTest: .05, depthWrite: false, fog: true })));
-      d.rotation.set(-Math.PI / 2, 0, 0); d.rotation.order = 'YXZ'; d.rotation.y = yaw + Math.PI; d.position.set(cx(i) + dx * CS * .5, .025, cz(j) + dz * CS * .5);
-    }
-  }
+  const solucao = []; { let c = exit; while (c) { solucao.unshift(c); c = pStart[c[0] + ',' + c[1]]; } }   // só para os testes: nada no mundo mostra isto
   const ends = [];
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+  for (const [i, j] of todas) {
     const deg = [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]].filter(([a, b]) => open(i, j, a, b)).length;
     if ((i !== start[0] || j !== start[1]) && (i !== exit[0] || j !== exit[1])) ends.push({ i, j, deg, d: dStart[i][j] });
   }
@@ -180,14 +121,14 @@ export function build(E, L) {
   }
 
   /* telefone no chão do salão */
-  const phonePos = new THREE.Vector3(cx(6) + .6, 0, cz(2) + .4);
+  const phonePos = new THREE.Vector3(cx(PRE.fone[0]) + .6, 0, cz(PRE.fone[1]) + .4);
   const phone = E.add(new THREE.Group()); phone.position.copy(phonePos);
   E.box(.24, .08, .18, lam({ color: 0x8a2b26 }), 0, .04, 0, { parent: phone });
   const handset = E.box(.26, .05, .07, lam({ color: 0x8a2b26 }), 0, .11, 0, { parent: phone });
   let zumbG = null;
   const C = { ringing: false, answered: false, ringT: 0, pxI: 0, pxGone: 0, lookT: 0, counted: false, flick: 0, nextFlick: 6 };
-  E.interact(phone, { label: () => C.ringing ? '[E] Atender' : 'Telefone', act: () => { if (C.ringing) answer(); } });
-  E.trigger(p => Math.hypot(p.x - phonePos.x, p.z - phonePos.z) < 7, () => { C.ringing = true; });
+  E.interact(phone, { label: () => C.ringing ? '[E] Atender' : MUDO ? '[E] Telefone' : 'Telefone', act: () => { if (C.ringing) answer(); else if (MUDO) E.say('(Sem linha. Nem chiado tem.)', 3); } });
+  E.trigger(p => Math.hypot(p.x - phonePos.x, p.z - phonePos.z) < 7, () => { if (!MUDO) C.ringing = true; });
   function answer() {
     C.ringing = false; C.answered = true; handset.position.y = .35; E.sfx.pick();
     const ph = (id, text) => E.voice(id, text, 'tv', { vol: .9 }) + .4;
@@ -222,7 +163,7 @@ export function build(E, L) {
   const V = { tipo: null, t: 0, espera: 16, olhou: 0, vezes: 0, passo: 0, alvo: null, ult: null, dir: null };
   V.some = (luz = true) => { if (!px.visible) return; px.visible = false; V.tipo = null; V.espera = (C.answered ? 9 : 15) + Math.random() * 19; if (luz) { C.flick = .42; E.noiseHit(.3, .1, 2600, null, 'highpass'); } };
   // candidatos: centros de sala que enxergam você, na distância pedida
-  const salas = (min, max, f) => { const p = E.player.pos, o = []; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const x = cx(i), z = cz(j), d = Math.hypot(x - p.x, z - p.z); if (d >= min && d <= max && ve(p.x, p.z, x, z) && f(frente(x, z), d)) o.push([x, z]); } return o; };
+  const salas = (min, max, f) => { const p = E.player.pos, o = []; for (const [i, j] of todas) { const x = cx(i), z = cz(j), d = Math.hypot(x - p.x, z - p.z); if (d >= min && d <= max && ve(p.x, p.z, x, z) && f(frente(x, z), d)) o.push([x, z]); } return o; };
   const sorteia = o => o[(Math.random() * o.length) | 0];
   V.surge = quer => {
     const p = E.player.pos, r = Math.random(), tipo = quer || (r < .34 ? 'longe' : r < .6 ? 'segue' : r < .82 ? 'espia' : 'atravessa');
@@ -268,24 +209,28 @@ export function build(E, L) {
     }
   };
 
-  /* o corredor que estica: no escuro de uma piscada, ele ganha mais uma sala (as paredes são idênticas, então não dá pra perceber como) */
-  const EST = { dentro: 0, vezes: 0, t: 0, disse: false };
+  /* o corredor que estica: no escuro de uma piscada, ele ganha mais um pedaço (as portas se repetem, então não dá pra perceber como) */
+  const EST = { dentro: 0, vezes: 0, t: 0, disse: false }, ES = PRE.estica;
   function estica(dt) {
-    const p = E.player.pos, [i, j] = cellOf(p.x, p.z);
-    if (CH.phase !== 'idle' || !noCorredor(i, j) || px.visible) { if (!noCorredor(i, j)) { EST.dentro = 0; EST.vezes = 0; } return; }
-    if (!EST.dentro) { EST.dentro = 1; EST.x = p.x; EST.dir = 0; }
-    const andou = p.x - EST.x; EST.t -= dt;
-    if (Math.abs(andou) > CS * 2.4 && EST.vezes < 3 && EST.t <= 0) {
-      const s = Math.sign(andou), ni = i - s; if (!noCorredor(ni, JC)) return;
-      EST.t = 5; EST.vezes++; EST.x = p.x - s * CS; C.flick = .4;
-      E.later(.06, () => { p.x -= s * CS; });
-      if (EST.vezes === 2 && !EST.disse) { EST.disse = true; E.later(1.5, () => E.say('(Eu já passei por esta lâmpada.)', 3.2)); }
+    if (!ES) return;
+    const p = E.player.pos, [i, j] = cellOf(p.x, p.z), dentro = i === ES.i && j >= ES.de && j <= ES.ate;
+    if (CH.phase !== 'idle' || !dentro || px.visible) { if (!dentro) { EST.dentro = 0; EST.vezes = 0; } return; }
+    if (!EST.dentro) { EST.dentro = 1; EST.z = p.z; }
+    const andou = p.z - EST.z; EST.t -= dt;
+    if (Math.abs(andou) > CS * 3.2 && EST.vezes < 3 && EST.t <= 0) {
+      const s = Math.sign(andou), nj = j - s * 2; if (nj < ES.de || nj > ES.ate) return;
+      // só estica onde os dois lados são iguais: nenhuma porta aberta à vista
+      const lisa = k => vW[i - 1][k] !== false && vW[i][k] !== false; for (const k of [j - 1, j, j + 1, nj - 1, nj, nj + 1]) if (k >= 0 && k < NZ && !lisa(k)) return;
+      EST.t = 5; EST.vezes++; EST.z = p.z - s * CS * 2; C.flick = .4;
+      E.later(.06, () => { p.z -= s * CS * 2; });
+      if (EST.vezes === 2 && !EST.disse) { EST.disse = true; E.later(1.5, () => E.say(ES.frase, 3.2)); }
     }
   }
 
   /* o silêncio: às vezes até o zumbido para. E às vezes tem alguma coisa do outro lado da parede */
   const SIL = { t: 22 + Math.random() * 14, mudo: 0, som: 9 + Math.random() * 10 };
   function quieto(dt) {
+    if (MUDO) return;   // no corredor infantil não existe som nenhum
     if (CH.phase !== 'idle') { if (zumbG) zumbG.gain.setTargetAtTime(1, E.ac().currentTime, .2); SIL.mudo = 0; return; }
     if (SIL.mudo > 0) { SIL.mudo -= dt; if (SIL.mudo <= 0 && zumbG) zumbG.gain.setTargetAtTime(1, E.ac().currentTime, .9); return; }
     SIL.t -= dt; if (SIL.t <= 0) { SIL.t = 34 + Math.random() * 30; SIL.mudo = 6 + Math.random() * 6; if (zumbG) zumbG.gain.setTargetAtTime(.02, E.ac().currentTime, .05); return; }
@@ -302,19 +247,21 @@ export function build(E, L) {
   /* a fuga: perto da saída, ele te acha e vem atrás (bem devagar) */
   const { dist: dExit } = bfs(exit);
   const PESADELO = E.difId() === 'pesadelo', VEL = PESADELO ? 1.66 : 1.45;   // Pesadelo: um pouco mais rápido (e não cansa depois de te pegar)
-  const CH = { phase: 'idle', speed: VEL, t: 0, retarget: 0, target: null, cp: null, deaths: 0, beat: 0, wh: 1 };
+  const CH = { phase: 'idle', speed: VEL, t: 0, retarget: 0, target: null, cp: null, deaths: 0, wh: 1 };
   const chaser = modeloPassarex(E, ALT); chaser.visible = false;
   // uma sala 2-3 passos atrás de você (mais longe da saída do que você)
   function behind(cell) {
     const { dist } = bfs(cell), d0 = dExit[cell[0]][cell[1]];
     let best = null, bs = -1e9;
-    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    for (const [i, j] of todas) {
       const d = dist[i][j]; if (d < 2 || d > 3) continue;
       const sc = (dExit[i][j] > d0 ? 100 : 0) + dExit[i][j] + d;
       if (sc > bs) { bs = sc; best = [i, j]; }
     }
     return best || cell;
   }
+  // o coração e a respiração (folego.js) seguem a distância dele na fuga
+  L.medo = () => CH.phase === 'intro' || CH.phase === 'wait' ? .55 : CH.phase === 'run' ? Math.max(.5, 1 - Math.hypot(E.player.pos.x - chaser.position.x, E.player.pos.z - chaser.position.z) / 16) : 0;
   function placeChaser() {
     const p = E.player.pos, bc = behind(cellOf(p.x, p.z));
     chaser.position.set(cx(bc[0]), 0, cz(bc[1]));
@@ -329,8 +276,7 @@ export function build(E, L) {
     E.later(1.8, () => {
       placeChaser(); chaser.visible = true; CH.phase = 'run'; CH.t = 0;
       E.voice('p_corre', 'Corre, amiguinho. Corre!', 'tv', { vol: 1.2 });
-      E.toast('CORRE!<small>Shift para correr · siga para a porta do arco-íris</small>');
-      const h = L.hint(); if (h && h.path) E.guide(h.path);
+      E.toast('CORRE!<small>Shift para correr · ache a porta do arco-íris</small>');
     });
   }
   function updateChase(dt) {
@@ -360,7 +306,6 @@ export function build(E, L) {
     if (d > .05) { const sp = Math.min(d, CH.speed * dt); chaser.position.x += dx / d * sp; chaser.position.z += dz / d * sp; }
     chaser.userData.treme(.05);
     const dp = Math.hypot(p.x - chaser.position.x, p.z - chaser.position.z);
-    CH.beat -= dt; if (CH.beat <= 0) { CH.beat = .32 + Math.min(1, dp / 10) * .6; E.tone(62, .2, .06 + .3 * (1 - Math.min(1, dp / 14)), 'sine', null, 0, 0, 38); }
     CH.wh -= dt; if (CH.wh <= 0) { CH.wh = 2 + Math.random(); E.whistle(.07 * E.near(chaser.position, 4, 1), { pan: E.pan(chaser.position), pitch: .85 }); }
     L.glitch = Math.max(L.glitch || 0, (1 - Math.min(1, dp / 7)) * .75);
     if (dp < 4 && Math.random() < .02) { const m = panels[(Math.random() * panels.length) | 0]; m.material = m.material === panelOn ? panelOff : panelOn; }
@@ -374,7 +319,7 @@ export function build(E, L) {
       });
     }
     if (CH.t > 45) {
-      E.perigo(null); CH.phase = 'done'; chaser.visible = false; amb.color.setHex(0xfff0c0); L.glitch = 0;
+      E.perigo(null); CH.phase = 'done'; chaser.visible = false; amb.color.setHex(corLuz); L.glitch = 0;
       E.voice('p_dessa_vez', 'Dessa vez.', 'tv');
     }
   }
@@ -383,15 +328,18 @@ export function build(E, L) {
   let exitG = null, ringG = null;
   L.ambience = bus => {
     const ac = E.ac();
+    if (!MUDO) {
     const o1 = ac.createOscillator(); o1.type = 'sawtooth'; o1.frequency.value = 120;
     const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900;
     zumbG = E.gain(1, bus);
-    const g = E.gain(.012, zumbG); o1.connect(f).connect(g); o1.start();
+    const g = E.gain(.012 * PRE.zumbe, zumbG); o1.connect(f).connect(g); o1.start();
     const o2 = ac.createOscillator(); o2.frequency.value = 240; o2.connect(E.gain(.004, zumbG)); o2.start();
     E.loopNoise('lowpass', 220, 0, .016, zumbG);
     exitG = E.gain(0, bus);
     const o3 = ac.createOscillator(); o3.type = 'sawtooth'; o3.frequency.value = 180; const f3 = ac.createBiquadFilter(); f3.type = 'lowpass'; f3.frequency.value = 700;
     o3.connect(f3).connect(exitG); o3.start();
+    if (PRE.tv) CTX.tvG = E.loopNoise('highpass', 1800, 0, 0, bus);
+    }
     ringG = E.gain(0, bus);
     const am = ac.createGain(); am.gain.value = .5; const lfo = ac.createOscillator(); lfo.type = 'square'; lfo.frequency.value = 20;
     const lg = ac.createGain(); lg.gain.value = .5; lfo.connect(lg).connect(am.gain); lfo.start();
@@ -402,13 +350,13 @@ export function build(E, L) {
   L.enter = () => {
     E.later(5, () => E.tutorial('amarelas', 'As salas amarelas', [['Shift', 'botão correr', 'correr'], ['H', 'botão dica', 'o passarinho guia mostra a saída'], ['E', 'botão da mão', 'pegar as penas escondidas (3)'], ['não olhe', '', 'se ele aparecer no fim do corredor, não fique olhando']], 'Ache a saída: a porta com arco-íris. Perto dela, ele vai correr atrás de você.'));
     E.later(1, () => E.voice('n_amarelas', 'Nenhuma planta da casa tem esses corredores.', 'nar'));
-    E.later(5, () => { E.say('(Isso não é a casinha.)', 3); E.toast('As salas amarelas<small>explore · [H] dica</small>'); });
+    E.later(5, () => { E.say('(Isso não é a casinha.)', 3); E.toast('As salas amarelas<small>explore</small>'); });
     E.later(11, () => E.toast(PRE.nome + '<small>' + PRE.dica + '</small>'));   // v2.19: a pista do preset sorteado
   };
   const tmp = new THREE.Vector3();
   L.update = dt => {
     const p = E.player.pos;
-    if (exitG) exitG.gain.value = Math.min(.05, .9 / (1 + Math.hypot(p.x - exitPos.x, p.z - exitPos.z) ** 1.3));
+    if (exitG) exitG.gain.value = Math.min(.05, .9 / (1 + Math.hypot(p.x - exitPos.x, p.z - exitPos.z) ** 1.6));
     if (ringG) {
       if (C.ringing) { C.ringT += dt; ringG.gain.value = (C.ringT % 4 < 1.6 ? .1 : 0) * Math.min(1, 3 / (1 + p.distanceTo(phonePos))); }
       else ringG.gain.value = 0;
@@ -419,7 +367,7 @@ export function build(E, L) {
     // piscadas das lâmpadas
     C.nextFlick -= dt;
     if (C.nextFlick <= 0) {
-      C.flick = .18 + Math.random() * .25; C.nextFlick = 6 + Math.random() * 9; E.noiseHit(.15, .08, 4000, null, 'highpass');
+      C.flick = .18 + Math.random() * .25; C.nextFlick = 6 + Math.random() * 9; if (!MUDO) E.noiseHit(.15, .08, 4000, null, 'highpass');
       if (C.answered && !C.flashed && CH.phase === 'idle' && Math.random() < .5) { C.flashed = true; E.flash(); }
     }
     if (C.flick > 0) {
@@ -430,22 +378,21 @@ export function build(E, L) {
     }
     L.glitch = 0;
     updateChase(dt);
+    AMB_.tick(dt, { p, cel: cellOf(p.x, p.z), fuga: CH.phase === 'run' });
+    if (PRE.nevoa[1] !== PRE.nevoa[0] && E.scene.fog && !(E.pesadelo && E.pesadelo())) E.scene.fog.density = PRE.nevoa[0] + (PRE.nevoa[1] - PRE.nevoa[0]) * CTX.abre;   // no pátio a vista abre
     quieto(dt); estica(dt);
     if (CH.phase === 'idle') V.tick(dt);   // durante a fuga ele está atrás de você
   };
-  L.debug = { BK, solucao, CH, V, C, N, cx, cz, SALOES, JC, chaser, startChase, film(x, z, speed = 2.2, stop = 1.4) { chaser.position.set(x, 0, z); chaser.visible = true; Object.assign(CH, { phase: 'film', filmSpeed: speed, stop }); } };
+  L.debug = { BK, PRE, PL, AMB: AMB_, solucao, picks, EST, bfs, open, todas, CH, V, C, NX, NZ, CS, cx, cz, chaser, startChase, film(x, z, speed = 2.2, stop = 1.4) { chaser.position.set(x, 0, z); chaser.visible = true; Object.assign(CH, { phase: 'film', filmSpeed: speed, stop }); } };
   /* segredo do Clubex: um quadro onde não devia ter quadro */
-  { const q = E.add(E.quadro('homemDistinto', .7, .95, '#efe6c8', 'EU SEI.')); q.position.set(ladoE ? -half + .08 : half - .08, 1.6, cz(start[1]) + 1.15); q.rotation.y = ladoE ? Math.PI / 2 : -Math.PI / 2;
+  { const q = E.add(E.quadro('homemDistinto', .7, .95, '#efe6c8', 'EU SEI.')); q.position.set(pX, 1.6, cz(start[1]) + 1.15); q.rotation.y = pRY;
     E.ovo('distinto', q, 'Quadro', () => E.say('(O Homem-Distinto, guardião dos portões. Enquanto todo mundo pergunta “que isso?”, ele já sabe.)', 4.5)); }
-  E.moedas([[cx(1), null, cz(8)], [cx(3), null, cz(JC)], [cx(3), null, cz(3)], [cx(7), null, cz(1)], [cx(6), null, cz(JC)]]);
+  E.moedas(PRE.moedas.map(([i, j]) => [cx(i), null, cz(j)]));
+  // a dica não mostra caminho nenhum: aqui se perder faz parte
   L.hint = () => {
     const p = E.player.pos;
-    if (C.ringing && p.distanceTo(phonePos) < 12) return { text: 'Atende o telefone no salão.', target: phonePos.clone().setY(.4) };
-    const { prev } = bfs(cellOf(p.x, p.z));
-    const path = []; let c = exit;
-    while (c) { path.unshift(new THREE.Vector3(cx(c[0]), 1.4, cz(c[1]))); c = prev[c[0] + ',' + c[1]]; }
-    path.push(exitPos.clone());
+    if (C.ringing && p.distanceTo(phonePos) < 12) return { text: 'Tem um telefone tocando aqui perto.', target: null };
     const pen = S.penas < 3 ? ` (Penas: ${S.penas}/3, são opcionais.)` : '';
-    return { text: 'Siga o zumbido até a porta com arco-íris.' + pen, path: path.slice(1, 7) };
+    return { text: 'Existe uma porta com arco-íris em algum lugar daqui.' + pen, target: null };
   };
 }

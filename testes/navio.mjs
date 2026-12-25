@@ -2,7 +2,7 @@
 // ignorar o Douradex (rota obediente x rota que ignora por tempo de leme errado x 'Voltar pra Espanha').   EN=1 abre em inglês e confere a tradução.
 import { abre } from './apoio.mjs';
 let falhas = 0; const diz = (ok, t) => { if (!ok) falhas++; console.log((ok ? 'ok     ' : 'FALHA  ') + t); };
-const EN = !!process.env.EN, abreNavio = () => abre({ q: 'cap=navio&debug', tela: { width: 960, height: 540 }, meta: { tut: { navio: 1, basico: 1 } }, ...(EN ? { locale: 'en-US' } : {}) });
+const EN = !!process.env.EN, abreNavio = async () => { const j = await abre({ q: 'cap=navio&debug', tela: { width: 960, height: 540 }, meta: { tut: { navio: 1, basico: 1 } }, ...(EN ? { locale: 'en-US' } : {}) }); await j.jogo(() => { G.state.flags.naval = 1; }); return j; }   // a batalha no mar tem o teste dela (naval.mjs);
 const faltasEN = async (j, nome) => { if (!EN) return; const f = await j.jogo(() => [...window.__i18nFaltas].filter(t => !/\b(the|was|not|of)\b/.test(t) && /Douradex|Colombo|tempestade|\bmar\b|rumo|leme|navio|jacar|TUCTUC|ilha|bandeira/i.test(t) && /[à-ú]|\b(de|da|que|uma|com|pra|ele|você)\b/i.test(t))); diz(!f.length, 'inglês: sem texto sem tradução (' + nome + ') ' + JSON.stringify(f.slice(0, 5))); };
 const pegaLeme = async j => {
   await j.jogo(() => { G.player.pos.set(0, 0, 7.6); G.player.yaw = 0; G.player.pitch = -.35; }); await j.page.waitForTimeout(400);
@@ -29,7 +29,7 @@ const pilota = async (j, ms) => { const t0 = Date.now(); let ult = '';
   await j.jogo(() => { const C = G.L.debug.C; C.choiceDone = true; C.D = 42; });
   await j.espera(() => G.L.debug.C.arrived, 8000); diz(await j.jogo(() => G.E.MUS.name) !== 'proc:navio', 'na chegada a música do leme sai');
   diz(!(await estado(j)).flag, 'obediente: chegou sem a flag douradexIgnorou');
-  for (let k = 0; k < 60 && !(await j.jogo(() => !!G.L.debug.C.sil)); k++) { await j.page.keyboard.press(await j.jogo(() => G.state.cine) ? 'KeyX' : 'KeyE'); await j.page.waitForTimeout(400); }
+  for (let k = 0; k < 60 && !(await j.jogo(() => !!G.L.debug.C.sil)); k++) { await j.jogo(() => { const p = G.L.debug.praia(); if (p) p.fim(); }); await j.page.keyboard.press(await j.jogo(() => G.state.cine) ? 'KeyX' : 'KeyE'); await j.page.waitForTimeout(400); }
   const s = await j.jogo(() => { const C = G.L.debug.C; return C.sil && { vis: C.sil.visible, nota: G.state.noteOpen, cena: !!C.sil.parent }; });
   diz(s && s.vis && s.cena && !s.nota, 'a aparição existe, está visível e sem nota por cima ' + JSON.stringify(s));
   await j.jogo(() => { G.player.pos.set(0, 0, 4); G.player.yaw = 0; G.player.pitch = .98; }); await j.page.waitForTimeout(300); await j.foto('navio-aparicao');

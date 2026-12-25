@@ -4,6 +4,7 @@ import { img as pxImg } from '../ui.js';
 // 1) ache o Passarex escondido nos três lugares; 2) missão do Mago e do Macaco (com o Pássaro Cocô e o Pássaro das Esferas)
 // para ganhar as máquinas de goiaba; 3) a luta na praça; 4) a cidade destruída: leve o café de Naviraí para a polícia antes que ele acorde.
 import { lutar } from './boss.js';
+import { entradaPassarex } from './entrada-passarex.js';
 import { montaSerjaoPraca } from './praca-serjao.js';
 import { cenaCentro } from './cenas-novas.js';
 import { aplicaRealidade } from './realidade.js';
@@ -1132,9 +1133,9 @@ export function build(E, L) {
     }
     if (C.vai && !C.lutando && !S.dlg) {
       C.lutando = true; descer();
-      E.whistle(.12); L.glitchT = 1; E.glitchText('ELE DESCEU', .7);
-      if (C.pxBig) C.pxBig.visible = false;
-      E.later(1.2, () => lutar(E).then(() => { Q.st = 3; E.save(); E.glitchText('NOCAUTE', .6); E.later(.6, () => E.goTo('centro')); }));
+      if (SHOW && !SHOW.parou) SHOW.parar();
+      // v1.11.0: ele desce da torre até você. A luta só começa quando a cena termina (ou é pulada)
+      entradaPassarex(E, L, { C, sino }).catch(e => console.error('entrada', e)).then(() => { if (C.pxBig) C.pxBig.visible = false; if (E.L === L) return lutar(E).then(() => { Q.st = 3; E.save(); E.glitchText('NOCAUTE', .6); E.later(.6, () => E.goTo('centro')); }); });
     }
     if (C.pxBig) { C.pxBig.position.y = 13.5 + Math.sin(L.t * .8) * .1; }
     if (APOC) {

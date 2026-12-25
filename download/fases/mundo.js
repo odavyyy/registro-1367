@@ -638,9 +638,19 @@ export function kit(E, L) {
     info.grupo = gm; return info;
   }
 
+  // o moinho da Vila do Precipício: é o mesmo visto de cima, na floresta, e de perto, na vila (v1.11.0)
+  function moinho(p, x, y, z, yaw) {
+    const nv = cor => { const c = new THREE.Color(cor); return solido(cor, { emissive: c.clone().multiplyScalar(.28), fog: false }); }, pd = nv('#5a4a78'), tl = nv('#7a2a4a'), md = nv('#3a2434'), pano = nv('#cbb8d8'); pano.side = THREE.DoubleSide; const s = Math.sin(yaw), c = Math.cos(yaw);
+    malha(p, new THREE.CylinderGeometry(1.5, 2.3, 11.6, 8), pd, x, y + 5.8, z); malha(p, new THREE.ConeGeometry(1.95, 2.3, 8), tl, x, y + 12.7, z); malha(p, new THREE.BoxGeometry(1, 1.9, .16), md, x + s * 2.2, y + .95, z + c * 2.2).rotation.y = yaw;
+    const eixo = new THREE.Group(); eixo.position.set(x + s * 2, y + 10.9, z + c * 2); eixo.rotation.y = yaw; p.add(eixo); const pas = new THREE.Group(); eixo.add(pas); malha(eixo, new THREE.CylinderGeometry(.16, .16, .9, 6), md, 0, 0, -.3).rotation.x = Math.PI / 2;
+    for (let k = 0; k < 4; k++) { const a = new THREE.Group(); a.rotation.z = k * Math.PI / 2 + .3; pas.add(a); malha(a, new THREE.BoxGeometry(.13, 3.7, .08), md, 0, 1.85, 0); malha(a, new THREE.PlaneGeometry(.92, 2.9), pano, .5, 2.1, .02); }
+    anima(dt => { pas.rotation.z -= dt * .42; });
+    for (const [h, r] of [[8.2, 1.74], [5, 2]]) { malha(p, new THREE.BoxGeometry(.55, .75, .1), luz('#ffc860'), x + s * r, y + h, z + c * r).rotation.y = yaw; brilho(p, '#ffa838', 3, x + s * (r + .3), y + h, z + c * (r + .3), .6); }
+  }
+
   const tique = (dt, t) => { for (const f of vivos) f(dt, t); };
   const soltar = () => { for (const t of descartar) t.dispose(); };
-  return { THREE, R, mata, somDragao, set obra(v) { obra = v; }, funde, revoada, anima, tique, soltar, luz, solido, tela, manchas, brilho, malha, copias, ruido, fbm, rocha, ceu, serra, lua, castelo, dragao, voa, fogo, rugido, casinha, cogumelo, flores, capim, galhada, pinheiros, vagalumes, chao, estrada, pedrinhas, rachado, relampago, vivos };
+  return { THREE, R, moinho, mata, somDragao, set obra(v) { obra = v; }, funde, revoada, anima, tique, soltar, luz, solido, tela, manchas, brilho, malha, copias, ruido, fbm, rocha, ceu, serra, lua, castelo, dragao, voa, fogo, rugido, casinha, cogumelo, flores, capim, galhada, pinheiros, vagalumes, chao, estrada, pedrinhas, rachado, relampago, vivos };
 }
 
 // as bordas das áreas abertas

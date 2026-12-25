@@ -41,6 +41,27 @@ export function cenaMatagale(E, M) {
   });
 }
 
+/* ---------- Floresta de cogumelos (v1.11.0): a clareira, o Mago e o Macaco, o castelo e, no fim, as luzes de um lugar que ninguém explicou ---------- */
+export function cenaFloresta(E, R) {
+  const S = E.state;
+  if (S.clubex || vista(S, 'floresta')) return Promise.resolve();
+  return E.cena(async c => {
+    c.corta({ x: .3, y: 1.1, z: R + 2.4 }, { x: -.4, y: 3.6, z: 0 });             // rente à trilha, olhando para dentro
+    c.titulo('FLORESTA DE COGUMELOS');
+    await c.espera(1);
+    await c.camera({ x: -3.4, y: 8.6, z: R + 1 }, { x: -3, y: 2.6, z: -14 }, 4);       // sobe por cima dos chapéus
+    await c.camera({ x: 1.6, y: 2.3, z: .6 }, { x: -1.7, y: 1.2, z: -5 }, 3.6);        // desce até o caldeirão
+    c.titulo('O MAGO E O MACACO');
+    await c.espera(1.5);
+    await c.camera({ x: 5, y: 7.4, z: 5 }, { x: -18, y: 9, z: -45 }, 3.4);            // o castelo, longe
+    c.titulo('');
+    await c.camera({ x: 11.4, y: 5.2, z: 3.4 }, { x: 37, y: -1.4, z: -5 }, 4.4);       // vira para o penhasco: fumaça, um moinho e janelas acesas depois da beirada
+    c.titulo('TEM ALGUÉM MORANDO LÁ EMBAIXO');
+    await c.camera({ x: 13.6, y: 4.3, z: 2 }, { x: 37, y: -2.6, z: -4 }, 2.8);
+    await c.camera({ x: .2, y: 2.3, z: R + 5.4 }, { x: -.2, y: 1.6, z: 8 }, 3);
+  });
+}
+
 /* ---------- A chegada do navio à Ilha dos Passarex (só na fase do navio, 1491): o bando pulando e o Douradex falando ---------- */
 // ctx: { land (Group da terra), bando (Passarex pulando), douradex (figura no convés), fala (() => duração da fala do Douradex), ponto (posição do Douradex no convés) }
 export function cenaChegada(E, L, ctx) {

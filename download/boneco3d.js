@@ -32,6 +32,56 @@ function funde(THREE, lista) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g;
 }
 
+const sombra = (hex, k = .78) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+// o rosto (v1.11.0): cada modelo muda olhos, sobrancelhas e boca. K = peça presa na cabeça
+function rosto(K, C, menina) {
+  const F = C.face || 'padrao', ol = C.olhos || '#17121a', escuro = ol === '#17121a', pre = '#17121a', boca = '#7a3a34', pelo = C.estilo === 'careca' && C.cabelo === '#e8e4dc' ? '#c8c4bc' : sombra(C.cabelo, .85), abre = { sono: .4, bravo: .8, espanto: 1.25, animado: 1.12 }[F] || 1;
+  for (const s of [-1, 1]) {
+    const x = s * .11;
+    if (F === 'animado') { K('c', pre, x - .022, 1.705, .283, .025, .07, .03).rotation.z = -.5; K('c', pre, x + .022, 1.705, .283, .025, .07, .03).rotation.z = .5; }
+    else if (F === 'espanto') { K('e', '#ffffff', x, 1.71, .255, .058, .066, .035); K('c', escuro ? pre : ol, x, 1.71, .292, .035, .04, .012); }
+    else { K('c', pre, x, 1.7 - (1 - abre) * .02, .28, .055, .07 * abre, .03); if (!escuro) K('c', ol, x, 1.695 - (1 - abre) * .02, .293, .034, .042 * abre, .012); if (F !== 'sono') K('c', '#ffffff', x + .012, 1.716, .299, .014, .014, .008); }
+    if (F === 'sono') K('c', sombra(C.pele, .84), x, 1.722, .283, .075, .03, .03);
+    if (F === 'serio' || F === 'bravo') K('c', pelo, x, 1.785, .272, .1, .022, .03).rotation.z = s * (F === 'bravo' ? .42 : .05);
+    if (F === 'espanto') K('c', pelo, x, 1.83, .25, .09, .02, .03).rotation.z = -s * .2;
+    if (F === 'sorriso' || F === 'sardas' || F === 'corado' || F === 'cicatriz') K('c', pelo, x, 1.79, .268, .085, .018, .03).rotation.z = -s * .12;
+    if (F === 'cilios') { K('c', pre, x, 1.742, .29, .08, .016, .02); K('c', pre, x + s * .045, 1.752, .28, .03, .014, .02).rotation.z = s * .6; }
+    if (F === 'corado') K('e', '#f08a90', s * .18, 1.6, .222, .055, .04, .02); else if (menina && F !== 'bravo') K('c', '#e88aa8', s * .17, 1.6, .26, .07, .03, .03);
+    if (F === 'sardas') for (const [a, b] of [[.14, 1.625], [.185, 1.64], [.165, 1.6]]) K('c', sombra(C.pele, .68), s * a, b, .272 - a * .16, .014, .014, .016);
+  }
+  if (F === 'cicatriz') { K('c', '#c86a62', .15, 1.7, .268, .016, .2, .03).rotation.z = .25; for (const y of [1.66, 1.75]) K('c', '#c86a62', .15 - (y - 1.7) * .25, y, .272, .05, .012, .03); }
+  if (F === 'sorriso' || F === 'animado') { K('c', '#5a1a1c', 0, 1.553, .272, .16, .055, .025); K('c', '#ffffff', 0, 1.567, .28, .14, .022, .02); if (F === 'animado') K('c', '#e8707a', 0, 1.537, .281, .08, .018, .02); }
+  else if (F === 'espanto') K('e', '#5a1a1c', 0, 1.54, .262, .04, .05, .03);
+  else if (F === 'bravo') { K('c', boca, 0, 1.55, .278, .13, .022, .02); for (const s of [-1, 1]) K('c', boca, s * .068, 1.54, .272, .025, .02, .02).rotation.z = -s * .6; }
+  else if (F === 'serio') K('c', boca, 0, 1.55, .278, .1, .018, .02);
+  else if (F === 'sardas' || F === 'corado') { K('c', boca, 0, 1.545, .278, .09, .02, .02); for (const s of [-1, 1]) K('c', boca, s * .052, 1.556, .274, .025, .02, .02); }
+  else K('c', boca, 0, 1.55, .278, .11, .025, .02);
+  const B = C.barba, cb = pelo;
+  if (B === 'bigode' || B === 'barba' || B === 'barbona' || B === 'cavanhaque') for (const s of [-1, 1]) K('c', cb, s * .048, 1.588, .286, .1, .034, .03).rotation.z = -s * .22;
+  if (B === 'cavanhaque') { K('c', cb, 0, 1.475, .245, .1, .08, .05); for (const s of [-1, 1]) K('c', cb, s * .075, 1.53, .262, .022, .09, .03); }
+  if (B === 'barba' || B === 'barbona') { K('e', cb, 0, 1.505, .06, .262, .13, .232); for (const s of [-1, 1]) K('c', cb, s * .262, 1.62, .06, .05, .2, .13); }
+  if (B === 'barbona') { K('k', cb, 0, 1.32, .17, .17, .34, .11).rotation.x = PI; }
+}
+// os penteados (v1.11.0: mais nove). no = junta nova, p = peça solta em qualquer junta
+function cabelo(K, no, cab, p, h, e) {
+  if (e === 'careca') return; const lado = f => { for (const s of [-1, 1]) f(s); }, topo = () => { K('e', h, 0, 1.85, -.045, .325, .21, .32); };
+  if (e === 'raspado') { K('e', h, 0, 1.8, -.035, .309, .215, .3); return; }
+  if (e === 'black') { K('e', h, 0, 1.87, -.07, .42, .34, .37); return; }
+  if (e === 'moicano') { for (let i = 0; i < 5; i++) K('c', h, 0, 2.02 - Math.abs(i - 2) * .05, .18 - i * .1, .09, .17, .11); return; }
+  if (e === 'cacheado') { topo(); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = Math.sqrt((i + .5) / 26), y = 2.03 - r * r * .36, z = S(a) * r * .3 - .05; if (z > .2 && y < 1.82) continue; K('e', i % 3 ? h : sombra(h, .82), C_(a) * r * .33, y, z, .098); } return; }
+  if (e === 'dreads') { topo(); for (let i = 0; i < 13; i++) { const a = PI * (.96 + i / 12 * 1.08), x = C_(a) * .3, z = S(a) * .27 - .02, c = i % 2 ? h : sombra(h, .8); K('c', c, x, 1.6 - (i % 3) * .035, z, .062, .56, .062); K('c', '#c8a040', x, 1.4 - (i % 3) * .035, z, .07, .03, .07); } K('c', h, 0, 1.9, .2, .42, .07, .12); return; }
+  topo();
+  if (e === 'franja') { K('c', h, 0, 1.845, .245, .5, .13, .09); lado(s => K('c', h, s * .29, 1.72, .06, .07, .26, .2)); return; }
+  if (e === 'topete') { K('e', h, .02, 2.04, .13, .2, .13, .17); K('e', h, .07, 2.1, .2, .12, .09, .11); lado(s => K('c', sombra(h, .8), s * .285, 1.76, -.02, .05, .16, .3)); return; }
+  if (e === 'chanel') { K('c', h, 0, 1.86, .23, .48, .11, .09); K('c', h, 0, 1.63, -.2, .58, .42, .18); lado(s => { K('c', h, s * .3, 1.63, .02, .09, .42, .34); K('c', h, s * .28, 1.45, .12, .09, .07, .14); }); return; }
+  K('c', h, 0, 1.88, .2, .44, .09, .12);
+  if (e === 'comprido') { K('c', h, 0, 1.52, -.22, .56, .66, .16); lado(s => K('c', h, s * .29, 1.62, -.02, .1, .42, .22)); }
+  if (e === 'coque') K('e', h, 0, 2.07, -.12, .16);
+  if (e === 'rabo') { K('t', '#c8302c', 0, 1.9, -.33, .07, .06, .07).rotation.x = .9; K('e', h, 0, 1.86, -.4, .1, .12, .1); K('k', h, 0, 1.58, -.44, .11, .56, .09).rotation.x = PI + .12; }
+  if (e === 'chiquinhas') lado(s => { K('e', '#ffd23a', s * .32, 1.86, -.06, .05); K('e', h, s * .4, 1.8, -.06, .11, .13, .1); K('k', h, s * .43, 1.58, -.05, .1, .36, .09).rotation.set(PI, 0, -s * .14); });
+  if (e === 'trancas') lado(s => { for (let i = 0; i < 6; i++) K('e', i % 2 ? h : sombra(h, .84), s * (.27 + (i > 1 ? .02 : 0)), 1.66 - i * .095, -.02 + i * .032, .066 - i * .003, .06, .062); K('e', '#e8508a', s * .29, 1.1, .165, .038); K('e', h, s * .29, 1.045, .17, .035, .05, .035); });
+}
+
 const QUAD = .74, OMBRO = 1.27, NUCA = 1.4;
 export function criaBoneco(THREE, C, L, mat) {
   const G = geos(THREE), g = new THREE.Group(), no = (pai, x, y, z) => { const n = new THREE.Group(); n.position.set(x, y, z); n.userData.l = []; pai.add(n); return n; };
@@ -39,37 +89,68 @@ export function criaBoneco(THREE, C, L, mat) {
   // p: a mesma chamada do boneco antigo, em coordenadas do corpo inteiro; o "onde" desconta a posição da junta
   const p = (onde, dy, geo, cor, x, y, z, sx, sy = sx, sz = sx, dz = 0) => { const o = new THREE.Object3D(); o.position.set(x, y - dy, z - dz); o.scale.set(sx, sy, sz); onde.userData.l.push([G[geo], cor, o]); return o; };
   const T = (...a) => p(tronco, QUAD, ...a), K = (...a) => p(cab, NUCA, ...a), B = (geo, cor, x, y, z, sx, sy = sx, sz = sx) => p(cst, 1.3, geo, cor, x, y, z, sx, sy, sz, -.17);
-  const menina = C.genero === 'menina';
+  const menina = C.genero === 'menina', R = L.roupa || 'camiseta', BX = L.baixo || 'calca', PT = C.porte === 'magro' ? .9 : C.porte === 'forte' ? 1.14 : 1, tw = (menina ? .46 : .52) * PT;
+  // quanto da perna e do braço é pano, e de que cor
+  const cima = { jeans: '#4a6a94', couro: '#241e22', terno: '#22222c', manto: '#1b1030', capitao: '#6a1a2a', avental: '#f0ece0' }[R] || C.camisa, baixo = { rasgado: '#5a7aa4', clubex: '#1b1030' }[BX] || (R === 'macacao' ? C.camisa : C.calca);
+  const longa = ['manga', 'moletom', 'xadrez', 'jeans', 'couro', 'terno', 'capitao', 'avental'].includes(R), semManga = R === 'regata' || R === 'vestido' || R === 'macacao', curta = (BX === 'bermuda' || BX === 'saia' || BX === 'clubex' || R === 'vestido') && R !== 'macacao';
   for (const s of [-1, 1]) {
-    const coxa = no(quad, s * .13, 0, 0), can = no(coxa, 0, -.3, 0), q = (n, dy, ...a) => p(n, dy, ...a);
-    q(coxa, 0, 'c', C.calca, 0, -.16, 0, .2, .32, .22); q(can, -.3, 'c', C.calca, 0, -.44, 0, .19, .32, .21);
-    if (L.pe === 'botas') q(can, -.3, 'c', '#5a3a22', 0, -.57, .03, .23, .28, .3);
-    else { q(can, -.3, 'c', L.pe === 'fleguis' ? '#f4f4f4' : '#3a2a2a', 0, -.65, .05, .23, .13, .33); if (L.pe === 'fleguis') q(can, -.3, 'c', '#e8c84a', 0, -.7, .05, .24, .04, .34); }
+    const coxa = no(quad, s * .13 * (PT > 1 ? 1.06 : 1), 0, 0), can = no(coxa, 0, -.3, 0), q = (n, dy, ...a) => p(n, dy, ...a), saia = BX === 'saia' || R === 'vestido', g_ = BX === 'moletom' ? 1.1 : BX === 'cargo' ? 1.14 : 1;
+    q(coxa, 0, 'c', saia ? C.pele : baixo, 0, -.16, 0, .2 * PT * g_, .32, .22 * g_); q(can, -.3, 'c', curta ? C.pele : baixo, 0, -.44, 0, (curta ? .15 : .19) * g_, .32, (curta ? .17 : .21) * g_);
+    if (curta && !saia) q(coxa, 0, 'c', baixo, 0, -.27, 0, .23 * PT, .12, .25);
+    if (BX === 'clubex' && R !== 'macacao') q(coxa, 0, 'c', '#ffd23a', s * .112 * PT, -.17, 0, .012, .3, .06);
+    if (BX === 'cargo' && !curta) { q(coxa, 0, 'c', sombra(baixo), s * .125 * PT, -.24, .01, .03, .13, .15); q(coxa, 0, 'c', sombra(baixo, .6), s * .13 * PT, -.185, .01, .035, .025, .16); }
+    if (BX === 'rasgado' && !curta) { q(can, -.3, 'c', C.pele, 0, -.36, .1, .12, .05, .02); q(can, -.3, 'c', C.pele, s * .02, -.45, .1, .09, .035, .02); q(coxa, 0, 'c', C.pele, -s * .02, -.17, .104, .1, .035, .02); }
+    if (BX === 'moletom' && !curta) q(can, -.3, 'c', '#d8d4c8', 0, -.585, 0, .2, .04, .22);
+    const pe = L.pe;
+    if (pe === 'botas') q(can, -.3, 'c', '#5a3a22', 0, -.57, .03, .23, .28, .3);
+    else if (pe === 'descalco' || pe === 'chinelo') { q(can, -.3, 'c', C.pele, 0, -.65, .05, .17, .09, .29); if (pe === 'chinelo') { q(can, -.3, 'c', '#2a7ad8', 0, -.71, .05, .22, .035, .34); q(can, -.3, 'c', '#f0ece0', 0, -.61, .1, .18, .03, .06); } }
+    else if (pe === 'cano') { q(can, -.3, 'c', '#c8302c', 0, -.6, .02, .22, .2, .26); q(can, -.3, 'c', '#c8302c', 0, -.65, .1, .22, .11, .24); q(can, -.3, 'c', '#f4f0e4', 0, -.71, .05, .24, .04, .35); q(can, -.3, 'c', '#f4f0e4', 0, -.655, .215, .2, .08, .03); q(can, -.3, 'e', '#f4f0e4', s * .112, -.57, .02, .035, .05, .05); }
+    else if (pe === 'social') { q(can, -.3, 'c', '#1c1418', 0, -.66, .06, .2, .1, .35); q(can, -.3, 'c', '#4a3a3a', 0, -.625, .2, .12, .03, .05); q(can, -.3, 'c', '#0c0a0c', 0, -.71, .05, .21, .03, .36); }
+    else { q(can, -.3, 'c', pe === 'fleguis' ? '#f4f4f4' : '#3a2a2a', 0, -.65, .05, .23, .13, .33); if (pe === 'fleguis') q(can, -.3, 'c', '#e8c84a', 0, -.7, .05, .24, .04, .34); }
     pernas.push({ coxa, can });
-    const br = no(tronco, s * (menina ? .31 : .34), OMBRO - QUAD, 0), ante = no(br, 0, -.25, 0);
-    q(br, 0, 'c', C.camisa, 0, -.12, 0, .14, .26, .16); q(ante, -.25, 'c', C.pele, 0, -.38, 0, .11, .28, .12); q(ante, -.25, 'e', C.pele, 0, -.55, 0, .075);
+    const br = no(tronco, s * (tw / 2 + .08), OMBRO - QUAD, 0), ante = no(br, 0, -.25, 0), bw = PT > 1 ? 1.14 : PT < 1 ? .92 : 1, gr = R === 'moletom' || R === 'couro' ? 1.12 : 1;
+    q(br, 0, 'c', semManga ? C.pele : cima, 0, -.12, 0, (semManga ? .115 : .14) * bw * gr, .26, (semManga ? .13 : .16) * bw * gr); q(ante, -.25, 'c', longa ? cima : C.pele, 0, -.38, 0, (longa ? .13 : .11) * bw * gr, .28, (longa ? .14 : .12) * bw * gr); q(ante, -.25, 'e', C.pele, 0, -.55, 0, .075);
+    if (R === 'manto') { q(br, 0, 'c', '#ffd23a', 0, -.235, 0, .148 * bw, .035, .168 * bw); q(br, 0, 'c', '#ffd23a', s * .071 * bw, -.1, 0, .01, .2, .05); }
+    if (R === 'moletom') q(ante, -.25, 'c', '#d8d4c8', 0, -.495, 0, .15 * bw, .04, .16 * bw);
+    if (R === 'capitao' || R === 'terno') q(ante, -.25, 'c', R === 'terno' ? '#f0ece0' : '#e8c84a', 0, -.505, 0, .14 * bw, .03, .15 * bw);
+    if (R === 'capitao') { q(br, 0, 'c', '#e8c84a', 0, .025, 0, .19, .04, .2); }
+    if (R === 'xadrez') for (const y of [-.06, -.18]) q(br, 0, 'c', '#1c1a22', 0, y, 0, .146 * bw, .025, .166 * bw);
     bracos.push({ br, ante, s });
   }
-  T('c', C.camisa, 0, 1.04, 0, menina ? .46 : .52, .6, .3);
-  if (menina) T('k', C.calca, 0, .73, 0, .36, .34, .27); else T('c', C.calca, 0, .76, 0, .47, .1, .28);
-  if (L.estampa === 'listras') for (const y of [.9, 1.05, 1.2]) T('c', '#ffffff', 0, y, 0, menina ? .47 : .53, .05, .31);
-  if (L.estampa === 'sete' || L.estampa === 'aura') {
-    const cv = document.createElement('canvas'); cv.width = 64; cv.height = 32; const x = cv.getContext('2d'); x.fillStyle = '#241726'; x.fillRect(0, 0, 64, 32); x.fillStyle = '#ffd23a'; x.font = 'bold 22px monospace'; x.textAlign = 'center'; x.fillText(L.estampa === 'sete' ? '67' : 'AURA', 32, 24);
-    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(.38, .19), new THREE.MeshBasicMaterial({ map: t })); m.position.set(0, 1.08 - QUAD, .156); tronco.add(m); extras.push(m);
+  // o tronco
+  T('c', R === 'macacao' ? '#f0ece0' : cima, 0, 1.04, 0, tw, .6, .3);
+  if (R === 'vestido') { T('k', C.camisa, 0, .72, 0, .42 * PT, .56, .33); T('c', '#ffffff', 0, .86, 0, tw + .02, .05, .32); }
+  else if (R === 'macacao') { T('c', C.camisa, 0, .78, 0, tw + .02, .16, .32); T('c', C.camisa, 0, .98, .152, tw * .68, .32, .02); for (const s of [-1, 1]) { T('c', C.camisa, s * tw * .29, 1.19, 0, .06, .32, .325); T('e', '#ffd23a', s * tw * .29, 1.12, .17, .025); } }
+  else if (BX === 'saia') T('k', C.calca, 0, .73, 0, .38 * PT, .4, .3);
+  else if (menina) T('k', baixo, 0, .73, 0, .36 * PT, .34, .27); else T('c', baixo, 0, .76, 0, tw - .05, .1, .28);
+  if (R === 'moletom') { T('c', cima, 0, .8, 0, tw + .03, .12, .32); T('t', cima, 0, 1.36, -.07, .19, .1, .17); T('c', sombra(cima), 0, .92, .155, tw * .56, .15, .02); for (const s of [-1, 1]) T('c', '#f0ece0', s * .06, 1.24, .156, .014, .16, .014); }
+  if (R === 'polo') { T('t', '#f0ece0', 0, 1.345, .01, .13, .05, .13); T('c', '#f0ece0', 0, 1.26, .152, .05, .13, .012); }
+  if (R === 'xadrez') { for (const y of [.82, .98, 1.14, 1.28]) T('c', '#1c1a22', 0, y, 0, tw + .008, .03, .308); for (const x of [-.36, -.12, .12, .36]) T('c', '#1c1a22', x * tw, 1.04, 0, .03, .602, .308); T('c', '#f0ece0', 0, 1.04, .156, .025, .58, .01); }
+  if (R === 'jeans' || R === 'couro') { const c2 = R === 'jeans' ? '#6a8ab4' : '#3a3238', bot = R === 'jeans' ? '#c8a050' : '#b8bcc4'; T('c', R === 'jeans' ? '#f0ece0' : '#c8302c', 0, 1.06, .148, .13, .56, .02); for (const s of [-1, 1]) { T('c', c2, s * .1, 1.26, .16, .1, .13, .025).rotation.z = s * .35; T('c', c2, s * tw * .32, 1.05, .154, .11, .1, .014); T('e', bot, s * .085, .95, .165, .016); T('e', bot, s * .085, 1.1, .165, .016); } T('c', c2, 0, .765, 0, tw + .025, .07, .32); }
+  if (R === 'terno') { T('c', '#f4f0e4', 0, 1.2, .148, .13, .3, .02); for (const s of [-1, 1]) T('c', '#32323e', s * .085, 1.2, .16, .075, .3, .02).rotation.z = -s * .24; T('c', '#c8302c', 0, 1.17, .162, .045, .26, .012); T('c', '#8a1a20', 0, 1.3, .164, .05, .04, .014); for (const y of [.94, 1.02]) T('e', '#0c0c10', .03, y, .156, .014); T('c', '#f4f0e4', tw * .3, 1.2, .156, .07, .03, .012); }
+  if (R === 'capitao') { for (const s of [-1, 1]) { T('c', '#e8c84a', s * .09, 1.06, .155, .022, .54, .012); for (const y of [.88, 1.02, 1.16]) T('e', '#fff2a0', s * .15, y, .16, .018); } T('c', '#f4f0e4', 0, 1.27, .16, .14, .16, .03); T('c', '#3a2418', 0, .84, 0, tw + .02, .07, .32); T('c', '#e8c84a', 0, .84, .165, .09, .08, .012); }
+  if (R === 'avental') { T('c', '#a8242a', 0, .95, .155, tw * .86, .56, .02); T('c', '#a8242a', 0, 1.24, .155, tw * .5, .12, .02); T('c', '#a8242a', 0, .64, .15, tw * .86, .16, .03); T('c', '#7a141a', 0, .9, .168, tw * .5, .14, .012); T('c', '#e8d8b8', 0, 1.06, .168, .16, .05, .01); }
+  const pano = (w, h, x, y, z, ry, W, H, f) => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; f(cv.getContext('2d')); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: .3 })); m.position.set(x, y - QUAD, z); m.rotation.y = ry; tronco.add(m); extras.push(m); return m; };
+  if (R === 'manto') {   // o Manto Sagrado do Clubex: listras de ouro na noite, o escudo no peito e a 67 nas costas
+    const faixa = g => { g.fillStyle = '#1b1030'; g.fillRect(0, 0, 104, 120); for (let x = 4; x < 104; x += 24) { g.fillStyle = '#2c1a4c'; g.fillRect(x, 0, 12, 120); g.fillStyle = '#ffd23a'; g.fillRect(x + 12, 0, 1, 120); } g.fillStyle = '#ffd23a'; g.fillRect(0, 112, 104, 3); };
+    const num = (g, t, x, y, tam, borda) => { g.font = `bold ${tam}px monospace`; g.textAlign = 'center'; g.lineWidth = borda; g.strokeStyle = '#1b1030'; g.strokeText(t, x, y); g.fillStyle = '#ffd23a'; g.fillText(t, x, y); };
+    pano(tw, .6, 0, 1.04, .1515, 0, 104, 120, g => { faixa(g); g.fillStyle = '#ffd23a'; g.beginPath(); g.moveTo(36, 0); g.lineTo(52, 20); g.lineTo(68, 0); g.lineTo(62, 0); g.lineTo(52, 13); g.lineTo(42, 0); g.fill(); g.fillStyle = C.pele; g.beginPath(); g.moveTo(42, 0); g.lineTo(52, 13); g.lineTo(62, 0); g.fill();
+      g.fillStyle = '#fff2b0'; g.beginPath(); g.moveTo(62, 24); g.lineTo(92, 24); g.lineTo(92, 42); g.quadraticCurveTo(90, 55, 77, 61); g.quadraticCurveTo(64, 55, 62, 42); g.fill(); g.fillStyle = '#1b1030'; g.beginPath(); g.moveTo(65, 27); g.lineTo(89, 27); g.lineTo(89, 42); g.quadraticCurveTo(87, 52, 77, 57); g.quadraticCurveTo(67, 52, 65, 42); g.fill(); g.fillStyle = '#ffd23a'; g.font = 'bold 15px monospace'; g.textAlign = 'center'; g.fillText('67', 77, 45); g.fillRect(70, 49, 14, 1.5); g.beginPath(); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 1.2566 * 2; g.lineTo(77 + C_(a) * 5, 17 + S(a) * 5); } g.fill();
+      num(g, 'CLUBEX', 52, 86, 21, 5); });
+    pano(tw, .6, 0, 1.04, -.1515, PI, 104, 120, g => { faixa(g); num(g, 'CLUBEX', 52, 26, 19, 5); num(g, '67', 52, 92, 66, 8); });
+    T('t', '#ffd23a', 0, 1.343, 0, .125, .035, .125); for (const s of [-1, 1]) T('c', '#ffd23a', s * tw / 2, 1.04, 0, .012, .6, .05);
+  } else if (!L.roupa || ['camiseta', 'regata', 'manga', 'moletom'].includes(R)) {
+    const zf = R === 'moletom' ? .157 : .156;
+    if (L.estampa === 'listras') for (const y of [.9, 1.05, 1.2]) T('c', '#ffffff', 0, y, 0, tw + .01, .05, .31);
+    if (L.estampa === 'sete' || L.estampa === 'aura') pano(.38, .19, 0, 1.08, zf, 0, 64, 32, x => { x.fillStyle = '#241726'; x.fillRect(0, 0, 64, 32); x.fillStyle = '#ffd23a'; x.font = 'bold 22px monospace'; x.textAlign = 'center'; x.fillText(L.estampa === 'sete' ? '67' : 'AURA', 32, 24); });
+    const ES = { estrela: g => { g.fillStyle = '#ffd23a'; g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * PI / 5, r = k % 2 ? 6 : 14; g.lineTo(16 + C_(a) * r, 17 + S(a) * r); } g.fill(); }, coracao: g => { g.fillStyle = '#e8304a'; g.beginPath(); g.arc(10, 12, 7, 0, 7); g.arc(22, 12, 7, 0, 7); g.fill(); g.beginPath(); g.moveTo(3.5, 15); g.lineTo(16, 30); g.lineTo(28.5, 15); g.fill(); g.fillStyle = '#ffb0c0'; g.fillRect(7, 9, 3, 3); }, raio: g => { g.fillStyle = '#17121a'; g.beginPath(); g.moveTo(20, 0); g.lineTo(5, 19); g.lineTo(14, 19); g.lineTo(9, 32); g.lineTo(28, 11); g.lineTo(18, 11); g.fill(); g.fillStyle = '#ffd23a'; g.beginPath(); g.moveTo(19, 3); g.lineTo(8, 17.5); g.lineTo(16.5, 17.5); g.lineTo(13, 27); g.lineTo(25, 12.5); g.lineTo(16, 12.5); g.fill(); }, fita: g => { g.fillStyle = '#17121a'; g.fillRect(1, 7, 30, 19); g.fillStyle = '#e6dcc0'; g.fillRect(4, 9, 24, 6); g.fillStyle = '#c8302c'; g.fillRect(4, 9, 24, 2); g.fillStyle = '#c8c8c8'; g.fillRect(7, 18, 6, 5); g.fillRect(19, 18, 6, 5); }, fiufiu: g => { g.fillStyle = '#6a4a38'; g.beginPath(); g.ellipse(14, 19, 8, 11, 0, 0, 7); g.fill(); g.fillStyle = '#d8b088'; g.beginPath(); g.ellipse(14, 13, 5, 5, 0, 0, 7); g.fill(); g.fillStyle = '#17121a'; g.fillRect(11, 12, 2, 2); g.fillRect(15, 12, 2, 2); g.fillRect(12, 16, 4, 1); g.fillStyle = '#17121a'; for (const [x, y] of [[24, 6], [28, 11]]) { g.fillRect(x, y, 1.5, 7); g.beginPath(); g.arc(x - 1, y + 7, 2, 0, 7); g.fill(); } } }[L.estampa];
+    if (ES) pano(.27, .27, 0, 1.08, zf, 0, 32, 32, ES);
   }
   T('t', C.pele, 0, 1.38, 0, .08, .12, .08);
   K('e', C.pele, 0, 1.68, 0, .3, .31, .29);
-  for (const s of [-1, 1]) { K('c', '#17121a', s * .11, 1.7, .28, .055, .07, .03); if (menina) K('c', '#e88aa8', s * .17, 1.6, .26, .07, .03, .03); }
-  K('c', '#7a3a34', 0, 1.55, .278, .11, .025, .02);
-  const h = C.cabelo, E_ = C.estilo;
-  if (E_ !== 'careca') {
-    if (E_ === 'black') K('e', h, 0, 1.87, -.07, .42, .34, .37);
-    else if (E_ === 'moicano') for (let i = 0; i < 5; i++) K('c', h, 0, 2.02 - Math.abs(i - 2) * .05, .18 - i * .1, .09, .17, .11);
-    else { K('e', h, 0, 1.85, -.045, .325, .21, .32); K('c', h, 0, 1.88, .2, .44, .09, .12); }
-    if (E_ === 'comprido') { K('c', h, 0, 1.52, -.22, .56, .66, .16); for (const s of [-1, 1]) K('c', h, s * .29, 1.62, -.02, .1, .42, .22); }
-    if (E_ === 'coque') K('e', h, 0, 2.07, -.12, .16);
-  }
-  const c = L.chapeu, alto = E_ === 'black' ? .12 : 0;
+  rosto(K, C, menina);
+  const h = C.cabelo, E_ = C.estilo; cabelo(K, no, cab, p, h, E_);
+  const c = L.chapeu, alto = E_ === 'black' ? .12 : E_ === 'cacheado' || E_ === 'topete' || E_ === 'dreads' ? .05 : 0;
   if (c === 'bone' || c === 'dourado') { const cor = c === 'bone' ? '#c8302c' : '#d8a020'; K('t', cor, 0, 1.96 + alto, 0, .31, .15, .31); K('c', cor, 0, 1.91 + alto, .33, .34, .04, .24); if (c === 'dourado') K('c', '#fff2a0', 0, 1.97 + alto, .31, .14, .07, .02); }
   if (c === 'rosengo') { K('t', '#e4a53b', 0, 1.97 + alto, 0, .315, .17, .315); K('e', '#d5922e', 0, 2.05 + alto, 0, .3, .13, .3); K('t', '#c18b35', 0, 1.9 + alto, 0, .325, .05, .325); K('c', '#e4a53b', 0, 1.9 + alto, .36, .4, .04, .3); K('e', '#ffd24a', 0, 2 + alto, .31, .06, .06, .02); K('e', '#c18b35', 0, 2.18 + alto, 0, .04); }   // o boné do Rosengo, emprestado
   if (c === 'gorro') { K('t', '#ffffff', 0, 1.92 + alto, 0, .32, .09, .32); K('k', '#d0201a', .05, 2.15 + alto, 0, .27, .4, .27).rotation.z = -.25; K('e', '#ffffff', .11, 2.35 + alto, 0, .085); }
@@ -79,16 +160,33 @@ export function criaBoneco(THREE, C, L, mat) {
   if (c === 'coroa') { K('t', '#f4c828', 0, 1.99 + alto, 0, .24, .12, .24); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; K('k', '#f4c828', C_(a) * .2, 2.12 + alto, S(a) * .2, .05, .14, .05); } }
   if (c === 'mago') { K('t', '#3a2a8a', 0, 1.94 + alto, 0, .44, .03, .44); K('k', '#3a2a8a', 0, 2.24 + alto, 0, .27, .6, .27); K('e', '#ffe97a', 0, 2.14 + alto, .22, .05); }
   if (c === 'pato') { K('e', '#f4c828', 0, 2.07 + alto, 0, .19, .13, .22); K('e', '#f4c828', 0, 2.25 + alto, .1, .11); K('c', '#e8701c', 0, 2.22 + alto, .23, .09, .04, .09); for (const s of [-1, 1]) K('c', '#111111', s * .05, 2.29 + alto, .19, .025); }
+  if (c === 'touca') { K('e', '#3a6a9a', 0, 1.9 + alto, -.02, .335, .27, .33); K('t', '#2a4a70', 0, 1.88 + alto, 0, .34, .1, .335); K('e', '#f0ece0', 0, 2.2 + alto, -.02, .08); }
+  if (c === 'bandana') { K('e', '#c8302c', 0, 1.88 + alto, -.02, .33, .2, .325); K('t', '#c8302c', 0, 1.86 + alto, 0, .325, .06, .32); K('c', '#8a1a1c', .02, 1.8 + alto, -.34, .1, .2, .05).rotation.z = .3; for (const [x, z] of [[-.16, .27], [0, .31], [.16, .27]]) K('e', '#ffffff', x, 1.88 + alto, z, .022); }
+  if (c === 'laco') { for (const s of [-1, 1]) K('k', '#e8508a', .17 + s * .09, 2.02 + alto, .1, .085, .15, .06).rotation.z = s * 1.57; K('e', '#c8306a', .17, 2.02 + alto, .1, .045); }
+  if (c === 'palha') { K('t', '#d8b050', 0, 1.93 + alto, 0, .56, .03, .56); K('t', '#e0bc60', 0, 2.04 + alto, 0, .29, .2, .29); K('t', '#c8302c', 0, 1.98 + alto, 0, .296, .06, .296); K('t', '#c8a040', 0, 1.915 + alto, 0, .5, .01, .5); }
+  if (c === 'fone') { for (let i = 0; i <= 8; i++) { const a = PI * i / 8; K('c', '#22222a', C_(a) * .325, 1.72 + S(a) * (.36 + alto), 0, .14, .035, .07).rotation.z = a + PI / 2; } for (const s of [-1, 1]) { K('t', '#22222a', s * .32, 1.7, 0, .12, .09, .12).rotation.z = PI / 2; K('t', '#ff6f5e', s * .365, 1.7, 0, .08, .02, .08).rotation.z = PI / 2; } }
+  if (c === 'gato') { for (const s of [-1, 1]) { K('k', C.cabelo, s * .17, 2.09 + alto, 0, .1, .2, .07).rotation.z = -s * .22; K('k', '#f0a8c0', s * .172, 2.075 + alto, .035, .06, .13, .05).rotation.z = -s * .22; } K('t', '#22222a', 0, 1.97 + alto, 0, .24, .025, .24); }
+  if (L.rosto === 'redondo') { for (const s of [-1, 1]) K('r', '#c8a040', s * .115, 1.7, .3, .085); K('c', '#c8a040', 0, 1.71, .31, .05, .015, .015); }
+  if (L.rosto === 'mascara') { K('e', '#dfe8f0', 0, 1.585, .055, .27, .13, .26); for (const s of [-1, 1]) K('c', '#dfe8f0', s * .27, 1.66, .06, .02, .02, .22); }
+  if (L.rosto === 'tresd') { K('c', '#f4f0e4', 0, 1.71, .3, .42, .14, .02); K('c', '#d82a3a', -.11, 1.705, .312, .14, .085, .01); K('c', '#2a8ad8', .11, 1.705, .312, .14, .085, .01); for (const s of [-1, 1]) K('c', '#f4f0e4', s * .22, 1.72, .17, .02, .04, .26); }
+  if (L.rosto === 'monoculo') { K('r', '#ffd23a', .115, 1.7, .305, .085); for (let i = 0; i < 4; i++) K('e', '#ffd23a', .2 + i * .012, 1.62 - i * .06, .27 - i * .02, .014); }
   if (L.rosto === 'oculos' || L.rosto === 'escuros') { for (const s of [-1, 1]) { if (L.rosto === 'escuros') K('c', '#101014', s * .12, 1.7, .31, .17, .11, .02); else K('r', '#222222', s * .12, 1.7, .31, .075); } K('c', '#222222', 0, 1.72, .31, .08, .02, .02); }
   if (L.rosto === 'tapaolho') { K('c', '#101014', -.11, 1.7, .31, .14, .12, .02); K('c', '#101014', 0, 1.8, .29, .56, .025, .02); }
   if (L.rosto === 'focinho') { K('t', '#f06ac4', 0, 1.61, .32, .1, .08, .1).rotation.x = PI / 2; for (const s of [-1, 1]) K('c', '#7a2a5a', s * .035, 1.61, .37, .025, .05, .02); }
   if (L.pescoco === 'cachecol') { T('t', '#2a8a5a', 0, 1.38, 0, .17, .11, .17); T('c', '#2a8a5a', .13, 1.18, .17, .13, .36, .05); }
+  if (L.pescoco === 'lenco') { T('t', '#c8302c', 0, 1.36, 0, .165, .07, .165); T('k', '#c8302c', 0, 1.23, .15, .13, .22, .04).rotation.x = PI; for (const x of [-.05, .05]) T('e', '#ffffff', x, 1.27, .175, .014); }
+  if (L.pescoco === 'gravata') { T('c', '#2a3a8a', 0, 1.3, .17, .07, .06, .035); T('c', '#2a3a8a', 0, 1.13, .17, .07, .28, .02); T('k', '#2a3a8a', 0, .97, .17, .05, .07, .012).rotation.x = PI; for (const y of [1.06, 1.17]) T('c', '#ffd23a', 0, y, .176, .072, .02, .018); }
+  if (L.pescoco === 'borboleta') { for (const s of [-1, 1]) T('k', '#17121a', s * .065, 1.31, .17, .06, .12, .035).rotation.z = s * 1.57; T('e', '#c8302c', 0, 1.31, .18, .028); }
   if (L.pescoco === 'corrente') { T('r', '#ffd23a', 0, 1.27, .17, .13, .13, .1); T('c', '#ffd23a', 0, 1.12, .18, .1, .1, .04); }
   if (L.pescoco === 'medalha') { for (const s of [-1, 1]) T('c', '#2a5ad8', s * .05, 1.24, .165, .035, .22, .02).rotation.z = s * .4; T('t', '#e8e8f0', 0, 1.1, .18, .08, .03, .08).rotation.x = PI / 2; }
   if (L.costas === 'mochila') { B('c', '#3a6a9a', 0, 1.05, -.27, .4, .46, .22); B('c', '#2a4a70', 0, .96, -.4, .28, .2, .06); }
+  if (L.costas === 'violao') { const r = .5; for (const [y, w, hh] of [[.86, .2, .19], [1.1, .15, .15]]) B('e', '#b8743a', (y - 1) * -.5, y, -.27, w, hh, .06); B('t', '#2a1a12', -.02, .98, -.325, .055, .02, .055).rotation.x = PI / 2; const m = B('c', '#4a2c1a', -.27, 1.5, -.27, .055, .6, .04); m.rotation.z = r; B('c', '#2a1a12', -.42, 1.78, -.27, .09, .14, .045).rotation.z = r; }
+  if (L.costas === 'espetao') { const r = -.62, d = (k, cor, sx, sy) => { const m = B('c', cor, S(-r) * k, 1.12 + C_(r) * k, -.26, sx, sy, sx); m.rotation.z = r; }; d(0, '#b8bcc4', .035, 1.65); d(-.72, '#6a4428', .07, .24); for (let i = 0; i < 5; i++) d(-.3 + i * .23, ['#8a4a22', '#7ac84a', '#a85a2a', '#d8302c', '#8a4a22'][i], .15, .17); }
+  if (L.costas === 'bandeira') { B('t', '#c8a040', .14, 1.42, -.24, .02, 1.7, .02); B('e', '#ffd23a', .14, 2.3, -.24, .045); }
   if (L.costas === 'capa') B('c', '#b8202c', 0, .88, -.23, .62, .94, .04).rotation.x = .12;
   if (L.costas === 'goiaba') { B('e', '#8ac048', 0, 1.05, -.42, .3); B('c', '#5a3a22', 0, 1.37, -.42, .04, .12, .04); }
   const asas = L.costas === 'asas' ? [-1, 1].map(s => { const a = no(cst, 0, 0, 0); for (let i = 0; i < 4; i++) p(a, 1.3, 'c', i % 2 ? '#8a7a70' : '#a89888', s * (.35 + i * .14), 1.2 - i * .07, -.2, .16, .52 - i * .07, .04, -.17).rotation.z = s * (.5 + i * .12); return { a, s }; }) : null;
+  if (L.costas === 'bandeira') { const m = pano(.72, .46, .52, 2.02, -.24, 0, 72, 46, g => { g.fillStyle = '#1b1030'; g.fillRect(0, 0, 72, 46); g.fillStyle = '#ffd23a'; g.fillRect(0, 0, 72, 3); g.fillRect(0, 43, 72, 3); g.font = 'bold 13px monospace'; g.textAlign = 'center'; g.fillText('CLUBEX', 36, 18); g.font = 'bold 20px monospace'; g.fillText('67', 36, 38); }); m.material.side = THREE.DoubleSide; }
   const malhas = []; g.traverse(n => { if (n.userData.l && n.userData.l.length) malhas.push(n); });
   for (const n of malhas) { const m = new THREE.Mesh(funde(THREE, n.userData.l), mat); m.name = 'corpo'; n.add(m); } g.traverse(n => { delete n.userData.l; });
   return rig(THREE, g, { quad, tronco, cab, cst, pernas, bracos, asas, balanca: L.costas === 'capa' ? .75 : .12 }, extras);

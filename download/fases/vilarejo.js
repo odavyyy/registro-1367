@@ -66,6 +66,7 @@ export function build(E, L) {
   casa(-17.4, 8.4, T(2, { rotY: 1.9, w: 2.8, h: 2.1, d: 2.4, torta: -.1 }), [[-17.4, 8.4, 1.55]]);
   casa(18.6, -3, T(3, { rotY: -Math.PI / 2, w: 4.6, h: 3, d: 3.2, torta: .07 }), [[18.6, -4.4, 1.6], [18.6, -3, 1.6], [18.6, -1.6, 1.6]]);   // a taberna
   casa(-2.6, -15.2, T(0, { w: 3.2, h: 2.4, d: 2.6, torta: .05 }), [[-2.6, -15.2, 1.7]]); casa(23.5, 5, T(1, { rotY: -1.6, w: 3.4 }), []); casa(-7, 21, T(3, { rotY: 2.8, w: 3.4 }), []);
+  Z.moinho(L.group, -13, 0, -16.6, .7);   // o mesmo que gira acima do penhasco, visto da floresta
   const placaT = (linhas, w = 96, h = 26, fundo = '#4a2e1c', cor = '#ffe9a8') => E.canvasTex(w, h, g => { g.fillStyle = fundo; g.fillRect(0, 0, w, h); g.strokeStyle = cor; g.strokeRect(1.5, 1.5, w - 3, h - 3); g.fillStyle = cor; g.textAlign = 'center'; const tot = linhas.reduce((a, l) => a + l[1] * 1.3, 0); let y = (h - tot) / 2; for (const [t, s] of linhas) { y += s * 1.3; g.font = `bold ${s}px monospace`; g.fillText(t, w / 2, y - s * .3); } });
   const quad = (w, h, tex, x, y, z, ry = 0, o = {}) => { const m = add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), basic({ map: tex, transparent: !!o.transp, alphaTest: o.transp ? .4 : 0, side: o.dupla ? THREE.DoubleSide : THREE.FrontSide }))); m.position.set(x, y, z); m.rotation.y = ry; return m; };
   const mad = lam({ color: 0x6a4428 }), madE = lam({ color: 0x3e2818 }), poste = (x, z, h = 2.4) => { E.box(.1, h, .1, madE, x, h / 2, z, { occ: false }); E.circle(x, z, .12); };

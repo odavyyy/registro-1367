@@ -8,7 +8,7 @@
 //   E.perigo('motivo' | null)  → perseguição ou luta em curso. Fechar o jogo no meio conta como derrota
 export function instalarFerro(E, { state, repetindo, apagaSave, voltarMenu }) {
   const $ = id => document.getElementById(id);
-  const MOTIVO = { pego: 'O Passarex te pegou.', arvore: 'A fuga da árvore falhou.', luta: 'Você caiu na luta.', plantao: 'O Plantão terminou antes das seis.', fechou: 'Você fechou a fita no meio do perigo.' };
+  const MOTIVO = { pego: 'O Passarex te pegou.', arvore: 'A fuga da árvore falhou.', luta: 'Você caiu na luta.', plantao: 'O Plantão terminou antes das seis.', naval: 'O seu navio foi a pique.', fechou: 'Você fechou a fita no meio do perigo.' };
   E.ferro = () => !!state.flags.ferro && !repetindo() && !state.clubex;
   const selo = document.createElement('div'); selo.id = 'seloFerro'; selo.textContent = '⛓ ALMA DE FERRO';
   selo.style.cssText = "position:fixed;left:50%;bottom:2px;transform:translateX(-50%);z-index:60;font:13px VT323,monospace;letter-spacing:.18em;color:#c8d0d8;opacity:.6;pointer-events:none;display:none;text-shadow:0 1px 0 #000";

@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.10.0** (dezembro de 2026).
+> Última revisão: **1.11.0** (dezembro de 2026).
 
 ## 1. Visão geral
 
@@ -39,6 +39,12 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 | `fases/masmorra.js`, `fases/masmorra-dados.js` (1.9) | A masmorra: sala, combate, chefes e telas; e os dados (armas, melhorias, inimigos, salas, conta das ondas) |
 | `musica-proc.js` (v2.21) | Trilhas geradas na hora (`arvore`, `matagale`, `centro`): `criaMusicaProc(AC).toca(nome, saida)`. Uma fase escolhe a faixa em `MUSICA_FASE` (main.js, nome `proc:...`) e pode definir `L.musicaK()` (0..1) pra subir a camada de perseguição por volume |
 | `cerolitos-man.js` (v2.21) | O desenho original do Homem-Cerolitos, usado nos Portões do Clubex, na vila e no retrato |
+| `passos.js` (1.11) | O som dos passos, montado amostra por amostra: um por piso (tabela `FAZ`). `chaoEm` decide o piso: `L.chao(x, z)`, a tabela `LUGARES` ou o `L.floor` |
+| `folego.js` (1.11) | Coração e respiração quando o Passarex está na tela (`E.folego`); `L.medo()` para perseguições; pesos por fase em `PESO` |
+| `roupas.js` (1.11) | O catálogo do guarda-roupa: cores, rostos, penteados, peças e preços. O desenho está em `boneco3d.js`, a tela em `avatar.js` |
+| `fases/amarelas-presets.js` (1.11) | Os três ambientes das salas amarelas: planta, paredes, luz e som de cada um |
+| `fases/naval.js` (1.11) | A batalha no mar do navio de 1491 |
+| `fases/entrada-passarex.js` (1.11) | A descida do Passarex na praça, antes da luta |
 | `idlecam.js` (v2.20) | Câmera de cinema ao ficar parado (`E.idleCam`; opção `OPT.idleCam`; reaproveita `body.cine`/faixas de `cena.js`) |
 | `diario.js` (v2.19) | O Diário (aba do inventário): `META.diario`, `E.diario.ver/desbloqueia`, registros por personagem/lugar/acontecimento, rabiscos procedurais |
 | `fases/cenas-novas.js` (v2.19) | Cutscenes de chegada: `cenaCentro`, `cenaMatagale`, `cenaIlha` (uma vez por save em `S.flags.cenas`, nunca no passeio; todas puláveis) |
@@ -220,6 +226,17 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 2. `node ferramentas/montar-sw.mjs <versão>` refaz a lista e o nome do cache.
 3. Rode `testes/` e atualize o log em `README.md` e `index.html`.
 4. A publicação é o push na `main` (GitHub Pages). Para o itch.io, compacte o conteúdo de `download/`: todos os caminhos são relativos.
+
+## v1.11.0 · Notas rápidas
+- **Salas amarelas** (`amarelas-presets.js`): `PRESETS[n]` traz medidas (`NX`, `NZ`, `CS`, `H`), `planta(P)` (abre paredes em `vW`/`hW`, marca maciço em `vazio`) e `monta(A)` (desenha e devolve `tick`). `conecta()` garante que nenhuma sala fica presa. O centro de cada sala precisa ficar livre: o Passarex e a fuga andam de centro a centro. `mudo: 1` tira todo som do lugar; `estica` liga o corredor que ganha pedaços. Nada pode mostrar o caminho: `L.hint` não devolve `path` nem `target`. `?bk=0..2` escolhe.
+- **Batalha no mar** (`naval.js`): começa sozinha quando você está no leme e `C.D < 388`; `S.flags.naval` marca que já foi. `LEVAS` são os navios e a vida de cada um. Mira = para onde a câmera olha; desvio = tempo virando o leme enquanto a bala voa (`ameaca.precisa`). Perder recomeça a leva; na Alma de Ferro é `E.derrota('naval')`.
+- **Ilha a pé** (`desembarque` em `navio.js`): `PRAIA` troca `L.walkable`, `L.ground` e o piso. O fim da fase é o mesmo de antes, depois do bote.
+- **Guarda-roupa**: peça nova = linha em `ITENS` (`roupas.js`) + desenho em `criaBoneco`. Clicar numa peça bloqueada só prova (`prova`); a compra é no rodapé. `META.conjuntos` guarda três visuais. Lugares novos do visual: `roupa` e `baixo`; do corpo: `face`, `barba`, `olhos`, `porte`. Quem não tem esses campos cai em `PADRAO` e `CORPO`.
+- **Entrada do Passarex**: a trilha `chefao` começa na cena e `lutar()` pede a mesma, então não recomeça. Em cena com `L._anims`, empurre sempre em `L._anims` (a lista é refeita a cada quadro).
+- **Fôlego**: toda figurinha de `E.sticker` entra em `L.passaros`. Para uma não assustar: `grupo.userData.manso = true`.
+- **Dona Cida**: `/^DONA CIDA/` vem antes de `/^DONA /` em `FALANTES`. Pessoa nova com nome começando em DONA, SEU, VÓ ou TIO precisa do mesmo cuidado.
+- **Vozes que faltam**: Mago e Macaco (floresta), Tonho e Colombo (batalha). `FFMPEG=ffmpeg node testes/auditoria-audio.mjs` lista os arquivos.
+- **Testes**: `naval.mjs`, `v1110.mjs`, `backrooms.mjs [0|1|2]`. `rapido.mjs` avança o jogo sem esperar o relógio (`andaPor`, `passa`).
 
 ## v1.10.0 · Notas rápidas
 - **Masmorra, dados** (`masmorra-dados.js`): `ARMAS` ganhou `rar` (0 inicial a 3 lendária), `tiro` (`goiaba`, `volta`, `bomba`, `guia`), `gesto`, `fura` e `rouba`. `sorteiaArma()` escolhe pela onda (`pesoRaro`), `atributos()` dá os números da carta. `PREMIOS` = um por chefe. `ordemChefes(U, ultima)` embaralha a tentativa inteira; os três primeiros ficam em `META.masmorra.chefes` para não repetir na próxima.

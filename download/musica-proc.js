@@ -284,6 +284,23 @@ const FAIXAS = {
     } }],
   },
 
+  // ---------- A BATALHA NO MAR (1491, v1.11.0): o mesmo ré do leme, com o tambor na frente ----------
+  naval: {
+    eco: .3, ecoT: .29,
+    init(c) { c.drone(c.calma, hz(38), 'sawtooth', .035, { lp: 300, lfo: .22, prof: 140 }); c.drone(c.calma, hz(45), 'triangle', .02, { lp: 500, trem: .22 }); },
+    grades: [{ bpm: 104, fn(c, i, t) {   // 12 passos = um compasso de 6/8
+      const B = c.calma, p = i % 12, bar = Math.floor(i / 12), comp = bar % 8, enche = bar % 4 === 3;
+      const AC_ = [[50, 57, 62, 65], [50, 57, 62, 65], [46, 53, 58, 62], [48, 55, 60, 64], [50, 57, 62, 65], [43, 55, 58, 62], [45, 52, 57, 61], [45, 52, 57, 61]][comp];
+      if (p === 0 || p === 6 || (enche && p >= 9)) c.nota(B, p === 0 ? 96 : 82, t, .26, { f2: 42, v: p === 0 ? .32 : .2, a: .003, r: .1 });   // tambores do convés
+      if (p === 3 || p === 9 || (enche && p > 6)) c.rui(B, t, .09, { tipo: 'bandpass', f: 1500, q: .8, v: .05 });
+      if (p % 2 === 0) c.rui(B, t, .03, { f: 5200, v: p % 6 === 0 ? .016 : .008 });
+      c.nota(B, hz(AC_[0] - 12 + (p === 9 ? 7 : 0)), t, .12, { tipo: 'sawtooth', lp: p % 3 === 0 ? 520 : 300, v: p % 3 === 0 ? .1 : .05, a: .004, r: .06 });   // baixo que não para
+      if (p % 3 === 0) for (const m of AC_.slice(1)) c.nota(B, hz(m), t, .1, { tipo: 'triangle', lp: 1700, v: .034, a: .003, r: .09, eco: .2 });
+      const T = { 0: [[62, 0, 2], [65, 3, 2], [69, 6, 5]], 1: [[67, 0, 2], [65, 3, 2], [64, 6, 2], [65, 9, 2]], 2: [[62, 0, 5], [70, 6, 5]], 3: [[72, 0, 2], [70, 3, 2], [67, 6, 5]], 4: [[69, 0, 2], [74, 3, 2], [77, 6, 5]], 5: [[74, 0, 2], [70, 3, 2], [67, 6, 5]], 6: [[69, 0, 2], [73, 3, 2], [76, 6, 5]], 7: [[69, 0, 9]] }[comp];
+      if (bar >= 2) for (const [m, s, d] of T) if (s === p) { c.nota(B, hz(m), t, d * .11, { tipo: 'sawtooth', lp: 2000, v: .036, a: .02, r: .16, eco: .4 }); c.nota(B, hz(m) * 1.005, t + .01, d * .11, { tipo: 'square', lp: 1300, v: .014, a: .03, r: .16, eco: .3 }); }   // a rabeca
+    } }],
+  },
+
   // ---------- CENTRO DE NAVIRAÍ: noite de cidade, com tema próprio ----------
   centro: {
     eco: .4, ecoT: .34,

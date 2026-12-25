@@ -77,7 +77,7 @@ export function build(E, L) {
   };
   const DOORS = [
     { id: 'praia', side: 'W', p: -1.5, rota: 'entardecer', color: 0xf6c1cf, line: '(Uma praia vazia, de tardinha.)' },
-    { id: 'navio', side: 'W', p: 5.5, rota: 'noite', color: 0xbfe0f0, line: '(Cheiro de mar. Um navio encalhado.)' },
+    { id: 'navio', side: 'W', p: 5.5, rota: 'noite', color: 0xbfe0f0, line: '(Um navio encalhado na areia, de noite.)' },
     { id: 'escada', side: 'E', p: -1.5, dest: 'bicho', color: 0xfbe3a1, line: '(Uma escada entre estantes sem fim. Lá em cima, alguém anda de um lado pro outro, resmungando.)' },
     { id: 'rua', side: 'E', p: 6, rota: 'noite', color: 0xcbb8ec, line: '(Uma avenida. A placa diz NAVIRAÍ.)' },
     { id: 'campo', side: 'S', p: -6, dest: 'upperflags', color: 0xbfeac0, line: '(Uma calçada branca no meio do campo. No fim dela, um par de tênis brilhando.)' },
@@ -227,10 +227,8 @@ export function build(E, L) {
     const or = E.add(E.club('orelha', .75)); or.position.set(3.15, 0, 2.2);
     E.ovo('orelha', E.hitbox(.9, .8, .7, 3.15, .4, 2.2), 'Cachorro?', () => { E.say('ORELHA: Au.', 2.5, 'npc'); E.tone(520, .12, .05, 'square'); E.tone(420, .14, .05, 'square', null, .14); }); }
   E.moedas([[-8, null, 6], [-6, null, -6], [6, null, -5], [3, null, 8]]);
-  L.hint = () => {
-    if (!S.clues.diario) return { text: 'Uma das portas tem cheiro de mar.', target: navio.world.clone() };
-    const p = E.player.pos;
-    const ok = DOORS.filter(d => !d.dest && !d.bad && !d.wall && !d.locked).sort((a, b) => a.world.distanceTo(p) - b.world.distanceTo(p));
-    return { text: 'Escolha uma porta e entre. Só não confie na vermelha.', target: ok[0].world.clone() };
-  };
+  // o passarinho só anima a escolher: nenhuma porta é melhor que a outra e ele não voa até nenhuma
+  const ANIMA = ['Escolha uma porta e entre. A que der vontade.', 'Não tem porta certa. Abra uma e espie.', 'Pode olhar com calma. Quando uma te chamar, entre.', 'Todas esperam por alguém. Escolha a sua.'];
+  let nDica = 0; L.aoDica = () => { nDica++; };
+  L.hint = () => ({ text: ANIMA[nDica % ANIMA.length], target: null });
 }

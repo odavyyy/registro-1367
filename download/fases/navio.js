@@ -1,6 +1,7 @@
 // FASE 5 · Registro 1491. A fita pula para um convés no meio do oceano: Douradex aponta, Colombo duvida,
 // Tonho entrega o leme e o Passarex, lá no alto do mastro, assobia na direção da terra. Um ano antes de Colombo.
 import { cenaChegada } from './cenas-novas.js';
+import { criaNaval } from './naval.js';
 
 export function build(E, L) {
   const { THREE } = E, S = E.state, rnd = E.rnd;
@@ -19,9 +20,11 @@ export function build(E, L) {
 
   /* convés: o navio fica parado no mundo; quem gira é o mar, o sol e a terra */
   const deckW = 2.5;
+  let PRAIA = null, NB = null;   // PRAIA: você está na areia da ilha · NB: a batalha no mar (naval.js)
   const halfW = z => z < -6 ? deckW * Math.max(.25, (z + 10.5) / 4.5) : deckW;
-  L.walkable = (x, z) => z > -10 && z < 8.4 && Math.abs(x) < halfW(z) - .25;
-  L.ground = (x, z) => z > 4.2 ? 1.05 : z > 3 ? (z - 3) / 1.2 * 1.05 : 0;
+  L.chao = () => PRAIA ? 'areia' : 'madeira';
+  L.walkable = (x, z) => PRAIA ? PRAIA.anda(x, z) : z > -10 && z < 8.4 && Math.abs(x) < halfW(z) - .25;
+  L.ground = (x, z) => PRAIA ? -1 : z > 4.2 ? 1.05 : z > 3 ? (z - 3) / 1.2 * 1.05 : 0;
   L.spawn = { x: .8, z: 1.5, yaw: .2, pitch: -.02 };
 
   const plank = E.canvasTex(32, 32, (g, w, h) => {
@@ -49,12 +52,12 @@ export function build(E, L) {
     g.fillStyle = '#c99a2e'; g.beginPath(); g.arc(24, 24, 9, 0, 7); g.fill(); g.fillStyle = '#efe4c8'; g.font = 'bold 9px monospace'; g.textAlign = 'center'; g.fillText('67', 24, 28);
   });
   const sailM = lam({ map: sailT, side: THREE.DoubleSide });
-  const masts = [[0, -1.5, 11.4], [0, -7, 9]];   // o mastro grande termina no cesto: antes ele atravessava o Passarex e tampava o corpo
+  const velas = [], masts = [[0, -1.5, 11.4], [0, -7, 9]];   // o mastro grande termina no cesto: antes ele atravessava o Passarex e tampava o corpo
   masts.forEach(([x, z, h], i) => {
     const m = E.add(new THREE.Mesh(new THREE.CylinderGeometry(.13, .18, h, 8), darkWood)); m.position.set(x, h / 2, z); E.circle(x, z, .3);
     for (const [y, w, sh] of i ? [[5.5, 4.4, 3.2]] : [[5.2, 5, 3.6], [9.6, 3.8, 2.6]]) {
       box(w + .6, .12, .12, darkWood, x, y + sh / 2 + .1, z, { occ: false });
-      const s = E.add(new THREE.Mesh(new THREE.PlaneGeometry(w, sh, 4, 3), sailM)); s.position.set(x, y, z + .15);
+      const s = E.add(new THREE.Mesh(new THREE.PlaneGeometry(w, sh, 4, 3), sailM)); s.position.set(x, y, z + .15); velas.push({ m: s, y, h: sh });
       const p = s.geometry.attributes.position; for (let k = 0; k < p.count; k++) { const px = p.getX(k), py = p.getY(k); p.setZ(k, -(1 - (px / (w / 2)) ** 2) * .5 * (1 - Math.abs(py) / sh)); }
     }
   });
@@ -68,7 +71,8 @@ export function build(E, L) {
     for (let k = 0; k < 8; k++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(.035, 1.08, .035), wood); sp.rotation.z = k / 8 * Math.PI; wheel.add(sp); } }
   E.circle(0, 6.6, .3);
   const helmHit = E.hitbox(1.1, 1.4, .6, 0, 1.05 + 1.05, 6.45);
-  E.interact(helmHit, { label: () => C.arrived ? '' : C.helm ? `${rumoTxt()}  ·  [E] largar` : '[E] Pegar o leme', act: () => toggleHelm() });
+  E.interact(helmHit, { label: () => C.arrived || (NB && NB.ativa) ? '' : C.helm ? `${rumoTxt()}  ·  [E] largar` : '[E] Pegar o leme', act: () => NB && NB.ativa ? NB.fogo() : toggleHelm() });
+  L.onEmpty = () => { if (NB && NB.ativa) NB.fogo(); };
   // barris, caixas, cordas
   const barrelT = name => E.canvasTex(32, 32, g => { g.fillStyle = '#8a6038'; g.fillRect(0, 0, 32, 32); g.fillStyle = '#4a4a50'; g.fillRect(0, 5, 32, 3); g.fillRect(0, 24, 32, 3); if (name) { g.fillStyle = '#f0e0b0'; g.font = 'bold 5px monospace'; g.textAlign = 'center'; g.fillText(name, 16, 18); } }, [2, 1]);
   const barrels = [[-1.8, 2.4, ''], [-1.75, 1.6, 'RUM'], [1.9, -4, ''], [-1.9, -4.6, 'ACEROLÂNDIA']];
@@ -221,6 +225,32 @@ export function build(E, L) {
     E.sfx.knob();
   }
 
+  /* v1.11.0: no meio da travessia aparecem outros navios (naval.js). O leme continua na sua mão; a viagem só anda de novo quando o mar limpar */
+  NB = criaNaval(E, L, { C, wrap: a => wrap(a), velas });
+  /* v1.11.0: a ilha dos Passarex, a pé. Depois da chegada o bote te deixa na areia; o mesmo bote te traz de volta */
+  function desembarque() {
+    if (S.clubex) return Promise.resolve();
+    return new Promise(res => {
+      land.updateMatrixWorld(true); const w = (x, z, y = -1) => land.localToWorld(new THREE.Vector3(x, y, z)), dConves = douradex.position.clone(), itens = [], CO = '#ff8fb1';
+      const bote = new THREE.Group(); { const m = lam({ color: 0x6a4428 }), mm = (a, b, c, x, y, z) => { const k = new THREE.Mesh(new THREE.BoxGeometry(a, b, c), m); k.position.set(x, y, z); bote.add(k); }; mm(1.5, .12, 3.2, 0, .1, 0); for (const s of [-1, 1]) mm(.1, .5, 3.3, s * .75, .32, 0); mm(1.5, .5, .1, 0, .32, 1.62); mm(1.2, .5, .1, 0, .32, -1.62); for (const z of [-.7, .6]) mm(1.4, .07, .35, 0, .42, z); } bote.position.copy(w(-3.4, 66.2)); bote.rotation.y = .25; E.add(bote);
+      const usa = (x, z, r, h, label, fn) => { const p = w(x, z), hb = E.interact(E.hitbox(r, h, r, p.x, -1 + h / 2, p.z), { label: () => PRAIA && !S.dlg && !S.choosing ? '[E] ' + label : '', act: () => { if (PRAIA && !S.dlg) fn(); } }); itens.push(hb); return p; };
+      // conchas, estrelas-do-mar e gravetos na beira da água
+      const concha = lam({ color: 0xf0d8c8 }), estrela = lam({ color: 0xe07a5a }), grav = lam({ color: 0x9a7a54 }); for (let k = 0; k < 26; k++) { const m = E.add(new THREE.Mesh(k % 3 === 0 ? new THREE.ConeGeometry(.13, .1, 5) : k % 3 === 1 ? new THREE.SphereGeometry(.1, 6, 4) : new THREE.BoxGeometry(.7, .05, .06), [estrela, concha, grav][k % 3])); m.position.copy(w(-16 + (k * 7.3) % 32, 53 + (k * 3.7) % 13, -.97)); m.rotation.y = k; }
+      PRAIA = { sai: null, anda: (x, z) => { const q = land.worldToLocal(new THREE.Vector3(x, 0, z)); return Math.abs(q.x) < 17 && q.z > 49.5 && Math.hypot(q.x, q.z) < 68; } };
+      const p0 = w(-2.2, 63.6), alvo = w(0, 40); E.player.pos.set(p0.x, 0, p0.z); E.player.yaw = Math.atan2(-(alvo.x - p0.x), -(alvo.z - p0.z)); E.player.pitch = .02; E.player.camY = -1 + L.eye; L.speed = 2.3; C.helm = false;
+      douradex.position.copy(w(4.6, 61)); E.glitchText('ILHA DOS PASSAREX', .8); L.glitchT = .4; E.toast('A ilha dos Passarex<small>explore à vontade · o bote na beira da água volta pro navio</small>');
+      const FA = [['PASSAREX', 'fiu fiu?', CO], ['PASSAREX', 'fiu.', CO], ['PASSAREX', 'fiu fiu fiu!', CO]], PENSA = ['(Ele inclina a cabeça. Nunca viu alguém como eu.)', '(Ele olha pro navio, olha pra mim e volta a pular.)', '(O bando inteiro responde junto. Ninguém aqui tem medo de nada.)', '(Ele cutuca o meu sapato com o bico e sai correndo.)']; let n = 0;
+      C.bando.forEach(b => { usa(b.position.x, b.position.z, 1.4, 2.6, 'Passarex', () => { E.whistle(.07, { pitch: 1 + (n % 3) * .08 }); E.conversa([FA[n % 3], ['VOCÊ', PENSA[n++ % 4]]]); }); });
+      usa(3, 62, 1, 2.4, 'A bandeira do Douradex', () => E.conversa([['VOCÊ', '(Uma bandeira dourada fincada na areia. O vento daqui já aprendeu a balançar ela.)']]));
+      usa(4.6, 61, 1.1, 1.9, 'Falar com o Douradex', () => v('d_eu_falei', 'DOURADEX: Eu falei. Era por ali.', douradex));
+      { const p = usa(11.5, 63.4, 1, .7, 'Concha grande', () => { E.loopNoise && E.noiseHit(2.2, .05, 700, null, 'bandpass'); E.whistle(.03, { delay: 1.1 }); E.conversa([['VOCÊ', '(Dá pra ouvir o mar dentro dela. E, bem no fundo, um fiu fiu.)']]); }); const m = E.add(new THREE.Mesh(new THREE.ConeGeometry(.32, .6, 7), concha)); m.position.set(p.x, -.82, p.z); m.rotation.z = 1.25; }
+      for (const [k, x, z] of [[0, -14.5, 57], [1, 14.8, 55.4]]) { const id = 'navio:praia' + k; if (E.META.coins[id]) continue; const m = moedaMar(); m.scale.setScalar(.5); m.position.copy(w(x, z, -.3)); m.userData = { id }; PRAIA.moedas = [...(PRAIA.moedas || []), m]; }
+      const volta = async () => { if (await E.choice('Voltar pro navio?', ['Voltar', 'Ficar mais um pouco'], 1, 14) !== 0 || !PRAIA) return; fim(); };
+      const fim = () => { if (!PRAIA) return; for (const h of itens) { E.unInteract(h); h.removeFromParent(); } for (const m of PRAIA.moedas || []) m.removeFromParent(); PRAIA = null; douradex.position.copy(dConves); E.player.pos.set(.8, 0, 2.4); E.player.yaw = 0; E.player.camY = L.eye; L.speed = 1.9; E.glitchText('REGISTRO 1491', .5); L.glitchT = .3; E.noiseHit(.6, .12, 900, null, 'bandpass'); res(); };
+      usa(-3.4, 66.2, 2.4, 1.3, 'Bote', volta); PRAIA.fim = fim;
+    });
+  }
+
   /* som: mar, vento nas velas, madeira rangendo */
   L.ambience = bus => {
     E.loopNoise('lowpass', 380, 0, .09, bus);
@@ -253,11 +283,12 @@ export function build(E, L) {
   const halo = new THREE.Mesh(new THREE.CircleGeometry(34, 24), new THREE.MeshBasicMaterial({ color: 0xffd8a0, transparent: true, opacity: .25, fog: false, depthWrite: false })); halo.renderOrder = -1; sky.add(halo);
   // moedas boiando no caminho até a ilha: o navio passa por cima delas quando está no rumo certo
   const MEIO = [380, 330, 270, 210, 150, 95];
-  const coinsMar = [];
+  const coinsMar = []; let moedaMar = null;
   { E.moedas([]);
     const tex = E.canvasTex(32, 32, g => { g.fillStyle = '#c8901a'; g.beginPath(); g.arc(16, 16, 15, 0, 7); g.fill(); g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(16, 16, 12, 0, 7); g.fill(); g.fillStyle = '#a8700a'; g.font = 'bold 13px monospace'; g.textAlign = 'center'; g.fillText('67', 16, 21); });
-    MEIO.forEach((d, i) => { const id = 'navio:mar' + i; if (E.META.coins[id]) return; const m = E.add(new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, .1, 14), [lam({ color: 0xc8901a }), basic({ map: tex }), basic({ map: tex })])); m.rotation.x = Math.PI / 2; m.userData = { d, id }; coinsMar.push(m); });
-    E.META.coinTot = E.META.coinTot || {}; E.META.coinTot.navio = MEIO.length; }
+    moedaMar = () => { const m = E.add(new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, .1, 14), [lam({ color: 0xc8901a }), basic({ map: tex }), basic({ map: tex })])); m.rotation.x = Math.PI / 2; return m; };
+    MEIO.forEach((d, i) => { const id = 'navio:mar' + i; if (E.META.coins[id]) return; const m = moedaMar(); m.userData = { d, id }; coinsMar.push(m); });
+    E.META.coinTot = E.META.coinTot || {}; E.META.coinTot.navio = MEIO.length + 5; }   // + 3 da batalha e 2 da praia
   function tickMar(dt, t, rel, anda) {
     const v = anda ? 1 : .15;
     foamT.offset.y = (foamT.offset.y + dt * 1.6 * v) % 1;
@@ -295,7 +326,7 @@ export function build(E, L) {
     if (C.back > 0) { C.back -= dt; C.H += dt * 1.4; }   // o navio dando a volta (e voltando)
     const rel = wrap(C.T - C.H), onCourse = Math.abs(rel) < OK;
     // v2.26: tempo de leme errado (o Douradex já ficou corrigindo) e o que a tempestade faz
-    if (C.helm && !C.arrived && C.back <= 0 && !onCourse && !S.choosing) { C.errT += dt; if (C.errT > ERR_LIM) ignorar('tempo'); }
+    if (C.helm && !C.arrived && !NB.ativa && C.back <= 0 && !onCourse && !S.choosing) { C.errT += dt; if (C.errT > ERR_LIM) ignorar('tempo'); }
     else if (onCourse && C.errT > 0) C.errT = Math.max(0, C.errT - dt * 2);   // no rumo o erro decai: só conta quem insiste fora dele
     if (C.ign && !C.arrived) {
       C.storm = Math.min(STORM_MAX, C.storm + dt * STORM_MAX / 20);
@@ -304,8 +335,11 @@ export function build(E, L) {
       if (C.storm > .4) { C.flashT -= dt; if (C.flashT <= 0) { C.flashT = 5 + rnd() * 6; C.flash = .2; E.later(.4 + rnd() * .7, () => E.noiseHit(.9, .16, 170)); } }
     }
     if (C.flash > 0) C.flash -= dt;
+    // v1.11.0: a batalha começa com o navio já andando, e a viagem espera ela terminar
+    if (C.helm && !S.flags.naval && !NB.ativa && !NB.fim && !C.arrived && !S.clubex && C.D < 388 && C.back <= 0 && !S.dlg && !S.choosing && !S.cine) NB.comeca();
+    if (PRAIA && PRAIA.moedas) for (const m of PRAIA.moedas) { if (!m.visible) continue; m.rotation.z += dt * 2; if (Math.hypot(m.position.x - p.x, m.position.z - p.z) < .9) { m.visible = false; E.META.coins[m.userData.id] = 1; E.salvarMeta(); E.tone(1320, .08, .05, 'square'); E.tone(1760, .12, .05, 'square', null, .07); E.toast(`🪙 Moeda da ilha<small>${E.saldo()} moedas</small>`); } }
     // o navio anda quando está no rumo certo
-    if (!C.arrived && C.back <= 0 && (onCourse || C.D < 140)) C.D = Math.max(40, C.D - dt * 9.5 * (C.ign ? .75 : 1));
+    if (!C.arrived && !NB.ativa && C.back <= 0 && (onCourse || C.D < 140)) C.D = Math.max(40, C.D - dt * 9.5 * (C.ign ? .75 : 1));
     // a terra lá longe, girando com o rumo
     land.visible = C.D < 300;
     for (const b of C.bando) b.position.y = -1 + Math.abs(Math.sin(t * b.userData.v + b.userData.ph)) * 1.8;   // pulando, esperando o navio
@@ -325,7 +359,7 @@ export function build(E, L) {
         c.t -= dt;
         c.y = -1.5 + Math.sin(t * 2 + c.ph) * .06; c.z += (Math.max(-6, Math.min(6, c.bz + Math.sin(t * .45 + c.ph) * 4.5 + (C.helm ? -1.5 : 0))) - c.z) * dt * 1.2;   // nadam junto do barco, indo e voltando
         c.x += (c.side * c.bx - c.x) * dt * 1.5;
-        if (c.t <= 0 && !C.arrived) { c.st = 'pula'; c.t = 0; c.hit = false; }
+        if (c.t <= 0 && !C.arrived && !NB.ativa) { c.st = 'pula'; c.t = 0; c.hit = false; }
       } else if (c.st === 'pula') {
         c.t += dt; const u = c.t / 1.5; c.x = c.side * (c.bx - 1.5 * Math.sin(Math.min(1, u) * Math.PI)); c.y = -1.5 + Math.sin(Math.min(1, u) * Math.PI) * 2.5;
         if (!c.hit && u > .45) {   // TUCTUC acerta o soco
@@ -347,13 +381,14 @@ export function build(E, L) {
     pa.needsUpdate = true;
     seaT.offset.y -= dt * (onCourse && !C.arrived ? .14 : .012); seaT.offset.x = Math.sin(t * .2) * .02;
     tickMar(dt, t, rel, onCourse && !C.arrived && C.back <= 0);
+    NB.tick(dt, t);
     // o fiu fiu vem da direção da terra
     C.whistleT -= dt;
-    if (C.whistleT <= 0 && !C.arrived) {
+    if (C.whistleT <= 0 && !C.arrived && !NB.ativa) {
       C.whistleT = C.helm ? 5.5 : 9;
       E.whistle(.07, { pan: E.pan(land.position) });
     }
-    if (C.helm && !C.arrived) { C.nagT -= dt; if (C.nagT <= 0) { C.nagT = 3; dirLine(); } }
+    if (C.helm && !C.arrived && !NB.ativa) { C.nagT -= dt; if (C.nagT <= 0) { C.nagT = 3; dirLine(); } }
     // Colombo quer voltar
     if (!C.choiceDone && C.D < 280 && !S.choosing) {
       C.choiceDone = true;
@@ -379,16 +414,17 @@ export function build(E, L) {
     creakT -= dt; if (creakT <= 0) { creakT = 4 + rnd() * 5; E.tone(140 + rnd() * 60, .6, .02, 'sawtooth', null, 0, 0, 100); }
     if (L.glitchT > 0) L.glitchT -= dt;
     L.glitch = L.glitchT > 0 ? .5 : 0;
-    E.osd('▶ PLAY', C.arrived ? 'REGISTRO 1491 · TERRA FIRME' : C.helm ? `${rumoTxt()} · ${Math.round(C.D * 3)} LÉGUAS` : `REGISTRO 1491 · RUMO ${String(Math.round(((C.H * 180 / Math.PI) % 360 + 360) % 360)).padStart(3, '0')}° · ${Math.round(C.D * 3)} LÉGUAS`);
+    E.osd('▶ PLAY', NB.ativa ? 'REGISTRO 1491 · BATALHA NO MAR' : PRAIA ? 'REGISTRO 1491 · ILHA DOS PASSAREX' : C.arrived ? 'REGISTRO 1491 · TERRA FIRME' : C.helm ? `${rumoTxt()} · ${Math.round(C.D * 3)} LÉGUAS` : `REGISTRO 1491 · RUMO ${String(Math.round(((C.H * 180 / Math.PI) % 360 + 360) % 360)).padStart(3, '0')}° · ${Math.round(C.D * 3)} LÉGUAS`);
   };
   function arrive() {
     E.conquista('navegador');
-    C.arrived = true; C.helm = false; L.speed = 1.9; L.noLeme = false; E.atualizaMusica();
+    C.arrived = true; C.helm = false; C.H = C.T; L.speed = 1.9; L.noLeme = false; E.atualizaMusica();   // v1.11.0: a proa aponta para a ilha, a praia fica bem na frente
     C.flag.visible = C.pole.visible = true;
     E.glitchText('12 OUT 1491', .7);
     // v2.21: a chegada à Ilha dos Passarex é uma cutscene (dá pra pular): o bando pulando na praia e o Douradex falando. É só aqui, no navio
     // (a noite e o "sinal perdido" só começam depois da cena; quem pula, segue direto)
-    cenaChegada(E, L, { land, bando: C.bando, douradex, ignorou: C.ign, fiel: !C.ign && C.errT < 10, fala: () => v('d_eu_falei', 'DOURADEX: Eu falei. Era por ali.', douradex) }).then(() => {
+    cenaChegada(E, L, { land, bando: C.bando, douradex, ignorou: C.ign, fiel: !C.ign && C.errT < 10, fala: () => v('d_eu_falei', 'DOURADEX: Eu falei. Era por ali.', douradex) }).then(desembarque).then(() => {
+      if (E.L !== L) return;
       C.cenaFim = true;
       E.later(.6, () => v('c_ninguem', 'COLOMBO: Ninguém vai acreditar nisso.', colombo));
       if (C.ign) E.later(5, () => E.say('(O Douradex fincou a bandeira sem falar nada. A tempestade que você chamou ainda ronda o mar.)', 4.5));
@@ -407,13 +443,15 @@ export function build(E, L) {
       E.trigger(() => !S.noteOpen && C.night > .55 && C.cenaFim && olhei(), () => { L.glitchT = 1; E.glitchText('SINAL PERDIDO', .8); E.later(.6, () => E.goTo('salabranca')); });
     });
   }
-  L.exit = () => { L.speed = 1.9; L.roll = 0; };
+  L.exit = () => { L.speed = 1.9; L.roll = 0; NB.sai(); };
   L.hint = () => {
+    if (NB.ativa) return { text: 'Olhe para um navio e atire. Quando eles atirarem, vire o leme.', target: null };
+    if (PRAIA) return { text: 'Explore a ilha. Quando quiser ir embora, o bote está na beira da água.', target: null };
     if (C.arrived) return { text: 'Você chegou. Feche a nota e espere a fita.', target: null };
     if (!C.talked.tonho && !C.helm) return { text: 'O Tonho está no leme, lá em cima, na popa. Fale com ele.', target: new THREE.Vector3(0, 2.1, 6.5) };
     if (!C.helm) return { text: 'Pegue o leme e siga o fiu fiu.', target: new THREE.Vector3(0, 2.1, 6.5) };
     const rel = wrap(C.T - C.H);
     return { text: Math.abs(rel) < OK ? 'Você está no rumo certo. Segure firme.' : rel > 0 ? 'Vire para a direita [D]. O fiu fiu vem de lá.' : 'Vire para a esquerda [A]. O fiu fiu vem de lá.', target: null };
   };
-  L.debug = { C, arrive };
+  L.debug = { C, arrive, NB, praia: () => PRAIA };
 }

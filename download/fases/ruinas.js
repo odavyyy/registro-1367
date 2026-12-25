@@ -80,7 +80,8 @@ export function build(E, L) {
   const estoura = (p, n, c, f = 5) => { for (let i = 0; i < n; i++) { const o = livre(faisca); if (!o) return; o.on = true; o.t = .5; o.m.visible = true; o.m.material.color.setHex(c); o.m.position.copy(p); o.v.set((U() - .5) * f, U() * f * .8, (U() - .5) * f); } };
 
   /* ================= OS AMIGOS ================= */
-  if (!E.retrato.pega('DONA CIDA')) E.retrato.registra('DONA CIDA', desenhaCida(), { cor: '#f0a8c8' }); E.retrato.apelido('UPER FLÉGUIS', 'uperFleguis', '#9fd8ff');
+  E.retrato.registra('DONA CIDA', desenhaCida(), { cor: '#f0a8c8' });   // sempre o desenho dela: sem registro, o nome 'DONA ...' cai no Acerolito (retratos.js)
+  E.retrato.apelido('UPER FLÉGUIS', 'uperFleguis', '#9fd8ff');
   const ids = R.ids = amigos(S, E.META);
   ids.forEach((id, i) => {
     const A = ALIADOS[id], g = new THREE.Group(), fig = (n, alt) => { const f = E.club(n, alt, { billboard: false }); return f; };

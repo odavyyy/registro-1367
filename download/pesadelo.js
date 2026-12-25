@@ -111,7 +111,7 @@ export function instalarPesadelo(E, { state: S }) {
       const lx = n.z, lz = -n.x; let reto = true; for (const s of [-.62, .62]) { w.set(h.point.x + lx * s + n.x * .5, h.point.y, h.point.z + lz * s + n.z * .5); ray.far = .6; ray.set(w, v.copy(n).negate()); const q = ray.intersectObjects(L.occluders, false)[0]; if (!q || Math.abs(q.distance - .5) > .04) reto = false; } if (!reto) continue;
       const m = E.add(decal(risco(k + (L.id.length % 3)), 1.25, .62)); m.position.copy(h.point).addScaledVector(n, .015); m.rotation.y = Math.atan2(n.x, n.z); m.rotateZ((U() - .5) * .16); postos.push([h.point.x, h.point.z]); k++; break; } } P0.decor = k; }
     // no chão: manchas, marcas de garra, um círculo de velas em volta de nada
-    { const ps = pontos(L, fora ? CHAO[1] : CHAO[0], sala ? 7 : 26, fora ? 7 : 4); let rodas = 0; ps.forEach(([x, z], i) => { const y = E.ground(x, z) || 0; if (y > .3) return; if (i % 3 === 1 && rodas < VELAS[+fora]) { rodas++; return velas(x, z, y); } const m = E.add(decal(i % 5 === 3 ? risco(i + 4) : mancha(), i % 5 === 3 ? 1.7 : 1.3, i % 5 === 3 ? .85 : 1.3)); m.rotation.set(-Math.PI / 2, 0, U() * 6.283); m.position.set(x, y + .06, z); }); }
+    { const ps = pontos(L, L.semMarcas ? 0 : fora ? CHAO[1] : CHAO[0], sala ? 7 : 26, fora ? 7 : 4); let rodas = 0; ps.forEach(([x, z], i) => { const y = E.ground(x, z) || 0; if (y > .3) return; if (i % 3 === 1 && rodas < VELAS[+fora]) { rodas++; return velas(x, z, y); } const m = E.add(decal(i % 5 === 3 ? risco(i + 4) : mancha(), i % 5 === 3 ? 1.7 : 1.3, i % 5 === 3 ? .85 : 1.3)); m.rotation.set(-Math.PI / 2, 0, U() * 6.283); m.position.set(x, y + .06, z); }); }
     // cartazes e aves nos postes e troncos
     { const post = L.circles.filter(c => c.r >= .1 && c.r <= .3 && Math.hypot(c.x - L.spawn.x, c.z - L.spawn.z) < 60).slice(0, 40); post.forEach((c, i) => { if (!fora) return; if (i % 2 === 0) { const a = Math.atan2(L.spawn.x - c.x, L.spawn.z - c.z) + (U() - .5), m = E.add(new THREE.Mesh(new THREE.PlaneGeometry(.52, .7), new THREE.MeshBasicMaterial({ map: cartaz(i >> 1), side: THREE.DoubleSide }))); m.position.set(c.x + Math.sin(a) * (c.r + .03), (E.ground(c.x, c.z) || 0) + 1.5, c.z + Math.cos(a) * (c.r + .03)); m.rotation.set(0, a, (U() - .5) * .12); } });
       if (['centro', 'avenida'].includes(L.id)) P0.poleiro = post.filter((c, i) => i % 2).map(c => [c.x, 4.42, c.z]); }
@@ -172,7 +172,7 @@ export function instalarPesadelo(E, { state: S }) {
     else if (!P0.blec && t > 70 && !P0.vig && !L.vert && F.on && U() < dt / 45) { P0.blec = 1; F.falha = .7; E.later(.7, () => { if (P0 && P0.L === L) { P0.apag = 1.5; E.noiseHit(.05, .2, 2500); E.later(.7, () => E.noiseHit(.5, .06, 520, null, 'bandpass')); } }); }
     // passos que seguem os seus e param um instante depois
     { const an = Math.abs(E.player.bob - (P0.bob ?? E.player.bob)) > .001; P0.bob = E.player.bob; if (an) { P0.anda += dt; P0.seg = 0; } else { if (P0.anda > 5 && P0.seg === 0 && U() < .5) { P0.seg = 1; E.later(.45, () => E.noiseHit(.1, .16, 230)); E.later(.95, () => E.noiseHit(.1, .11, 200)); } P0.anda = 0; } }
-    P0.som -= dt; if (P0.som <= 0) { P0.som = 9 + U() * 12; SONS[U() * SONS.length | 0](); }
+    P0.som -= dt; if (P0.som <= 0) { P0.som = 9 + U() * 12; if (!L.mudo) SONS[U() * SONS.length | 0](); }
     P0.frase -= dt; if (P0.frase <= 0 && !(E.falando && E.falando())) { P0.frase = 65 + U() * 50; E.say(PENSA[U() * PENSA.length | 0], 3.6); }
   };
   // a primeira vez: o que muda
