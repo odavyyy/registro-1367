@@ -10,9 +10,13 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.14.0: a masmorra cresceu.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.14.1: a masmorra cresceu.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.14.1 · Acertos no inglês (dezembro de 2026)
+- **Jogo em inglês**: Cartazes, placas do Clubex, avisos da sala com o nome do jogador e algumas falas ainda apareciam em português. Agora estão traduzidos.
+- **Menu**: O número da versão no topo do menu estava antigo.
 
 ### 1.14.0 · A masmorra cresceu (dezembro de 2026)
 - **Masmorra maior**: As arenas cresceram e ganharam quatro ambientes: gelo, fogo, água e deserto. Cada um tem inimigos, perigos e um chefe só dele.

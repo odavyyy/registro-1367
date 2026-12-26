@@ -14,6 +14,12 @@
     if (v === undefined) return null;
     let i = 0; return v.replace(/#/g, () => (i < nums.length ? nums[i++] : '#'));
   }
+  // frases com um nome no meio ("Fulano entrou na sala") · window.I18N_EN_MODELOS
+  const M = (window.I18N_EN_MODELOS || []).map(([pt, en]) => [new RegExp('^' + pt.split('*').map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)') + '$'), en]);
+  function modelo(n) {
+    for (const [re, en] of M) { const m = re.exec(n); if (m) return en.replace(/([$@])(\d)/g, (_, c, i) => (c === '@' ? T(m[i]) : m[i])); }
+    return null;
+  }
   function T(s) {
     if (lang !== 'en' || typeof s !== 'string' || !s || !/[A-Za-zÀ-ÿ]/.test(s)) return s;
     if (cache.has(s)) return cache.get(s);
@@ -23,6 +29,8 @@
     if (v === null) {   // tentativas: prefixo tipo "[1] " / "[E] ", e trechos separados por " · "
       const m = n.match(/^(\[[^\]]*\]\s*|[^\wÀ-ÿ\[“"(]+\s*)(.+)$/);
       if (m) { const r = tr1(m[2]); if (r !== null) v = m[1] + r; }
+      if (v === null) { const q = n.match(/^([A-ZÀ-Ú][A-ZÀ-Ú .'-]{2,30}): (.+)$/); if (q) { const r = tr1(q[2]); if (r !== null) v = (tr1(q[1]) ?? q[1]) + ': ' + r; } }   // "NOME: fala"
+      if (v === null) { v = modelo(n); if (v === null && m) { const r = modelo(m[2]); if (r !== null) v = m[1] + r; } }
       if (v === null) { const m2 = n.match(/^(.*?)(\s*\([\d\/ ]+\)|\s*\d+\/\d+|\s*\d+s)$/); if (m2) { const r = tr1(m2[1]); if (r !== null) v = r + m2[2]; } }   // "texto (0/3)"
       if (v === null && n.includes(' · ')) { const ps = n.split(' · '); const rs = ps.map(p => tr1(p)); if (rs.some(r => r !== null)) v = ps.map((p, i) => rs[i] ?? p).join(' · '); }
     }
