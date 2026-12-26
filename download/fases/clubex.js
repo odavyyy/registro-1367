@@ -275,6 +275,9 @@ export function build(E, L) {
   portao(4, 16, 'ESCONDE-ESCONDE\n2+ jogadores', '#9fe3aa', Math.PI, () => joga('esconde', {}), rotJog('Esconde-esconde', 'esconde'));
   portao(-16, -4.5, 'PISO INSTÁVEL\nsobreviva!', '#7fd4ff', Math.PI / 2, () => joga('piso', {}), rotJog('Piso Instável', 'piso'));
   portao(16, -4.5, 'GOIABAS\ntodos contra todos', '#ff5a8a', -Math.PI / 2, () => joga('pvp', { modo: 'dm' }), rotJog('Batalha de Goiabas · todos contra todos', 'pvp'));
+  // v1.14.0: a masmorra tem porta aqui. Cada um entra quando quiser; quem estiver lá dentro ao mesmo tempo pode montar um grupo (masmorra-rede.js)
+  portao(-16, 4.5, 'A MASMORRA\nsozinho ou em grupo', '#c88aff', Math.PI / 2, () => { E.noiseHit(.7, .16, 240); E.tone(70, 1, .08, 'sine', null, 0, 0, 38); E.clubexMasmorra(); }, () => '[E] Descer para a masmorra');
+  { const x = -17.2, z = 4.5, pd = lam({ color: 0x4a4464, flatShading: true }), poe = (w, h, d, dy, dz, m) => { const o = E.add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m)); o.position.set(x, dy, z + dz); return o; }; for (const s of [-1, 1]) poe(.9, 3, .9, 1.5, s * 1.75, pd); poe(1, .8, 4.4, 3, 0, pd); const f = poe(.1, 2.6, 2.7, 1.3, 0, basic({ color: 0x0a0612 })); f.position.x = x - .2; for (const s of [-1, 1]) { const o = E.add(new THREE.Mesh(new THREE.SphereGeometry(.2, 8, 6), basic({ color: 0xff5a3a }))); o.position.set(x + .5, 3.05, z + s * .8); } }
   portao(16, 4.5, 'GOIABAS\nem times', '#ffb04a', -Math.PI / 2, () => joga('pvp', { modo: 'time' }), rotJog('Batalha de Goiabas · em times', 'pvp'));
 
   /* ============ lobby e partidas ============ */
@@ -1243,7 +1246,7 @@ export function build(E, L) {
     E.later(1.2, () => E.toast(E.isTouch ? 'CLUBEX<small>🎮 votar atividade · 💬 chat · 😀 emotes · 👥 sala e amigos</small>' : 'CLUBEX<small>T ou Enter: chat · X: emotes · J: votar atividade · M: sala e amigos · mural na praça: código e amigos</small>'));
     E.later(.5, () => NET.botoes(true, false));
   };
-  L.hint = () => ({ text: 'Portões em volta da praça: parkour e Atire no Passarex (norte), goiabas (leste), piso (oeste), pega e esconde (sul). J abre a votação.', target: new THREE.Vector3(0, 1.2, -15) });
+  L.hint = () => ({ text: 'Portões em volta da praça: parkour e Atire no Passarex (norte), goiabas (leste), piso e masmorra (oeste), pega e esconde (sul). J abre a votação.', target: new THREE.Vector3(0, 1.2, -15) });
   L.debug = { games, JOGOS, CURSOS, PL, hostTick, tp, suporte, pvp, proj, ap, AP, apCaixas, bateLado, get jogoAtual() { return jogoAtual; }, get hostJogo() { return hostJogo; }, get hostLob() { return hostLob; } };
   NET.tick = dt => {};
 }

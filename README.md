@@ -10,9 +10,27 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.13.0: Naviraí inteira.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.14.0: a masmorra cresceu.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.14.0 · A masmorra cresceu (dezembro de 2026)
+- **Masmorra maior**: As arenas cresceram e ganharam quatro ambientes: gelo, fogo, água e deserto. Cada um tem inimigos, perigos e um chefe só dele.
+- **Sete chefes novos**: Vô do Rosengo Gelado, Cavalo Foguinho, Aqua-Mulher e Esqueleto Areiudo nos ambientes, e mais três nas portas opcionais. Os antigos continuam aparecendo.
+- **Portas diferentes**: De vez em quando abre uma segunda porta: o Navio de Colombo, a Lua ou a Floresta dos Cogumelos. São cinco rodadas com chefe próprio. Entra quem quiser.
+- **Elites**: Cobra de Boné, Sapo das Esferas, Dríade e Múmia Esquecida. E um morceguinho muito chato.
+- **Barris e armas**: Os barris quebram e às vezes soltam vida. Chegaram armas de gelo, fogo, água, areia e plasma, habilidades novas e combinações entre os elementos.
+- **Masmorra em grupo**: Dá para jogar com os amigos da sala. Cada um tem a sua vida, a sua arma e as suas escolhas, e quem cai pode ser levantado.
+- **A bota do Macaco**: O Macaco só monta a máquina de goiabas se você trouxer a bota que ele perdeu na masmorra. Ela está com o chefe da onda 5.
+- **Entrada pelo Clubex**: A masmorra ganhou um portão na praça do Clubex. A entrada da Vila do Precipício continua no lugar.
+- **Modo clássico**: Nas opções de gráficos, a fita PS1 pode vir com as bordas das primeiras versões. O desenho antigo do Passarex também voltou como opção.
+- **Objetivos e opções**: O quadro de objetivos ficou mais bonito e pode mostrar a dica do que fazer agora. Cada opção do menu tem um desenho.
+- **Mais rápido**: Você anda um pouco mais rápido, e o tênis da Dona Cida ajuda mais. O Passarex acompanhou.
+- **Menos bagunça**: O Pesadelo tem menos cartazes e riscos. Nas fases de minijogo, o Passarex aparece e assobia menos.
+- **Um final escondido**: Alguns moradores de Naviraí agora dão pistas de que dá para voltar no tempo.
+- **Vozes**: As falas novas e as que estavam mudas foram gravadas, com vozes sintéticas.
+- **Consertos**: As paredes das Salas Amarelas não piscam mais, a entrada dos Portões do Clubex não prende, a cerca das colinas tem portãozinho, e as legendas ficam no meio da tela no celular.
+- **Atualizando**: Se você tinha o jogo aberto, recarregue a página. Seu progresso e suas moedas continuam.
 
 ### 1.13.0 · Naviraí inteira (dezembro de 2026)
 - **Um mapa só**: A avenida de Naviraí desemboca na praça redonda do centro. Da praça sai a outra avenida, que vai até o IF. Dá para ir a pé de uma ponta à outra, sem tela preta no meio.

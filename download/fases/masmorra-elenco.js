@@ -1,10 +1,10 @@
 // Os desenhos próprios da masmorra (v1.10.0): inimigos novos e os quatro chefes novos, em canvas, no traço grosso do elenco. Quem luta é o masmorra.js.
 //   DES[nome] = [largura, altura, desenha(g)] · quem parte de um desenho do elenco (Homem Não Distinto) recebe a imagem pronta: desenha(g, img)
-const O = '#241726';
-const el = (g, x, y, a, b, cor, w = 5, rot = 0) => { g.beginPath(); g.ellipse(x, y, a, b, rot, 0, 7); g.fillStyle = cor; g.fill(); if (w) { g.strokeStyle = O; g.lineWidth = w; g.stroke(); } };
-const po = (g, pts, cor, w = 5) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); if (cor) { g.fillStyle = cor; g.fill(); } if (w) { g.strokeStyle = O; g.lineWidth = w; g.lineJoin = 'round'; g.stroke(); } };
-const li = (g, pts, w = 4, cor = O) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.strokeStyle = cor; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); };
-const dentes = (g, x0, x1, y, n, h, cor = '#fff') => { const w = (x1 - x0) / n; for (let i = 0; i < n; i++) po(g, [[x0 + i * w, y], [x0 + (i + 1) * w, y], [x0 + (i + .5) * w, y + h]], cor, 2); };
+export const O = '#241726';
+export const el = (g, x, y, a, b, cor, w = 5, rot = 0) => { g.beginPath(); g.ellipse(x, y, a, b, rot, 0, 7); g.fillStyle = cor; g.fill(); if (w) { g.strokeStyle = O; g.lineWidth = w; g.stroke(); } };
+export const po = (g, pts, cor, w = 5) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); if (cor) { g.fillStyle = cor; g.fill(); } if (w) { g.strokeStyle = O; g.lineWidth = w; g.lineJoin = 'round'; g.stroke(); } };
+export const li = (g, pts, w = 4, cor = O) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.strokeStyle = cor; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); };
+export const dentes = (g, x0, x1, y, n, h, cor = '#fff') => { const w = (x1 - x0) / n; for (let i = 0; i < n; i++) po(g, [[x0 + i * w, y], [x0 + (i + 1) * w, y], [x0 + (i + .5) * w, y + h]], cor, 2); };
 
 export const DES = {
   // a esforrolilhosa da lenda: um olho com perninhas

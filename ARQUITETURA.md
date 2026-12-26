@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.13.0** (dezembro de 2026).
+> Última revisão: **1.14.0** (dezembro de 2026).
 
 ## 1. Visão geral
 
@@ -360,6 +360,18 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 - No navio (`fases/navio.js`): sprite `download/img/tuctuc.png` no convés (billboard) + 4 jacarés (`crocs`) que pulam e levam soco; contador `C.defended`. Arte gerada em pixel art cartoon a partir das fotos do Davy.
 - v2.24: quadro movido pra z=.35 (a estante tampava), áudio `audio/sfx/tuctuc.mp3` ao falar com o TUCTUC (`E.somGravado('tuctuc')`), 6 jacarés nadando junto do casco (`bx`/`bz`), lunge a cada 2-4 s. Cuidado: o timer `c.t` dos jacarés só desce no estado `nada`.
 - v2.25: etiqueta de versão (`#versao`, constante `VERSAO` no topo do `main.js`). A cada versão nova, troque `VERSAO`, o `CACHE` do `sw.js` e o log do `index.html`.
+
+## v1.14.0 · Notas rápidas (a masmorra em módulos)
+
+- **Quem é quem.** `masmorra.js` cuida do ciclo, da câmera e das telas; `-dados` dos números; `-biomas` das salas, perigos, barris e portas opcionais; `-golpes` dos ataques novos (`PADRAO`, `GOLPES`, `MENTE`, `VESTE`); `-elenco2` dos desenhos; `-arsenal` das armas e elementos; `-rede` do grupo; `-bota` da missão.
+- **Grupo.** Quem manda é o líder do grupo (o primeiro que entrou na antessala), não o anfitrião da sala. Ele simula inimigos, ondas e portas; cada um confere na própria tela se foi atingido. Sorteio fixo da sala sai da semente comum (`rng`): nada de `Math.random` no que todos precisam ver igual. Mensagens `mas.*`.
+- **Golpe novo** precisa de aviso no chão e roda só em quem manda; `zona`, `tiro`, `golpe` e `nasce` já avisam os outros.
+- **Bota do Macaco.** `Q.bota`: 1 pediu, 2 está com você, 3 entregue. Lida e gravada por `E.missaoBota`, direto no slot, porque no Clubex `E.save()` não grava. Save que já tinha passado da máquina não pede a bota.
+- **Velocidade.** `E.ritmo()` é o passo do jogador e `E.ritmoDele()` o dos perseguidores: mexa nos dois juntos. Clubex, conexão e masmorra ficam no passo antigo.
+- **Fases calmas.** `L.poucoAssombro = true` (navio, bicho, upperflags) diminui aparições e assobios em todos os modos.
+- **Modo clássico.** `OPT.classico` corta a imagem em 4:3; `OPT.pxAntigo` escolhe o desenho antigo (`window.pxModelo`), que entra na próxima fase.
+- **Volta no tempo.** `VOLTA_NO_TEMPO()` em `centro.js` decide se as pistas aparecem (`E.podeVoltarNoTempo()`).
+- **Testes novos**: `gerais.mjs`, `masmorra3.mjs [toque]` (ambientes, chefes, missão), `masmorra-grupo.mjs` (cooperativo) e `zbriga.mjs` (faces coladas nas Salas Amarelas).
 
 ## v1.13.0 · Notas rápidas (a avenida dentro do centro)
 

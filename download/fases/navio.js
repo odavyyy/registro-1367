@@ -11,7 +11,7 @@ export function build(E, L) {
   E.scene.background = new THREE.Color('#ffc8a0');
   E.scene.fog = new THREE.FogExp2(0xf6b89a, .0042);
   E.camera.far = 400;
-  L.floor = 'wood'; L.speed = 1.9; L.eye = 1.6; L.reach = 2.3;
+  L.floor = 'wood'; L.speed = 1.9; L.eye = 1.6; L.reach = 2.3; L.poucoAssombro = true;
   E.osd('▶ PLAY', 'REGISTRO 1491 · OCEANO ATLÂNTICO');
   L.clock = () => '17:20';
   const { lam, basic, box } = E;

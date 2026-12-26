@@ -31,7 +31,8 @@ export function montaSerjaoPraca(E, L, ctx) {
       if (!G.serj.visible) {   // levado: só a churrasqueira, ainda acesa
         return E.conversa([['VOCÊ', '(A brasa ainda está acesa. Um espeto ficou pela metade e o avental dele ficou pendurado na grelha.)'], ['VOCÊ', Q.mata >= 1 ? '(Ele está em algum lugar depois de Matagalé. Eu vou trazer ele de volta.)' : '(O Mago precisa saber disso. A trilha da floresta fica no leste da praça.)']]);
       }
-      if (APOC) return E.conversa([['SERJÃO', 'Nem o fim do mundo apaga essa brasa. Mas olha: o café tá na Pobresa. Corre que ele acorda!', SJ]]);
+      if (APOC) return E.conversa([['SERJÃO', 'Nem o fim do mundo apaga essa brasa. Mas olha: o café tá na Pobresa. Corre que ele acorda!', SJ],
+        ...(!Q.tempo && E.podeVoltarNoTempo && E.podeVoltarNoTempo() ? [['SERJÃO', 'Se desse pra voltar no tempo, eu guardava um espeto pra esse pássaro. Ninguém nunca ofereceu nada pra ele.', SJ], ['SERJÃO', 'O Macaco jura que o Pássaro das Esferas faz dessas coisas. É só ir lá na floresta e pedir.', SJ]] : [])]);
       if (Q.mata >= 5) {   // de volta depois do resgate
         if (!Q.sjVoltaPraca) {
           Q.sjVoltaPraca = 1; E.save();

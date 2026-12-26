@@ -255,7 +255,7 @@ export function build(E, L) {
   /* a fuga: perto da saída, ele te acha e vem atrás (bem devagar) */
   const { dist: dExit } = bfs(exit);
   const PESADELO = E.difId() === 'pesadelo', VEL = PESADELO ? 1.66 : 1.45;   // Pesadelo: um pouco mais rápido (e não cansa depois de te pegar)
-  const CH = { phase: 'idle', speed: VEL, t: 0, retarget: 0, target: null, cp: null, deaths: 0, wh: 1 };
+  const CH = { phase: 'idle', speed: VEL * E.ritmoDele(), t: 0, retarget: 0, target: null, cp: null, deaths: 0, wh: 1 };
   const chaser = modeloPassarex(E, ALT); chaser.visible = false;
   // uma sala 2-3 passos atrás de você (mais longe da saída do que você)
   function behind(cell) {
@@ -322,7 +322,7 @@ export function build(E, L) {
       CH.phase = 'dead'; CH.deaths++; chaser.visible = false;
       E.die(() => {
         const cp = CH.cp; E.player.pos.set(cp.x, 0, cp.z); E.player.yaw = cp.yaw;
-        CH.speed = PESADELO ? VEL : Math.max(1.05, VEL - CH.deaths * .15);
+        CH.speed = (PESADELO ? VEL : Math.max(1.05, VEL - CH.deaths * .15)) * E.ritmoDele();
         placeChaser(); CH.phase = 'wait';
         E.later(2.2, () => { chaser.visible = true; CH.phase = 'run'; E.voice('p_corre', 'Corre, amiguinho. Corre!', 'tv', { vol: 1.2 }); });
       });

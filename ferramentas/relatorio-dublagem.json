@@ -7772,14 +7772,14 @@
   "quem": "MACACO",
   "txt": "Olha o tamanho desta mão, chefe. Fui coçar o nariz e quase me nocauteei.",
   "s": 0.926,
-  "d": 4.0,
+  "d": 4,
   "ouviu": "Ao tamanho desta mão, chefe, fui coçar o nariz e quase me não cotei.",
   "tent": 1
  },
  "f_ebcbc29c": {
   "quem": "MACACO",
   "txt": "O lado bom é que agora o Mago me chama de sócio. Bem baixinho. E de longe.",
-  "s": 1.0,
+  "s": 1,
   "d": 4.18,
   "ouviu": "O lado bom é que agora o mago me chama de Sócio, bem baixinho, e de longe.",
   "tent": 1
@@ -7803,7 +7803,7 @@
  "f_ebea7b94": {
   "quem": "PÁSSARO DAS ESFERAS",
   "txt": "Eu concedo pedidos. Croac.",
-  "s": 1.0,
+  "s": 1,
   "d": 2.04,
   "ouviu": "Eu concedo pedidos croac.",
   "tent": 3
@@ -7811,7 +7811,7 @@
  "f_339c403a": {
   "quem": "PÁSSARO DAS ESFERAS",
   "txt": "As esferas agora ficam nas costas. São pesadas. Entendi por que os sapos andam assim.",
-  "s": 1.0,
+  "s": 1,
   "d": 5.59,
   "ouviu": "As esferas agora ficam nas costas, são pesadas, entendi porque os sapos andam assim.",
   "tent": 1
@@ -7819,7 +7819,7 @@
  "f_8e0a6e1c": {
   "quem": "PÁSSARO DAS ESFERAS",
   "txt": "Peça qualquer coisa. Menos um beijo. Já pediram três vezes, e ninguém virou príncipe.",
-  "s": 1.0,
+  "s": 1,
   "d": 5.56,
   "ouviu": "Peça qualquer coisa, menos um beijo. Já pediram três vezes e ninguém virou príncipe.",
   "tent": 1
@@ -7835,7 +7835,7 @@
  "f_b8624f17": {
   "quem": "PÁSSARO DAS ESFERAS",
   "txt": "Tenho asas de novo. E um gosto de mosca. Não me pergunte.",
-  "s": 1.0,
+  "s": 1,
   "d": 3.71,
   "ouviu": "Tenho asas de novo e um gosto de mosca, não me pergunte.",
   "tent": 1
@@ -7868,7 +7868,7 @@
   "quem": "SIGMA SIGMA BOY",
   "txt": "Sigma frágil é só uma etiqueta. Sigma por dentro eu continuo sigma pedra. Sigma por dentro tem também um sigma liquidificador.",
   "s": 0.901,
-  "d": 7.0,
+  "d": 7,
   "ouviu": "Sigma fágio é somente quita. Sigma podentro é o continuo sigma pedra. Sigma podentro tem também um sigma nicoidificador.",
   "tent": 1
  },
@@ -7963,7 +7963,7 @@
  "f_2e837e86": {
   "quem": "MAGO",
   "txt": "Pare! Ninguém sai da floresta. Isto é uma cena de crime.",
-  "s": 1.0,
+  "s": 1,
   "d": 3.63,
   "ouviu": "Pare ninguém sai da floresta, isto é uma cena de crime.",
   "tent": 1
@@ -7979,7 +7979,7 @@
  "f_100daab4": {
   "quem": "PÁSSARO DAS ESFERAS",
   "txt": "Croac?",
-  "s": 1.0,
+  "s": 1,
   "d": 0.76,
   "ouviu": "Croac.",
   "tent": 1
@@ -7987,7 +7987,7 @@
  "f_a36fc011": {
   "quem": "SIGMA SIGMA BOY",
   "txt": "Sigma dobrado, sigma colado, sigma pronto.",
-  "s": 1.0,
+  "s": 1,
   "d": 2.85,
   "ouviu": "Sigma dobrado, sigma colado, sigma pronto.",
   "tent": 1
@@ -8027,7 +8027,7 @@
  "f_cf02516b": {
   "quem": "SIGMA SIGMA BOY",
   "txt": "Sigma pedra é o que vocês chamam. Sigma eu chamo de sigma pele cuidada.",
-  "s": 1.0,
+  "s": 1,
   "d": 4.28,
   "ouviu": "Sigma Pedra é o que vocês chamam. Sigma eu chamo de Sigma Pele Cuidada.",
   "tent": 2
@@ -8067,7 +8067,7 @@
  "f_b8e49554": {
   "quem": "BATATA",
   "txt": "O Mago. Dizem. Eu sou uma batata, ele é um feiticeiro. Faça as contas, porque eu fiz e chorei.",
-  "s": 1.0,
+  "s": 1,
   "d": 6.09,
   "ouviu": "O mago dizem \"eu sou uma batata, ele é um feiticeiro. Faça as contas porque eu fiz e chorei.\"",
   "tent": 1
@@ -8171,7 +8171,7 @@
  "f_df269fdc": {
   "quem": "JERUALDO",
   "txt": "E você É insolente! Eu sou um abacaxi com um plano.",
-  "s": 1.0,
+  "s": 1,
   "d": 3.45,
   "ouviu": "E você é insolente? Eu sou um abacaxi com um plano.",
   "tent": 1
@@ -8179,7 +8179,7 @@
  "f_76bbcd7d": {
   "quem": "JERUALDO",
   "txt": "Uma noite, eu quase roubei o corpo daquele feiticeiro. Os braços! Os joelhos! Finalmente eu teria joelhos!",
-  "s": 1.0,
+  "s": 1,
   "d": 7.13,
   "ouviu": "Uma noite eu quase roubei o corpo daquele feiticeiro. Os braços, os joelhos, finalmente eu teria joelhos.",
   "tent": 1
@@ -8187,7 +8187,7 @@
  "f_cc255270": {
   "quem": "JERUALDO",
   "txt": "Mas o feitiço pedia silêncio, e o Macaco espirrou. Três anos de cadeia por causa de um espirro.",
-  "s": 1.0,
+  "s": 1,
   "d": 6.35,
   "ouviu": "Mas o feitiço pedia silêncio e o macaco espirrou, três anos de cadeia por causa de um espirro.",
   "tent": 1
@@ -8195,7 +8195,7 @@
  "f_091d8a72": {
   "quem": "JERUALDO",
   "txt": "O Mago diz que me venceu. Mentira. Eu fui derrotado por circunstâncias inferiores a mim.",
-  "s": 1.0,
+  "s": 1,
   "d": 6.01,
   "ouviu": "O mago diz que me venceu. Mentira, eu fui derrotado por circunstâncias inferiores a mim.",
   "tent": 1
@@ -8243,7 +8243,7 @@
  "f_7c81cf65": {
   "quem": "GOBLIN DOS IMPOSTOS",
   "txt": "O Mago me deve quatro mil goiabas. Ele paga com moedas de chocolate. Eu como a prova. É um ciclo.",
-  "s": 1.0,
+  "s": 1,
   "d": 5.8,
   "ouviu": "O mago me deve quatro mil goiabas. Ele paga com moedas de chocolate. Eu como aprova. É um ciclo.",
   "tent": 1
@@ -8355,7 +8355,7 @@
  "f_c9fcf951": {
   "quem": "ESQUELÊNCIO",
   "txt": "Estou careca desde mil quatrocentos e três. A gente acostuma. O chato é o eco.",
-  "s": 1.0,
+  "s": 1,
   "d": 5.22,
   "ouviu": "Estou careca desde 1403. A gente acostuma. O chato é o eco.",
   "tent": 1
@@ -8363,7 +8363,7 @@
  "f_b4eb054a": {
   "quem": "ESQUELÊNCIO",
   "txt": "O Mago tentou me vender a poção. Eu bebi. Molhou o banco.",
-  "s": 1.0,
+  "s": 1,
   "d": 3.53,
   "ouviu": "O mago tentou me vender a poção, Eu bebi, molhou o banco.",
   "tent": 1
@@ -8371,7 +8371,7 @@
  "f_d2fb8d6d": {
   "quem": "ESQUELÊNCIO",
   "txt": "Sabe o que eu queria? Sentir o vento no cabelo. Só uma vez. O vento nas costelas é outra coisa.",
-  "s": 1.0,
+  "s": 1,
   "d": 5.98,
   "ouviu": "Sabe o que eu queria? Sentir o vento no cabelo só uma vez. O vento nas costelas é outra coisa.",
   "tent": 1
@@ -8379,7 +8379,7 @@
  "f_d8291511": {
   "quem": "PINGO",
   "txt": "Eu nasci careca! Aí todo mundo ficou igual a mim! Foi o melhor dia da minha vida!",
-  "s": 1.0,
+  "s": 1,
   "d": 4.68,
   "ouviu": "Eu nasci careca, aí todo mundo ficou igual a mim, foi o melhor dia da minha vida.",
   "tent": 1
@@ -8427,7 +8427,7 @@
  "f_9205d152": {
   "quem": "GUARDA GORGULHO",
   "txt": "Meu turno acaba quando o outro guarda chegar. O outro guarda sou eu.",
-  "s": 1.0,
+  "s": 1,
   "d": 3.53,
   "ouviu": "Meu turno acaba quando o outro guarda chegar. O outro guarda sou eu.",
   "tent": 1
@@ -8483,7 +8483,7 @@
  "f_a9ddade4": {
   "quem": "BATATA",
   "txt": "Você pegou o cabelo! Leva pro Nabuco, na botica do mercado. Eu espero aqui. Suando amido.",
-  "s": 1.0,
+  "s": 1,
   "d": 5.17,
   "ouviu": "Você pegou o cabelo, leva pro Nabuco na botica do mercado, eu espero aqui, suando amido.",
   "tent": 1
@@ -8492,7 +8492,7 @@
   "quem": "BATATA",
   "txt": "Nove por cento! Eu tenho pai! uêin! Eu tenho nove por cento de um pai!",
   "s": 0.922,
-  "d": 4.0,
+  "d": 4,
   "ouviu": "9% eu tenho pi, wame, eu tenho 9% de um pi",
   "tent": 1
  },
@@ -8515,7 +8515,7 @@
  "f_68a14c55": {
   "quem": "BATATA",
   "txt": "Ele errou a planta. Mas não errou nenhum dia.",
-  "s": 1.0,
+  "s": 1,
   "d": 2.98,
   "ouviu": "Ele errou a planta, mas não errou nenhum dia.",
   "tent": 1
@@ -8539,7 +8539,7 @@
  "f_f720e11b": {
   "quem": "BATATA",
   "txt": "Tudo bem. Eu estou acostumado com gente indo buscar cogumelo.",
-  "s": 1.0,
+  "s": 1,
   "d": 3.89,
   "ouviu": "Tudo bem, eu estou acostumado com gente indo buscar cogumelo.",
   "tent": 1
@@ -8739,7 +8739,7 @@
  "f_f839ef92": {
   "quem": "FUNGA",
   "txt": "O quê? O Mago aguarda uma peruca cheia de meias? Coitado! Deve ser o frio nas orelhas!",
-  "s": 1.0,
+  "s": 1,
   "d": 5.59,
   "ouviu": "O que o mago aguarda uma peruca cheia de meias? Coitado, deve ser o frio nas orelhas.",
   "tent": 1
@@ -8755,7 +8755,7 @@
  "f_550b7577": {
   "quem": "ESQUELÊNCIO",
   "txt": "Que bicho é esse no seu braço? É... é cabelo?",
-  "s": 1.0,
+  "s": 1,
   "d": 2.69,
   "ouviu": "Que bicho é esse no seu braço e é cabelo?",
   "tent": 1
@@ -8763,7 +8763,7 @@
  "f_658c1d84": {
   "quem": "ESQUELÊNCIO",
   "txt": "Ela pulou! Ela pulou na minha cabeça sozinha!",
-  "s": 1.0,
+  "s": 1,
   "d": 2.95,
   "ouviu": "Ela pulou, ela pulou na minha cabeça sozinha.",
   "tent": 1
@@ -8811,8 +8811,8 @@
  "f_c2474c1a": {
   "quem": "ESQUELÊNCIO",
   "txt": "Hoje eu fiz uma franja. Ficou torta. Eu nunca fui tão feliz.",
-  "s": 1.0,
-  "d": 4.0,
+  "s": 1,
+  "d": 4,
   "ouviu": "Hoje eu fiz uma franja, ficou torta, eu nunca fui tão feliz.",
   "tent": 1
  },
@@ -8835,7 +8835,7 @@
  "f_c84b7e72": {
   "quem": "GUARDA GORGULHO",
   "txt": "Ele cavou um túnel de uma cela até a outra cela. Eu ia tapar, mas agora ele tem dois quartos. Ficou mais humano.",
-  "s": 1.0,
+  "s": 1,
   "d": 6.69,
   "ouviu": "Ele cavou um túnel de uma cela até a outra cela. Eu ia tapar, mas agora ele tem dois quartos. Ficou mais humano.",
   "tent": 1
@@ -8843,7 +8843,7 @@
  "f_11159596": {
   "quem": "JERUALDO",
   "txt": "Eu escapei! Desta cela, eu sou um homem livre. Naquela, eu era um prisioneiro. A diferença é a vista.",
-  "s": 1.0,
+  "s": 1,
   "d": 6.19,
   "ouviu": "Eu escapei desta cela, eu sou um homem livre. Naquela eu era um prisioneiro. A diferença é a vista.",
   "tent": 1
@@ -8875,7 +8875,7 @@
  "f_ba7c2c9a": {
   "quem": "GUARDA GORGULHO",
   "txt": "Essa é a cela do lado.",
-  "s": 1.0,
+  "s": 1,
   "d": 1.44,
   "ouviu": "Essa é a cela do lado.",
   "tent": 3
@@ -8931,7 +8931,7 @@
  "f_67bd92e4": {
   "quem": "GRIZELDA",
   "txt": "O Esquelêncio passou aqui de cabelo solto. Chorei. Depois cobrei a hidratação.",
-  "s": 1.0,
+  "s": 1,
   "d": 4.41,
   "ouviu": "O esquelêncio passou aqui de cabelo solto. Chorei, depois cobrei a hidratação.",
   "tent": 1
@@ -8971,7 +8971,7 @@
  "f_c025079e": {
   "quem": "GRIZELDA",
   "txt": "Foi o que eu disse da primeira que fugiu.",
-  "s": 1.0,
+  "s": 1,
   "d": 2.64,
   "ouviu": "Foi o que eu disse da primeira que fugiu.",
   "tent": 1
@@ -8982,6 +8982,420 @@
   "s": 0.986,
   "d": 5.33,
   "ouviu": "Eu vi ela passar pro oeste e perto das casas. Chega devagar. Ela sentem o cheiro de pente.",
+  "tent": 1
+ },
+ "f_8e59527c": {
+  "quem": "MAGO",
+  "txt": "Ah. Você reparou. É a Vila do Precipício. A minha casa fica lá, aliás. Esta aqui é o escritório.",
+  "s": 1,
+  "d": 6.02,
+  "rit": 12,
+  "ouviu": "— Ah, você reparou. É a vila do precipício. A minha casa fica lá, aliás. Esta aqui é o escritório.",
+  "tent": 1
+ },
+ "f_f14092f9": {
+  "quem": "MACACO",
+  "txt": "Escritório! É um caldeirão no mato!",
+  "s": 1,
+  "d": 2,
+  "rit": 14,
+  "ouviu": "Escritório é um caldeirão no mato.",
+  "tent": 1
+ },
+ "f_7371f5c5": {
+  "quem": "MAGO",
+  "txt": "É gente boa. Um pouco careca. Desce quem quer, volta quem consegue subir a escada.",
+  "s": 1,
+  "d": 5.02,
+  "rit": 12.8,
+  "ouviu": "É gente boa. Um pouco careca. Desce quem quer. Volta quem consegue subir a escada.",
+  "tent": 1
+ },
+ "f_c6257b92": {
+  "quem": "MAGO",
+  "txt": "Se passar por lá, não fale do meu cabelo com ninguém. Nem do dos outros.",
+  "s": 1,
+  "d": 4.19,
+  "rit": 13.1,
+  "ouviu": "Se passar por lá, não fale do meu cabelo com ninguém. Nem do dos outros.",
+  "tent": 1
+ },
+ "f_958aea38": {
+  "quem": "EL ROSENGO",
+  "txt": "El Rosengo!",
+  "s": 1,
+  "d": 1.13,
+  "rit": 8,
+  "ouviu": "El Rosengo",
+  "tent": 1
+ },
+ "f_e7b41a3d": {
+  "quem": "EL ROSENGO",
+  "txt": "El Rosengo! El Rosengo precisa te explicar uma história. Uma história lendária dos Acerolitos.",
+  "s": 1,
+  "d": 6.35,
+  "rit": 12.3,
+  "ouviu": "—El Rosengo! El Rosengo precisa te explicar uma história. Uma história lendária dos acerolitos.",
+  "tent": 1
+ },
+ "f_1e492678": {
+  "quem": "NARRAÇÃO",
+  "txt": "Os acerolitos dizem: que isso?\nOs acerolitos dizem: que isso?\nOs acerolitos dizem: que nada!",
+  "s": 0.972,
+  "d": 5.64,
+  "rit": 12.8,
+  "ouviu": "os acerolitos dizem que isso acerolitos dizem que isso os acerolitos dizem que nada",
+  "tent": 1
+ },
+ "f_b6f9338e": {
+  "quem": "NARRAÇÃO",
+  "txt": "Estavam andandando vários acerolitox quando a Ratabrumga os parou e os esferolopol.",
+  "s": 0.93,
+  "d": 5.3,
+  "rit": 13.4,
+  "ouviu": "Estavam andando vários acerolitox quando a rata brunga os parou e os esferolopal.",
+  "tent": 1
+ },
+ "f_3e8cb116": {
+  "quem": "NARRAÇÃO",
+  "txt": "Que nada!",
+  "s": 1,
+  "d": 1.39,
+  "rit": 5,
+  "ouviu": "Que nada.",
+  "tent": 1
+ },
+ "f_9eb6bd0f": {
+  "quem": "NARRAÇÃO",
+  "txt": "Mas destemidos, eles a olhorrufaram e disseram:",
+  "s": 1,
+  "d": 2.93,
+  "rit": 13.3,
+  "ouviu": "Mas, destemidos, eles a olhorrufaram e disseram.",
+  "tent": 1
+ },
+ "f_008ef795": {
+  "quem": "NARRAÇÃO",
+  "txt": "Xis, olha o caminhanão!",
+  "s": 0.889,
+  "d": 1.81,
+  "rit": 10,
+  "ouviu": "X olha o caminhanão.",
+  "tent": 2
+ },
+ "f_5fb569bf": {
+  "quem": "NARRAÇÃO",
+  "txt": "Brum brum brum fez o som, uau!",
+  "s": 1,
+  "d": 2.08,
+  "rit": 10.6,
+  "ouviu": "Brum, brum, brum, fez o som. Uau!",
+  "tent": 1
+ },
+ "f_4ee571ab": {
+  "quem": "NARRAÇÃO",
+  "txt": "Todas as esforrolilhosas da rua os emprogolavam\nPra lá e pra cá, os acerolitos continuaram.",
+  "s": 0.934,
+  "d": 5.91,
+  "rit": 12.7,
+  "ouviu": "Todas as esforrolhiosas da rua os emprogolavam. Para lá e para cá, os acerolitos continuaram.",
+  "tent": 1
+ },
+ "f_3e75335a": {
+  "quem": "NARRAÇÃO",
+  "txt": "Que isso!",
+  "s": 1,
+  "d": 0.86,
+  "rit": 8.2,
+  "ouviu": "Que isso?",
+  "tent": 1
+ },
+ "f_3cf1dcff": {
+  "quem": "NARRAÇÃO",
+  "txt": "Não pararam até a rata brunga desforrilhar.",
+  "s": 0.972,
+  "d": 2.82,
+  "rit": 12.8,
+  "ouviu": "Não pararam até a rata brunda desforrilhar.",
+  "tent": 1
+ },
+ "f_b9f8dc1c": {
+  "quem": "NARRAÇÃO",
+  "txt": "Uau!",
+  "s": 1,
+  "d": 1.09,
+  "rit": 2.7,
+  "ouviu": "Uau!",
+  "tent": 1
+ },
+ "f_40a31722": {
+  "quem": "NARRAÇÃO",
+  "txt": "Todos ficaram impressionados\nAté onde iriam os acerolitosos todos imprognosos",
+  "s": 0.986,
+  "d": 4.67,
+  "rit": 14.6,
+  "ouviu": "Todos ficaram impressionados. Até onde iriam os acerolitosos, todos improgunosos?",
+  "tent": 1
+ },
+ "f_d627158f": {
+  "quem": "NARRAÇÃO",
+  "txt": "Aiaua uaui, que nada!",
+  "s": 1,
+  "d": 1.64,
+  "rit": 9.8,
+  "ouviu": "Ai au au aui, que nada.",
+  "tent": 1
+ },
+ "f_1b17162d": {
+  "quem": "NARRAÇÃO",
+  "txt": "Eles caminharam estrozoides até o lestese.",
+  "s": 0.973,
+  "d": 2.84,
+  "rit": 12.7,
+  "ouviu": "Eles caminharam estrozoides até o Lesteses.",
+  "tent": 1
+ },
+ "f_ed95cbb4": {
+  "quem": "NARRAÇÃO",
+  "txt": "Sem dúvidas, sem medos, sem segredos\nAndaradando e perrilhando",
+  "s": 1,
+  "d": 4.06,
+  "rit": 12.8,
+  "ouviu": "sem dúvidas sem medos sem segredos andara dando e perrilhando",
+  "tent": 2
+ },
+ "f_888fd508": {
+  "quem": "NARRAÇÃO",
+  "txt": "Até que encontraram a zalabosta cheia de bosta\nE disseram: que nada!",
+  "s": 1,
+  "d": 4.14,
+  "rit": 13.3,
+  "ouviu": "até que encontraram a zalabosta cheia de bosta e disseram que nada",
+  "tent": 1
+ },
+ "f_00b73020": {
+  "quem": "NARRAÇÃO",
+  "txt": "Não se ouvia nenhum pio\nCorriam desfolados até a narradronga",
+  "s": 1,
+  "d": 3.81,
+  "rit": 13.4,
+  "ouviu": "Não se ouvia nenhum pio. Corriam desfolados até a narradronga.",
+  "tent": 1
+ },
+ "f_b53a4fe6": {
+  "quem": "NARRAÇÃO",
+  "txt": "Pugenose que isso mi-i-i-i-i-i-i-i-i-i-i-i-i-i-",
+  "s": 0.625,
+  "d": 1.59,
+  "rit": 15.1,
+  "ouviu": "por genose que isso me i.",
+  "tent": 4
+ },
+ "f_ceb64f0e": {
+  "quem": "NARRAÇÃO",
+  "txt": "EY-E! E-E! EY EY Ê!",
+  "s": 0.6,
+  "d": 1.65,
+  "rit": 6,
+  "ouviu": "Ê, ê, ê, ê, ê, ê.",
+  "tent": 1
+ },
+ "f_2eb2acbb": {
+  "quem": "TONHO",
+  "txt": "Vela no horizonte, chefe! Eles não têm bandeira!",
+  "s": 1,
+  "d": 4.27,
+  "rit": 8.9,
+  "ouviu": "Vela no horizonte? Chefe, eles não têm bandeira.",
+  "tent": 1
+ },
+ "f_ff80b0f4": {
+  "quem": "COLOMBO",
+  "txt": "Isso não estava no mapa. Atirem! Atirem!",
+  "s": 1,
+  "d": 2.77,
+  "rit": 11.2,
+  "ouviu": "Isso não estava no mapa. Atirem! Atirem!",
+  "tent": 1
+ },
+ "f_9f131997": {
+  "quem": "TONHO",
+  "txt": "Você que pediu, chefe!",
+  "s": 1,
+  "d": 1.94,
+  "rit": 8.8,
+  "ouviu": "Você que pediu, chefe!",
+  "tent": 1
+ },
+ "f_059bdde7": {
+  "quem": "TONHO",
+  "txt": "Tapei com a outra mesa. Quando quiser de novo, chefe, a luneta tá aí.",
+  "s": 0.963,
+  "d": 5.91,
+  "rit": 8.8,
+  "ouviu": "Tapei com a outra mesa. Quando quiser de novo, chefe, a luneta está aí.",
+  "tent": 1
+ },
+ "f_690ba311": {
+  "quem": "TONHO",
+  "txt": "Mar limpo, chefe! O leme é seu de novo.",
+  "s": 0.964,
+  "d": 3.28,
+  "rit": 8.5,
+  "ouviu": "Bar limpo! Chefe, o leme é seu de novo.",
+  "tent": 1
+ },
+ "f_ea59a087": {
+  "quem": "TONHO",
+  "txt": "Tapei o buraco com a mesa! De novo, chefe!",
+  "s": 0.968,
+  "d": 3.58,
+  "rit": 8.7,
+  "ouviu": "Rapei o buraco com a mesa. De novo, chefe?",
+  "tent": 1
+ },
+ "f_ca2f8f03": {
+  "quem": "TONHO",
+  "txt": "Tá entrando água, chefe! Vira esse leme quando eles atirarem!",
+  "s": 0.961,
+  "d": 5.41,
+  "rit": 9.1,
+  "ouviu": "Está entrando água, chefe. Vira esse leme quando eles atirarem.",
+  "tent": 1
+ },
+ "f_c421cc99": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Três chefes, nenhuma queda. Eu sabia. Eu sempre sei. Mas admito que olhei duas vezes.",
+  "s": 1,
+  "d": 5.54,
+  "rit": 11.9,
+  "ouviu": "Três chefes, nenhuma queda. Eu sabia, eu sempre sei, mas admito que olhei duas vezes.",
+  "tent": 1
+ },
+ "f_e7844a44": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Prata. Muito maneiro. Quase distinto.",
+  "s": 1,
+  "d": 2.57,
+  "rit": 11.7,
+  "ouviu": "Prata. Muito maneiro. Quase distinto.",
+  "tent": 1
+ },
+ "f_c3edfd65": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Caiu, levantou e tocou o sino até o fim. Isso é ter aura.",
+  "s": 1,
+  "d": 3.53,
+  "rit": 11.9,
+  "ouviu": "Caiu, levantou e tocou o sino até o fim. Isso é ter aura.",
+  "tent": 1
+ },
+ "f_77a5c025": {
+  "quem": "DONA CIDA",
+  "txt": "Minha avó dizia que na mata dos cogumelos tem um pássaro que devolve até o tempo. Mas só se a pessoa pedir.",
+  "s": 1,
+  "d": 6.31,
+  "rit": 13.3,
+  "ouviu": "Minha avó dizia que na mata dos cogumelos tem um pássaro que devolve até o tempo. Mas só se a pessoa pedir.",
+  "tent": 1
+ },
+ "f_fdad506d": {
+  "quem": "MAGO",
+  "txt": "O Macaco não trabalha descalço. A bota ficou na masmorra, embaixo da Vila do Precipício. A escada de corda fica no mirante, a leste.",
+  "s": 1,
+  "d": 8.15,
+  "rit": 12.8,
+  "ouviu": "O macaco não trabalha descalço. A bota ficou na masmorra, embaixo da vila do precipício. A escada de corda fica no mirante, a leste.",
+  "tent": 1
+ },
+ "f_b5086b93": {
+  "quem": "MACACO",
+  "txt": "Goiaba tem. Cola tem. Só falta a minha bota.",
+  "s": 1,
+  "d": 2.34,
+  "rit": 14.1,
+  "ouviu": "Goiaba tem, cola tem, só falta a minha bota.",
+  "tent": 1
+ },
+ "f_01552997": {
+  "quem": "MACACO",
+  "txt": "É com ela que eu piso na cola até secar! Sem pisão, a máquina desmonta no primeiro tiro.",
+  "s": 1,
+  "d": 4.53,
+  "rit": 15,
+  "ouviu": "É com ela que eu piso na cola até secar. Sem pisão, a máquina desmonta no primeiro tiro.",
+  "tent": 1
+ },
+ "f_5fe9bc0f": {
+  "quem": "MACACO",
+  "txt": "Eu fui espiar a masmorra embaixo da Vila do Precipício. Aí assobiaram. Eu corri tanto que a bota ficou.",
+  "s": 1,
+  "d": 5.44,
+  "rit": 15.1,
+  "ouviu": "Eu fui espiar a masmorra embaixo da vila do precipício. Aí assobiaram. Eu corri tanto que a bota ficou.",
+  "tent": 1
+ },
+ "f_c1e8c80d": {
+  "quem": "MAGO",
+  "txt": "Ele voltou com um pé só no chão e disse que foi estratégia.",
+  "s": 1,
+  "d": 3.05,
+  "rit": 15.1,
+  "ouviu": "Ele voltou com um pé só no chão e disse que foi estratégia.",
+  "tent": 1
+ },
+ "f_844f5740": {
+  "quem": "MACACO",
+  "txt": "O chefe da quinta onda pega tudo que cai lá embaixo. Ganha dele e traz a minha bota, chefe!",
+  "s": 1,
+  "d": 4.73,
+  "rit": 14.8,
+  "ouviu": "O chefe da quinta onda pega tudo que cai lá embaixo. Ganha dele e traz a minha bota, chefe!",
+  "tent": 1
+ },
+ "f_19232797": {
+  "quem": "MACACO",
+  "txt": "Minha bota, chefe! Vermelha, com uma banana costurada. Quinta onda da masmorra, na Vila do Precipício.",
+  "s": 1,
+  "d": 5.68,
+  "rit": 14.3,
+  "ouviu": "Minha bota, chefe, vermelha, com uma banana costurada. Quinta onda da masmorra na Vila do Precipício.",
+  "tent": 1
+ },
+ "f_ebc977a1": {
+  "quem": "MACACO",
+  "txt": "MINHA BOTA! Ainda tá com o cheirinho dela!",
+  "s": 0.943,
+  "d": 2.13,
+  "rit": 15.5,
+  "ouviu": "Minha bota, ainda está com o cheirinho dela.",
+  "tent": 1
+ },
+ "f_179d49af": {
+  "quem": "MAGO",
+  "txt": "Era disso que eu tinha medo.",
+  "s": 1,
+  "d": 1.33,
+  "rit": 16.6,
+  "ouviu": "Era disso que eu tinha medo.",
+  "tent": 1
+ },
+ "f_e539769e": {
+  "quem": "SERJÃO",
+  "txt": "Se desse pra voltar no tempo, eu guardava um espeto pra esse pássaro. Ninguém nunca ofereceu nada pra ele.",
+  "s": 0.966,
+  "d": 7.21,
+  "rit": 11.8,
+  "ouviu": "Se desse para voltar no tempo, eu guardava um espeto para esse pássaro. Ninguém nunca ofereceu nada para ele.",
+  "tent": 1
+ },
+ "f_db38273b": {
+  "quem": "SERJÃO",
+  "txt": "O Macaco jura que o Pássaro das Esferas faz dessas coisas. É só ir lá na floresta e pedir.",
+  "s": 1,
+  "d": 6.1,
+  "rit": 11.5,
+  "ouviu": "O macaco jura que o pássaro das esferas faz dessas coisas. É só ir lá na floresta e pedir.",
   "tent": 1
  }
 }

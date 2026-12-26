@@ -59,7 +59,7 @@ const RW = 426, RH = 240;   // medida de partida (16:9). v1.7.2: a forma da imag
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 // v2.25: etiqueta de versão no canto da tela (pra saber qual versão está rodando)
-const VERSAO = 'v1.13.0';
+const VERSAO = 'v1.14.0';
 { const d = document.createElement('div'); d.id = 'versao'; d.textContent = VERSAO; d.style.cssText = 'position:fixed;right:6px;bottom:2px;z-index:99999;font:11px VT323,monospace;letter-spacing:.08em;color:#ece6cf;opacity:.5;pointer-events:none;text-shadow:0 1px 0 #000'; document.body.appendChild(d); }
 
 const E = { THREE, $, VERSAO };
@@ -174,9 +174,10 @@ const atmosfera = criaAtmosfera(E, { renderer, rt, camera, postMesh, postU });
 criaPixel(E, { renderer, scene, camera, rt, postMesh, postU }); criaEscuro(E, { camera, postMesh, postU });
 // v1.7.2: a imagem ocupa a tela inteira, na forma que ela tiver: 4:3 (iPad), 16:10 (tablet), 16:9 (PC), 19,5:9 (iPhone), 20:9 (Samsung), dobrável...
 // Tela mais larga que 16:9 mostra mais dos lados; mais quadrada mostra os mesmos lados e mais em cima e embaixo (camera.zoom: ninguém precisa mexer no camera.fov).
-const FORMA = [1, 2.8], LARGA = 2.2;   // fora disso sobra faixa preta; acima de LARGA a câmera aproxima um pouco, para a borda não esticar
+const FORMA = [1, 2.8], ANTIGA = [4 / 3, 4 / 3], LARGA = 2.2;   // fora disso sobra faixa preta; acima de LARGA a câmera aproxima um pouco, para a borda não esticar
 function resize() {
-  const a = Math.max(FORMA[0], Math.min(FORMA[1], innerWidth / Math.max(1, innerHeight))), w = Math.round(Math.min(innerWidth, innerHeight * a)), h = Math.round(Math.min(innerHeight, innerWidth / a));
+  const F = E.OPT && E.OPT.classico ? ANTIGA : FORMA;   // v1.14.0 · modo clássico: o quadro 4:3 das primeiras versões, com as bordas pretas
+  const a = Math.max(F[0], Math.min(F[1], innerWidth / Math.max(1, innerHeight))), w = Math.round(Math.min(innerWidth, innerHeight * a)), h = Math.round(Math.min(innerHeight, innerWidth / a));
   if (!w || !h) return;
   renderer.setSize(w, h);
   wrap.style.width = w + 'px'; wrap.style.height = h + 'px'; wrap.style.setProperty('--u', Math.min(w, h * 16 / 9) / 100 + 'px');   // --u: 1% da largura de um quadro 16:9 (desenhos que não podem crescer com a tela)
@@ -240,7 +241,7 @@ E.speckle = (g, w, h, n, colors) => {
 /* Passarex: o desenho da série virando figurinha */
 const PXC = {};
 E.passarexCanvas = (s = .16, o = {}) => {
-  const key = s + '|' + !!o.sil + '|' + !!o.outline;
+  const key = s + '|' + !!o.sil + '|' + !!o.outline + '|' + !!window.PX_ANTIGO;
   if (PXC[key]) return PXC[key];
   const guarda = !!window.PX_OK;   // a imagem do Passarex ainda carregando: não guarda o quadro vazio
   const pw = Math.ceil(420 * s) + 40, ph = Math.ceil(780 * s) + 40, ox = pw / 2, oy = ph - 22;
@@ -269,7 +270,7 @@ E.sticker = (height, o = {}) => {
   if (o.eyes) {
     const c = document.createElement('canvas'); c.width = pc.pw; c.height = pc.ph;
     const g = c.getContext('2d'); g.fillStyle = '#f4e2a8';
-    const PE = window.PX_EYE; for (const sx of [PE.lx, PE.rx]) { g.beginPath(); g.arc(pc.ox + sx * pc.s, pc.oy + PE.y * pc.s, 7 * pc.s + 1.2, 0, 7); g.fill(); }
+    const PE = window.PX_ANTIGO && o.sil ? { lx: -22, rx: 22, y: -596 } : window.PX_EYE; for (const sx of [PE.lx, PE.rx]) { g.beginPath(); g.arc(pc.ox + sx * pc.s, pc.oy + PE.y * pc.s, 7 * pc.s + 1.2, 0, 7); g.fill(); }
     const e = new THREE.Mesh(new THREE.PlaneGeometry(w, height), E.basic({ map: texFrom(c), transparent: true, alphaTest: .3, fog: false }));
     e.position.set(0, lift, .01); grp.add(e);
   }
@@ -855,7 +856,7 @@ function move(dt) {
   if (l > .08) {
     const m = Math.min(1, l); vx /= l; vz /= l;
     const run = keys.ShiftLeft || keys.ShiftRight || touch.run;
-    const sp = L.speed * E.dif().vel * (run ? 1.5 : 1) * m * dt * (1 - (L.pull || 0) * .8) * (E.META && E.META.inv && E.META.inv.tenisTerco && !L.speedFixa && !L.montaria ? 1.07 : 1), p = player.pos;   // v2.19: o Tênis do Terço (+7%)
+    const sp = L.speed * E.dif().vel * (run ? 1.5 : 1) * m * dt * (1 - (L.pull || 0) * .8) * E.ritmo(), p = player.pos;
     if (!blocked(p.x + vx * sp, p.z)) p.x += vx * sp;
     if (!blocked(p.x, p.z + vz * sp)) p.z += vz * sp;
     player.run = !!run && !L.speedFixa;
@@ -1074,6 +1075,16 @@ E.clubexVai = id => {
   if (c.Q) state.flags.centro = JSON.parse(JSON.stringify(c.Q)); if (c.flags) Object.assign(state.flags, c.flags);
   E.goTo(id);
 };
+// v1.14.0: a porta da masmorra no Clubex, e a volta
+E.clubexMasmorra = () => { state.flags = { rota: 'noite' }; E.goTo('masmorra'); };
+E.clubexVolta = () => E.goTo('clubex');
+// a bota do Macaco (fases/masmorra-bota.js). Pelo Clubex você está fora da campanha: lê e grava direto no save ativo, sem tocar em mais nada dele
+E.missaoBota = {
+  st() { if (!state.clubex) return (state.flags.centro || {}).bota || 0; const s = readSave(), Q = s && s.flags && s.flags.centro; return Q && Q.st === 1 && !Q.armas && Q.bota || 0; },
+  grava(v) { if (!state.clubex) { (state.flags.centro = state.flags.centro || {}).bota = v; E.save(); return; } const s = readSave(); if (!s || !s.flags || !s.flags.centro) return; s.flags.centro.bota = v; try { localStorage.setItem(saveKey(), JSON.stringify(s)); } catch (e) {} },
+  pega() { if (this.st() === 1) this.grava(2); },
+  volta() { if (!state.clubex) return E.goTo('floresta'); const s = readSave(); if (!s) return E.goTo('clubex'); s.fase = 'floresta'; s.pos = { x: 1.6, z: -1.2, yaw: .5 }; localStorage.setItem(saveKey(), JSON.stringify(s)); voltarMenu(); begin(true); },
+};
 // código secreto: 1367 libera todos os capítulos, skins e roupas
 $('codigoBtn').addEventListener('click', () => { $('codigoForm').classList.remove('hidden'); $('codigoBtn').classList.add('hidden'); $('codigoIn').focus(); });
 $('codigoIn').addEventListener('keydown', e => e.stopPropagation());
@@ -1174,6 +1185,15 @@ $('rStop').addEventListener('click', pararRadio);
 const OPT_KEY = 'registro1367-opcoes';
 const OPT = Object.assign({ vol: .9, music: .7, menuMusic: true, subs: true, sens: 1, qualidade: 'auto', natal: 'auto', legenda: 1, legFundo: false, balanco: true, calmo: matchMedia('(prefers-reduced-motion:reduce)').matches }, (() => { try { return JSON.parse(localStorage.getItem(OPT_KEY)) || {}; } catch (e) { return {}; } })());
 E.OPT = OPT;
+// v1.14.0 · o passo de todo mundo: 10% mais rápido a pé, e o Tênis do Terço (da Dona Cida) vale +15%. Clubex, masmorra e a Conexão têm percurso e luta medidos à parte: lá só o tênis conta, como antes.
+const PASSO = 1.1, TENIS = 1.15, MEDIDAS = ['clubex', 'masmorra', 'conexao'];
+const comTenis = () => !!(E.META && E.META.inv && E.META.inv.tenisTerco);
+E.ritmo = () => { const L = E.L; if (L.speedFixa || L.montaria) return 1; return MEDIDAS.includes(L.id) ? (comTenis() ? 1.07 : 1) : PASSO * (comTenis() ? TENIS : 1); };
+// quem persegue acompanha: a mesma distância de antes sem o tênis, e com ele uma folga pequena
+E.ritmoDele = () => PASSO * (comTenis() ? 1.05 : 1);
+if (OPT.classico) window.pxModelo && window.pxModelo(OPT.pxAntigo !== false);
+E.modoClassico = on => { OPT.classico = !!on; if (on) OPT.grafico = 'fita'; window.pxModelo(on && OPT.pxAntigo !== false); document.body.classList.toggle('classico', !!on); E.salvarOpt(); resize(); };
+document.body.classList.toggle('classico', !!OPT.classico); if (OPT.classico) resize();
 if (OPT.cam === undefined) OPT.cam = OPT.third ? 1 : 0;
 E.salvarOpt = () => saveOpt();
 // CONFORTO: quanto das tremidas e falhas de tela passa (1 = tudo). Quem desenha tremida própria multiplica por isto
@@ -1514,7 +1534,7 @@ function load(id) {
   scene.add(L.group);
   scene.fog = null; scene.background = new THREE.Color(0); camera.far = 90;
   FASES[id].build(E, L);
-  if (state.clubex && id !== 'clubex') explorarFase(E, L);
+  if (state.clubex && id !== 'clubex' && id !== 'masmorra') explorarFase(E, L);
   if (!['clubex', 'amarelas', 'upperflags', 'bicho', 'fita', 'arquivo', 'masmorra'].includes(id) && !state.flags.final && !(E.pesadelo && E.pesadelo() && OPT.natal !== 'sim')) try { decorarNatal(E, L); } catch (e) { console.error('natal ' + id, e); }
   // chão em camadas (rua, calçada, caminho, tapete...) piscava: cada camada plana perto do chão ganha um "empurrão" de profundidade
   L.group.updateMatrixWorld(true);

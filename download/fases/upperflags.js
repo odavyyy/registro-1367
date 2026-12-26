@@ -101,7 +101,7 @@ export function build(E, L) {
   const PC = { x: 0, z: -80 }, SHOE = new THREE.Vector3(0, 1.2, -88.4), Z_MURO = -67.5;
   const pp = () => E.player.pos, curPos = () => ({ x: pp().x, z: pp().z, yaw: E.player.yaw });
   const ver = (id, q) => { try { E.diario && E.diario.ver(id, q); } catch (e) {} };
-  L.semAssombro = true; L.floor = 'grass'; L.speed = 3; L.eye = 1.6; L.reach = 2.4;
+  L.semAssombro = L.poucoAssombro = true; L.floor = 'grass'; L.speed = 3; L.eye = 1.6; L.reach = 2.4;
   E.camera.far = 300;
   L.rect = { x0: -18, x1: 18, z0: -95, z1: 14 };
   L.walkable = (x, z) => x > -17.6 && x < 17.6 && z > (U.st < 3 ? Z_MURO : -94.5) && z < 13.6;
@@ -273,7 +273,7 @@ export function build(E, L) {
   }
   /* o Passarex: figura distante que some quando você chega perto */
   const px = E.add(E.sticker(1.75, { sil: true, eyes: true, s: .14 })); px.visible = false;
-  const PX = { vis: false, cd: 2, side: 1, falou: false, whi: 14 };
+  const PX = { vis: false, cd: 12, side: 1, falou: false, whi: 14 };
   const frontZ = () => { const a = abertas(); return a.length ? Math.min(...a.map(o => o.z)) - 9 : -30 - mkIdx * 4; };
 
   /* ---------- personagens ---------- */
@@ -884,8 +884,8 @@ export function build(E, L) {
     if (U.st === 2) {
       mkT -= dt; if (mkT <= 0 && abertas().length < 3 && mkIdx < NMK) { const fz = -22 - mkIdx * 8; if (Math.abs(p.z - fz) > 7) { spawnMark(); mkT = CFG.mkGap; } else mkT = 2; }
       if (!PX.vis) { PX.cd -= dt; const fz = Math.max(-70, frontZ()); if (PX.cd <= 0 && Math.abs(p.z - fz) > 17) { PX.vis = true; px.visible = true; px.position.set(PX.side * 5.5, 0, fz); if (!PX.falou) { PX.falou = true; E.say('(Lá longe, uma silhueta de pé no campo. Ela some quando eu chego perto.)', 4.5); } } }
-      else if (Math.hypot(px.position.x - p.x, px.position.z - p.z) < 13) { PX.vis = false; px.visible = false; PX.cd = 5 + rnd() * 4; PX.side = -PX.side; E.whistle(.03, { pan: E.pan(px.position) }); }
-      if (PX.vis) { PX.whi -= dt; if (PX.whi <= 0) { PX.whi = 18 + rnd() * 8; E.whistle(.03, { pan: E.pan(px.position) }); } }
+      else if (Math.hypot(px.position.x - p.x, px.position.z - p.z) < 13) { PX.vis = false; px.visible = false; PX.cd = 30 + rnd() * 20; PX.side = -PX.side; }
+      if (PX.vis) { PX.whi -= dt; if (PX.whi <= 0) { PX.whi = 90 + rnd() * 40; E.whistle(.03, { pan: E.pan(px.position) }); } }
       mkMoveT -= dt; if (mkMoveT <= 0) { mkMoveT = 13 + rnd() * 5; const a = abertas().filter(o => !o.fade && Math.abs(o.z - p.z) > 6 && !E.looking(tmpV.set(o.x, .1, o.z), .86)); if (a.length) { const o = a[(rnd() * a.length) | 0]; putMark(o, (rnd() - .5) * 1.9, Math.max(-66, Math.min(-20, o.z + (rnd() < .5 ? -1 : 1) * (4 + rnd() * 5)))); E.whistle(.02, { pan: E.pan(o.m.position) }); } }
       lampT -= dt; if (lampT <= 0) { lampT = 22 + rnd() * 6; const fz = px.visible ? px.position.z : frontZ(); const c = LAMPS.filter(l => l.on && l.z < -14 && l.z > -72).sort((a, b) => Math.abs(a.z - fz) - Math.abs(b.z - fz))[0]; if (c) { c.on = false; lampOnLook(c, false); E.noiseHit(.15, .06, 900); if (!lampDica) { lampDica = true; E.later(1, () => E.say('(Um poste apagou sozinho. Dá para acender de novo.)', 4)); } } }
     } else if (PX.vis && U.st !== 2) { PX.vis = false; px.visible = false; }

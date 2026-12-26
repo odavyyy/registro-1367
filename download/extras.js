@@ -1,4 +1,5 @@
 import { criarAvatar } from './avatar.js';
+import { desenhaBota } from './fases/masmorra-bota.js';
 import { instalarAvatarMundo } from './avatar-mundo.js';
 import { instalarMao } from './mao.js';
 import { instalarTensao } from './tensao.js';
@@ -253,15 +254,21 @@ export function instalar(E) {
   css2.textContent = `
     @keyframes sobeMont{0%{margin-bottom:-24%}55%{margin-bottom:1.5%}100%{margin-bottom:0}}
     #obj{position:absolute;left:max(8%,calc(8px + env(safe-area-inset-left)));top:12.6%;max-width:44%;font-family:'VT323',monospace;font-size:max(3.1vmin,14px);color:#ffe9a8;text-shadow:1px 1px 0 #000,0 0 4px #000;z-index:4;pointer-events:none;line-height:1.1;opacity:.92}
-    #obj b{color:#ff8f6a;font-weight:normal;letter-spacing:.08em}
     /* v2.18: missão (fases com L.objetivo): painel com nome da missão, progresso e aviso de objetivo concluído / novo */
-    #obj.missao{background:linear-gradient(90deg,rgba(13,10,22,.78),rgba(13,10,22,.35) 85%,rgba(13,10,22,0));border-left:4px solid #ffd23a;padding:.35em 1.2em .45em .6em;margin-left:-.75em;max-width:42%;opacity:1;transition:transform .25s steps(3)}
-    #obj.missao .mn{display:block;font-size:.78em;color:#ffd23a;letter-spacing:.14em;margin-bottom:.1em}
+    /* v1.14.0: um cartão de fita, com a bandeirinha, o nome da missão, os passos e a frase */
+    #obj.missao{background:rgba(13,10,22,.84);border:2px solid #f4efdc;box-shadow:0 0 0 2px #0d0a16,4px 5px 0 2px rgba(0,0,0,.4);padding:0;margin-left:-.4em;max-width:42%;width:max-content;box-sizing:border-box;opacity:1;text-shadow:none;transition:transform .25s steps(3)}
+    #obj .tt{display:flex;align-items:center;gap:.45em;background:#ffd23a;color:#1a1226;padding:.06em .55em .08em .4em;font-size:.84em;letter-spacing:.09em}
+    #obj .tt svg{flex:none;width:.85em;height:.85em}
+    #obj .tt .mn{flex:1;min-width:0}
+    #obj .tx{display:block;padding:.28em .6em .4em;color:#fff4d0}
+    #obj .cl{display:block;margin:0 .6em;padding:.22em 0 .42em;border-top:1px dashed rgba(255,210,58,.45);color:#9fe3dc;font-size:.92em}
+    #obj .cl i,#obj .cl b{font-style:normal;color:#ffd23a}
+    #obj.claro{font-size:max(3.6vmin,16px);max-width:46%!important}
     #obj.missao .pg{display:inline-flex;gap:.25em;margin-left:.4em;vertical-align:middle}
-    #obj.missao .pg i{width:.5em;height:.5em;border:1px solid #ffd23a;display:inline-block}
-    #obj.missao .pg i.ok{background:#ffd23a}
+    #obj.missao .pg i{width:.5em;height:.5em;border:1px solid #1a1226;display:inline-block}
+    #obj.missao .pg i.ok{background:#1a1226}
     #obj.missao.pisca{animation:objPisca .9s steps(2) 3}
-    @keyframes objPisca{50%{border-left-color:#fff;background-color:rgba(255,210,58,.22)}}
+    @keyframes objPisca{50%{border-color:#ffd23a;background-color:rgba(90,66,14,.9)}}
     #wrap:has(#obj.missao) #toast{top:25%}
     body.touch #wrap:has(#obj.missao) #toast{top:36%}
     #objFx{position:absolute;left:50%;top:33%;transform:translate(-50%,-10px);z-index:7;pointer-events:none;font-family:'VT323',monospace;text-align:center;opacity:0;transition:opacity .25s,transform .25s steps(3);max-width:min(80%,720px)}
@@ -304,13 +311,16 @@ export function instalar(E) {
     tickFx(dt);
     objT -= dt; if (objT > 0) return; objT = .5;
     const L = E.L;
-    if (!S.started || S.ended || !L || !L.hint || S.dlg) { objEl.textContent = ''; objEl.classList.remove('missao'); return; }
+    if (!S.started || S.ended || !L || !L.hint || S.dlg) { objEl.textContent = ''; objEl.dataset.h = ''; objEl.classList.remove('missao'); return; }
     // fase de investigação: o quadro fica vago, a solução só no [H]. L.objetivo() devolvendo null = sem missão agora (usa a dica)
     let ob = null; try { ob = L.objetivo ? L.objetivo() : null; } catch (e) {}
     const missao = ob !== null && ob !== undefined;
     let h = null; if (missao) h = { text: ob }; else try { h = L.hint(); } catch (e) {}
     const txt = h && h.text ? h.text : '';
-    if (!missao) { objEl.classList.remove('missao'); objEl.innerHTML = txt ? `<b>OBJETIVO</b><br>${txt}` : ''; return; }
+    // OPÇÕES → Objetivos mais claros: a dica da vez aparece embaixo do objetivo (no Pesadelo a dica é contada, então não)
+    const claro = !!E.OPT.objClaro; let aj = ''; if (claro && !(E.pesadelo && E.pesadelo())) { try { const d = L.hint(), q = d && d.target, p = E.player.pos; aj = d && d.text && d.text !== txt ? d.text : ''; if (q && q.x !== undefined) { const x = q.x - p.x, z = q.z - p.z, m = Math.hypot(x, z), a = Math.atan2(x, -z) + E.player.yaw; if (m > 2.5) aj += `${aj ? '<br>' : ''}<b>${'↑↗→↘↓↙←↖'[((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8]}</b> ${Math.round(m)} m`; } } catch (e) {} }
+    const quadro = (nome, pg) => { const html = txt ? `<span class="tt"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#1a1226" d="M1 0h1v8H1z"/><path fill="#c8302c" d="M2 0h5v1H6v2h1v1H2z"/></svg><span class="mn">${nome || 'OBJETIVO'}</span>${pg}</span><span class="tx">${txt}</span>${aj ? `<span class="cl"><i>▸</i> ${aj}</span>` : ''}` : ''; objEl.classList.toggle('missao', !!txt); objEl.classList.toggle('claro', claro); if (objEl.dataset.h !== html) { objEl.dataset.h = html; objEl.innerHTML = html; } };
+    if (!missao) return quadro('', '');
     // missão: o objetivo vem do estado da história, então quando ele muda é porque você concluiu um passo
     if (objFase !== L) { objFase = L; objUlt = txt; objNasce = L.t; }
     else if (txt !== objUlt) {
@@ -320,9 +330,7 @@ export function instalar(E) {
     }
     const nome = L.missaoNome ? (typeof L.missaoNome === 'function' ? L.missaoNome() : L.missaoNome) : '';
     let pg = ''; try { const p = L.objetivoProg && L.objetivoProg(); if (p && p[1]) pg = `<span class="pg">${Array.from({ length: p[1] }, (_, i) => `<i class="${i < p[0] ? 'ok' : ''}"></i>`).join('')}</span>`; } catch (e) {}
-    const html = txt ? `${nome ? `<span class="mn">◆ ${nome}</span>` : ''}<b>OBJETIVO</b>${pg}<br>${txt}` : '';
-    objEl.classList.toggle('missao', !!txt);
-    if (objEl.dataset.h !== html) { objEl.dataset.h = html; objEl.innerHTML = html; }
+    quadro(nome, pg);
   }
   // o título do capítulo não aparece por cima de um cartão (tutorial, bilhete): espera ele fechar
   let capUlt = null, capAte = 0, capEspera = 0;
@@ -362,7 +370,7 @@ export function instalar(E) {
   const tmpV = new THREE.Vector3();
   function some(susto) {
     if (!AS.fig) return;
-    if (susto) { E.whistle(.06, { pan: E.pan(AS.fig.position) }); E.noiseHit(.35, .14, 2600, null, 'highpass'); if (Math.random() < .35) E.flash(); E.L.glitchT = Math.max(E.L.glitchT || 0, .45); }
+    if (susto) { E.L.poucoAssombro || E.whistle(.06, { pan: E.pan(AS.fig.position) }); E.noiseHit(.35, .14, 2600, null, 'highpass'); if (Math.random() < .35) E.flash(); E.L.glitchT = Math.max(E.L.glitchT || 0, .45); }
     AS.fig.removeFromParent(); AS.fig = null;
   }
   function livre(x, z) { const L = E.L; try { return !E.blocked(x, z) && (!L.zonaCalma || !L.zonaCalma(x, z)); } catch (e) { return false; } }
@@ -395,10 +403,10 @@ export function instalar(E) {
       return;
     }
     AS.t -= dt; if (AS.t > 0) return;
-    AS.t = (35 + Math.random() * 35) * (E.pesadelo && E.pesadelo() ? .6 : 1);
+    AS.t = (35 + Math.random() * 35) * (E.pesadelo && E.pesadelo() ? .6 : 1) * (L.poucoAssombro ? 3 : 1);   // v1.14.0: nas fases de minigame (L.poucoAssombro) ele quase não aparece
     const r = Math.random();
     if (r < .45) aparece('atras');
-    else if (r < .8) aparece('frente');
+    else if (r < .8 || L.poucoAssombro) aparece('frente');
     else { E.flash(); E.whistle(.05, { pan: Math.random() * 2 - 1 }); if (Math.random() < .5) E.glitchText(['NÃO OLHA', 'FIU FIU', 'ELE TE VÊ', '1367'][(Math.random() * 4) | 0], .35); }
   }
 
@@ -410,13 +418,14 @@ export function instalar(E) {
     refri: { nome: 'Refri gelado', info: 'Da Pobresa. Pro Pássaro Cocô.', cor: '#2a6ac8' },
     doces: { nome: 'Goiabas doces', info: 'Do Pássaro das Esferas (você pediu).', cor: '#f2a6c8' },
     azedas: { nome: 'Goiabas azedas', info: 'Do Pássaro Cocô.', cor: '#b8e05a' },
+    botaMacaco: { nome: 'Bota do Macaco', info: 'Item de missão. Vermelha, com uma banana costurada. Estava com o chefe da onda 5 da masmorra.', cor: '#b8402a' },
     armas: { nome: 'Máquinas de goiaba', info: 'Doce atira rápido, azeda bate forte. Montadas pelo Macaco.', cor: '#3a6a2a' },
     cafe: { nome: 'Café de Naviraí', info: 'O único jeito de fazer o soro.', cor: '#2a3a8a' },
     espetoInf: { nome: 'Espetinhos infinitos do Serjão', info: 'Presente do Rosengo. Nunca acabam.', segura: true, cor: '#c8782a' },
     boloAcerola: { nome: 'Bolo de Acerola Dourada', info: 'Da Dona Acerolinda. Pra quem é maneiro, tem aura, é distinto e espirituoso.', cor: '#e8a82a' },
     carteirinha: { nome: 'Carteirinha de Acerolito honorário', info: 'Válida em Acerolândia e arredores. Não vale como RG.', cor: '#d8c8a0' },
     arco: { nome: 'Arco antigo', info: 'Achado na árvore do Passarex. Com o boné virado, aparece o que mirar.', cor: '#8a5a2a' },
-    tenisTerco: { nome: 'Tênis do Terço', info: 'Presente da Dona Cida. Um pouquinho mais rápido (+7%), pra sempre.', cor: '#3a8ad8' },
+    tenisTerco: { nome: 'Tênis do Terço', info: 'Presente da Dona Cida. Mais rápido (+15%), pra sempre.', cor: '#3a8ad8' },
     certidao: { nome: 'Certidão do Batata', info: 'Noventa por cento batata, nove por cento Mago, um por cento Ouriço. Autenticada com purê.', cor: '#e8d8a8' },
     pedraSigma: { nome: 'Pedrinha Sigma', info: 'Não faz nada. Com muita confiança.', cor: '#98a0a8' },
     cracha: { nome: 'Crachá de Capanga', info: 'Do Jerualdo. Dá direito a carregar o casaco dele, quando ele tiver braços.', cor: '#f0b030' },
@@ -430,6 +439,7 @@ export function instalar(E) {
     if (Q.arco) out.push(['arco', 1]);
     if (META.espetoInf) out.unshift(['espetoInf', 1]);
     for (const id of ['refri', 'doces', 'azedas', 'armas']) if (Q[id]) out.push([id, 1]);
+    if (Q.bota === 2) out.push(['botaMacaco', 1]);
     if (E.boneComVoce && E.boneComVoce()) out.push(['boneRosengo', 1]);
     if (E.L && E.L.temCafe && E.L.temCafe()) out.push(['cafe', 1]);
     return out;
@@ -439,6 +449,7 @@ export function instalar(E) {
   const ehEspeto = id => id === 'espeto' || id === 'espetoInf';   // os que dá pra comer
   function icone(g, id, w, h) {
     const it = ITENS[id]; g.clearRect(0, 0, w, h);
+    if (id === 'botaMacaco') return desenhaBota(g, w, h);
     if (id === 'boneRosengo') {
       g.fillStyle = '#d8b040'; g.beginPath(); g.arc(w * .46, h * .56, w * .28, Math.PI, 0); g.fill(); g.fillRect(w * .18, h * .54, w * .56, h * .1);
       g.fillStyle = '#a87c18'; g.fillRect(w * .6, h * .6, w * .32, h * .07); g.fillStyle = '#fff2d6'; g.fillRect(w * .42, h * .36, w * .08, h * .08); return;

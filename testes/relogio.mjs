@@ -12,7 +12,7 @@ export async function jogo(o = {}) {
       const t = () => { if (window.__auto) roda(1 / 30); real(t); }; real(t); } });
   j.passo = (s, dt = 1 / 30) => j.jogo(([n, dt]) => window.passo(n, dt), [Math.ceil(s / dt), dt]);
   j.comeca = async (continua) => {
-    await j.jogo(() => { const r = G.E.render.renderer; r.render = () => {}; r.compileAsync = async () => {}; });
+    await j.jogo(() => { const r = G.E.render.renderer; window.__desenha = r.render; r.render = () => {}; r.compileAsync = async () => {}; });
     if (continua) await j.jogo(() => { document.querySelector('#start [data-k="cont"]').click(); const b = document.querySelector('#start .sm-slot.ativo [data-k^="sl:c:"]') || document.querySelector('#start [data-k^="sl:c:"]'); if (b) b.click(); });
     else await j.jogo(() => document.getElementById('start').click());
     for (let i = 0; i < 120 && !await j.jogo(() => G.state.started); i++) await j.page.waitForTimeout(150);

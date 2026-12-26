@@ -44,10 +44,42 @@ PX_IMG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAAH4CAYAAADw0tBMAA
 window.PX_PRONTO=(PX_IMG.decode?PX_IMG.decode():new Promise(r=>{PX_IMG.onload=r})).catch(()=>{}).then(()=>{window.PX_OK=true});
 const PX_H=700,PX_K=PX_H/504;                         // 504 px da imagem = 700 unidades (sola em y=0)
 const PX_EYE={x:43,lx:-39,rx:46,y:-563,hy:-585,my:-494}; // olhos e boca, nas unidades do desenho
+// v1.14.0 · MODO CLÁSSICO: o Passarex das primeiras versões, com as mesmas contas do desenho original (antes do modelo do Gustavo).
+// Em partes, porque o chefe mexe cabeça, asas e pernas separadas (chefes-arte.js).
+const PXA_COR={plume:"#4e4358",belly:"#8e7f86",legs:"#b88a4e",skin:"#f2c9a0",hair:"#2a1e1a"},PXA_SIL={plume:"#0b080d",belly:"#0b080d",legs:"#0b080d",skin:"#0b080d",hair:"#0b080d"};
+const PXA={
+  perna(g,s,C){limb(g,[[s*38,-190],[s*42,-95],[s*36,-22]],C.legs,16);
+    [[-46,6],[0,10],[46,4]].forEach(([dx,dy])=>limb(g,[[s*36,-18],[s*36+dx*.8,dy-6]],C.legs,11));
+    [[-46,6],[0,10],[46,4]].forEach(([dx,dy])=>dot(g,s*36+dx*.8+Math.sign(dx||1)*4,dy-2,6))},
+  corpo(g,C,sil){shape(g,bean(0,0,135,180,2.1,2.0,.05),C.plume,12,sil?null:"rgba(20,10,30,.35)");
+    if(!sil){shape(g,bean(-6,30,72,120,2.2,2.4,.1),C.belly,0);g.strokeStyle=hex(C.plume,.65);g.lineWidth=5;
+      for(let r=0;r<4;r++)for(let i=-2;i<=2;i++){const x=i*26-6+(r%2)*13,y=-30+r*36;g.beginPath();g.arc(x,y,13,.15*PI,.85*PI);g.stroke()}}},
+  asa(g,s,C,sil){shape(g,[[s*104,-120],[s*150,-40],[s*150,60],[s*128,140],[s*110,90],[s*96,150],[s*84,80],[s*70,-60]],sil?C.plume:hex(C.plume,.85),10);
+    if(!sil){stroke(g,[[s*120,10],[s*112,100]],5,hex(C.plume,.6));stroke(g,[[s*136,-10],[s*134,70]],5,hex(C.plume,.6))}},
+  franja(g,C,sil){for(let i=-3;i<=3;i++)shape(g,[[i*30-14,150],[i*30,200-Math.abs(i)*12],[i*30+14,150]],sil?C.plume:hex(C.plume,.9),8)},
+  cabeca(g,C,o){shape(g,[[-34,-520],[34,-520],[44,-480],[-44,-480]],C.skin,10);
+    head(g,Object.assign({skin:C.skin,hy:-600,look:6,lidH:17,hair:(g,hx,hy)=>{shape(g,[...bean(hx,hy-52,104,52,1.6,3,0).filter(q=>q[1]<hy-40),[hx+98,hy-24],[hx+70,hy-58],[hx-70,hy-58],[hx-98,hy-24]],C.hair,10)}},o))},
+};
+function drawPassarexAntigo(g,t,o={}){
+  const sil=!!o.sil,C=sil?PXA_SIL:PXA_COR,u=cyc(t,3.2,o.ph||0),puff=pulse(u,.55,.9),breathe=Math.sin(t*2.1)*4;
+  if(!sil)contact(g,120);
+  [-1,1].forEach(s=>PXA.perna(g,s,C));
+  g.save();g.translate(0,-340);g.scale(1+puff*.07,1+puff*.05+breathe/400);
+  PXA.corpo(g,C,sil);[-1,1].forEach(s=>PXA.asa(g,s,C,sil));PXA.franja(g,C,sil);g.restore();
+  PXA.cabeca(g,C,{hy:-600+breathe*.3,look:sil?0:6+Math.sin(t*.7)*3,mouth:puff>.2?"o":"flat",blink:!sil&&blinkAt(t,.4),brow:!sil,noFace:sil});
+  if(sil){dot(g,-22,-596,6,"#e9d7a8");dot(g,22,-596,6,"#e9d7a8")}
+  if(puff>.15&&!sil){g.globalAlpha=puff;[0,1,2].forEach(k=>{g.beginPath();g.arc(150,-548,30+k*26,-.45*PI,.45*PI);g.strokeStyle="#fff2d6";g.lineWidth=9;g.lineCap="round";g.stroke()});g.globalAlpha=1}
+}
+// as peças do chefe, no mesmo quadro de 300x504 do modelo de hoje
+window.pxAntigoPecas=()=>{const p=f=>{const c=document.createElement('canvas');c.width=300;c.height=504;const x=c.getContext('2d');x.translate(150,504);x.scale(.72,.72);f(x);return c},noCorpo=f=>x=>{x.translate(0,-340);f(x)},C=PXA_COR;
+  return{cab:p(x=>PXA.cabeca(x,C,{noFace:true})),aE:p(noCorpo(x=>PXA.asa(x,-1,C))),aD:p(noCorpo(x=>PXA.asa(x,1,C))),corpo:p(noCorpo(x=>{PXA.corpo(x,C);PXA.franja(x,C)})),pE:p(x=>PXA.perna(x,-1,C)),pD:p(x=>PXA.perna(x,1,C))}};
+const PX_EYE_HOJE=Object.assign({},PX_EYE);
+window.pxModelo=antigo=>{window.PX_ANTIGO=!!antigo;Object.assign(PX_EYE,antigo?{x:28,lx:-20,rx:36,y:-596,hy:-632,my:-548}:PX_EYE_HOJE)};
 let PX_SIL=null;
 function pxSil(){ if(PX_SIL)return PX_SIL; const c=document.createElement('canvas');c.width=300;c.height=504;const x=c.getContext('2d');
   x.drawImage(PX_IMG,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#0b080d';x.fillRect(0,0,300,504);return(PX_SIL=c)}
 function drawPassarex(g,t,o={}){
+  if(window.PX_ANTIGO)return drawPassarexAntigo(g,t,o);
   if(!PX_IMG.complete||!PX_IMG.naturalWidth)return;
   const S=!!o.sil,u=cyc(t,3.2,o.ph||0),puff=pulse(u,.55,.9),breathe=Math.sin(t*2.1)*4;
   if(!S)contact(g,150);

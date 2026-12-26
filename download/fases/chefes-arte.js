@@ -60,11 +60,13 @@ export function criaPassarex() {
     x.fillStyle = '#6a4738'; x.beginPath(); x.ellipse(150, 114, 77, 62, 0, 0, 7); x.fill(); x.fillStyle = '#8a6450'; for (let i = 0; i < 26; i++) x.fillRect(80 + (i * 37) % 140, 128 + (i * 23) % 42, 9, 4); x.restore();
   });
   const perna = (a, b) => peca(x => { x.beginPath(); x.rect(a, 400, b - a, 104); x.clip(); x.drawImage(IMG, 0, 0); }), pE = perna(55, 151), pD = perna(151, 246);
+  const V1 = window.PX_ANTIGO ? window.pxAntigoPecas() : null;   // modo clássico: as mesmas poses com o desenho das primeiras versões
   const PW = 460, PH = 480, OX = 230, OY = 420, pal = tela(PW, PH), p = pal.getContext('2d'), aux = tela(PW, PH), ax = aux.getContext('2d');
   // rosto: apaga os olhos do desenho com a pele da testa e pinta a expressão da vez
   function cara(g, e, o) {
     const t = o.t, lx = o.olhaX || 0, ly = o.olhaY || 0, sil = o.sil;
-    if (!sil) {
+    if (V1 && e === 'neutro') e = t % 3.4 < .13 ? 'dor' : 'calmo';
+    if (!sil && !V1) {
       if (e === 'neutro') { if (t % 3.4 < .13) { g.drawImage(IMG, 105, 54, 92, 18, 104, 88, 94, 20); g.fillStyle = '#3a2228'; g.fillRect(109, 99, 24, 4); g.fillRect(171, 99, 24, 4); } }
       else g.drawImage(IMG, 108, 52, 84, 20, 102, 74, 98, 36);
       if (e !== 'neutro') g.drawImage(IMG, 118, 108, 64, 12, 126, 141, 50, 15);
@@ -87,25 +89,27 @@ export function criaPassarex() {
     else if (e === 'grito') { M(20, 14 + S(t * 26) * 2, 151); if (!sil) { g.fillStyle = '#c86a6a'; g.beginPath(); g.ellipse(151, 158, 11, 5, 0, 0, 7); g.fill(); } }
     else if (e === 'susto' || e === 'tonto') M(8, 7); else if (!sil) { g.strokeStyle = '#4a2028'; g.lineWidth = 5; g.beginPath(); if (e === 'bravo' || e === 'foco') { g.moveTo(134, 153); g.quadraticCurveTo(151, 143, 168, 153); } else { g.moveTo(136, 150); g.lineTo(144, 145); g.lineTo(152, 151); g.lineTo(160, 145); g.lineTo(168, 150); } g.stroke(); }
   }
+  // o rosto antigo é menor e mais alto: a mesma expressão, encolhida até os olhos dele
+  const rosto1 = (g, e, o) => { if (!V1) return cara(g, e, o); g.save(); g.translate(154, 75); g.scale(.72, .72); g.translate(-151.5, -98); cara(g, e, o); g.restore(); };
   // o: asaE/asaD (0 fechada, 1 aberta, 2 para o alto) · pE/pD (ângulo) · encolhe (pernas no voo) · cab { r, x, y } · semCabeca
   function monta(o) {
     const t = o.t, resp = S(t * 2.2) * .012, puff = o.puff || 0, sil = o.sil; p.setTransform(1, 0, 0, 1, 0, 0); p.clearRect(0, 0, PW, PH); p.translate(OX, OY); p.scale(2 * U, 2 * U); p.translate(-150, -504 + (o.sobe || 0)); p.imageSmoothingEnabled = true;
     const gira = (img, x, y, a, dx = 0, dy = 0, sx = 1, sy = 1) => { p.save(); p.translate(x + dx, y + dy); p.rotate(a); p.scale(sx, sy); p.drawImage(img, -x, -y); p.restore(); };
-    const en = 1 - (o.encolhe || 0) * .45; gira(pE, 111, 408, o.pE || 0, 0, o.dE || 0, 1, en); gira(pD, 192, 408, o.pD || 0, 0, o.dD || 0, 1, en);
+    const en = 1 - (o.encolhe || 0) * .45; gira(V1 ? V1.pE : pE, V1 ? 123 : 111, V1 ? 372 : 408, o.pE || 0, 0, o.dE || 0, 1, en); gira(V1 ? V1.pD : pD, V1 ? 177 : 192, V1 ? 372 : 408, o.pD || 0, 0, o.dD || 0, 1, en);
     p.save(); p.translate(150, 410); p.scale(1 + puff * .07 - resp, 1 + puff * .05 + resp); p.rotate(o.torce || 0); p.translate(-150, -410);
     // penas compridas que só aparecem com a asa aberta, depois a asa do desenho
-    for (const [img, x, s, ab] of [[aE, 43, 1, o.asaE || 0], [aD, 257, -1, o.asaD || 0]]) {
-      const a = s * ab * 1.32; if (ab > .25) { p.save(); p.translate(x, 214); p.rotate(a); for (let i = 0; i < 6; i++) { const l = lim((ab - .25) * 2, 0, 1) * (120 - Math.abs(i - 2) * 13), r = s * (i - 1.5) * .17; p.save(); p.translate(s * (4 - i * 5), 92 + i * 4); p.rotate(r); p.fillStyle = '#150c12'; p.beginPath(); p.ellipse(0, l * .5, 13, l * .56, 0, 0, 7); p.fill(); p.fillStyle = i % 2 ? '#4a3028' : '#5e4034'; p.beginPath(); p.ellipse(0, l * .5, 9.5, l * .52, 0, 0, 7); p.fill(); p.restore(); } p.restore(); }
+    for (const [img, x, s, ab] of [[V1 ? V1.aE : aE, V1 ? 84 : 43, 1, o.asaE || 0], [V1 ? V1.aD : aD, V1 ? 216 : 257, -1, o.asaD || 0]]) {
+      const a = s * ab * 1.32; if (ab > .25) { p.save(); p.translate(x, 214); p.rotate(a); for (let i = 0; i < 6; i++) { const l = lim((ab - .25) * 2, 0, 1) * (120 - Math.abs(i - 2) * 13), r = s * (i - 1.5) * .17; p.save(); p.translate(s * (4 - i * 5), 92 + i * 4); p.rotate(r); p.fillStyle = '#150c12'; p.beginPath(); p.ellipse(0, l * .5, 13, l * .56, 0, 0, 7); p.fill(); p.fillStyle = V1 ? (i % 2 ? '#3a3242' : '#4e4358') : i % 2 ? '#4a3028' : '#5e4034'; p.beginPath(); p.ellipse(0, l * .5, 9.5, l * .52, 0, 0, 7); p.fill(); p.restore(); } p.restore(); }
       o['_' + s] = [img, x, a];
     }
-    p.fillStyle = '#120a10'; p.beginPath(); p.ellipse(150, 284, 116, 134, 0, 0, 7); p.fill(); p.fillStyle = '#5a3c30'; p.beginPath(); p.ellipse(150, 283, 110, 128, 0, 0, 7); p.fill(); p.drawImage(corpo, 0, 0);
+    if (V1) p.drawImage(V1.corpo, 0, 0); else { p.fillStyle = '#120a10'; p.beginPath(); p.ellipse(150, 284, 116, 134, 0, 0, 7); p.fill(); p.fillStyle = '#5a3c30'; p.beginPath(); p.ellipse(150, 283, 110, 128, 0, 0, 7); p.fill(); p.drawImage(corpo, 0, 0); }
     for (const k of ['_1', '_-1']) { const [img, x, a] = o[k]; gira(img, x, 212, a); }
-    if (!o.semCabeca) { const c = o.cab || {}; p.save(); p.translate(150 + (c.x || 0), 168 + (c.y || 0)); p.rotate(c.r || 0); p.translate(-150, -168); p.drawImage(cab, 0, 0); if (!sil) cara(p, o.expr || 'neutro', o); p.restore(); }
+    if (!o.semCabeca) { const c = o.cab || {}; p.save(); p.translate(150 + (c.x || 0), 168 + (c.y || 0)); p.rotate(c.r || 0); p.translate(-150, -168); p.drawImage(V1 ? V1.cab : cab, 0, 0); if (!sil) rosto1(p, o.expr || 'neutro', o); p.restore(); }
     p.restore();
     if (sil) {   // fase 3: o vulto, com um fio de luz roxa em volta e só os olhos e a boca acesos
       ax.setTransform(1, 0, 0, 1, 0, 0); ax.clearRect(0, 0, PW, PH); ax.globalCompositeOperation = 'source-over'; ax.drawImage(pal, 0, 0); ax.globalCompositeOperation = 'source-in'; ax.fillStyle = sil === 2 ? '#3a3448' : '#0b080d'; ax.fillRect(0, 0, PW, PH);
       p.setTransform(1, 0, 0, 1, 0, 0); p.globalCompositeOperation = 'source-in'; p.fillStyle = sil === 2 ? '#8a80a8' : '#7a4a9a'; p.fillRect(0, 0, PW, PH); p.globalCompositeOperation = 'source-over'; p.drawImage(aux, 1, 2); p.drawImage(aux, -1, 2);
-      if (!o.semCabeca) { const c = o.cab || {}; p.translate(OX, OY); p.scale(2 * U, 2 * U); p.translate(c.x || 0, -336 + (c.y || 0) + (o.sobe || 0)); p.rotate(c.r || 0); p.translate(-150, -168); cara(p, o.expr === 'neutro' || !o.expr ? 'foco' : o.expr, o); }
+      if (!o.semCabeca) { const c = o.cab || {}; p.translate(OX, OY); p.scale(2 * U, 2 * U); p.translate(c.x || 0, -336 + (c.y || 0) + (o.sobe || 0)); p.rotate(c.r || 0); p.translate(-150, -168); rosto1(p, o.expr === 'neutro' || !o.expr ? 'foco' : o.expr, o); }
     }
     if (o.flash) { p.setTransform(1, 0, 0, 1, 0, 0); p.globalCompositeOperation = 'source-atop'; p.fillStyle = 'rgba(255,255,255,.62)'; p.fillRect(0, 0, PW, PH); p.globalCompositeOperation = 'source-over'; }
     return pal;
@@ -115,7 +119,7 @@ export function criaPassarex() {
     // a bicada: o pescoço estica e a cabeça de verdade vai na ponta, com o bico de fora (g já virado: ele olha para -x)
     bica(g, de, ate, o) {
       const sil = o.sil; g.lineCap = 'round'; for (const [c, w] of [['#120a10', 17], [sil ? '#0b080d' : '#5a3c30', 13], [sil ? '#1a1220' : '#8a6450', 5]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(de.x, de.y); g.quadraticCurveTo((de.x + ate.x) / 2 - 10, Math.min(de.y, ate.y) - 14, ate.x + 26, ate.y); g.stroke(); }
-      g.lineCap = 'butt'; g.save(); g.translate(ate.x + 24, ate.y + 1); g.rotate(-.12 + S(o.t * 40) * .04); g.scale(U * .62, U * .62); g.translate(-150, -138); g.drawImage(cab, 0, 0); if (sil) { g.globalCompositeOperation = 'source-over'; g.fillStyle = '#0b080d'; g.beginPath(); g.ellipse(150, 88, 80, 88, 0, 0, 7); g.fill(); } cara(g, 'grito', o); g.restore();
+      g.lineCap = 'butt'; g.save(); g.translate(ate.x + 24, ate.y + 1); g.rotate(-.12 + S(o.t * 40) * .04); g.scale(U * .62, U * .62); g.translate(-150, V1 ? -96 : -138); g.drawImage(V1 ? V1.cab : cab, 0, 0); if (sil) { g.globalCompositeOperation = 'source-over'; g.fillStyle = '#0b080d'; g.beginPath(); g.ellipse(150, V1 ? 70 : 88, 80, V1 ? 76 : 88, 0, 0, 7); g.fill(); } rosto1(g, 'grito', o); g.restore();
       g.fillStyle = '#120a10'; g.beginPath(); g.moveTo(ate.x + 17, ate.y - 8); g.lineTo(ate.x - 9, ate.y); g.lineTo(ate.x + 17, ate.y + 8); g.fill(); g.fillStyle = '#f0a040'; g.beginPath(); g.moveTo(ate.x + 16, ate.y - 6); g.lineTo(ate.x - 6, ate.y); g.lineTo(ate.x + 16, ate.y - .5); g.fill(); g.fillStyle = '#c8741c'; g.beginPath(); g.moveTo(ate.x + 16, ate.y + 6); g.lineTo(ate.x - 3, ate.y + 1); g.lineTo(ate.x + 16, ate.y + .5); g.fill();
     },
   };

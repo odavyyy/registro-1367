@@ -48,7 +48,8 @@ export function instalarMenu(E, api) {
   .hub .conteudo button:hover,.hub .mlink:hover,.hub .conteudo button:focus-visible,.hub .conteudo .foco{border-color:#3cc8be;background:rgba(60,200,190,.14);outline:none;color:#fff}
   .hub .conteudo button small,.hub .mlink small{display:block;font-size:.75em;color:#a79fbd;letter-spacing:0}
   .hub .linha{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.025);border:1px solid #241c40;border-left:3px solid #3cc8be;border-radius:4px;padding:8px 12px;min-height:56px}
-  .hub .linha>span:first-child{flex:1 1 160px;min-width:0}
+  .hub .linha>.nm,.hub .linha>span:first-child{flex:1 1 160px;min-width:0}
+  .hub .icOp{flex:none;width:30px;height:30px;padding:4px;background:#120d20;border:1px solid #33285a;border-radius:3px;box-sizing:content-box}
   .hub .linha span small{display:block;color:#8a7fb0;font-size:.82em}
   .hub .escolha{display:flex;gap:6px;flex-wrap:wrap}
   .hub .escolha button{min-width:64px;text-align:center;min-height:42px;padding:6px 12px}
@@ -103,7 +104,7 @@ export function instalarMenu(E, api) {
     .hub .lado{padding-top:calc(8px + env(safe-area-inset-top));gap:0}
     .hub .lado button{font-size:17px;min-height:36px;padding:.15em .6em}
     .hub .lado #mVolta{margin-bottom:2px}
-    .hub .linha{min-height:46px;padding:5px 10px}
+    .hub .linha{min-height:46px;padding:5px 10px} .hub .icOp{width:22px;height:22px;padding:3px}
     .hub .conteudo{padding-top:calc(10px + env(safe-area-inset-top))}
     .hub h2{font-size:1.35em}
     .hub .conteudo button,.hub .mlink{min-height:40px;padding:6px 10px}
@@ -129,8 +130,31 @@ export function instalarMenu(E, api) {
 
   /* ---------- opções: tudo muda na hora, sem sair da tela ---------- */
   const cheia = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-  const passo = (k, nome, min, max, d, txt, ajuda = '') => `<div class="linha"><span>${nome}${ajuda ? `<small>${ajuda}</small>` : ''}</span><span class="passo"><button data-k="${k}" data-d="${-d}" aria-label="menos">−</button><i>${Array.from({ length: 10 }, (_, i) => `<b class="${OPT[k] - min > (i + .5) * (max - min) / 10 ? 'on' : ''}"></b>`).join('')}</i><output>${txt}</output><button data-k="${k}" data-d="${d}" aria-label="mais">+</button></span></div>`;
-  const escolha = (k, nome, lista, atual, ajuda = '') => `<div class="linha"><span>${nome}${ajuda ? `<small>${ajuda}</small>` : ''}</span><span class="escolha">${lista.map(([v, t]) => `<button data-e="${k}" data-v="${v}" class="${String(atual) === String(v) ? 'sel' : ''}">${t}</button>`).join('')}</span></div>`;
+  // v1.14.0: um desenho para cada opção (12x12, um pixel por letra: a cor vem de COR)
+  const COR = { w: '#ece6cf', c: '#3cc8be', y: '#ffd23a', r: '#ff5a4e', d: '#5a4a8a', b: '#5a90e8', g: '#6ad07a', k: '#120d20' };
+  const DES = {
+    cheia: 'wwww....wwww|w..........w|w..........w|w...cccc...w|....cccc....|....cccc....|....cccc....|....cccc....|w...cccc...w|w..........w|w..........w|wwww....wwww',
+    cam: '............|...ddd......|.wwwwwwwwww.|.wwwwwwwwyw.|.wwwccccwww.|.wwckkkkcww.|.wwckbbkcww.|.wwckbbkcww.|.wwckkkkcww.|.wwwccccwww.|.wwwwwwwwww.|............',
+    sens: '.....ww.....|....wwww....|.....ww.....|..w..ww..w..|.ww..cc..ww.|wwwwwccwwwww|wwwwwccwwwww|.ww..cc..ww.|..w..ww..w..|.....ww.....|....wwww....|.....ww.....',
+    grafico: 'wwwwwwwwwwww|wbbbbbbbbbbw|wbbbbbbbyybw|wbbbbbbbyybw|wbbbgbbbbbbw|wbbgggbbgbbw|wbgggggggggw|wggggggggggw|wwwwwwwwwwww|.....ww.....|...wwwwww...|............',
+    passarex: '....dddd....|...dddddd...|...wwwwww...|...wkwwkw...|...wwwwww...|..dddddddd..|.dddwwwwddd.|.dddwwwwddd.|..ddwwwwdd..|...dddddd...|....y..y....|...yy..yy...',
+    qualidade: '............|...cccccc...|..cwwccccc..|.cwwccccccc.|cccccccccccc|.bbbbbbbbbb.|..bbbbbbbb..|...bbbbbb...|....bbbb....|.....bb.....|............|............',
+    natal: '.....yy.....|.....gg.....|....gggg....|....grgg....|...gggggg...|..gggggygg..|....gggg....|...ggrggg...|..gyggggrg..|.gggggggggg.|.....dd.....|.....dd.....',
+    objetivo: '..w.........|..wrrrrrr...|..wrrrrrrrr.|..wrryyrrr..|..wrryyrr...|..wrrrrrrr..|..wrrrrrrrr.|..w.........|..w.........|..w.........|..w.........|.www........',
+    calmo: '............|..rr....rr..|.rrrr..rrrr.|rwrrrrrrrrrr|rwrrrrrrrrrr|rrrrrrrrrrrr|.rrrrrrrrrr.|..rrrrrrrr..|...rrrrrr...|....rrrr....|.....rr.....|............',
+    balanco: '............|.ww.........|.www........|.www........|..ww....ww..|........www.|.cc.....www.|........ww..|............|........cc..|............|............',
+    legenda: '............|..ww........|.wwww.......|.w..w...yy..|ww..ww.yyyy.|wwwwww.y..y.|ww..wwyy..yy|ww..wwyyyyyy|ww..wwyy..yy|......yy..yy|............|............',
+    legFundo: '............|wwwwwwwwwwww|wkkkkkkkkkkw|wkkkkkkkkkkw|wkyyyykyyykw|wkkkkkkkkkkw|wkyykyyyykkw|wkkkkkkkkkkw|wwwwwwwwwwww|...ww.......|...w........|............',
+    vol: '.....w......|....ww...c..|...www.c..c.|wwwwww..c..c|wwwwww..c..c|wwwwww..c..c|wwwwww..c..c|...www.c..c.|....ww...c..|.....w......|............|............',
+    music: '....yyyyyyy.|....yyyyyyy.|....y.....y.|....y.....y.|....y.....y.|....y.....y.|..yyy...yyy.|.yyyy..yyyy.|.yyyy..yyyy.|..yy....yy..|............|............',
+    menuMusic: '............|wwwwwwwwwwww|w..........w|w.yy.wwwww.w|w.yy.......w|w.yy.wwwww.w|w....yyyy..w|w....y..y..w|w...yy.yy..w|w..........w|wwwwwwwwwwww|............',
+    subs: '............|.wwwwwwwwww.|wwwwwwwwwwww|wwkkkkwkkwww|wwwwwwwwwwww|wwkkwkkkkkww|wwwwwwwwwwww|.wwwwwwwwww.|...www......|...ww.......|...w........|............',
+    lang: '....cccc....|..cccwwccc..|.cccwccwccc.|.ccwccccwcc.|cccwccccwccc|wwwwwwwwwwww|cccwccccwccc|.ccwccccwcc.|.cccwccwccc.|..cccwwccc..|....cccc....|............',
+    speedrun: '....wwww....|.....ww.....|...wwwwww...|..wkkkkkkw..|.wkkkrkkkkw.|.wkkkrkkkkw.|.wkkkrrrkkw.|.wkkkkkkkkw.|..wkkkkkkw..|...wwwwww...|............|............',
+  };
+  const icone = k => { const m = DES[k]; if (!m) return ''; let r = ''; m.split('|').forEach((l, y) => { for (let x = 0; x < l.length; x++) { if (l[x] === '.') continue; let n = 1; while (l[x + n] === l[x]) n++; r += `<rect x="${x}" y="${y}" width="${n}" height="1" fill="${COR[l[x]]}"/>`; x += n - 1; } }); return `<svg class="icOp" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`; };
+  const passo = (k, nome, min, max, d, txt, ajuda = '') => `<div class="linha">${icone(k)}<span class="nm">${nome}${ajuda ? `<small>${ajuda}</small>` : ''}</span><span class="passo"><button data-k="${k}" data-d="${-d}" aria-label="menos">−</button><i>${Array.from({ length: 10 }, (_, i) => `<b class="${OPT[k] - min > (i + .5) * (max - min) / 10 ? 'on' : ''}"></b>`).join('')}</i><output>${txt}</output><button data-k="${k}" data-d="${d}" aria-label="mais">+</button></span></div>`;
+  const escolha = (k, nome, lista, atual, ajuda = '') => `<div class="linha">${icone(k)}<span class="nm">${nome}${ajuda ? `<small>${ajuda}</small>` : ''}</span><span class="escolha">${lista.map(([v, t]) => `<button data-e="${k}" data-v="${v}" class="${String(atual) === String(v) ? 'sel' : ''}">${t}</button>`).join('')}</span></div>`;
   const LIMITES = { vol: [0, 1], music: [0, 1], sens: [.4, 2] };
   function opcoes() {
     const pct = v => Math.round(v * 100) + '%';
@@ -139,10 +163,12 @@ export function instalarMenu(E, api) {
       ${escolha('cheia', 'Tela cheia', [[1, 'LIGADA'], [0, 'DESLIGADA']], cheia() ? 1 : 0, E.isTouch ? 'Fica ligada até você desligar aqui.' : 'Tecla G. Se o Esc tirar, CONTINUAR volta sozinho.')}
       ${escolha('cam', 'Câmera', [[0, '1ª PESSOA'], [1, 'POR TRÁS'], [2, 'DE FRENTE']], (OPT.cam | 0) % 3)}
       ${passo('sens', 'Sensibilidade da câmera', .4, 2, .2, OPT.sens.toFixed(1) + 'x')}
-      ${escolha('grafico', 'Gráficos', [['real', 'REALISTA'], ['fita', 'FITA PS1']], OPT.grafico === 'fita' ? 'fita' : 'real', 'FITA PS1 é o visual original e o mais leve.')}
+      ${escolha('grafico', 'Gráficos', [['real', 'REALISTA'], ['fita', 'FITA PS1'], ['classico', 'MODO CLÁSSICO']], OPT.classico ? 'classico' : OPT.grafico === 'fita' ? 'fita' : 'real', OPT.classico ? 'Como nas primeiras versões: fita PS1 e a imagem quadrada, com as bordas pretas.' : 'FITA PS1 é o visual original e o mais leve. MODO CLÁSSICO põe também as bordas das primeiras versões.')}
+      ${OPT.classico ? escolha('passarex', 'Desenho do Passarex', [['antigo', 'O ANTIGO'], ['novo', 'O DE HOJE']], OPT.pxAntigo !== false ? 'antigo' : 'novo', 'Muda por inteiro na próxima fase.') : ''}
       ${OPT.grafico === 'fita' ? '' : escolha('qualidade', 'Qualidade', [['auto', 'AUTOMÁTICA'], ['alta', 'ALTA'], ['media', 'MÉDIA'], ['leve', 'LEVE']], OPT.qualidade, OPT.qualidade === 'auto' ? 'Diminui sozinha se o jogo ficar lento.' : '')}
       ${escolha('natal', 'Enfeites de Natal', [['auto', 'NA ÉPOCA'], ['sim', 'SEMPRE'], ['nao', 'NUNCA']], OPT.natal, 'De 1º de dezembro a 6 de janeiro. Muda na próxima fase.')}
       <h3>Conforto</h3>
+      ${escolha('objetivo', 'Objetivos mais claros', [[1, 'LIGADO'], [0, 'DESLIGADO']], OPT.objClaro ? 1 : 0, 'O quadro de objetivo fica maior e já diz o que fazer agora. No Pesadelo a dica continua só no botão.')}
       ${escolha('calmo', 'Reduzir tremidas e telas piscando', [[1, 'LIGADO'], [0, 'DESLIGADO']], OPT.calmo ? 1 : 0, 'Os sustos continuam, com a imagem parada.')}
       ${escolha('balanco', 'Balanço da câmera ao andar', [[1, 'LIGADO'], [0, 'DESLIGADO']], OPT.balanco ? 1 : 0)}
       ${escolha('legenda', 'Tamanho das legendas', [[1, 'NORMAL'], [1.25, 'GRANDE'], [1.5, 'ENORME']], OPT.legenda)}
@@ -161,7 +187,9 @@ export function instalarMenu(E, api) {
     const { k, d, e: campo, v, a } = b.dataset;
     if (k) { const [min, max] = LIMITES[k]; OPT[k] = Math.round(Math.max(min, Math.min(max, OPT[k] + +d)) * 100) / 100; E.salvarOpt(); }
     if (campo === 'cheia') { if ((v === '1') !== cheia()) E.telaCheia(); setTimeout(opcoes, 350); return; }
-    if (campo === 'grafico') { OPT.grafico = v; E.salvarOpt(); E.grafico.aplica(); }
+    if (campo === 'grafico') { OPT.grafico = v === 'real' ? 'real' : 'fita'; E.modoClassico(v === 'classico'); E.grafico.aplica(); }
+    if (campo === 'passarex') { OPT.pxAntigo = v === 'antigo'; E.modoClassico(true); }
+    if (campo === 'objetivo') { OPT.objClaro = v === '1'; E.salvarOpt(); }
     if (campo === 'qualidade') { OPT.qualidade = v; delete OPT.qAuto; E.salvarOpt(); E.grafico.aplica(); }   // AUTOMÁTICA de novo: volta a medir do começo
     if (campo === 'natal') { OPT.natal = v; E.salvarOpt(); }
     if (campo === 'legenda') { OPT.legenda = +v; E.salvarOpt(); }

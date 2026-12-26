@@ -21,7 +21,7 @@ export function build(E, L) {
   const talos = [0, 1, 2, 3, 4].flatMap(i => [[-1.95, -R + .2 - i * 1.25], [1.95, -R + .2 - i * 1.25]]);
   const barrado = (x, z) => (Q.mata >= 1 ? talos.some(([a, b]) => Math.hypot(x - a, z - b) < .42) : Math.abs(x) < 3.3 && z < -R + .3 && z > -R - 2.4);   // o mato fechado (ou os talos do corredor)
   L.walkable = (x, z) => (Math.hypot(x, z) < R + 5.5 && !barrado(x, z)) || (x > 12 && x < 22 && Math.abs(z + 1.5) < 1.2) || Math.hypot(x - 23.6, z + 1.5) < 2.7 || (Math.abs(x) < 1.6 && z > 0 && z < R + 5) || (Q.mata >= 1 && Math.abs(x) < 1.5 && z < 0 && z > -R - 5);
-  L.spawn = S.prevId === 'vilarejo' ? { x: 23.8, z: -.9, yaw: Math.PI / 2 } : S.prevId === 'matagale' ? { x: 0, z: -R - 2.6, yaw: Math.PI } : { x: 0, z: R + 3.5, yaw: 0 };
+  L.spawn = S.prevId === 'masmorra' ? { x: 1.6, z: -1.2, yaw: .5 } : S.prevId === 'vilarejo' ? { x: 23.8, z: -.9, yaw: Math.PI / 2 } : S.prevId === 'matagale' ? { x: 0, z: -R - 2.6, yaw: Math.PI } : { x: 0, z: R + 3.5, yaw: 0 };
 
   /* ---------- o cenário: um planalto de cogumelos no alto de um penhasco, com vista pro vale, pro castelo e pros dragões ---------- */
   const Z = kit(E, L);
@@ -290,6 +290,7 @@ export function build(E, L) {
     if (precisaMata()) return Q.mata ? eDepois(sequestro()) : sequestro();
     if (Q.st === 0) return eDepois(E.conversa([['MAGO', 'Ainda não é hora, viajante.', M], ['MAGO', 'O pássaro de Naviraí ainda está escondido pela cidade: na praça, na Pobresa e no IF. Ache ele primeiro.', M]]));
     if (Q.armas) return eDepois(E.conversa([['MAGO', 'Vá até o centro da praça. E lembre: pena rosa dá pra rebater no ar.', M]]));
+    if (Q.doces && Q.azedas && Q.bota === 1) return eDepois(E.conversa([['MAGO', 'O Macaco não trabalha descalço. A bota ficou na masmorra, embaixo da Vila do Precipício. A escada de corda fica no mirante, a leste.', M]]));
     if (Q.doces && Q.azedas) return E.conversa([['MAGO', 'As duas goiabas! Entregue ao Macaco. Ele monta as máquinas.', M]]);
     if (!Q.plano) {
       await E.conversa([
@@ -314,6 +315,15 @@ export function build(E, L) {
     if (!Q.plano) return E.conversa([['MACACO', 'Fala com o Mago primeiro, chefe. Ele gosta de explicar as coisas.', K]]);
     if (Q.armas) return E.conversa([['MACACO', 'Doce no [Q], azeda no [Q] de novo. E se encher as cartas... SUPER GOIABADA! Eu que inventei.', K]]);
     if (!(Q.doces && Q.azedas)) return E.conversa([['MACACO', 'Sem goiaba não tem máquina! Uma doce e uma azeda.', K]]);
+    // v1.14.0: a bota perdida na masmorra (masmorra-bota.js). Saves que já têm as máquinas nunca passam por aqui
+    if (!Q.bota) {
+      await E.conversa([['MACACO', 'Goiaba tem. Cola tem. Só falta a minha bota.', K], ['VOCÊ', 'A sua bota?'], ['MACACO', 'É com ela que eu piso na cola até secar! Sem pisão, a máquina desmonta no primeiro tiro.', K],
+        ['MACACO', 'Eu fui espiar a masmorra embaixo da Vila do Precipício. Aí assobiaram. Eu corri tanto que a bota ficou.', K], ['MAGO', 'Ele voltou com um pé só no chão e disse que foi estratégia.', M],
+        ['MACACO', 'O chefe da quinta onda pega tudo que cai lá embaixo. Ganha dele e traz a minha bota, chefe!', K, { anim: 'pulo' }]]);
+      Q.bota = 1; E.save(); E.toast('A bota do Macaco<small>desça a escada de corda, no leste, até a Vila do Precipício · masmorra, onda 5</small>'); return;
+    }
+    if (Q.bota === 1) return E.conversa([['MACACO', 'Minha bota, chefe! Vermelha, com uma banana costurada. Quinta onda da masmorra, na Vila do Precipício.', K]]);
+    if (Q.bota === 2) { await E.conversa([['VOCÊ', 'Achei isto aqui lá embaixo.'], ['MACACO', 'MINHA BOTA! Ainda tá com o cheirinho dela!', K, { anim: 'pulo' }], ['MAGO', 'Era disso que eu tinha medo.', M]]); Q.bota = 3; E.save(); }
     await E.conversa([['MACACO', 'Ô, chegou com as goiabas! Segura aí.', K]]);
     for (let k = 0; k < 6; k++) E.later(k * .3, () => { E.noiseHit(.08, .25, 1800, null, 'highpass'); E.tone(180, .06, .06, 'square'); });
     await E.conversa([['MACACO', 'Aperta aqui... solda ali... um pouquinho de mágica do Mago...', K], ['MAGO', '*faz um gesto misterioso com as mãos*', M]]);
@@ -543,11 +553,15 @@ export function build(E, L) {
     if (Q.pediuRefri && !Q.refri && !Q.azedas) return { text: 'O Pássaro Cocô quer um refri gelado da Pobresa, lá no centro.', target: new THREE.Vector3(0, 1.2, R + 3) };
     if (!Q.azedas) return { text: 'As goiabas azedas estão com o Pássaro Cocô.', target: coco.position.clone().setY(1) };
     if (!Q.doces) return { text: 'As goiabas doces: fale com o Pássaro das Esferas. Ele só concede se você pedir.', target: esferas.position.clone().setY(1) };
+    if (Q.bota === 1) return { text: 'A bota do Macaco está com o chefe da onda 5 da masmorra. Desça a escada de corda, no leste, até a Vila do Precipício.', target: new THREE.Vector3(25.2, 1.2, .7) };
+    if (Q.bota === 2) return { text: 'Você está com a bota. Entregue ao Macaco.', target: macaco.position.clone().setY(1) };
     return { text: 'Leve as goiabas pro Macaco montar as máquinas.', target: macaco.position.clone().setY(1) };
   };
   // a missão do resgate (o quadro de objetivo mostra o nome e avisa quando muda)
-  L.missaoNome = () => Q.armas && (Q.st || 0) < 2 ? 'O RESGATE DO SERJÃO' : '';
+  const naBota = () => !Q.armas && !ALT && (Q.bota === 1 || Q.bota === 2);
+  L.missaoNome = () => naBota() ? 'A BOTA DO MACACO' : Q.armas && (Q.st || 0) < 2 ? 'O RESGATE DO SERJÃO' : '';
   L.objetivo = () => {
+    if (naBota()) return Q.bota === 1 ? 'Desça até a Vila do Precipício, entre na masmorra e vença o chefe da onda 5.' : 'Entregue a bota ao Macaco.';
     if (!Q.armas || (Q.st || 0) >= 2) return null;
     if (!Q.sjLevado && !Q.mata) return 'Vá até a praça com as máquinas de goiaba.';
     if (!Q.mata) return 'Volte à floresta e conte ao Mago que o Passarex levou o Serjão.';

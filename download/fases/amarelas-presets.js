@@ -75,10 +75,12 @@ function divisas({ NX, NZ, CS, HX, HZ, vW, hW, vazio, cx, cz }, fn) {
   for (let i = 0; i < NX; i++) for (let j = -1; j < NZ; j++) { const a = v(i, j), b = v(i, j + 1); if (a && b) continue; fn({ v: false, i, j, x: cx(i), z: -HZ + (j + 1) * CS, fechada: a || b || hW[i][j], borda: a || b, a: [i, j], b: [i, j + 1] }); }
 }
 // parede com um vão de porta no meio
+// v1.14.0: os pedaços se sobrepõem nas emendas. Na mesma espessura, as faces ficavam no mesmo plano e piscavam: agora um sim, um não é 1,6 cm mais fino, e a ponta para um pouco antes da face da parede que cruza
 function parede(B, mat, d, CS, H, esp, o, vao = 0, altV = 2.25) {
+  const ponta = CS + esp - .04; if ((d.v ? d.j : d.i) & 1) esp -= .016;
   const c = (w, h, off, y, solid) => d.v ? B.caixa(mat, esp, h, w, d.x, y, d.z + off, { ...o, solid }) : B.caixa(mat, w, h, esp, d.x + off, y, d.z, { ...o, solid });
-  if (!vao) return c(CS + esp, H, 0, H / 2, true);
-  const s = (CS + esp - vao) / 2; for (const k of [-1, 1]) c(s, H, k * (vao / 2 + s / 2), H / 2, true); c(vao, H - altV, 0, altV + (H - altV) / 2, false);
+  if (!vao) return c(ponta, H, 0, H / 2, true);
+  const s = (ponta - vao) / 2; for (const k of [-1, 1]) c(s, H, k * (vao / 2 + s / 2), H / 2, true); c(vao, H - altV, 0, altV + (H - altV) / 2, false);
 }
 function lampadas(A, H, chance, ok, w = .7, h = 1.4, cor = 0xfffbe2, apagada = 0x6f6a48) {
   const { E, THREE, cx, cz, NX, NZ, vazio, rnd } = A, liga = E.basic({ color: cor }), desl = E.basic({ color: apagada }), panels = [], geo = new THREE.PlaneGeometry(w, h);
@@ -117,7 +119,7 @@ const PATIO = {
     const janelas = [];
     // a fachada de uma divisa do pátio: nx, nz apontam para dentro do pátio
     const fachada = (d, nx, nz, porta) => {
-      const ry = Math.atan2(nx, nz), o = .16, x = d.x + nx * o, z = d.z + nz * o; if (!porta) B.placa(terreo, CS + .3, ANDAR, x, ANDAR / 2, z, ry); else { B.placa(terreo, CS + .3, ANDAR - 2.35, x, 2.35 + (ANDAR - 2.35) / 2, z, ry); for (const k of [-1, 1]) B.placa(terreo, (CS + .3 - 1.7) / 2, 2.35, x + (d.v ? 0 : k * (1.7 / 2 + (CS + .3 - 1.7) / 4)), 1.175, z + (d.v ? k * (1.7 / 2 + (CS + .3 - 1.7) / 4) : 0), ry); }
+      const ry = Math.atan2(nx, nz), o = .16 + ((d.v ? d.j : d.i) & 1) * .014, x = d.x + nx * o, z = d.z + nz * o; if (!porta) B.placa(terreo, CS + .3, ANDAR, x, ANDAR / 2, z, ry); else { B.placa(terreo, CS + .3, ANDAR - 2.35, x, 2.35 + (ANDAR - 2.35) / 2, z, ry); for (const k of [-1, 1]) B.placa(terreo, (CS + .3 - 1.7) / 2, 2.35, x + (d.v ? 0 : k * (1.7 / 2 + (CS + .3 - 1.7) / 4)), 1.175, z + (d.v ? k * (1.7 / 2 + (CS + .3 - 1.7) / 4) : 0), ry); }
       for (let k = 1; k < 8; k++) { B.placa(reboco, CS + .001, ANDAR, x, ANDAR * k + ANDAR / 2, z, ry); for (const s of [-1, 1]) janelas.push({ x: x + (d.v ? 0 : s * CS * .25) + nx * .03, y: ANDAR * k + ANDAR * .54, z: z + (d.v ? s * CS * .25 : 0) + nz * .03, ry, k }); }
     };
     divisas(A, d => {
@@ -197,7 +199,7 @@ const CORREDOR = {
       parede(B, d.v && ladoC || !dentroSala ? pCor : pSala, d, CS, H, esp, { tu: CS, tv: H }, d.fechada ? 0 : 1.3, 2.2);
       if (!d.v) return;
       if (!d.fechada) {   // porta aberta de verdade: o batente e a folha encostada para dentro da sala
-        for (const k of [-1, 1]) B.caixa(batente, .28, 2.24, .1, d.x, 1.12, d.z + k * .68, { occ: false }); B.caixa(batente, .28, .1, 1.46, d.x, 2.24, d.z, { occ: false });
+        for (const k of [-1, 1]) B.caixa(batente, .28, 2.19, .1, d.x, 1.095, d.z + k * .68, { occ: false }); B.caixa(batente, .28, .1, 1.46, d.x, 2.24, d.z, { occ: false });
         const s = corr(d.a[0]) ? 1 : -1; B.caixa(folha[d.j % 3], 1.2, 2.14, .05, d.x + s * .76, 1.07, d.z - .74, { occ: false });
       } else if (ladoC && (d.j + (d.i + 1)) % 2 === 0) { const x = d.x + ladoC * (esp / 2 + .015); B.placa(portas[(d.j >> 1) % 3], 1.16, 2.24, x, 1.12, d.z, ladoC * Math.PI / 2); fechadas.push([x, d.z]); }
     });
@@ -249,7 +251,7 @@ const LOCADORA = {
     divisas(A, d => {
       if (!d.fechada) return;
       if (d.borda) return parede(B, muro, d, CS, H, .24, { tu: 2.4, tv: H });
-      const comp = CS + (d.v ? esp * .02 : .02), m = est[rnd() < .3 ? 1 : 0], o = { solid: true };   // a estante não chega ao teto: por cima dela dá pra ver as luzes, e às vezes mais alguém
+      const comp = CS - .002, m = est[rnd() < .3 ? 1 : 0], o = { solid: true };   // a estante não chega ao teto: por cima dela dá pra ver as luzes, e às vezes mais alguém
       if (d.v) B.caixa(m, esp, EST, comp, d.x, EST / 2, d.z, o); else B.caixa(m, comp, EST, esp, d.x, EST / 2, d.z, o);
       B.caixa(ponta, d.v ? esp + .06 : comp + .04, .07, d.v ? comp + .04 : esp + .06, d.x, EST + .03, d.z, { occ: false });
       for (const k of [-1, 1]) { const livre = d.v ? !vizinho(true, d.i, d.j + k) : !vizinho(false, d.i + k, d.j); if (livre) B.caixa(ponta, d.v ? esp + .04 : .05, EST, d.v ? .05 : esp + .04, d.x + (d.v ? 0 : k * comp / 2), EST / 2, d.z + (d.v ? k * comp / 2 : 0), { occ: false }); }

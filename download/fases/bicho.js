@@ -493,7 +493,7 @@ export function build(E, L) {
   E.scene.background = new THREE.Color(0x070d0b);
   E.scene.fog = new THREE.FogExp2(0x0e1a14, .02);
   E.camera.far = 70;
-  L.floor = 'wood'; L.speed = 1.8; L.eye = 1.6; L.reach = 2.3; L.semAssombro = true;
+  L.floor = 'wood'; L.speed = 1.8; L.eye = 1.6; L.reach = 2.3; L.semAssombro = L.poucoAssombro = true;
   L.rect = { x0: -7.6, x1: 7.6, z0: ZF + 1.4, z1: ZN - .7 };
   L.spawn = { x: 0, z: 8.3, yaw: 0, pitch: -.02 };
   E.osd('▶ PLAY', 'ARQUIVO · FICHA ??');

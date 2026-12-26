@@ -86,7 +86,7 @@ export function build(E, L) {
 
   /* ---------------- o Passarex em pé no mundo ---------------- */
   const bicho = alt => modeloPassarex(E, alt);   // passarex.js: o mesmo modelo dos Backrooms
-  const PESADELO = E.difId() === 'pesadelo', FOME = PESADELO ? 1.13 : 1;   // no Pesadelo ele anda um pouco mais rápido e escuta a dica
+  const PESADELO = E.difId() === 'pesadelo', FOME = (PESADELO ? 1.13 : 1) * E.ritmoDele();   // no Pesadelo ele anda um pouco mais rápido e escuta a dica
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   let coracaoT = 0;
   function coracao(dt, d) {
@@ -486,7 +486,7 @@ export function build(E, L) {
       if (Math.hypot(p.x - ult.x, p.z - ult.z) > .28) tr.push({ x: p.x, z: p.z });
       // quanto falta andar pelas suas pegadas
       let resta = 0, q = sj.position; for (const n of tr) { resta += Math.hypot(n.x - q.x, n.z - q.z); q = n; }
-      let passo = Math.min(Math.max(0, resta - 1.25), (resta > 3 ? 3.6 : 3.2) * dt);
+      let passo = Math.min(Math.max(0, resta - 1.25), (resta > 3 ? 3.6 : 3.2) * E.ritmo() * dt);
       const andou = passo > .002;
       while (passo > 0 && tr.length) {
         const n = tr[0], dx = n.x - sj.position.x, dz = n.z - sj.position.z, l = Math.hypot(dx, dz);
@@ -505,6 +505,7 @@ export function build(E, L) {
       const dReta = dist(caca.pos, sp), longe = caca.cam.length * T;
       let v = longe > 10 ? 3.75 : dReta < 4 ? 2.35 : longe > 6 ? 3.15 : 2.8;   // cola em você; perto ele alivia um pouco, longe ele dispara
       if (caca.furia > 0) { caca.furia -= dt; v += .45; }
+      v *= E.ritmoDele();   // v1.14.0: você anda mais rápido, ele também
       const aqui = M.cel(caca.pos.x, caca.pos.z);
       if (obst.some(o => o.caiu && o.k === 'tronco' && Math.abs(caca.pos.x - o.p.x) < o.larg / 2 && Math.abs(caca.pos.z - o.p.z) < .8)) v *= .6;   // arrebentando o tronco
       if (M.at(aqui[0], aqui[1]) === 'm') v *= .85;

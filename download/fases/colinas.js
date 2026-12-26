@@ -229,7 +229,10 @@ export function build(E, L) {
     const b = E.add(new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), bush)); b.position.set(hx + bx, hy + r * .6, hz + bx * 0 + bz); E.circle(hx + bx, hz + bz, r * .8);
   }
   for (let i = -6; i <= 6; i++) if (Math.abs(i) > 1) E.box(.12, .7, .08, white, hx + i * .55, hy + .35, hz + 5.2, { occ: false });
-  E.box(6.8, .08, .06, white, hx, hy + .55, hz + 5.2, { occ: false }); E.solid(hx - 3.5, hx - .6, hz + 5.1, hz + 5.3); E.solid(hx + .6, hx + 3.5, hz + 5.1, hz + 5.3);
+  L.cerca = { x: hx, z: hz + 5.2 };
+  // v1.14.0: a ripa atravessava a passagem. Agora a cerca para nos dois mourões e o portãozinho fica aberto para dentro
+  for (const s of [-1, 1]) { E.box(2.5, .08, .06, white, hx + s * 2.2, hy + .55, hz + 5.2, { occ: false }); E.box(2.5, .08, .06, white, hx + s * 2.2, hy + .25, hz + 5.2, { occ: false }); E.box(.17, 1.05, .17, white, hx + s * .98, hy + .5, hz + 5.2, { occ: false }); const b = E.add(new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 6), pink)); b.position.set(hx + s * .98, hy + 1.1, hz + 5.2); E.solid(hx + Math.min(s * .9, s * 3.5), hx + Math.max(s * .9, s * 3.5), hz + 5.1, hz + 5.3); }
+  { const g = E.add(new THREE.Group()); g.position.set(hx - .92, hy, hz + 5.16); g.rotation.y = 1.25; for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.12, .56 + Math.sin(i / 4 * Math.PI) * .22, .05), white); m.position.set(.18 + i * .32, .36, 0); g.add(m); } for (const y of [.22, .52]) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.6, .07, .06), white); m.position.set(.82, y, -.03); g.add(m); } }
 
   /* o Passarex: gigante nas mesas distantes; muda de lugar quando você para de olhar */
   const SPOTS = [[46, -30], [-50, -40], [-12, -130], [38, 36], [52, -100]];

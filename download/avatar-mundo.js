@@ -107,9 +107,9 @@ export function instalarAvatarMundo(E, { META, S, AV, roupa }) {
   /* ---------- os outros jogadores (net.js) ---------- */
   function remoto(a) {   // { g, pose(dt, est), fim() }: o mesmo boneco, com a roupa de quem está do outro lado
     const g = new THREE.Group(), d = new THREE.Group(); d.position.y = -.8; g.add(d); let r = null, c = null, tt = Math.random() * 9, fase = 0, vv = 0;
-    return { g, pose(dt, o) {
+    return { g, get rig() { return r; }, pose(dt, o) {
       if (!r) { r = AV.rigDe(a); if (r) { d.add(r.g); d.scale.setScalar(r.plano ? 1 : ESCALA); if (!r.plano && E.pixel) E.pixel.marca(g, true, d); } else return 0; } tt += dt; vv += ((o.v || 0) - vv) * Math.min(1, dt * 10); fase += Math.abs(vv) * dt * 2.1;
-      if (!CAES3D.includes(o.mont)) { if (c) c.g.visible = false; r.pose(dt, { t: tt, v: vv, corre: o.corre ? 1 : 0, fase, ar: o.ar }); return 0; }
+      if (!CAES3D.includes(o.mont)) { if (c) c.g.visible = false; r.pose(dt, { t: tt, v: vv, corre: o.corre ? 1 : 0, fase, ar: o.ar, gesto: o.gesto || null }); return 0; }
       if (!c || c.kind !== o.mont) { if (c) c.fim(); c = criaCao(E, o.mont, AV.matMundo()); c.g.scale.setScalar(CAO); E.scene.add(c.g); E.pixel && E.pixel.marca(c.g, true); } const m = vv > 7.4 ? 2 : vv > 4.4 ? 1 : 0;
       c.g.visible = true; c.g.position.set(o.x, o.y, o.z); c.g.rotation.y = o.r; c.pose(dt, { v: vv, marcha: m }); r.pose(dt, { t: tt, mont: { kind: o.mont, marcha: m, v: vv, fase: c.fase } }); return c.sela.y * CAO - (r.plano ? .3 : .74 * ESCALA - .03);
     }, ver(on) { g.visible = on; if (!on && c) c.g.visible = false; }, fim() { if (r) r.fim(); if (c) { E.pixel && E.pixel.marca(c.g, false); c.fim(); } E.pixel && E.pixel.marca(g, false); g.removeFromParent(); } };

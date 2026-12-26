@@ -374,6 +374,7 @@ export function instalarNet(E, { state, player, OPT }) {
   }
   function removeVis(p) { const v = remotos.get(p.id); if (!v) return; v.rig.fim(); E.scene.remove(v.g); remotos.delete(p.id); }
   function refaz(p) { removeVis(p); }
+  NET.rig = id => { const v = remotos.get(id); return v && v.g.visible ? v.rig.rig : null; };   // o corpo do outro jogador (masmorra: a arma na mão dele)
   function balao(p, t) { const v = visual(p); if (v.bal) v.g.remove(v.bal); v.bal = sp(balaoTex(t), 2.4, 1.05); v.bal.position.set(0, 1.75, 0); v.g.add(v.bal); v.balT = 6.5; }
   function flutua(p, ico) { if (p.eu) { me.flut = me.flut || []; const s = emojiSprite(ico); s.userData.t = 0; s.userData.dx = (Math.random() - .5) * .7; E.scene.add(s); me.flut.push(s); return; } const v = visual(p), s = emojiSprite(ico); s.userData.t = 0; s.userData.dx = (Math.random() - .5) * .7; v.g.add(s); v.flut.push(s); }
   function avFlut(arr, base, dt, y0) { for (let i = arr.length - 1; i >= 0; i--) { const s = arr[i]; s.userData.t += dt; const k = s.userData.t / 1.8; s.position.set((base ? base.x : 0) + s.userData.dx, (base ? base.y : 0) + y0 + k * 1.1, base ? base.z : 0); s.material.opacity = Math.max(0, 1 - k * k); if (k >= 1) { s.parent && s.parent.remove(s); s.material.dispose(); arr.splice(i, 1); } } }
@@ -431,7 +432,7 @@ export function instalarNet(E, { state, player, OPT }) {
     for (const p of lista()) {
       if (p.eu) continue;
       const v = remotos.get(p.id);
-      const ver = p.f === me.f && !D.bloq.includes(p.id) && p.a !== undefined;
+      const ver = p.f === me.f && !D.bloq.includes(p.id) && p.a !== undefined && (me.f !== 'masmorra' || (p.z2 || '') === (NET.pExtra.z2 || ''));   // na masmorra, só quem está no mesmo grupo
       if (!ver) { if (v) { v.g.visible = false; v.rig.ver(false); } continue; }
       const vv = visual(p); vv.g.visible = true; vv.mesh.visible = true;
       if (vv.nome !== p.n) { vv.nome = p.n; vv.tag.material.map = etiqueta(p.n || '?', cor(p.id)); vv.tag.material.needsUpdate = true; }
@@ -444,7 +445,7 @@ export function instalarNet(E, { state, player, OPT }) {
       const px = vv.x - ax, pz = vv.z - az, vel = dt > 0 ? Math.hypot(px, pz) / dt : 0; let corpo = p.r + Math.PI, vs = anda ? vel : 0;
       if (vs > .4) { let q = Math.atan2(px, pz) - corpo; q = Math.atan2(S(q), Math.cos(q)); if (ab(q) > 1.95) { q = Math.atan2(S(q + Math.PI), Math.cos(q + Math.PI)); vs = -vs; } vv.gi = (vv.gi || 0) + (q - (vv.gi || 0)) * Math.min(1, dt * 9); } else vv.gi = (vv.gi || 0) * Math.max(0, 1 - dt * 8);
       corpo += vv.gi; const sobeV = dt > 0 ? (vv.y - ay) / dt : 0;
-      y += vv.rig.pose(dt, { v: vs, corre: vel > 3.2, ar: ab(sobeV) > 1.6 && !p.mo ? (sobeV > 0 ? 'sobe' : 'desce') : null, mont: p.mo, x: vv.x, y: vv.y, z: vv.z, r: corpo });
+      y += vv.rig.pose(dt, { v: vs, corre: vel > 3.2, ar: ab(sobeV) > 1.6 && !p.mo ? (sobeV > 0 ? 'sobe' : 'desce') : null, mont: p.mo, x: vv.x, y: vv.y, z: vv.z, r: corpo, gesto: p.ge && ts - p.ge.t0 < p.ge.seg ? { nome: p.ge.nome, k: (ts - p.ge.t0) / p.ge.seg } : null });
       vv.g.position.set(vv.x, 0, vv.z);
       vv.mesh.position.set(0, y - vv.y * 0, 0); vv.mesh.position.y = y;
       vv.mesh.rotation.set(0, corpo, 0); vv.mesh.rotateZ(rz); vv.mesh.scale.set(sx, sy, 1);

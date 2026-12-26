@@ -17,7 +17,7 @@ export function build(E, L) {
   const { lam, basic, box } = E;
   const C = { aberto: false, falou: false, said: {}, gate: 0, sobe: 1 };
   const GZ = 0;
-  L.walkable = (x, z) => (Math.abs(x) < 2.6 && z > GZ + .5 && z < 34) || (C.aberto && ((Math.abs(x) < 2.4 && z > GZ - 2 && z <= GZ + .6) || Math.hypot(x, z + 15) < 13));
+  L.walkable = (x, z) => (Math.abs(x) < 2.6 && z > GZ + .5 && z < 34) || (C.aberto && ((Math.abs(x) < 2.6 && z > GZ - 5 && z <= GZ + .6) /* v1.14.0: entra fundo no salão. Parava na beirada do círculo e sobrava uma faixa sem chão: só passava quem ia bem no meio */ || Math.hypot(x, z + 15) < 13));
   L.spawn = { x: 0, z: 31, yaw: 0, pitch: .05 };
 
   /* céu, nuvens, sol */
@@ -68,9 +68,9 @@ export function build(E, L) {
   const brilho = E.add(new THREE.PointLight(0xffe0a0, 20, 14, 1.4)); brilho.position.set(0, 4, GZ - 3);
 
   /* o Homem-Distinto, guardião dos portões */
-  const hd = E.add(E.club('homemDistinto', 1.95)); hd.position.set(1.4, 0, GZ + 2.2); E.circle(1.4, GZ + 2.2, .35);
+  const hd = E.add(E.club('homemDistinto', 1.95)); hd.position.set(1.95, 0, GZ + 2.2); E.circle(1.95, GZ + 2.2, .35);
   const HD = '#ff8f8f';
-  E.interact(E.hitbox(1, 2, 1, 1.4, 1, GZ + 2.2), { npc: 'homemDistinto', label: () => S.dlg ? '' : '[E] Falar com o Homem-Distinto', act: () => falaHD() });
+  E.interact(E.hitbox(1, 2, 1, 1.95, 1, GZ + 2.2), { npc: 'homemDistinto', label: () => S.dlg ? '' : '[E] Falar com o Homem-Distinto', act: () => falaHD() });
   async function falaHD() {
     if (S.dlg) return;
     if (C.aberto) return E.conversa([['HOMEM-DISTINTO', 'Pode entrar. Os segredos estão lá dentro. Eu já sei quais você vai achar.', HD]]);
@@ -109,7 +109,8 @@ export function build(E, L) {
     ['passarex', 1.6, 'PASSAREX', ['Corpo de ave, rosto humano, olhos brancos. Não fala: só assobia. Fiu fiu.', 'Não quer a sua alma. Quer o seu susto. Quem tem aura passa reto; quem não tem, recebe o fiu fiu na janela.', 'Incidente 1367: 67 relatos, três semanas de tensão, em Naviraí. Esta fita.']],
   ];
   SALA.forEach(([club, h, nome, texto], k) => {
-    const a = Math.PI + (k / SALA.length) * Math.PI * 2 + Math.PI / SALA.length, r = 10.5, x = Math.sin(a) * r, z = -15 + Math.cos(a) * r;
+    // v1.14.0: com número ímpar de estátuas, uma caía bem na frente do portão e travava quem entrava reto. Agora a roda deixa livres a entrada e o sino do torneio (três estátuas entre os dois, o resto do outro lado)
+    const VAO = .32, SINO = 1.434, F = .29, a = k < 3 ? VAO + k * (SINO - F - VAO) / 2 : SINO + F + (k - 3) * (Math.PI * 2 - VAO - SINO - F) / (SALA.length - 4), r = 10.5, x = Math.sin(a) * r, z = -15 + Math.cos(a) * r;
     const ry = Math.atan2(-Math.sin(a), -Math.cos(a));
     box(1.4, .7, 1.4, lam({ color: 0xfff2e0 }), x, .35, z).rotation.y = ry; box(1.5, .1, 1.5, ouro, x, .72, z, { occ: false }).rotation.y = ry; E.circle(x, z, .9);
     const f = E.add(E.club(club, h)); f.position.set(x, .77, z);

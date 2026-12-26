@@ -21,7 +21,7 @@ export function build(E, L) {
   const Q = S.flags.centro = S.flags.centro || { st: 0, found: {} };
   const FIM = Q.fim;   // v1.0: 'A' (centro livre) ou 'B' (corrompido), depois da casa (finais.js)
   const ALT = !!(Q.alt || FIM);   // v2.19: o final alternativo (depois do Colombo): a outra Naviraí, sem a campanha (realidade.js)
-  const APOC = Q.st === 3 && !ALT;
+  const APOC = Q.st === 3 && !ALT, VOLTA_NO_TEMPO = () => APOC && !Q.tempo && !!E.podeVoltarNoTempo && E.podeVoltarNoTempo();
   const RUA = !APOC && !ALT && (Q.st || 0) < 2;   // a avenida aberta. Da luta em diante ela está interditada (ruaFechada)
   if (!RUA) L.naAvenida = false;
   L.musicaApoc = APOC;   // v2.21: o centro tem trilha própria; com a cidade em chamas continua a trilha de sempre
@@ -267,6 +267,7 @@ export function build(E, L) {
       ['O NAVIRAIENSE · EXTRA', 'ELE CAIU NA PRAÇA. O pássaro de rosto humano foi derrubado a goiabadas no centro da cidade.', J],
       ['O NAVIRAIENSE · EXTRA', 'Mas ele ainda respira. A polícia pede: quem tiver o café de Naviraí, leve até a delegacia. Só ele faz o soro.', J],
       ['VOCÊ', '(Eu sei onde tem café. Na Pobresa.)'],
+      ...(VOLTA_NO_TEMPO() ? [['O NAVIRAIENSE · EXTRA', 'CARTA DO LEITOR: “E se desse para voltar e impedir que ele ficasse assim? Alguém já perguntou isso às esferas?”', J]] : []),
     ] : [
       ['O NAVIRAIENSE', 'PÁSSARO COM ROSTO DE GENTE ASSUSTA NAVIRAÍ', J],
       ['O NAVIRAIENSE', 'Já são sessenta e sete relatos em três semanas. Moradores falam de um assobio no escuro, “fiu fiu”, e de olhos brancos no alto da catedral.', J],
@@ -687,7 +688,7 @@ export function build(E, L) {
         await E.conversa([['DONA CIDA', 'Meu bem... esse é o terço da minha avó! Onde estava?', CI], ['VOCÊ', 'Na academia, dona Cida. Embaixo do banco do supino.'], ['DONA CIDA', 'Ah, claro. Fui pedir um copo d\'água pro rapaz do supino e o terço escorregou da bolsa. Deus escreve certo por linhas tortas.', CI],
           ['DONA CIDA', 'Não tenho muito. Mas meu neto me deu estes tênis e errou o número. Os meus joelhos já se despediram da corrida. Os seus, não.', CI], ['DONA CIDA', 'Que Deus te abençoe e te dê pés ligeiros. (Só um pouquinho, hein. Sem exagero.)', CI]]);
         E.decide('cida_terco', 1, 'cida'); T.st = 3; E.META.inv = E.META.inv || {}; E.META.inv.tenisTerco = 1; E.salvarMeta(); E.sfx.chime();
-        E.conquista('terco'); E.toast('🎒 Tênis do Terço<small>+7% de velocidade pra sempre · no inventário</small>');
+        E.conquista('terco'); E.toast('🎒 Tênis do Terço<small>+15% de velocidade pra sempre · no inventário</small>');
         return true;
       }
       if (T.st === 1) { await E.conversa([['DONA CIDA', 'Ainda procurando o meu terço? Que Deus te acompanhe. Passei pela praça e por aí, mas lembro de ter ido na academia... ou foi sonho?', CI]]); return true; }
@@ -720,7 +721,7 @@ export function build(E, L) {
       E.retrato && E.retrato.registra('DONA CIDA', cc, { cor: CI });
       const cida = E.add(new THREE.Group()); const cm = new THREE.Mesh(new THREE.PlaneGeometry(.8, 1.6), basic({ map: E.texFrom(cc), transparent: true, alphaTest: .5 })); cm.position.y = .8; cida.add(cm); L.billboards.push(cida);
       cida.position.set(-8.2, 0, 6.4); E.circle(-8.2, 6.4, .3);
-      const CIDA = APOC ? [[['DONA CIDA', 'Meu Deus do céu, que noite foi essa? Eu só tô aqui esperando a poeira baixar, meu bem.', CI]], [['DONA CIDA', 'Se Deus quiser, amanhã a praça tá de pé de novo.', CI]]] : [
+      const CIDA = APOC ? [[['DONA CIDA', 'Meu Deus do céu, que noite foi essa? Eu só tô aqui esperando a poeira baixar, meu bem.', CI], ...(VOLTA_NO_TEMPO() ? [['DONA CIDA', 'Minha avó dizia que na mata dos cogumelos tem um pássaro que devolve até o tempo. Mas só se a pessoa pedir.', CI], ['VOCÊ', '(O Pássaro das Esferas. A trilha dele fica no leste da praça.)']] : [])], [['DONA CIDA', 'Se Deus quiser, amanhã a praça tá de pé de novo.', CI]]] : [
         [['DONA CIDA', 'Boa noite, meu bem. Tá frio hoje, né? Também não é só o frio: esse pássaro do jornal arrepia qualquer um.', CI], ['DONA CIDA', 'Mas eu já vi coisa pior. A fila do banco, por exemplo.', CI]],
         [['DONA CIDA', 'Ah, é você de novo. Gosto de gente que volta.', CI]],
       ];
@@ -795,7 +796,7 @@ export function build(E, L) {
       cafe = E.add(new THREE.Group()); const m = new THREE.Mesh(new THREE.PlaneGeometry(.42, .48), basic({ map: cafeTex, transparent: true, alphaTest: .4, fog: false })); m.position.y = .24; cafe.add(m); L.billboards.push(cafe);
       cafe.position.set(-21.2, 1.02, 2.0);
       const glow = E.add(new THREE.PointLight(0xffe0a0, 6, 3, 1.5)); glow.position.set(-21.2, 1.6, 2.0); C.cafeGlow = glow;
-      E.interact(E.hitbox(.6, .7, .6, -21.2, 1.25, 2.0), { label: () => C.cafe ? '' : '[E] Pegar o café de Naviraí', act: () => { if (C.cafe) return; C.cafe = true; cafe.visible = false; glow.intensity = 0; E.sfx.chime(); E.toast('Café de Naviraí<small>leve pra delegacia, do outro lado da praça!</small>'); } }); }
+      E.interact(E.hitbox(.6, .7, .6, -21.2, 1.25, 2.0), { label: () => C.cafe ? '' : '[E] Pegar o café de Naviraí', act: () => { if (C.cafe) return; C.cafe = true; cafe.visible = false; glow.intensity = 0; E.sfx.chime(); E.toast('Café de Naviraí<small>leve pra delegacia, do outro lado da praça!</small>'); if (VOLTA_NO_TEMPO()) E.later(4.5, () => E.say('(O soro acaba com isso. Mas e se desse para voltar para antes de tudo? O Pássaro das Esferas concede pedidos...)', 6)); } }); }
     // o policial na porta da delegacia
     { const c = document.createElement('canvas'); c.width = 48; c.height = 96; const g = c.getContext('2d');
       g.fillStyle = '#1a2a4a'; g.fillRect(14, 50, 8, 44); g.fillRect(26, 50, 8, 44); g.fillStyle = '#2a3a6a'; g.fillRect(10, 24, 28, 30); g.fillStyle = '#f2c84a'; g.fillRect(28, 30, 5, 5);
@@ -1107,6 +1108,7 @@ export function build(E, L) {
       E.later(1, () => E.voice('n_apoc', 'Depois da luta, a cidade ficou assim. Ele ainda respira.', 'nar'));
       E.later(5.5, () => E.voice('n_cafe', 'Só o café de Naviraí faz o soro. A delegacia fica do outro lado da praça.', 'nar'));
       E.later(11, () => E.toast('Antes que ele acorde<small>café na Pobresa → delegacia · [H] dica</small>'));
+      if (VOLTA_NO_TEMPO()) E.later(17, () => E.say('(Uma luz roxa pisca lá na trilha da floresta. Como se alguém ainda me esperasse.)', 5));   // v1.14.0: o jogo dá a pista do final que volta no tempo
       C.timer = 110;
     } else if (Q.st === 0) {
       E.later(1, () => E.voice('n_centro', 'Centro de Naviraí. Três lugares marcados no mapa.', 'nar'));
@@ -1207,7 +1209,7 @@ export function build(E, L) {
   L.hint = () => {
     const p = E.player.pos;
     if (APOC) {
-      if (!C.cafe) return { text: 'O café de Naviraí está no balcão da Pobresa, no lado oeste da praça.', path: p.x > -19 ? [new THREE.Vector3(-17.5, 1.2, 0), new THREE.Vector3(-21, 1.2, 2)] : [new THREE.Vector3(-21, 1.2, 2)] };
+      if (!C.cafe) return { text: VOLTA_NO_TEMPO() ? 'O café de Naviraí está no balcão da Pobresa, no lado oeste da praça. Mas a luz roxa na trilha do leste também chama.' : 'O café de Naviraí está no balcão da Pobresa, no lado oeste da praça.', path: p.x > -19 ? [new THREE.Vector3(-17.5, 1.2, 0), new THREE.Vector3(-21, 1.2, 2)] : [new THREE.Vector3(-21, 1.2, 2)] };
       return { text: 'Leve o café para a delegacia, do outro lado da praça (nordeste).', path: p.x < -19 ? [new THREE.Vector3(-17.5, 1.2, 0), new THREE.Vector3(12.6, 1.2, -12.6)] : [new THREE.Vector3(12.6, 1.2, -12.6)] };
     }
     if (Q.st === 0) {

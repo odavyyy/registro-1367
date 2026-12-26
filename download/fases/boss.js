@@ -27,6 +27,7 @@ export function lutar(E, opts = {}) {
     const ov = document.createElement('div'); ov.id = 'chefao';
     ov.innerHTML = `<style>
       #chefao{position:fixed;inset:0;z-index:50;background:#000;overflow:hidden;font-family:'VT323',monospace;color:#ffe9a8;user-select:none;-webkit-user-select:none;touch-action:none}
+      body.classico #chefao{left:calc(50vw - min(50vw,66.67vh));right:auto;top:calc(50vh - min(50vh,37.5vw));bottom:auto;width:min(100vw,133.34vh);height:min(100vh,75vw)}
       #chefao canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
       #chefao .seg{position:absolute;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
       #chefao .stick{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;border:2px solid rgba(255,233,168,.45);background:rgba(20,16,30,.3);touch-action:none}
