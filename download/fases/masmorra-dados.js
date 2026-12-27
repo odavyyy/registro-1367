@@ -139,6 +139,8 @@ export const INIMIGOS = {
   disco: { nome: 'DISCO DE BOLSO', alt: 1, r: .5, hp: 34, vel: 2.4, dano: 13, pts: 34, custo: 3, desde: 1, bio: 'lua', atq: 'raio', av: .8, rec: 1.5, perto: 7, voa: 1.3, cor: '#8ad8ff' },
   cogu: { nome: 'COGUMELO ANDANTE', alt: 1.2, r: .42, hp: 34, vel: 1.9, dano: 12, pts: 26, custo: 2, desde: 1, bio: 'cogu', atq: 'esporada', av: .7, rec: 1.3, perto: 2.6, raio: 2.2, ef: 'veneno', cor: '#e85a6a' },
   champi: { nome: 'CHAMPIGNON ATIRADOR', alt: 1.4, r: .4, hp: 30, vel: 1.5, dano: 9, pts: 28, custo: 2, desde: 1, bio: 'cogu', atq: 'esporao', av: .6, rec: 1.5, perto: 10, longe: 5, ef: 'veneno', cor: '#e8d8b8' },
+  // v1.16.0 · o Carambufa Bibilulu mora na Floresta dos Cogumelos: vem sempre na 2ª e na 4ª rodada (montaSegmento). Estourar a bolha não resolve de primeira: ele sopra outra, duas vezes
+  bibilulu: { nome: 'CARAMBUFA BIBILULU', elite: 1, bio: 'cogu', alt: 1.5, r: .52, hp: 62, vel: 1.9, dano: 11, pts: 140, custo: 5, desde: 99, atq: 'bibilulu', av: .8, rec: 1.3, perto: 11, longe: 3.6, raio: 2.7, voa: .55, ef: 'empurra', cor: '#8ae8ff' },
   // elites: minichefes no meio das ondas normais, sem barra
   sapo: { nome: 'SAPO DAS ESFERAS', elite: 1, alt: 1.5, r: .55, hp: 95, vel: 1.4, dano: 12, pts: 120, custo: 5, desde: 4, atq: 'kame', av: .75, rec: 1.5, perto: 12, longe: 4.5, cor: '#5ae8ff' },
   cobra: { nome: 'COBRA DE BONÉ', elite: 1, alt: 1.15, r: .5, hp: 80, vel: 3, dano: 11, pts: 120, custo: 5, desde: 6, atq: 'cobra', av: .55, rec: 1.1, perto: 7, ef: 'veneno', cor: '#7ae05a' },
@@ -204,7 +206,7 @@ export const apertoGrupo = (a, k) => k < 2 ? a : { ...a, hp: a.hp * (1 + .55 * (
 const enche = (tema, orc, pode) => { const fila = [], op = Object.entries(tema).filter(([k]) => pode(k)); return (U) => { while (orc >= 1 && fila.length < 60) { const da = op.filter(([k]) => INIMIGOS[k].custo <= orc && fila.filter(q => q === k).length < (MAXI[k] || 99)); if (!da.length) break; let s = U() * da.reduce((a, [, p]) => a + p, 0), q = da[0][0]; for (const [k, p] of da) { s -= p; if (s <= 0) { q = k; break; } } fila.push(q); orc -= INIMIGOS[q].custo; } return fila; }; };
 // segmento opcional: k = 1 a 5; na 5ª vem o chefe só dele
 export function montaSegmento(id, k, n, U = Math.random, grupo = 1) {
-  const B = BIOMAS[id], chefe = k === 5 ? B.chefe : null, orc = (chefe ? 2 + n * .3 : 5 + n * .9 + k * 1.6) * (1 + .45 * (grupo - 1)), fila = enche({ ...B.p, morcego: 1 }, orc, () => true)(U); if (!chefe && k > 1 && U() < .35) fila.splice(fila.length >> 1, 0, ...elitesDa(Math.max(4, n), () => U() * .5).slice(0, 1));
+  const B = BIOMAS[id], chefe = k === 5 ? B.chefe : null, orc = (chefe ? 2 + n * .3 : 5 + n * .9 + k * 1.6) * (1 + .45 * (grupo - 1)), fila = enche({ ...B.p, morcego: 1 }, orc, () => true)(U); if (id === 'cogu' && (k === 2 || k === 4)) fila.splice(Math.min(2, fila.length), 0, 'bibilulu'); else if (!chefe && k > 1 && U() < .35) fila.splice(fila.length >> 1, 0, ...elitesDa(Math.max(4, n), () => U() * .5).slice(0, 1));
   return { n, chefe, tema: chefe ? 'CHEFE' : B.temas[k - 1], fila, bio: id };
 }
 export function montaOnda(n, U = Math.random, ultimo = '', ordem = CHEFES, rota = ROTA, grupo = 1) {

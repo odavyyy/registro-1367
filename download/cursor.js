@@ -7,7 +7,7 @@
 // O cursor é desenhado no estilo do jogo (seta pixelada creme com borda roxa).
 const TELAS = [
   '#fimFerro', '#menu', '#pause', '#start', '#opts', '#how', '#cred', '#fasesP', '#extrasP', '#end', '#lost',
-  '.cxP', '#cxChat.aberto', '#cxVoto', '#cxRes', '#cxMural', '#sinuca', '#criaP', '#arcade', '#conqP', '#radioP:not(.bg)',
+  '.cxP', '#cxChat.aberto', '#cxVoto', '#cxDupla', '#cxRes', '#cxMural', '#sinuca', '#criaP', '#arcade', '#conqP', '#radioP:not(.bg)',
   '#invP', '#skinP', '#rolagem', '.cxConv', '#ctrlEd', '#apP',
   '.cenaPula',   // v2.21: numa cutscene o cursor aparece (sem pausar) pra dar pra clicar em PULAR (v1.0: só quando o botão está visível, depois do 1º toque)
   '#telP', '#linhaP',   // o telefone da sala (telefone.js)

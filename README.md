@@ -10,9 +10,20 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.15.0: o inglês foi revisado.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.16.0: a masmorra em dupla.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.16.0 · A masmorra em dupla (dezembro de 2026)
+- **Masmorra em dupla**: Convide alguém na praça do Clubex. Os dois veem quem já confirmou, dá para voltar atrás, e a descida é ao mesmo tempo.
+- **Todo mundo na mesma masmorra**: Antes, tocar numa arma já começava uma partida só sua, e cada um via inimigos diferentes no mesmo lugar. Agora a sala, os inimigos, os ataques, os barris e as portas são os mesmos para os dois, e a arma do amigo aparece na mão dele.
+- **Modo competitivo**: Mesma masmorra, pontos separados e placar na tela. Quem cair primeiro perde, não importa a pontuação. Se os dois caírem juntos, é empate.
+- **Portas com votação**: A fase especial só começa se todos aceitarem. Se alguém recusar, ninguém sai da sala.
+- **Marcas no chão**: Alguns avisos de ataque ficavam no chão para sempre. Agora somem quando o golpe acontece, é cancelado, ou quando o inimigo cai.
+- **Carambufa Bibilulu**: Ele se mudou para a Floresta dos Cogumelos da masmorra. Estourar a bolha uma vez não resolve.
+- **Menus do Clubex**: A votação virou uma grade de cartões com desenho, mostra o voto de cada um, dá para mudar e confirmar, e todo menu fecha e devolve o controle.
+- **Conexão**: Se alguém cai, a partida espera um pouco e ele volta para a mesma sala. Se não voltar, quem ficou continua.
+- **Atualizando**: Todos na sala precisam estar na mesma versão. Se você tinha o jogo aberto, recarregue a página.
 
 ### 1.15.0 · O inglês revisado (dezembro de 2026)
 - **Inglês revisado**: Nomes, lugares e bordões agora são os mesmos em todo o jogo (Aceroland, Goldex, Cerolite-Man, The Bacans). Centenas de textos que ainda saíam em português foram traduzidos, no diário, no Clubex, na sala de amigos e nos botões do celular.

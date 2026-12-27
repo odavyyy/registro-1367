@@ -2,6 +2,7 @@
 // Parkour (3 percursos), Pega-pega, Esconde-esconde, Piso Instável, Batalha de Goiabas, Sinuca e o Arquivo (fases antigas).
 // A lógica das partidas é do anfitrião da sala (E.net.isHost()); os outros só obedecem e mostram. Veja net.js.
 import { abrirSinuca } from '../sinuca.js';
+import { instalaMenus, convida } from './clubex-menus.js';
 
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -276,8 +277,8 @@ export function build(E, L) {
   portao(4, 16, 'ESCONDE-ESCONDE\n2+ jogadores', '#9fe3aa', Math.PI, () => joga('esconde', {}), rotJog('Esconde-esconde', 'esconde'));
   portao(-16, -4.5, 'PISO INSTÁVEL\nsobreviva!', '#7fd4ff', Math.PI / 2, () => joga('piso', {}), rotJog('Piso Instável', 'piso'));
   portao(16, -4.5, 'GOIABAS\ntodos contra todos', '#ff5a8a', -Math.PI / 2, () => joga('pvp', { modo: 'dm' }), rotJog('Batalha de Goiabas · todos contra todos', 'pvp'));
-  // v1.14.0: a masmorra tem porta aqui. Cada um entra quando quiser; quem estiver lá dentro ao mesmo tempo pode montar um grupo (masmorra-rede.js)
-  portao(-16, 4.5, 'A MASMORRA\nsozinho ou em grupo', '#c88aff', Math.PI / 2, () => { E.noiseHit(.7, .16, 240); E.tone(70, 1, .08, 'sine', null, 0, 0, 38); E.clubexMasmorra(); }, () => '[E] Descer para a masmorra');
+  // v1.16.0: a porta da masmorra abre o convite de dupla (clubex-menus.js). Quem desce sem convite escolhe lá dentro: sozinho, cooperativo ou competitivo (masmorra-rede.js)
+  portao(-16, 4.5, 'A MASMORRA\nem dupla ou sozinho', '#c88aff', Math.PI / 2, () => menus.abreDupla(), () => '[E] Descer para a masmorra');
   { const x = -17.2, z = 4.5, pd = lam({ color: 0x4a4464, flatShading: true }), poe = (w, h, d, dy, dz, m) => { const o = E.add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m)); o.position.set(x, dy, z + dz); return o; }; for (const s of [-1, 1]) poe(.9, 3, .9, 1.5, s * 1.75, pd); poe(1, .8, 4.4, 3, 0, pd); const f = poe(.1, 2.6, 2.7, 1.3, 0, basic({ color: 0x0a0612 })); f.position.x = x - .2; for (const s of [-1, 1]) { const o = E.add(new THREE.Mesh(new THREE.SphereGeometry(.2, 8, 6), basic({ color: 0xff5a3a }))); o.position.set(x + .5, 3.05, z + s * .8); } }
   portao(16, 4.5, 'GOIABAS\nem times', '#ffb04a', -Math.PI / 2, () => joga('pvp', { modo: 'time' }), rotJog('Batalha de Goiabas · em times', 'pvp'));
 
@@ -307,64 +308,40 @@ export function build(E, L) {
     if (!NET.isHost() || !d) return;
     const m = MENU.find(x => x.k === d.k); if (!m) return;
     if (hostJogo) { NET.say('g.no', { a: from, why: `${NOMES[hostJogo.g]} em andamento. Espere acabar.` }); if (from === me.id) NET.msg(`${NOMES[hostJogo.g]} em andamento`, 'espere acabar'); return; }
-    if (!hostLob) hostLob = { votos: {}, fim: T() + 15 };
-    hostLob.votos[from] = m.k;
-    const todos = [...NET.players.values()].filter(p => p.f === 'clubex');
-    if (todos.length > 0 && todos.every(p => hostLob.votos[p.id])) hostLob.fim = Math.min(hostLob.fim, T() + 3);
-    lobPublica();
+    if (m.min > naPraca().length) { NET.say('g.no', { a: from, why: `${NOMES[m.g]} precisa de ${m.min}+ jogadores` }); if (from === me.id) NET.msg(`${NOMES[m.g]} precisa de ${m.min}+ jogadores`); return; }
+    if (!hostLob) hostLob = { votos: {}, conf: {}, base: T() + TEMPO_VOTO, fim: T() + TEMPO_VOTO };
+    if (hostLob.votos[from] === m.k && !!hostLob.conf[from] === !!d.ok) return lobPublica(); hostLob.votos[from] = m.k; if (d.ok) hostLob.conf[from] = 1; else delete hostLob.conf[from]; contaVotos();
   });
-  function lobPublica() { if (!hostLob) return; const d = { votos: hostLob.votos, fim: hostLob.fim }; lobEst.l = d; NET.say('g.lob', d); atualizaVoto(); }
-  NET.on('g.lob', d => { const nova = !lobEst.l; lobEst.l = d; atualizaVoto(); if (nova && d && !jogoAtual && !votoAberto()) NET.msg('🗳 Votação aberta', `começa em ${Math.max(0, d.fim - T()) | 0}s · botão 🎮 ou tecla J`); });
+  // quem pode votar: está na praça e não está combinando a descida para a masmorra. Todos confirmaram = começa em 3 s; alguém mudou de ideia = volta o tempo que faltava (no mínimo 6 s)
+  const TEMPO_VOTO = 30, naPraca = () => [...NET.players.values()].filter(p => p.f === 'clubex' && !menus.ocupado(p.id));
+  function contaVotos() { const h = hostLob; if (!h) return; const ids = naPraca().map(p => p.id); if (ids.length && ids.every(id => h.votos[id] && h.conf[id])) h.fim = Math.min(h.fim, T() + 3); else if (h.fim < h.base) h.fim = Math.max(h.base, T() + 6); lobPublica(); }
+  function lobPublica() { if (!hostLob) return; const d = { votos: { ...hostLob.votos }, conf: { ...hostLob.conf }, fim: hostLob.fim }; lobEst.l = d; NET.say('g.lob', d); atualizaVoto(); }
+  NET.on('g.lob', d => { const nova = !lobEst.l; lobEst.l = d; atualizaVoto(); if (nova && d && !jogoAtual && !menus.aberto()) NET.msg('🗳 Votação aberta', `começa em ${Math.max(0, d.fim - T()) | 0}s · botão 🎮 ou tecla J`); });
   NET.on('g.no', d => { if (d && d.a === me.id) NET.msg(d.why); });
   NET.on('g.cancel', d => { lobEst.l = null; atualizaVoto(); NET.msg('Partida cancelada', d && d.why || ''); });
   NET.on('g.go', go => {
-    lobEst.l = null; fechaVoto(); if (jogoAtual) return;
+    lobEst.l = null; if (jogoAtual) return;
     const Gm = JOGOS[go.g]; if (!Gm) return;
-    if (!go.ids.includes(me.id)) { NET.msg(`${NOMES[go.g]} começou`, 'espere acabar para jogar a próxima'); return; }
+    if (!go.ids.includes(me.id)) { if (votoAberto()) menus.fechaPainel(); NET.msg(`${NOMES[go.g]} começou`, 'espere acabar para jogar a próxima'); return; }
+    menus.fechaPainel(); { const mu = document.getElementById('cxMural'); if (mu) mu.remove(); }   // a partida começou: nenhuma tela fica por cima
     jogoAtual = { g: go.g, go, t0: go.t0 }; document.body.classList.add('cxPartida'); games[go.g] = Gm.ini(go) || games[go.g]; atualizaVoto();
   });
 
-  /* ---- painel de votação (dentro do lobby) ---- */
+  /* ---- os painéis: votação, dupla e quem está aberto (clubex-menus.js) ---- */
   const votoCss = document.createElement('style'); votoCss.textContent = `
-    #cxVoto{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,2,10,.72);font-family:'VT323',monospace;color:#fff}
-    #cxVoto.on{display:flex}
-    #cxVoto .box{width:min(560px,94vw);max-height:92vh;overflow:auto;background:#120d22;border:3px solid #5a4aa8;border-radius:14px;padding:12px;box-shadow:0 0 40px #000}
-    #cxVoto h2{margin:0 0 2px;font-size:clamp(26px,5vmin,36px);color:#ffd94a;letter-spacing:.05em}
-    #cxVoto .sub{font-size:clamp(16px,3vmin,20px);color:#b9b0e0;margin-bottom:8px}
-    #cxVoto button.op{display:flex;width:100%;gap:10px;align-items:center;text-align:left;margin:5px 0;padding:8px 10px;min-height:48px;background:#1d1636;border:2px solid #3d3468;border-radius:10px;color:#fff;font:inherit;font-size:clamp(18px,3.2vmin,24px);cursor:pointer;transition:transform .08s,background .12s,border-color .12s}
-    #cxVoto button.op:hover,#cxVoto button.op:focus{background:#2a2050;border-color:#7a66d8;outline:0}
-    #cxVoto button.op:active{transform:scale(.98)}
-    #cxVoto button.op.meu{border-color:#ffd94a;background:#2c2540}
-    #cxVoto .op .t{flex:1}#cxVoto .op small{display:block;font-size:.68em;color:#a89fd0;line-height:1.1}
-    #cxVoto .op .n{min-width:34px;text-align:center;font-size:1.3em;color:#ffd94a}
-    #cxVoto .fx{display:flex;gap:8px;margin-top:8px}
-    #cxVoto .fx button{flex:1;min-height:46px;font:inherit;font-size:22px;background:#3a2a6a;color:#fff;border:2px solid #7a66d8;border-radius:10px;cursor:pointer}
     #cxVotoBtn{position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(112px + env(safe-area-inset-top));z-index:34;display:none;min-width:46px;min-height:46px;border-radius:12px;border:2px solid #7a66d8;background:rgba(20,14,40,.8);color:#fff;font-size:24px;cursor:pointer}
     body.touch #cxVotoBtn{top:calc(64px + env(safe-area-inset-top));right:calc(10px + 3 * 52px + 8px + env(safe-area-inset-right));min-width:46px;min-height:46px}#cxVotoBtn.on{display:block}#cxVotoBtn.pulsa{animation:cxp 1s infinite alternate}@keyframes cxp{to{box-shadow:0 0 14px #ffd94a;border-color:#ffd94a}}
   `; document.head.appendChild(votoCss);
-  const votoEl = document.createElement('div'); votoEl.id = 'cxVoto'; document.body.appendChild(votoEl);
+  const menus = instalaMenus(E, L, NET, { MENU, T, lob, jogo: () => jogoAtual });
   const votoBtn = document.createElement('button'); votoBtn.id = 'cxVotoBtn'; votoBtn.textContent = '🎮'; votoBtn.title = 'Escolher atividade (J)'; document.body.appendChild(votoBtn);
-  const votoAberto = () => votoEl.classList.contains('on');
-  function abreVoto(k) {
-    if (jogoAtual) return;
-    if (k) NET.toHost('g.join', { k });
-    if (E.destrava) E.destrava(); NET.cursor && NET.cursor(true, true);
-    votoEl.classList.add('on'); atualizaVoto();
-  }
-  function fechaVoto() { votoEl.classList.remove('on'); }
-  function atualizaVoto() {
-    const l = lob(), votos = (l && l.votos) || {}, tally = {}; for (const k of Object.values(votos)) tally[k] = (tally[k] || 0) + 1;
-    votoBtn.classList.toggle('on', !jogoAtual && !resEl.classList.contains('on')); votoBtn.classList.toggle('pulsa', !!l);
-    if (!votoAberto()) return;
-    const resta = l ? Math.max(0, l.fim - T()) | 0 : 0, qtd = [...NET.players.values()].filter(p => p.f === 'clubex').length || 1;
-    votoEl.innerHTML = `<div class="box"><h2>🎮 ESCOLHA A ATIVIDADE</h2><div class="sub">${l ? `Votação: começa em ${resta}s · ${Object.keys(votos).length}/${qtd} votaram` : 'Toque numa atividade para votar. Começa 15s depois do 1º voto.'}</div>` +
-      MENU.map(m => `<button class="op${votos[me.id] === m.k ? ' meu' : ''}" data-k="${m.k}"><span>${m.ico}</span><span class="t">${m.n}<small>${m.d}${m.min > 1 ? ' · ' + m.min + '+ jogadores' : ''}</small></span><span class="n">${tally[m.k] || ''}</span></button>`).join('') +
-      `<div class="fx"><button data-x="1">VOLTAR AO JOGO</button></div></div>`;
-    votoEl.querySelectorAll('button.op').forEach(b => b.onclick = () => { NET.toHost('g.join', { k: b.dataset.k }); NET.sfx('oi'); });
-    votoEl.querySelector('[data-x]').onclick = () => { fechaVoto(); NET.cursor && NET.cursor(false); };
-  }
+  const votoAberto = () => menus.votoAberto(), abreVoto = k => menus.abreVoto(k);
+  function atualizaVoto() { votoBtn.classList.toggle('on', !jogoAtual && !menus.aberto()); votoBtn.classList.toggle('pulsa', !!lob()); menus.pinta(); }
   votoBtn.onclick = () => abreVoto();
-  const votoInt = setInterval(() => atualizaVoto(), 600);
+  // votação que ficou para trás (o anfitrião sumiu no meio): não fica na tela para sempre
+  const votoInt = setInterval(() => { const l = lob(); if (l && T() > l.fim + 5) lobEst.l = null; atualizaVoto(); }, 500);
+  const chegou = () => { if (NET.isHost() && hostLob) contaVotos(); }; NET.on('join', chegou);
+  // troquei de sala, ou o anfitrião fechou: a partida e a votação da sala velha acabam aqui
+  NET.on('wel', salaNova); NET.on('sala', salaNova); function salaNova() { lobEst.l = null; hostLob = null; hostJogo = null; if (jogoAtual) { NET.dispatchLocal('g.end', { g: jogoAtual.g }); tp(0, 0, 8); NET.hud(null); NET.msg('A partida acabou', 'a sala mudou'); } atualizaVoto(); }
   NET.on('g.end', fim => {
     const J = jogoAtual; lobEst.l = null; hostJogo = null;
     if (J && JOGOS[J.g]) { JOGOS[J.g].fim && JOGOS[J.g].fim(fim); if (J.g !== 'piso') delete games[J.g]; }
@@ -391,7 +368,7 @@ export function build(E, L) {
   `; document.head.appendChild(resCss);
   const resEl = document.createElement('div'); resEl.id = 'cxRes'; document.body.appendChild(resEl);
   let resT = 0;
-  function fechaRes() { resEl.classList.remove('on'); clearTimeout(resT); NET.cursor && NET.cursor(false); }
+  function fechaRes() { clearTimeout(resT); if (menus.aberto(resEl)) menus.fechaPainel(); }
   function mostraRank(f) {
     if (!f || !f.rank) return;
     const meu = f.rank.findIndex(r => r.id === me.id), medalha = ['🥇', '🥈', '🥉'];
@@ -407,7 +384,7 @@ export function build(E, L) {
       ${f.rank.slice(3, 8).map((r, i) => `<div class="lin"><span>${i + 4}º ${r.n}</span><span>${r.txt || ''}</span></div>`).join('')}
       ${meu >= 0 ? `<div class="rec">${meu === 0 ? '🏆 Você venceu!' : `Você ficou em ${meu + 1}º`} · +${fichas} fichas${tit ? `<br>✨ Novo título: ${tit}` : ''}</div>` : ''}
       <button>VOLTAR PRA PRAÇA</button></div>`;
-    resEl.classList.add('on'); NET.cursor && NET.cursor(true, true); NET.hud(null);
+    menus.abrePainel(resEl, () => clearTimeout(resT)); NET.hud(null);
     resEl.querySelector('button').onclick = fechaRes; clearTimeout(resT); resT = setTimeout(fechaRes, 14000);
     NET.sfx('festa');
   }
@@ -1131,7 +1108,7 @@ export function build(E, L) {
     const ag = T();
     if (hostLob && ag >= hostLob.fim) {
       const l = hostLob; hostLob = null; lobEst.l = null;
-      const ids = [...NET.players.values()].filter(p => p.f === 'clubex').map(p => p.id);
+      const ids = naPraca().map(p => p.id);
       const cont = {}; for (const [id, k] of Object.entries(l.votos)) if (NET.players.has(id)) cont[k] = (cont[k] || 0) + 1;
       const max = Math.max(0, ...Object.values(cont)), topo = Object.keys(cont).filter(k => cont[k] === max), m = MENU.find(x => x.k === topo[Math.random() * topo.length | 0]);
       const cancela = w => { NET.say('g.cancel', { why: w }); NET.dispatchLocal('g.cancel', { why: w }); };
@@ -1145,7 +1122,7 @@ export function build(E, L) {
     }
     const H = hostJogo; if (!H) { eventoT -= dt; if (eventoT <= 0) { eventoT = 100 + Math.random() * 80; if (NET.players.size >= 1) chuvaHost(); } return; }
     // sai da sala = sai da partida
-    H.ids = H.ids.filter(id => NET.players.has(id));
+    H.ids = H.ids.filter(id => { const p = NET.players.get(id); if (!p) return false; if (p.f === 'clubex' || p.eu) { H.fora && delete H.fora[id]; return true; } H.fora = H.fora || {}; H.fora[id] = H.fora[id] || ag; return ag - H.fora[id] < 4; });   // caiu, ou foi embora da praça no meio
     if (!H.ids.length) { hostJogo = null; return; }
     if (H.g === 'race') { if (H.limite && ag > H.limite && H.res.length) hostFim('race', H.res, 'tempo esgotado'); else if (ag - H.t0 > 240) hostFim('race', H.res, 'tempo esgotado'); }
     else if (H.g === 'piso') { if (ag - H.t0 > 70) { const rank = H.ids.map(id => ({ id, n: nome(id), t: H.out[id] ?? 999, txt: H.out[id] !== undefined ? H.out[id].toFixed(1) + 's' : '🏆 último de pé' })).sort((a, b) => b.t - a.t); hostFim('piso', rank, 'tempo!'); } }
@@ -1156,7 +1133,7 @@ export function build(E, L) {
     else if (H.g === 'tiro') apHost(H, ag, dt);
     hostTagTick(dt);
   }
-  NET.on('leave', (pl) => { if (!NET.isHost() || !hostJogo) return; });
+  const foiEmbora = (pl, id) => { if (!NET.isHost()) return; const q = (pl && pl.id) || id; if (hostLob) { delete hostLob.votos[q]; delete hostLob.conf[q]; if (Object.keys(hostLob.votos).length) contaVotos(); else { hostLob = null; NET.say('g.cancel', { why: 'quem votou saiu' }); NET.dispatchLocal('g.cancel', { why: 'quem votou saiu' }); } } }; NET.on('leave', foiEmbora);
 
   /* ---- chuva de goiabas (evento aleatório) ---- */
   let chuva = null;
@@ -1184,24 +1161,24 @@ export function build(E, L) {
     const lista = E.clubexFases ? E.clubexFases() : [];
     arq.innerHTML = `<h2>Arquivo do Clubex <button class="x" data-x="1">✕</button></h2><p>Escolha uma fase que você já jogou e passeie por ela. <b>Não é cooperativo</b>: não conta pra campanha e não mexe no seu save. Seus amigos recebem o convite pra ir junto.</p>
       <div class="grade">${lista.map(f => `<button data-f="${f.id}"><b>🗺️</b><small>${f.nome}</small></button>`).join('') || '<p>Nenhuma fase liberada ainda. Jogue a campanha (ou use o código 1367).</p>'}</div>`;
-    arq.classList.remove('off'); try { document.exitPointerLock && document.exitPointerLock(); } catch (e) {}
+    menus.abrePainel(arq, null, 'off');
   }
-  arq.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.x) { arq.classList.add('off'); E.lockPtr && E.lockPtr(); return; } if (b.dataset.f) { arq.classList.add('off'); NET.say('fase.chama', { f: b.dataset.f, n: E.nomeFase(b.dataset.f) }); E.clubexVai(b.dataset.f); } });
+  arq.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.x) { menus.fechaPainel(); return; } if (b.dataset.f) { menus.fechaPainel(true); NET.say('fase.chama', { f: b.dataset.f, n: E.nomeFase(b.dataset.f) }); E.clubexVai(b.dataset.f); } });
   NET.on('fase.chama', (d, from) => {
     if (!d || typeof d.f !== 'string' || !E.nomeFase) return;
     const ok = (E.clubexFases ? E.clubexFases() : []).some(f => f.id === d.f); if (!ok) { NET.msg(`${nome(from)} foi para ${String(d.n).slice(0, 40)}`, 'você ainda não liberou essa fase'); return; }
-    const c = document.createElement('div'); c.className = 'cxConv'; c.innerHTML = '<span></span><button>IR JUNTO</button><button class="nao">×</button>'; c.firstChild.textContent = `${nome(from)} foi para: ${E.nomeFase(d.f)}`;
-    c.children[1].onclick = () => { c.remove(); E.clubexVai(d.f); }; c.children[2].onclick = () => c.remove(); document.body.appendChild(c); setTimeout(() => c.remove(), 25000);
+    const c = document.createElement('div'); c.className = 'cxConv'; c.dataset.k = 'fase' + from; c.innerHTML = '<span></span><button>IR JUNTO</button><button class="nao">×</button>'; c.firstChild.textContent = `${nome(from)} foi para: ${E.nomeFase(d.f)}`;
+    c.children[1].onclick = () => { c.remove(); E.clubexVai(d.f); }; c.children[2].onclick = () => c.remove(); convida(c); setTimeout(() => c.remove(), 25000);
   });
 
   /* ============ entrada de teclado e laço ============ */
   let pulo = 0;
   const key = e => {
-    if (NET.teclando() || S.paused || !S.started) return;
+    if (NET.teclando() || S.paused || !S.started || menus.aberto()) return;
     if (e.code === 'Space') { e.preventDefault(); pulo = .14; }
     if (e.code === 'KeyF') atira();
     if (e.code === 'KeyR' && jogoAtual && jogoAtual.g === 'tiro') apRecarrega();
-    if (e.code === 'KeyJ' && L.id === 'clubex' && !jogoAtual) { votoAberto() ? (fechaVoto(), NET.cursor && NET.cursor(false)) : abreVoto(); }
+    if (e.code === 'KeyJ' && L.id === 'clubex' && !jogoAtual && !e.repeat) abreVoto();
   };
   addEventListener('keydown', key);
   const clique = e => { if (e.button === 0 && jogoAtual && (jogoAtual.g === 'pvp' || jogoAtual.g === 'rei' || jogoAtual.g === 'tiro') && !votoAberto() && !(E.telaAberta && E.telaAberta())) { atira(); if (jogoAtual.g === 'tiro') apSegurar(true); } };
@@ -1209,7 +1186,7 @@ export function build(E, L) {
   addEventListener('mousedown', clique); addEventListener('mouseup', solta);
   L.onCap = () => { if (jogoAtual && jogoAtual.g === 'pvp') { pvp.tipo = (pvp.tipo + 1) % TIPOS.length; NET.msg(`${TIPOS[pvp.tipo].ico} ${TIPOS[pvp.tipo].n}`, TIPOS[pvp.tipo].info); } };
   NET.onJump(() => { pulo = .14; }); NET.onAct(() => atira());
-  L.exit = () => { document.body.classList.remove('cxPartida'); removeEventListener('keydown', key); removeEventListener('mousedown', clique); removeEventListener('mouseup', solta); apHud.remove(); apCss.remove(); blind(false); NET.marcas.clear(); NET.hud(null); NET.botoes(false, false); arq.remove(); blindEl.remove(); vermelho.remove(); clearInterval(votoInt); votoEl.remove(); votoBtn.remove(); resEl.remove(); resCss.remove(); hudP.remove(); votoCss.remove(); pvpCss.remove(); NET.off('g.join'); for (const k of ['pvp.acerto', 'pvp.d', 'ap.st', 'ap.ev', 'ap.hit', 'ap.fx']) NET.off(k); for (const k of ['cj.out', 'rei.p', 'rei.push', 'bomba.st', 'bomba.pass']) NET.off(k); for (const k of ['g.lob', 'g.no', 'g.cancel', 'g.go', 'g.end', 'tag.it', 'esc.go', 'esc.found', 'piso.out', 'pvp.tiro', 'pvp.sc', 'race.fin', 'chuva', 'chuva.pega', 'chuva.ok', 'fase.chama', 'sino', 'pato']) NET.off(k); };
+  L.exit = () => { menus.limpa(); NET.off('join', chegou); NET.off('leave', foiEmbora); NET.off('wel', salaNova); document.body.classList.remove('cxPartida'); removeEventListener('keydown', key); removeEventListener('mousedown', clique); removeEventListener('mouseup', solta); apHud.remove(); apCss.remove(); blind(false); NET.marcas.clear(); NET.hud(null); NET.botoes(false, false); arq.remove(); blindEl.remove(); vermelho.remove(); clearInterval(votoInt); votoBtn.remove(); resEl.remove(); resCss.remove(); hudP.remove(); votoCss.remove(); pvpCss.remove(); NET.off('g.join'); for (const k of ['pvp.acerto', 'pvp.d', 'ap.st', 'ap.ev', 'ap.hit', 'ap.fx']) NET.off(k); for (const k of ['cj.out', 'rei.p', 'rei.push', 'bomba.st', 'bomba.pass']) NET.off(k); for (const k of ['g.lob', 'g.no', 'g.cancel', 'g.go', 'g.end', 'tag.it', 'esc.go', 'esc.found', 'piso.out', 'pvp.tiro', 'pvp.sc', 'race.fin', 'chuva', 'chuva.pega', 'chuva.ok', 'fase.chama', 'sino', 'pato']) NET.off(k); };
   NET.registraHost = () => {};
 
   const G_ = 20, JUMP = 7.4;
@@ -1238,7 +1215,7 @@ export function build(E, L) {
     if (v.y < -16 && !jogoAtual && !run) tp(0, 0, 8, 0);
     if (L.secreto && L.secreto.m.visible) { L.secreto.m.rotation.y += dt * 3; if (Math.hypot(player.pos.x - L.secreto.x, player.pos.z - L.secreto.z) < 1.6 && Math.abs(v.y - L.secreto.y) < 1.8) { L.secreto.m.visible = false; NET.stats('fichas', 10); NET.stats('segredos', 1); NET.msg('🟡 GOIABA DOURADA SECRETA!', '+10 fichas do Clubex'); NET.sfx('festa'); } }
     runTick(dt); tagTick(dt); pisoTick(); pvpTick(dt); apTick(dt); chuvaTick(dt); cjTick(dt); reiTick(dt); bombaTick(dt);
-    hostT -= dt; if (hostT <= 0) { hostT = .1; hostTick(.1); }
+    menus.tick(dt); hostT -= dt; if (hostT <= 0) { hostT = .1; hostTick(.1); }
     // fila
     const l = lob(); if (l && !jogoAtual && !run) { const m = Math.max(0, l.fim - t); NET.hud('🗳 Votação', `começa em ${m | 0}s · ${Object.keys(l.votos || {}).length} votos · J abre`); } else if (!l && !jogoAtual && !run && !L.hudFixo) { /* hud limpo */ }
   };
@@ -1248,7 +1225,7 @@ export function build(E, L) {
     E.later(.5, () => NET.botoes(true, false));
   };
   L.hint = () => ({ text: 'Portões em volta da praça: parkour e Atire no Passarex (norte), goiabas (leste), piso e masmorra (oeste), pega e esconde (sul). J abre a votação.', target: new THREE.Vector3(0, 1.2, -15) });
-  L.debug = { games, JOGOS, CURSOS, PL, hostTick, tp, suporte, pvp, proj, ap, AP, apCaixas, bateLado, get jogoAtual() { return jogoAtual; }, get hostJogo() { return hostJogo; }, get hostLob() { return hostLob; } };
+  L.debug = { menus, games, JOGOS, CURSOS, PL, hostTick, tp, suporte, pvp, proj, ap, AP, apCaixas, bateLado, get jogoAtual() { return jogoAtual; }, get hostJogo() { return hostJogo; }, get hostLob() { return hostLob; } };
   NET.tick = dt => {};
 }
 

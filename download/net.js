@@ -89,7 +89,7 @@ export function instalarNet(E, { state, player, OPT }) {
   /* ---------- eventos ---------- */
   const H = {};
   NET.on = (k, fn) => { (H[k] = H[k] || []).push(fn); };
-  NET.off = k => { delete H[k]; };
+  NET.off = (k, fn) => { if (fn) H[k] = (H[k] || []).filter(f => f !== fn); else delete H[k]; };
   const dispatch = (k, d, from) => { for (const fn of H[k] || []) { try { fn(d, from); } catch (e) { console.error('net ' + k, e); } } };
   const lista = () => [...NET.players.values()];
   const clientes = () => (NET.room && NET.room.clients) || new Map();
@@ -199,7 +199,7 @@ export function instalarNet(E, { state, player, OPT }) {
   };
   NET.criar = () => {
     limpaSala(); NET.room = { code: D.code, host: true, clients: new Map() }; NET.players.set(me.id, me); me.n = nomeCerto();
-    NET.offset = 0; atualizaPainel(); NET.msg('Sua sala está aberta', 'código ' + D.code + ' · 👥 para convidar');
+    NET.offset = 0; atualizaPainel(); dispatch('sala', {}, me.id); NET.msg('Sua sala está aberta', 'código ' + D.code + ' · 👥 para convidar');
   };
   // religar: a conexão caiu sozinha (rede, aba em segundo plano...): tenta voltar pra MESMA sala antes de desistir
   NET.entrar = async (code, religar = 0) => {
@@ -229,7 +229,7 @@ export function instalarNet(E, { state, player, OPT }) {
     if (!m || NET.room !== r) return;
     if (m.t === 'no') { clearTimeout(to); NET.msg(m.why || 'Entrada recusada'); NET.criar(); return; }
     if (m.t === 'wel') {
-      clearTimeout(to); r.conectando = false; r.hostId = m.host; NET.offset = m.hostNow - Date.now() / 1000;
+      clearTimeout(to); r.conectando = false; if (NET.fechou && NET.fechou.code === r.code) NET.fechou = null; r.hostId = m.host; NET.offset = m.hostNow - Date.now() / 1000;
       NET.players.clear(); NET.players.set(me.id, me);
       const h = { id: m.host, n: '', a: null, f: '', x: 0, y: 0, z: 0, r: 0, mv: 0 };
       for (const p of m.jogs) NET.players.set(p.id, Object.assign({ mv: 0 }, p));
@@ -239,7 +239,7 @@ export function instalarNet(E, { state, player, OPT }) {
     }
     if (m.t === 'join') { const p = Object.assign({ mv: 0 }, m.p); NET.players.set(p.id, p); entrou(p); dispatch('join', p, p.id); return; }
     if (m.t === 'leave') { saiu(m.id); return; }
-    if (m.t === 'close') { NET.msg('O anfitrião fechou a sala'); NET.criar(); return; }
+    if (m.t === 'close') { NET.fechou = { code: r.code, t: performance.now() }; NET.msg('O anfitrião fechou a sala'); NET.criar(); return; }   // fechou de propósito (não foi queda): a masmorra usa para saber quem saiu
     if (m.t === 'p') { const p = NET.players.get(m.id); if (p && !p.eu) Object.assign(p, { x: m.x, y: m.y, z: m.z, r: m.r, f: m.f, mv: m.mv, pr: m.pr, z2: m.z2, mo: typeof m.mo === 'string' ? m.mo.slice(0, 8) : undefined }); return; }
     if (m.t === 'e') { dispatch(m.k, m.d, m.id); return; }
     if (m.t === 'c') { chatRecebe(m); return; }
@@ -264,10 +264,10 @@ export function instalarNet(E, { state, player, OPT }) {
   }).catch(() => {});
   function convite(de, n, sala) {
     if (D.bloq.includes(de)) return;
-    const d = document.createElement('div'); d.className = 'cxConv';
+    const d = document.createElement('div'); d.className = 'cxConv'; d.dataset.k = 'conv' + de;
     d.innerHTML = '<span></span><button>ENTRAR</button><button class="nao">×</button>'; d.firstChild.textContent = `${n || de} chamou você pro Clubex!`;
     d.children[1].onclick = () => { d.remove(); NET.entrar(sala); }; d.children[2].onclick = () => d.remove();
-    document.body.appendChild(d); setTimeout(() => d.remove(), 30000); NET.sfxEntra && NET.sfxEntra();
+    const pilha = document.getElementById('cxConvs'); if (pilha) for (const v of [...pilha.children]) if (v.dataset.k === d.dataset.k) v.remove(); (pilha || document.body).appendChild(d); setTimeout(() => d.remove(), 30000); NET.sfxEntra && NET.sfxEntra();
   }
   NET.addAmigo = (code, nome) => { code = String(code).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); if (code.length < 4 || code === D.code) return false; const a = D.amigos.find(x => x.code === code); if (a) a.nome = nome || a.nome; else D.amigos.push({ code, nome: nome || code }); salva(); return true; };
 
@@ -554,7 +554,7 @@ export function instalarNet(E, { state, player, OPT }) {
     });
     ui.sala.addEventListener('click', clicaSala);
     addEventListener('keydown', e => {
-      if (!NET.ativo || !state.started || state.paused || teclando() || e.repeat && e.code !== 'Space') return;
+      if (!NET.ativo || !state.started || state.paused || teclando() || e.repeat && e.code !== 'Space' || NET.travaTeclas && NET.travaTeclas()) return;
       if (e.code === 'Enter' || e.code === 'KeyT') { e.preventDefault(); abreChat(); }
       else if (e.code === 'Tab') { e.preventDefault(); NET.cursor(); }
       else if (e.code === 'KeyX') { e.preventDefault(); alternaPainel('emotes'); }

@@ -4,7 +4,7 @@
 // Só quem manda na sala (o líder do grupo, ou você jogando sozinho) roda isto; zona, tiro, golpe e nasce já avisam os outros. Todo golpe tem aviso.
 const PI = Math.PI;
 export function instalaGolpes(X) {
-  const { E, L, R, U, tiro, zona, golpe, contato, anel, estoura, nasce, passa, avisa, bate, dentro, livreEm, anda, depois, faixa, add, THREE, tex } = X;
+  const { E, L, R, U, tiro, zona, golpe, contato, anel, estoura, nasce, passa, avisa, bate, dentro, livreEm, anda, depois, add, THREE, tex } = X, faixa = (a, b) => { X.faixa(a, b); X.redeFala(a, b); };   // a fala do chefe aparece em todas as telas
   const som = (k, v = 1) => { const T = E.tone, N = E.noiseHit; ({
     gelo: () => { T(1900, .12, .04 * v, 'triangle', null, 0, 0, 2600); T(2700, .18, .03 * v, 'sine', null, .05, 0, 1500); N(.08, .08 * v, 4200, null, 'highpass'); }, fogo: () => { N(.4, .18 * v, 520, null, 'bandpass'); T(110, .3, .05 * v, 'sawtooth', null, 0, 0, 60); }, agua: () => { N(.35, .14 * v, 900, null, 'lowpass'); T(300, .2, .05 * v, 'sine', null, 0, 0, 720); }, areia: () => N(.55, .14 * v, 2400, null, 'bandpass'),
     laser: () => { T(180, .7, .07 * v, 'sawtooth', null, 0, 0, 90); T(720, .7, .04 * v, 'square', null, 0, 0, 480); }, plasma: () => T(1500, .09, .04 * v, 'square', null, 0, 0, 500), canhao: () => { N(.35, .26 * v, 180); T(70, .3, .1 * v, 'square', null, 0, 0, 35); }, relincho: () => [0, .1, .19, .27, .36, .46].forEach((t, i) => T(900 - i * 90 + (i % 2) * 160, .13, .05 * v, 'sawtooth', null, t, 0, 620 - i * 50)),
@@ -47,6 +47,9 @@ export function instalaGolpes(X) {
     /* ---------- cogumelos ---------- */
     esporada: { prepara(e) { avisa(e, e.D.raio); }, solta(e) { golpe(e.x, e.z, e.D.raio, e.D.dano, { ef: 'veneno', cor: '#c88aff', de: e }); chao(e, e.x, e.z, 1.7, 3, 'veneno', { solto: 1 }); som('pop'); passa(e, 'rec', e.D.rec); } },
     esporao: { prepara(e, c) { c.F({ tipo: 'circ', x: c.al.x, z: c.al.z, r: 1.4, t: c.av + .6, sx: e.x, sz: e.z, spr: 'esporo', tam: .7, cor: 0xc88aff, deixa: { ef: 'veneno', dura: 4, r: 1.6 } }); }, solta(e) { som('pop'); passa(e, 'rec', e.D.rec); } },
+    /* ---------- CARAMBUFA BIBILULU ---------- */
+    sopro: { solta(e, c) { som('pop'); const n = 4 + (e.estouros || 0); for (let i = 0; i < n; i++) depois(i * .16, () => { if (!e.vivo || e.sob) return; const [x, z] = dirDe(c.ux, c.uz, (i - (n - 1) / 2) * .42); tiro({ x: e.x + x * .5, z: e.z + z * .5, vx: x * 3.4, vz: z * 3.4, dano: e.D.dano * .7, tex: 'bolha', tam: .7, r: .34, vida: 4, segue: 1.3, reto: 1, ef: 'empurra' }); som('pop', .5); }); passa(e, 'rec', e.D.rec); } },
+    ploc: { prepara(e) { avisa(e, e.D.raio); if (U() < .5) faixa('', '“Bibilulú!”'); }, solta(e) { golpe(e.x, e.z, e.D.raio, e.D.dano * 1.2, { ef: 'empurra', cor: '#8ae8ff', de: e }); estoura(e.x, 1, e.z, 20, '#ff9cdc', 5); som('pop'); som('agua', .5); passa(e, 'sumiu', .7); } },
     /* ---------- SAPO DAS ESFERAS ---------- */
     kame: { prepara(e, c) { e.linha = zona({ tipo: 'feixe', x: e.x, z: e.z, ang: c.yaw, len: 17, larg: 1.25, t: c.av, dura: .85, giro: 0, dano: e.D.dano * .8, dono: e, cor: 0x5ae8ff }); faixa('', '“Kaaa... coaxá...”'); som('coaxo'); }, solta(e) { som('laser'); R.shake = Math.max(R.shake, .2); passa(e, 'rec', .85 + e.D.rec); } },
     esferas: { solta(e) { const n = 7; som('coaxo'); for (let i = 0; i < n; i++) depois(i * .17, () => { if (!e.vivo) return; mira(e, X.alvoDe(e)); const [x, z] = dirDe(e.ax, e.az, (i % 3 - 1) * .13); som('plasma', .6); tiro({ x: e.x, z: e.z, vx: x * 7.4, vz: z * 7.4, dano: e.D.dano * .6, tex: 'esfera', tam: .6, r: .32, reto: 1 }); }); passa(e, 'rec', n * .17 + e.D.rec); } },
@@ -103,7 +106,7 @@ export function instalaGolpes(X) {
   const giro = (l, e) => l[e.cont % l.length], meia = e => e.hp < e.max * .5;
   const PADRAO = {
     pirataria: e => e.dist < 2.7 ? 'pancada' : 'pistola', mergulha: () => 'emerge', cava: () => 'emerge',
-    kame: e => e.cont % 2 ? 'kame' : 'esferas', cobra: e => e.dist < 5.5 && e.cont % 2 ? 'roda' : 'bote', mumia: e => e.dist > 2.6 ? 'bandagem' : 'abraco',
+    bibilulu: e => e.dist < 3.2 || e.cont % 3 === 2 ? 'ploc' : 'sopro', kame: e => e.cont % 2 ? 'kame' : 'esferas', cobra: e => e.dist < 5.5 && e.cont % 2 ? 'roda' : 'bote', mumia: e => e.dist > 2.6 ? 'bandagem' : 'abraco',
     driade: e => e.hp < e.max * .7 && e.cont % 3 === 0 ? 'regenera' : e.cont % 2 ? 'vinhas' : 'espinhos',
     gelado: e => giro(meia(e) ? ['gruda', 'cacos', 'bonevo'] : ['bonevo', 'cacos', 'gruda', 'bonevo'], e), foguinho: e => giro(meia(e) ? ['galope', 'lancachamas', 'cascos', 'bolasfogo'] : ['bolasfogo', 'galope', 'cascos', 'lancachamas'], e),
     aqua: e => giro(['girando', 'redemoinhos', 'submerge', meia(e) ? 'ondabolha' : 'piranhas', meia(e) ? 'piranhas' : 'ondabolha'], e), areiudo: e => giro(meia(e) ? ['tempestade', 'prende', 'ondaareia', 'ossada'] : ['prende', 'ondaareia', 'ossada', 'tempestade'], e),
@@ -117,6 +120,11 @@ export function instalaGolpes(X) {
   };
   const MENTE = {
     belisca(e, dt, c) { if (e.est === 'rec') { anda(e, -c.ux + c.uz * e.sinal * .7, -c.uz - c.ux * e.sinal * .7, e.D.vel * .85, dt); } else if (e.est === 'anda' && c.d < 7) { const k = Math.sin(L.t * 5 + e.ph) * 1.1; anda(e, c.uz * k, -c.ux * k, e.D.vel * .6, dt); } },
+    // sem bolha (caida) ele não apanha; sopra uma nova e volta mais irritado. Depois do PLOC, aparece noutro canto
+    bibilulu(e, dt, c) {
+      if (e.est === 'caida') { e.sob = 1; if (U() < dt * 18) estoura(e.x + (U() - .5), .4 + U(), e.z + (U() - .5), 1, U() < .5 ? '#8ae8ff' : '#ff9cdc', 1.4); if (e.t <= 0) { e.sob = 0; e.hp = e.max *= .8; anel(e.x, e.z, 2, '#8ae8ff'); som('pop'); passa(e, 'anda', .3); } return true; }
+      if (e.est === 'sumiu') { if (e.t <= 0) { [e.x, e.z] = livreEm(.7, 3); estoura(e.x, 1, e.z, 12, '#8ae8ff', 3); som('pop'); passa(e, 'anda', .5); } return true; }
+    },
     mergulha: some(.9, '#8ae0ff'), cava: some(1, '#e8c87a'),
     // teletransporte: quando chegam perto demais, ou depois de dois golpes
     kame(e, dt, c) { if (e.est === 'sumiu') { if (e.t <= 0) { [e.x, e.z] = livreEm(.7, 4.5); estoura(e.x, 1, e.z, 12, '#5ae8ff', 3); passa(e, 'anda', .35); } return true; } if (e.est === 'anda' && (c.d < 2.6 || e.tele !== e.cont && e.cont && e.cont % 2 === 0)) { e.tele = e.cont; estoura(e.x, 1, e.z, 12, '#5ae8ff', 3); E.tone(500, .16, .05, 'square', null, 0, 0, 2200); passa(e, 'sumiu', .35); return true; } },
@@ -129,7 +137,7 @@ export function instalaGolpes(X) {
     zorb(e, dt, c) { if (e.est === 'anda' && c.d < 2.4 && (e.fuga = (e.fuga || 0) - dt) <= 0) { e.fuga = 4; estoura(e.x, 1, e.z, 14, '#8aff9a', 3); [e.x, e.z] = livreEm(.9, 5); estoura(e.x, 1, e.z, 14, '#8aff9a', 3); som('zuprum'); } },
   };
   // a Múmia levanta duas vezes, cada vez maior. true = ainda não morreu
-  const antesDeMorrer = e => { if (e.D.atq !== 'mumia' || (e.voltas || 0) >= 2) return false; e.voltas = (e.voltas || 0) + 1; e.hp = 1; e.y = 0; e.sob = 1; e.ven = e.quei = 0; passa(e, 'caida', 2); estoura(e.x, .6, e.z, 14, '#e8d8a8', 3); faixa('', e.voltas === 1 ? 'A Múmia vai levantar de novo...' : 'Última vez que ela levanta!'); return true; };
+  const antesDeMorrer = e => { if (e.D.atq === 'bibilulu' && (e.estouros || 0) < 2) { e.estouros = (e.estouros || 0) + 1; e.hp = 1; e.sob = 1; e.ven = e.quei = 0; passa(e, 'caida', 1.5); estoura(e.x, 1.2, e.z, 22, '#8ae8ff', 5); som('pop'); som('agua', .4); faixa('', e.estouros === 1 ? 'PLOC! Ele está soprando outra bolha...' : 'PLOC! Essa é a última bolha!'); return true; } if (e.D.atq !== 'mumia' || (e.voltas || 0) >= 2) return false; e.voltas = (e.voltas || 0) + 1; e.hp = 1; e.y = 0; e.sob = 1; e.ven = e.quei = 0; passa(e, 'caida', 2); estoura(e.x, .6, e.z, 14, '#e8d8a8', 3); faixa('', e.voltas === 1 ? 'A Múmia vai levantar de novo...' : 'Última vez que ela levanta!'); return true; };
   const apanhou = (e, d) => { if (e.D.atq === 'cobra') e.ign = 0; if (e.pad === 'regenera') e.cansa = (e.cansa || 0) + d; };
   // quanto ele sente agora: no teto quase nada, caído de mau jeito mais
   const sente = e => e.D.atq === 'gelado' ? (e.no ? .3 : e.mole > 0 ? 1.45 : 1) : 1;
@@ -141,6 +149,8 @@ export function instalaGolpes(X) {
       const T = e.trilha, u = T[0]; if (!u || Math.hypot(u[0] - e.x, u[1] - e.z) > .12) { T.unshift([e.x, e.z]); if (T.length > 60) T.pop(); } const s = e.esc || 1, cam = E.camera.position;
       e.corpo.forEach((m, i) => { const q = T[Math.min(T.length - 1, Math.round((i + 1) * 3.4 * s))]; m.position.set(q[0], (.3 - i * .012) * s + Math.abs(Math.sin(L.t * 6 - i * .7)) * .05, q[1]); m.scale.setScalar(s); m.rotation.y = Math.atan2(cam.x - m.position.x, cam.z - m.position.z); m.visible = e.est !== 'nasce'; m.material.color.copy(e.m.material.color); });
     },
+    // a bolha balança; sem ela, ele fica miudinho no chão até soprar outra
+    bibilulu(e) { if (e.est === 'nasce') return; const t = L.t * 2.3 + e.ph; if (e.est === 'caida') { const k = 1 - Math.max(0, Math.min(1, e.t / 1.5)); e.m.scale.multiplyScalar(.3 + k * .7); e.m.position.y = .3 + k * .6; e.m.visible = true; } else { const inc = e.est === 'aviso' && e.pad === 'ploc' ? 1.35 : 1; e.m.scale.x *= inc * (1 + Math.sin(t) * .05); e.m.scale.y *= inc * (1 - Math.sin(t) * .05); e.m.rotation.z = Math.sin(t * .8) * .16; } },
     gelado(e) { if (e.no === 1) { e.m.rotation.z = PI; e.m.position.y = e.D.alt / 2 - .1; } else if (e.no === 2) e.m.rotation.z = (e.x > 0 ? 1 : -1) * PI / 2; },
     aqua(e) { if (e.est === 'ataca' && e.pad === 'girando') e.m.rotation.z = L.t * 16 % (PI * 2); }, foguinho(e) { if (e.est === 'ataca' && e.pad === 'galope') { e.m.position.y += Math.abs(Math.sin(L.t * 14)) * .3; e.m.rotation.z = Math.sin(L.t * 14) * .1; } },
     mumia(e) { if (e.est === 'caida') { e.m.rotation.z = PI / 2 * Math.min(1, (2 - Math.max(0, e.t)) * 4); e.m.position.y = .4; if (e.t < .7) e.m.rotation.z += Math.sin(L.t * 40) * .06; } },
@@ -148,5 +158,5 @@ export function instalaGolpes(X) {
     raio(e) { e.m.rotation.z = Math.sin(L.t * 3 + e.ph) * .14; }, bolhas(e) { if (e.est === 'aviso') e.m.scale.multiplyScalar(1.22); },
   };
   const tiraCorpo = e => { if (!e.corpo) return; for (const m of e.corpo) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } e.corpo = null; };
-  return { GOLPES, PADRAO, MENTE, VESTE, antesDeMorrer, apanhou, sente, tiraCorpo, som };
+  return { GOLPES, PADRAO, MENTE, VESTE, antesDeMorrer, apanhou, sente, tiraCorpo, som, fala: faixa };
 }

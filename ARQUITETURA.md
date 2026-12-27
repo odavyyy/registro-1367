@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.15.0** (dezembro de 2026).
+> Última revisão: **1.16.0** (dezembro de 2026).
 
 ## 1. Visão geral
 
@@ -51,6 +51,7 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 | `fases/realidade.js` (v2.19) | O final alternativo: `aplicaRealidade` reescreve o centro quando `Q.alt` (NPCs, Homem-Distinto, passagem pro Clubex, objetivo/dica) |
 | `fases/interiores.js` (v2.18) | Salas internas + portas com teleporte (casas que dá pra entrar) e móveis prontos |
 | `fases/arvore-extra.js` (v2.18) | Visual novo da árvore, ocos do Passarex, arco/alvo e marcas do boné |
+| `fases/clubex-menus.js` (1.16) | Os menus do Clubex: votação em cartões, convite da masmorra em dupla e o controle de um painel por vez |
 | `fases/clubex.js` | O hub multiplayer (praça do Clubex, minigames, Arquivo); exporta `mostraVolta` |
 | `escolhas.js` (1.0) | Decisões e finais: `E.decide`, `E.quebra`, `E.calculaFinal`; `avalia` e `decideFinal` são puras (testadas em `testes/regras.mjs`) |
 | `fim.js` (1.0) | O encerramento comum aos quatro finais: registra, apaga o save, créditos e resultado |
@@ -360,6 +361,22 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 - No navio (`fases/navio.js`): sprite `download/img/tuctuc.png` no convés (billboard) + 4 jacarés (`crocs`) que pulam e levam soco; contador `C.defended`. Arte gerada em pixel art cartoon a partir das fotos do Davy.
 - v2.24: quadro movido pra z=.35 (a estante tampava), áudio `audio/sfx/tuctuc.mp3` ao falar com o TUCTUC (`E.somGravado('tuctuc')`), 6 jacarés nadando junto do casco (`bx`/`bz`), lunge a cada 2-4 s. Cuidado: o timer `c.t` dos jacarés só desce no estado `nada`.
 - v2.25: etiqueta de versão (`#versao`, constante `VERSAO` no topo do `main.js`). A cada versão nova, troque `VERSAO`, o `CACHE` do `sw.js` e o log do `index.html`.
+
+## v1.16.0 · Notas rápidas (masmorra em dupla e menus do Clubex)
+
+- **Por que cada um caía numa masmorra diferente.** A rede já sincronizava o grupo, mas a primeira tela era a das armas, e tocar numa arma começava uma partida solo. Dois solos tinham `z2` vazio e por isso se enxergavam. Agora, com gente na sala, `telaModo()` vem antes, e quem joga sozinho usa `z2 = 'so.<id>'` (ninguém o vê).
+- **Pacto** (`fases/clubex-menus.js`, mensagens `du.*`): quem convida guarda o estado e publica (`du.st`, com número `n`); o outro pede (`du.ac`). `du.vai` leva os dois, e `E.pacto` vira a chave da antessala. `acabados` impede que mensagem repetida reabra um convite encerrado.
+- **Antessala** (`masmorra-rede.js`): `G.chave` = `coop`, `versus` ou o id do pacto. Começa quando todos da chave estão prontos (três segundos, e só o líder dá a partida com `mas.c`).
+- **Envelope.** Toda mensagem da partida leva `g` (partida) e `u` (contador): repetida ou velha é descartada. `mas.hb`, uma vez por segundo, diz sala, fase, barris quebrados e votação do líder; quem ficou para trás manda `mas.pe` e recebe a sala.
+- **Porta opcional**: `G.propoe()` e `G.responde(1 | 0 | -1)`; o estado é `G.voto`, só do líder. Recusa, desistência ou 45 s: `mas.vx`, e `G.trancaPorta` exige sair de cima da porta antes de pedir de novo.
+- **Competitivo** (`G.versus()`): `e.por` guarda quem deu o último golpe direto, e só ele pontua (`morreu`). Cada morte vai com hora (`mas.mo`), o líder espera 0,6 s e julga (`julga`): até `EMPATE` segundos de diferença é empate. O veredito `mas.fi` chama `acabaDuelo`.
+- **Quedas**: `SUMIU` (8 s) para voltar, `AUSENTE` (8 s sem notícia, jogo em segundo plano) deixa de contar e passa a liderança (`mas.li`), `DESISTE` (20 s) encerra o competitivo.
+- **Listas que crescem durante a passada.** `R.zonas = R.zonas.filter(...)` perdia o que `zona()` criava dentro do filtro, e o desenho ficava no chão para sempre. Use `passaLista('zonas' | 'tiros', fica, tira)`. Aviso de golpe cancelado sai com `cancela(e)` (já chamado por `passa(e, 'tonto')`), que avisa o grupo com `mas.zx`. Zona com `dono` guarda `did`.
+- **Jogador não machuca jogador**: barril e cogumelo quebrados por outra pessoa são só enfeite na sua tela.
+- **Painéis do Clubex**: tudo passa por `menus.abrePainel(node, aoFechar)` e `menus.fechaPainel()`: um por vez, solta as teclas e devolve o controle. O conteúdo é atualizado, nunca refeito em intervalo (o clique se perdia). Texto que é regravado precisa de `trad()` e `data-no-tr`.
+- **Carambufa Bibilulu**: `bibilulu` em `INIMIGOS`, posto por `montaSegmento` na 2ª e na 4ª rodada de `cogu`.
+- **Inglês**: `i18n-en-v1160.js`.
+- **Testes** (dois Chromes separados, servidor de salas local, atraso e mensagens repetidas): `duas-telas.mjs [coop|versus|queda|marcas|bibilulu]` e `menus.mjs`. Variáveis: `LAG`, `REPETE`, `TOQUE=1`, `DESENHA=1`, `EN=1`. O apoio é `apoio-dupla.mjs`.
 
 ## v1.15.0 · Notas rápidas (inglês revisado)
 
