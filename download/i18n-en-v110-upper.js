@@ -18,7 +18,7 @@ Object.assign(window.I18N_EN = window.I18N_EN || {}, {
   "turnos: #": "turns: #",
   "(Não foi desta vez. Ela cruza os braços e espera. “De novo. Eu não tenho pressa.”)": "(Not this time. She crosses her arms and waits. “Again. I am in no hurry.”)",
   "(Lá atrás, a Upper Flégui grita: “Corre! É isso que você sabe fazer!” O eco demora a acabar.)": "(Far behind, the Upper Flégui yells: “Run! That is all you know how to do!” The echo takes a while to fade.)",
-  "(O Marcão não diz nada. A calçada anota. Ela anota tudo.)": "(Marcão says nothing. The sidewalk takes notes. It takes notes on everything.)",
+  "(O Marcão não diz nada. A calçada anota. Ela anota tudo.)": "(Big Mark says nothing. The sidewalk takes notes. It takes notes on everything.)",
   // menus (E.choice)
   "O que fazer?": "What to do?",
   "ATACAR": "ATTACK",

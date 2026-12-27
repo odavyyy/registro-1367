@@ -1,6 +1,6 @@
 // v1.0: controle (gamepad.js) e pular cena segurando (cena.js). Formato: texto em português exato -> inglês.
 Object.assign(window.I18N_EN = window.I18N_EN || {}, {
-  "PULAR": "SKIP",
+  "PULAR": "JUMP",
   "segure": "hold",
   "segure X": "hold X",
   "segure B": "hold B",
@@ -14,8 +14,8 @@ Object.assign(window.I18N_EN = window.I18N_EN || {}, {
   "genérico": "generic",
   "Controle desconectado. Jogo pausado: reconecte, ou use teclado/toque.": "Controller disconnected. Game paused: reconnect it, or use keyboard/touch.",
   "Som desligado: aperte uma tecla ou toque na tela uma vez pra ligar.": "Sound is off: press a key or tap the screen once to turn it on.",
-  "Controle: zona morta do analógico": "Controller: stick dead zone",
-  "Controle: sensibilidade da câmera": "Controller: camera sensitivity",
+  "Controle: zona morta do analógico": "Gamepad: stick dead zone",
+  "Controle: sensibilidade da câmera": "Gamepad: camera sensitivity",
   "Controle: inverter eixo Y da câmera": "Controller: invert camera Y axis",
   "Controle: vibração nos sustos": "Controller: rumble on scares",
   "troca a câmera": "switches the camera",

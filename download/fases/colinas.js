@@ -259,13 +259,13 @@ export function build(E, L) {
   L.update = dt => {
     const p = E.player.pos, t = L.t;
     // vento que vai e volta
-    if (windG) windG.gain.value = .03 + .03 * (Math.sin(t * .4) * .5 + .5);
+    if (windG) windG.gain.value = L.lenda ? 0 : .03 + .03 * (Math.sin(t * .4) * .5 + .5);   // L.lenda: na história do Rosengo a colina cala (v1.15.0)
     // passarinhos ao longe
-    birdT -= dt; if (birdT <= 0) { birdT = 2 + Math.random() * 4; const f = 2600 + Math.random() * 1400; E.tone(f, .09, .015, 'sine', null, 0, 0, f * 1.3); E.tone(f * 1.1, .07, .012, 'sine', null, .12, 0, f * .9); }
+    birdT -= dt; if (birdT <= 0 && !L.lenda) { birdT = 2 + Math.random() * 4; const f = 2600 + Math.random() * 1400; E.tone(f, .09, .015, 'sine', null, 0, 0, f * 1.3); E.tone(f * 1.1, .07, .012, 'sine', null, .12, 0, f * .9); }
     // caixinha de música da TV
     if (tvBus) {
-      tvBus.gain.value = E.near(tvPos, 4, .9);
-      noteT -= dt; if (noteT <= 0) { noteT = .48; const f = MEL[noteI++ % MEL.length]; if (f) E.tone(f, .8, .08, 'triangle', tvBus, 0, Math.sin(t) * 25); }
+      tvBus.gain.value = L.lenda ? 0 : E.near(tvPos, 4, .9);
+      noteT -= dt; if (noteT <= 0 && !L.lenda) { noteT = .48; const f = MEL[noteI++ % MEL.length]; if (f) E.tone(f, .8, .08, 'triangle', tvBus, 0, Math.sin(t) * 25); }
     }
     puff = C.talking ? (Math.sin(t * 2) * .5 + .5) * 1.1 : 0;
     drawTVScreen(t);

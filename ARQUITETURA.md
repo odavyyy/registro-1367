@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.14.1** (dezembro de 2026).
+> Última revisão: **1.15.0** (dezembro de 2026).
 
 ## 1. Visão geral
 
@@ -34,7 +34,7 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 | `fases/vila.js` (v2.18) | A vila dos Acerolitos, o Brejo das Acerolas e a casa do Rosengo (com o El Larenjo) |
 | `fases/vilarejo.js`, `fases/vilarejo-elenco.js` (1.8) | A Vila do Precipício (embaixo do mirante da floresta): casas, prisão, cinco missões; e os desenhos e conversas soltas dos moradores |
 | `fases/outro-lado.js` (1.8) | O easter egg do boné na floresta e na vila: quem troca de corpo, os desenhos toscos e as falas |
-| `fases/lenda.js` (1.9) | A cutscene do primeiro encontro com o El Rosengo (colinas): 18 quadros em pixel art sépia e a narração |
+| `fases/lenda.js` (1.9) | A cutscene do primeiro encontro com o El Rosengo (colinas): 18 quadros em pixel art sépia, só com a música da cena |
 | `fases/vida.js`, `fases/vida-falas.js` (1.9) | A vida das vilas: rotas, ações, reações e conversas em balão dos moradores; e as falas |
 | `fases/masmorra.js`, `fases/masmorra-dados.js` (1.9) | A masmorra: sala, combate, chefes e telas; e os dados (armas, melhorias, inimigos, salas, conta das ondas) |
 | `musica-proc.js` (v2.21) | Trilhas geradas na hora (`arvore`, `matagale`, `centro`): `criaMusicaProc(AC).toca(nome, saida)`. Uma fase escolhe a faixa em `MUSICA_FASE` (main.js, nome `proc:...`) e pode definir `L.musicaK()` (0..1) pra subir a camada de perseguição por volume |
@@ -251,7 +251,7 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 
 ## v1.9.0 · Notas rápidas
 - **Lenda dos Acerolitos** (`lenda.js`): `cenaLenda(E, alvo)`, chamada pelo `ovo` do Rosengo em `colinas.js`, uma vez por save (`S.flags.cenas.lenda`), nunca no passeio. `LENDA` = `[quem, texto, quadro, opções]`; **o texto da narração não se corrige**. Os quadros pintam em tons de cinza (`T[0..5]`) numa tela de 160×100 e `pinta()` troca por sépia e aplica a distorção (`dist`).
-- **Gravar a narração**: nada a programar. As falas são `NARRAÇÃO|texto` (mais duas do `EL ROSENGO`), no mesmo esquema das conversas: `node testes/auditoria-audio.mjs` lista as que faltam com o nome do arquivo (`f_xxxxxxxx.mp3`). Com o MP3 em `audio/voz/` e a duração em `duracoes.json`, cada quadro espera a voz terminar. Falta escolher a voz da `NARRAÇÃO` em `ferramentas/elenco.mjs`.
+- **Sem narração** (v1.15.0): a cena só tem a música `proc:lenda`. O gerador de vozes ignora `NARRAÇÃO`.
 - **Vida das vilas** (`vida.js`): `criaVida(E, L, limites)`, `V.npc(id, {...})`, `V.conversas(lista)`, `V.tick(dt)`, `V.sai()` no `L.exit`. O caminho sai de uma grade montada com `E.blocked` sem os próprios moradores. O círculo de colisão (`g.userData.col`) e a caixa de interação (`g.userData.hit`) acompanham. O Pingo é `tipo: 'proprio'`: a volta dele continua em `vilarejo.js` e ele só espera quando `g.userData.fica`. Balão não tem voz. Conversa nova: uma linha em `vida-falas.js`.
 - **Masmorra** (`masmorra`): fase própria, ligada à `vilarejo`; no save conta como `floresta`. Não usa vida, Alma de Ferro nem save da campanha; o recorde é `META.masmorra`. Câmera: `E.idleAvatar = 1` força a 3ª pessoa, com `L.camD` e `L.camLado` (`extras.js`). `L.pad(P, B, H)` entrega o controle inteiro para a fase (`gamepad.js`). Balanço todo em `masmorra-dados.js` (`aperto(n)` é a curva). Gestos de golpe em `boneco3d.js` (`corta`, `estoca`, `marreta`, `atira`, `rola`).
 - **Pesadelo**: a quantidade de decoração são as constantes `RISCOS`, `CHAO`, `VELAS` e `NV` no topo de `pesadelo.js`.
@@ -360,6 +360,14 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 - No navio (`fases/navio.js`): sprite `download/img/tuctuc.png` no convés (billboard) + 4 jacarés (`crocs`) que pulam e levam soco; contador `C.defended`. Arte gerada em pixel art cartoon a partir das fotos do Davy.
 - v2.24: quadro movido pra z=.35 (a estante tampava), áudio `audio/sfx/tuctuc.mp3` ao falar com o TUCTUC (`E.somGravado('tuctuc')`), 6 jacarés nadando junto do casco (`bx`/`bz`), lunge a cada 2-4 s. Cuidado: o timer `c.t` dos jacarés só desce no estado `nada`.
 - v2.25: etiqueta de versão (`#versao`, constante `VERSAO` no topo do `main.js`). A cada versão nova, troque `VERSAO`, o `CACHE` do `sw.js` e o log do `index.html`.
+
+## v1.15.0 · Notas rápidas (inglês revisado)
+
+- **Nomes em inglês**: o padrão está no topo de `i18n-en-v1150.js`. `testes/ingles.mjs` acusa nome antigo e chave com número escrito (a chave usa `#`).
+- **Testes**: `testes/idioma.mjs` abre menus, diário, mochila, conquistas, roupas e mural nas duas línguas, procura texto cortado e usa o botão de idioma (`TOQUE=1` no celular). `EN=1 node fases.mjs` lista o que apareceu sem tradução.
+- **Placas**: `testes/placas.mjs` acusa texto de placa que passa da borda em inglês. O `i18n.js` já diminui a letra da frase traduzida até caber.
+- **Texto em CSS** (`content:'NOVO'`) o tradutor não vê: use `html[lang=en]`.
+- **Lenda dos Acerolitos**: cada parte de `LENDA` tem `en`. Não tem mais narração: `NARRAÇÃO` está em `SILENCIO` no `elenco.mjs`. `E.soMusicaDaCena(true)` cala a música da fase e a rádio; `false` devolve.
 
 ## v1.14.1 · Notas rápidas (inglês)
 

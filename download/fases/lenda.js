@@ -1,35 +1,35 @@
 // A HISTÓRIA DOS ACEROLITOS SEGUNDO EL ROSENGO (v1.9.0) · a cutscene do primeiro encontro com o El Rosengo, nas colinas.
 // Tudo é desenhado aqui, em 160×100, em seis tons de sépia (PAL): cada quadro pinta em tons de cinza (T[0..5]) e a tela troca cinza por sépia.
 // Os Acerolitos e a RataBrumga são os desenhos do próprio elenco, reduzidos. O texto da narração é do Davy, palavra por palavra: NÃO corrigir nada.
-// Voz: quando a narração for gravada, cada parte toca sozinha pela fala 'NARRAÇÃO|texto' (o mesmo caminho das conversas); sem áudio, só o bip.
+// v1.15.0: a história não tem voz em nenhum idioma (pedido do Davy): só a legenda com o bip e a música da cutscene. No inglês a legenda é a adaptação dele (`en`), que não passa pelo dicionário.
 //   cenaLenda(E) → promessa. Toca uma vez por jogo salvo (S.flags.cenas.lenda), nunca no passeio, e dá pra pular (cena.js).
 export const RO = '#ff8fb1';
 export const ANTES = [['EL ROSENGO', 'El Rosengo!', RO, { anim: 'pulo' }], ['EL ROSENGO', 'El Rosengo! El Rosengo precisa te explicar uma história. Uma história lendária dos Acerolitos.', RO]];
-// [quem, texto, quadros, opções]. quadros: um nome, ou [[nome, a partir de que letra]...] · v = letras por segundo · fica = segundos depois de escrever · dist = [distorção no começo, no fim]
+// [quem, texto, quadros, opções]. quadros: um nome, ou [[nome, a partir de que letra]...] · v = letras por segundo · fica = segundos depois de escrever · dist = [distorção no começo, no fim] · en = a legenda em inglês · enTroca = a partir de que letra cada quadro entra no inglês
 export const LENDA = [
-  ['NARRAÇÃO', 'Os acerolitos dizem: que isso?\nOs acerolitos dizem: que isso?\nOs acerolitos dizem: que nada!', 'reuniao', { fica: 2.4 }],
-  ['NARRAÇÃO', 'Estavam andandando vários acerolitox quando a Ratabrumga os parou e os esferolopol.', [['caminhada', 0], ['rata', 37]], { fica: 2.2 }],
-  ['NARRAÇÃO', 'Que nada!', 'quenada', { fica: 1.7 }],
-  ['NARRAÇÃO', 'Mas destemidos, eles a olhorrufaram e disseram:', 'encarada', { fica: 2 }],
-  ['NARRAÇÃO', 'Xis, olha o caminhanão!', 'caminhanao', { fica: 2 }],
-  ['NARRAÇÃO', 'Brum brum brum fez o som, uau!', 'brum', { fica: 2 }],
-  ['NARRAÇÃO', 'Todas as esforrolilhosas da rua os emprogolavam\nPra lá e pra cá, os acerolitos continuaram.', 'rua', { fica: 2.4 }],
-  ['NARRAÇÃO', 'Que isso!', 'queisso', { fica: 1.6 }],
-  ['NARRAÇÃO', 'Não pararam até a rata brunga desforrilhar.', 'fuga', { fica: 2.1 }],
-  ['NARRAÇÃO', 'Uau!', 'uau', { fica: 1.6 }],
-  ['NARRAÇÃO', 'Todos ficaram impressionados\nAté onde iriam os acerolitosos todos imprognosos', 'multidao', { fica: 2.4 }],
-  ['NARRAÇÃO', 'Aiaua uaui, que nada!', 'montanha', { fica: 2 }],
-  ['NARRAÇÃO', 'Eles caminharam estrozoides até o lestese.', 'horizonte', { fica: 2.3 }],
-  ['NARRAÇÃO', 'Sem dúvidas, sem medos, sem segredos\nAndaradando e perrilhando', 'marcha', { fica: 2.3 }],
-  ['NARRAÇÃO', 'Até que encontraram a zalabosta cheia de bosta\nE disseram: que nada!', 'zalabosta', { fica: 2.6, dist: [0, .06] }],
-  ['NARRAÇÃO', 'Não se ouvia nenhum pio\nCorriam desfolados até a narradronga', 'narradronga', { fica: 2.3, dist: [.06, .2] }],
-  ['NARRAÇÃO', 'Pugenose que isso mi-i-i-i-i-i-i-i-i-i-i-i-i-i-', 'pugenose', { v: 12, fica: .5, dist: [.2, 1.05] }],
-  ['NARRAÇÃO', 'EY-E! E-E! EY EY Ê!', 'ey', { v: 34, fica: .75, dist: [.3, .12], grito: 1 }],
+  ['NARRAÇÃO', 'Os acerolitos dizem: que isso?\nOs acerolitos dizem: que isso?\nOs acerolitos dizem: que nada!', 'reuniao', { fica: 2.4, en: "The Acerolites say: What the?!\nThe Acerolites say: What the?!\nThe Acerolites say: No way!" }],
+  ['NARRAÇÃO', 'Estavam andandando vários acerolitox quando a Ratabrumga os parou e os esferolopol.', [['caminhada', 0], ['rata', 37]], { fica: 2.2, en: "Several Acerolitex were walkadoodling when Ratabrumga stopped them and flabberwhacked them.", enTroca: [0, 38] }],
+  ['NARRAÇÃO', 'Que nada!', 'quenada', { fica: 1.7, en: "No way!" }],
+  ['NARRAÇÃO', 'Mas destemidos, eles a olhorrufaram e disseram:', 'encarada', { fica: 2, en: "But fearlessly, they stared her down and said:" }],
+  ['NARRAÇÃO', 'Xis, olha o caminhanão!', 'caminhanao', { fica: 2, en: "Jeez, look at that Truckn't!" }],
+  ['NARRAÇÃO', 'Brum brum brum fez o som, uau!', 'brum', { fica: 2, en: "Vroom vroom vroom went the sound, wow!" }],
+  ['NARRAÇÃO', 'Todas as esforrolilhosas da rua os emprogolavam\nPra lá e pra cá, os acerolitos continuaram.', 'rua', { fica: 2.4, en: "All the street's scrufflewuffles were bamboozling them.\nBack and forth, the Acerolites carried on." }],
+  ['NARRAÇÃO', 'Que isso!', 'queisso', { fica: 1.6, en: "What the?!" }],
+  ['NARRAÇÃO', 'Não pararam até a rata brunga desforrilhar.', 'fuga', { fica: 2.1, en: "They wouldn't stop until Ratabrumga got unfluffled." }],
+  ['NARRAÇÃO', 'Uau!', 'uau', { fica: 1.6, en: "Wow!" }],
+  ['NARRAÇÃO', 'Todos ficaram impressionados\nAté onde iriam os acerolitosos todos imprognosos', 'multidao', { fica: 2.4, en: "Everyone was astonished.\nHow far would those splendiferously Acerolitetotes go?" }],
+  ['NARRAÇÃO', 'Aiaua uaui, que nada!', 'montanha', { fica: 2, en: "Ayawawa, no way!" }],
+  ['NARRAÇÃO', 'Eles caminharam estrozoides até o lestese.', 'horizonte', { fica: 2.3, en: "They strode all wonkadoodly towards the Eastest." }],
+  ['NARRAÇÃO', 'Sem dúvidas, sem medos, sem segredos\nAndaradando e perrilhando', 'marcha', { fica: 2.3, en: "No doubts, no fears, no secrets,\nWalkadoodling and flibbering." }],
+  ['NARRAÇÃO', 'Até que encontraram a zalabosta cheia de bosta\nE disseram: que nada!', 'zalabosta', { fica: 2.6, dist: [0, .06], en: "Until they found the poopadoodle full of poop\nAnd said: No way!" }],
+  ['NARRAÇÃO', 'Não se ouvia nenhum pio\nCorriam desfolados até a narradronga', 'narradronga', { fica: 2.3, dist: [.06, .2], en: "Not a single peep could be heard.\nThey ran all scruffernaked towards the Narradronga." }],
+  ['NARRAÇÃO', 'Pugenose que isso mi-i-i-i-i-i-i-i-i-i-i-i-i-i-', 'pugenose', { v: 12, fica: .5, dist: [.2, 1.05], en: "Pugenose, what the, me-e-e-e-e-e-e-e-e-e-e-e-e-e—" }],
+  ['NARRAÇÃO', 'EY-E! E-E! EY EY Ê!', 'ey', { v: 34, fica: .75, dist: [.3, .12], grito: 1, en: "EY-E! E-E! EY EY EH!" }],
 ];
 
 const W = 160, H = 100, PAL = [[0, 0, 0], [46, 28, 14], [98, 62, 28], [160, 108, 52], [214, 164, 92], [244, 226, 182]];
 const T = PAL.map((_, i) => { const v = Math.round(i * 51); return `rgb(${v},${v},${v})`; });
-const PI2 = Math.PI * 2;
+const PI2 = Math.PI * 2, ingles = () => !!(window.I18N && I18N.lang === 'en');
 
 // os desenhos do elenco viram bonequinhos em tons de cinza, com a borda dura
 function criaBonecos(E) {
@@ -43,7 +43,7 @@ function criaBonecos(E) {
 }
 
 function criaQuadros(E) {
-  const pega = criaBonecos(E);
+  const pega = criaBonecos(E), EN = ingles(), NAO = EN ? "N'T" : 'NÃO', BRUM = EN ? 'VROOM' : 'BRUM', XIS = EN ? 'JEEZ' : 'X';   // o que está escrito dentro dos desenhos
   const cx = (g, c, x, y, w, h) => { g.fillStyle = T[c]; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
   const po = (g, c, pts) => { g.fillStyle = T[c]; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
   const el = (g, c, x, y, a, b) => { g.fillStyle = T[c]; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); };
@@ -65,7 +65,7 @@ function criaQuadros(E) {
   const sol = (g, x, y, r, c = 5, c2 = 4) => { for (let k = 0; k < 14; k++) { const a = k / 14 * PI2; li(g, c2, 1, [x + Math.cos(a) * (r + 3), y + Math.sin(a) * (r + 3)], [x + Math.cos(a) * (r + 6 + k % 2 * 3), y + Math.sin(a) * (r + 6 + k % 2 * 3)]); } el(g, c, x, y, r, r); };
   const nuvem = (g, c, x, y, s) => { el(g, c, x, y, 9 * s, 3 * s); el(g, c, x - 5 * s, y - 2 * s, 4 * s, 3 * s); el(g, c, x + 3 * s, y - 3 * s, 5 * s, 4 * s); };
   const caminhao = (g, x, y, k, abre = 0) => {   // o caminhanão: metade caminhão, metade não
-    cx(g, 2, x - 34, y - 34, 46, 28); cx(g, 3, x - 32, y - 32, 42, 24); cx(g, 5, x - 28, y - 27, 34, 13); g.fillStyle = T[1]; g.font = 'bold 10px monospace'; g.textAlign = 'center'; g.fillText('NÃO', x - 11, y - 17);
+    cx(g, 2, x - 34, y - 34, 46, 28); cx(g, 3, x - 32, y - 32, 42, 24); cx(g, 5, x - 28, y - 27, 34, 13); g.fillStyle = T[1]; g.font = 'bold 10px monospace'; g.textAlign = 'center'; g.fillText(NAO, x - 11, y - 17);
     po(g, 4, [[x + 13, y - 28], [x + 26, y - 28], [x + 34, y - 16], [x + 34, y - 6], [x + 13, y - 6]]); po(g, 1, [[x + 17, y - 25], [x + 25, y - 25], [x + 30, y - 16], [x + 17, y - 16]]); el(g, 5, x + 23, y - 20 + (k % 2), 2.6, 3); el(g, 0, x + 24, y - 20 + (k % 2), 1, 1.4);
     po(g, 0, [[x + 20, y - 11], [x + 35, y - 12 - abre], [x + 35, y - 7 + abre], [x + 20, y - 8]]); for (let i = 0; i < 4; i++) po(g, 5, [[x + 22 + i * 3.4, y - 11], [x + 24.6 + i * 3.4, y - 11], [x + 23.4 + i * 3.4, y - 8.6 + abre * .4]]);
     for (const dx of [-26, -12, 22]) { const px = x + dx; li(g, 1, 3, [px - 2, y - 7], [px + Math.sin(k * 1.7 + dx) * 4, y - 1]); el(g, 0, px + Math.sin(k * 1.7 + dx) * 4, y, 4, 2); el(g, 2, px, y - 6, 5, 5); el(g, 4, px, y - 6, 2, 2); }   // tem roda e tem perna
@@ -90,8 +90,8 @@ function criaQuadros(E) {
     // 4 · olhorrufando
     encarada(g, t) { janela(g, 3, 1, 78); for (let k = 0; k < 16; k++) { const a = k / 16 * PI2; po(g, 4, [[80, 50], [80 + Math.cos(a) * 130, 50 + Math.sin(a) * 130], [80 + Math.cos(a + .14) * 130, 50 + Math.sin(a + .14) * 130]]); } cx(g, 1, 0, 82, 160, 20); const tr = Math.sin(t * 20) * .6; ac(g, 62 + tr, 94, 46, { flip: 1, bravo: 1 }); ac(g, 26 + tr, 92, 38, { flip: 1, bravo: 1 }); rata(g, 124 - tr, 90, 34, { flip: 1 }); li(g, 5, 1, [82, 60], [92, 62]); li(g, 5, 1, [84, 66], [92, 67]); cx(g, 0, 0, 94, 160, 6); gasta(g); },
     // 5 · xis, o caminhanão
-    caminhanao(g, t) { janela(g, 2, 1, 74); nuvem(g, 3, 30, 22, 1); nuvem(g, 3, 126, 18, 1.2); po(g, 3, [[6, 74], [30, 52], [52, 74]]); po(g, 3, [[90, 74], [128, 46], [154, 70], [154, 74]]); cx(g, 3, 6, 78, 148, 16); for (let i = 0; i < 7; i++) cx(g, 5, 12 + i * 22, 85, 11, 2); fumaca(g, 58, 32, t); caminhao(g, 72, 84, Math.floor(t * 4)); ac(g, 134, 92, 30); g.fillStyle = T[5]; g.font = 'bold 15px monospace'; g.textAlign = 'center'; g.fillText('X', 134, 54 + passo(t, 0, 3)); gasta(g); },
-    brum(g, t) { janela(g, 1, 1, 94); const k = Math.floor(t * 9), dx = (k % 2) * 2 - 1; for (let i = 0; i < 12; i++) { const y = 12 + i * 7; cx(g, 2 + i % 2, 6 + (i * 53 - t * 160) % 150, y, 26, 1); cx(g, 2, 6 + ((i * 53 - t * 160) % 150 + 150) % 140, y, 14, 1); } g.save(); g.translate(76 + dx, 90 + (k % 3 === 0 ? -1 : 0)); g.scale(1.75, 1.75); caminhao(g, 0, 0, k, 2 + k % 3); g.restore(); g.fillStyle = T[5]; g.textAlign = 'center'; [['BRUM', 28, 20, 11], ['BRUM', 118, 17, 13], ['BRUM', 130, 40, 9]].forEach(([s, x, y, z], i) => { g.font = `bold ${z}px monospace`; if ((k + i) % 3) g.fillText(s, x, y); }); gasta(g); },
+    caminhanao(g, t) { janela(g, 2, 1, 74); nuvem(g, 3, 30, 22, 1); nuvem(g, 3, 126, 18, 1.2); po(g, 3, [[6, 74], [30, 52], [52, 74]]); po(g, 3, [[90, 74], [128, 46], [154, 70], [154, 74]]); cx(g, 3, 6, 78, 148, 16); for (let i = 0; i < 7; i++) cx(g, 5, 12 + i * 22, 85, 11, 2); fumaca(g, 58, 32, t); caminhao(g, 72, 84, Math.floor(t * 4)); ac(g, 134, 92, 30); g.fillStyle = T[5]; g.font = 'bold 15px monospace'; g.textAlign = 'center'; g.fillText(XIS, EN ? 131 : 134, 54 + passo(t, 0, 3)); gasta(g); },
+    brum(g, t) { janela(g, 1, 1, 94); const k = Math.floor(t * 9), dx = (k % 2) * 2 - 1; for (let i = 0; i < 12; i++) { const y = 12 + i * 7; cx(g, 2 + i % 2, 6 + (i * 53 - t * 160) % 150, y, 26, 1); cx(g, 2, 6 + ((i * 53 - t * 160) % 150 + 150) % 140, y, 14, 1); } g.save(); g.translate(76 + dx, 90 + (k % 3 === 0 ? -1 : 0)); g.scale(1.75, 1.75); caminhao(g, 0, 0, k, 2 + k % 3); g.restore(); g.fillStyle = T[5]; g.textAlign = 'center'; [[BRUM, 28, 20, 11], [BRUM, 118, 17, 13], [BRUM, 130, 40, 9]].forEach(([s, x, y, z], i) => { g.font = `bold ${z}px monospace`; if ((k + i) % 3) g.fillText(s, x, y); }); gasta(g); },
     // 6 · a rua e as esforrolilhosas
     rua(g, t) { janela(g, 1, 2, 62); for (let i = 0; i < 6; i++) { const h = 26 + (i * 17) % 22; cx(g, 2, 8 + i * 25, 62 - h, 21, h); po(g, 3, [[6 + i * 25, 62 - h], [18 + i * 25, 52 - h], [31 + i * 25, 62 - h]]); el(g, i % 2 ? 4 : 1, 18 + i * 25, 62 - h * .55, 3, 4); } cx(g, 3, 6, 62, 148, 3); for (let i = 0; i < 6; i++) po(g, 4, [[14 + i * 26, 68], [26 + i * 26, 68], [22 + i * 26, 92], [6 + i * 26, 92]]);
       for (let i = 0; i < 6; i++) { const x = 16 + i * 26, y = 34 + Math.sin(t * 1.5 + i * 2) * 8 + (i % 2) * 14; el(g, 5, x, y, 6, 4.4); el(g, 1, x + Math.sin(t + i) * 2, y, 2.2, 2.6); for (let k = 0; k < 5; k++) li(g, 4, 1, [x - 4 + k * 2, y + 4], [x - 5 + k * 2.4 + Math.sin(t * 4 + k + i) * 2, y + 12]); }   // olhos com perninhas, ninguém sabe
@@ -146,13 +146,13 @@ export async function cenaLenda(E, alvo) {
     m.putImageData(saida, 0, 0); g.drawImage(tr, 0, 0);
   };
   try { await E.cena(async c => {
-    L.lenda = true; E.atualizaMusica(); void tela.offsetWidth; tela.classList.add('on'); await c.espera(1.4);
+    L.lenda = true; E.falaPara(); E.soMusicaDaCena(true); void tela.offsetWidth; tela.classList.add('on'); await c.espera(1.4);
     for (let i = 0; i < LENDA.length && !c.pulou; i++) {
-      const [quem, txt, quadros, o] = LENDA[i], lista = Array.isArray(quadros) ? quadros : [[quadros, 0]], v = o.v || 21, voz = E.temVoz(quem, txt), d = o.dist || [0, 0]; let t0 = L.t, n = 0, pronto = -1, atual = '', bip = 0;
-      if (voz) E.falaDe(quem, txt); p.textContent = ''; adianta = false; tela.classList.toggle('grito', !!o.grito); if (o.grito) { E.noiseHit(.5, .3, 2600, null, 'bandpass'); for (const [f, q] of [[620, 0], [740, .22], [620, .5], [830, .66], [990, .86]]) E.tone(f, .2, .1, 'sawtooth', null, q, 0, f * 1.12); }
+      const [, pt, quadros, o] = LENDA[i], EN = ingles(), txt = EN ? o.en : pt, lista = Array.isArray(quadros) ? quadros.map((q, k) => [q[0], EN ? o.enTroca[k] : q[1]]) : [[quadros, 0]], v = o.v || 21, d = o.dist || [0, 0]; let t0 = L.t, n = 0, pronto = -1, atual = '', bip = 0;
+      p.textContent = ''; adianta = false; tela.classList.toggle('grito', !!o.grito); if (o.grito) { E.noiseHit(.5, .3, 2600, null, 'bandpass'); for (const [f, q] of [[620, 0], [740, .22], [620, .5], [830, .66], [990, .86]]) E.tone(f, .2, .1, 'sawtooth', null, q, 0, f * 1.12); }
       while (!c.pulou) {
-        const t = L.t - t0; if (pronto < 0) { n = adianta ? txt.length : Math.min(txt.length, Math.floor(t * v)); adianta = false; if (n >= txt.length) pronto = L.t; if (p.textContent.length !== n) { p.textContent = txt.slice(0, n); if (!voz && !o.grito && n - bip > 2 && /\S/.test(txt[n - 1])) { bip = n; E.tone(208 + (i === 16 ? n * 9 : 0), .045, .028, 'square'); } } }
-        else if ((L.t - pronto > o.fica && !(voz && E.falando())) || (adianta && !o.grito)) break;
+        const t = L.t - t0; if (pronto < 0) { n = adianta ? txt.length : Math.min(txt.length, Math.floor(t * v)); adianta = false; if (n >= txt.length) pronto = L.t; if (p.textContent.length !== n) { p.textContent = txt.slice(0, n); if (!o.grito && n - bip > 2 && /\S/.test(txt[n - 1])) { bip = n; E.tone(208 + (i === 16 ? n * 9 : 0), .045, .028, 'square'); } } }
+        else if (L.t - pronto > o.fica || (adianta && !o.grito)) break;
         const nome = lista.filter(q => n >= q[1]).at(-1)[0], k = Math.min(1, n / txt.length); if (nome !== atual) { atual = nome; cv.classList.remove('sai'); }
         pinta(nome, Math.floor(t * 12) / 12, k, d[0] + (d[1] - d[0]) * k); if (o.grito) tela.style.transform = `translate(${(Math.random() - .5) * 12 * calma}px,${(Math.random() - .5) * 12 * calma}px)`;
         await c.espera(1 / 30);
@@ -160,6 +160,6 @@ export async function cenaLenda(E, alvo) {
       if (i < LENDA.length - 2 && !c.pulou) { cv.classList.add('sai'); await c.espera(.3); }
     }
   }); } finally {   // corte seco: num quadro é a lenda, no outro é a colina
-    for (const ev of ['pointerdown', 'keydown']) removeEventListener(ev, toca); tela.remove(); L.lenda = false; if (E.L === L) { E.falaPara && E.falaPara(); E.noiseHit(.12, .3, 500); E.atualizaMusica(); }
+    for (const ev of ['pointerdown', 'keydown']) removeEventListener(ev, toca); tela.remove(); L.lenda = false; if (E.L === L) { E.noiseHit(.12, .3, 500); } E.soMusicaDaCena(false);
   }
 }

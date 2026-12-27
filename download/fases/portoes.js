@@ -183,7 +183,7 @@ export function build(E, L) {
     ['GUSTAVO', () => sprite(bacano({ pele: '#8a5634', cabelo: '#141010', barba: true, camisa: '#f4f2ec', calca: '#b8b8bc', tenis: '#1a1a1a' }), 1.9), 1.6, 4.3, '#9fe3aa',
       s => [tx('Chegou na festa!', 'You made it to the party!'), s.luta ? tx(`Vi a sua luta: nota ${s.luta.nota}, em ${s.luta.tempo} segundos`, `I saw your fight: grade ${s.luta.nota}, in ${s.luta.tempo} seconds`) + (s.luta.tentativas > 1 ? tx(`, na ${ord(s.luta.tentativas)} tentativa.`, `, on the ${ord(s.luta.tentativas)} try.`) : tx(', de primeira.', ', first try.')) : tx('Você chegou aqui sem lutar? Respeito.', 'You got here without fighting? Respect.'), tx('Pena rosa é parry. Nunca esqueça.', 'Pink feather means parry. Never forget.')]],
     ['MAGNIFIC CEROLITOS-MAN', () => sprite(cerolitos, 1.9), 3.2, 3.6, '#ffd23a',
-      s => [tx('O CLUBEX É PRA TODOS!', 'CLUBEX IS FOR EVERYONE!'), tx(`Ele não é só um herói... ele é o Homem-Cerolitos. E ele diz: sua nota é ${s.geral}.`, `He's not just a hero... he's the Cerolitos-Man. And he says: your grade is ${s.geral}.`)]],
+      s => [tx('O CLUBEX É PRA TODOS!', 'CLUBEX IS FOR EVERYONE!'), tx(`Ele não é só um herói... ele é o Homem-Cerolitos. E ele diz: sua nota é ${s.geral}.`, `He's not just a hero... he's Cerolite-Man. And he says: your grade is ${s.geral}.`)]],
     // o pessoal do Clubex e do Arquivo Passarex
     ['PASSAREX', () => E.add(E.club('passarex', 1.6)), -3.4, 3.4, '#ff8f8f',
       s => E.state.flags.final === 'D' ? [tx('fiu fiu.', 'fiu fiu.'), tx('(Ele assobia pra você, bem baixinho, e encosta a cabeça no seu ombro. Agora o fiu fiu é só um oi.)', '(He whistles at you, very softly, and rests his head on your shoulder. Now “fiu fiu” just means hi.)')] : [tx('fiu fiu.', 'fiu fiu.'), s.notou <= 1 ? tx(`(Ele te olha, meio decepcionado. Você quase não chamou a atenção dele: ${s.notou} vez${s.notou === 1 ? '' : 'es'}.)`, `(He looks at you, a little disappointed. You barely caught his attention: ${s.notou} time${N(s.notou)}.)`) : tx(`(Ele te notou ${s.notou} vezes. Ele lembra de você. Ele sempre vai lembrar.)`, `(He noticed you ${s.notou} times. He remembers you. He always will.)`)]],
@@ -198,13 +198,13 @@ export function build(E, L) {
     ['SERJÃO', () => E.add(E.club('serjao', 1.8)), 4.6, 1.6, '#ffb070',
       s => [tx('Ô, chegou! Boa noite, boa noite!', 'Hey, you made it! Good evening, good evening!'), tx(`Você juntou ${s.moedas} moeda${N(s.moedas)}. `, `You collected ${s.moedas} coin${N(s.moedas)}. `) + (s.moedas >= 30 ? tx('Dá pra muito espeto!', "That's a lot of skewers!") : tx('Junta mais, que o ESPETÃO tá esperando.', 'Collect more, the BIG SKEWER is waiting.'))]],
     ['ACEROLITO', () => E.add(E.club('acerolito', 1.05)), 5.4, -.6, '#ffd23a',
-      s => [tx('Que isso?!', "What's that?!"), tx(`Você tem ${s.conq} conquista${N(s.conq)}! Que isso?!`, `You have ${s.conq} achievement${N(s.conq)}! What's that?!`)]],
+      s => [tx('Que isso?!', "What the?!"), tx(`Você tem ${s.conq} conquista${N(s.conq)}! Que isso?!`, `You have ${s.conq} achievement${N(s.conq)}! What the?!`)]],
     ['EL ROSENGO', () => E.add(E.club(E.rosengo(), 1.8)), 5.4, -2.8, '#ff8fb1',
       s => ['¡EL ROSENGO!', s.conq >= 10 ? tx('¡EL ROSENGO! (Ele aprova. Muitas conquistas.)', '¡EL ROSENGO! (He approves. Lots of achievements.)') : tx('¡EL ROSENGO...? (Ele acha que dá pra pegar mais conquistas.)', '¡EL ROSENGO...? (He thinks you can get more achievements.)')]],
     ['RATABRUMGA', () => E.add(E.club('ratabrumga', .5)), 4.8, -4.8, '#c8c8c8',
       s => [tx('(Ela olha pro seu boné.)', '(She eyes your cap.)'), s.gastas > 0 ? tx(`(Ela sabe que você gastou ${s.gastas} moedas. Índole questionável: ela queria ter roubado antes.)`, `(She knows you spent ${s.gastas} coins. Questionable character: she wishes she'd stolen them first.)`) : tx('(Você não gastou nenhuma moeda. Ela está impressionada. E com fome.)', "(You didn't spend a single coin. She's impressed. And hungry.)")]],
     ['ORELHA', () => E.add(E.club('orelha', .95)), 2.2, -6.2, '#e8b070',
-      s => [tx('Au!', 'Woof!'), tx(`(Ele farejou ${s.cartazes} de 7 cartazes do Cavalo Capinha.) `, `(He sniffed out ${s.cartazes} of the 7 Cavalo Capinha posters.) `) + (s.cartazes >= 7 ? tx('Au au! (Ele acha que o Capinha tá perto.)', 'Woof woof! (He thinks Capinha is close.)') : tx('Au. (Ainda tem cartaz por aí.)', "Woof. (There are still posters out there.)"))]],
+      s => [tx('Au!', 'Woof!'), tx(`(Ele farejou ${s.cartazes} de 7 cartazes do Cavalo Capinha.) `, `(He sniffed out ${s.cartazes} of the 7 Little Cape Horse posters.) `) + (s.cartazes >= 7 ? tx('Au au! (Ele acha que o Capinha tá perto.)', 'Woof woof! (He thinks Capinha is close.)') : tx('Au. (Ainda tem cartaz por aí.)', "Woof. (There are still posters out there.)"))]],
     ['TED', () => E.add(E.club('ted', 1.15)), 1.5, -4.2, '#ffd23a',
       s => [tx('Au.', 'Woof.'), tx('(O medidor de aura estoura antes de chegar perto dele. De novo.)', '(The aura meter bursts before it even gets close to him. Again.)')]],
     ['MAGO', () => E.add(E.club('mago', 1.9)), -2.2, -6.4, '#c8a0ff',
@@ -216,7 +216,7 @@ export function build(E, L) {
     ['PÁSSARO COCÔ', () => sprite(cocoCv, .9), 3.4, -6.4, '#d8a070',
       s => [tx('Boa noite, pessoal do grupo. Quer dizer... boa noite, você.', 'Good night, group chat. I mean... good night, you.'), tx(`Você jogou ${s.min} minuto${N(s.min)} sem parar. Já foi no banheiro? Não segura, hein.`, `You played ${s.min} minute${N(s.min)} straight. Have you been to the bathroom? Don't hold it in, okay.`)]],
     ['MARCÃO DA CALÇARIA', () => E.add(E.club('uperFleguis', 1.2)), -3.6, -6.2, '#ffd23a',
-      s => [tx('Prossegui, meus descendentes.', 'Carry on, my descendants.'), s.geral === 'S' || s.geral === 'A' ? tx('Você honrou as uper fléguis.', 'You honored the uper fléguis.') : tx('As uper fléguis esperam mais de você.', 'The uper fléguis expect more from you.')]],
+      s => [tx('Prossegui, meus descendentes.', 'Carry on, my descendants.'), s.geral === 'S' || s.geral === 'A' ? tx('Você honrou as uper fléguis.', 'You honored the Upperflags.') : tx('As uper fléguis esperam mais de você.', 'The Upperflags expect more from you.')]],
   ];
   const festa = [];
   FESTA.forEach(([nome, cria, x, z, cor, falas]) => {
@@ -234,7 +234,7 @@ export function build(E, L) {
       E.conversa([
         ['BOLETIM', tx(`Tempo de jogo: ${s.min} minuto${N(s.min)}.`, `Play time: ${s.min} minute${N(s.min)}.`)],
         ['BOLETIM', tx(`Vezes que o Passarex te notou: ${s.notou}. Pistas: ${s.pistas}/3. Penas: ${s.penas}/3.`, `Times the Passarex noticed you: ${s.notou}. Clues: ${s.pistas}/3. Feathers: ${s.penas}/3.`)],
-        ['BOLETIM', tx(`Moedas: ${s.moedas}. Segredos do Clubex: ${s.segredos}/12. Cartazes do Cavalo Capinha: ${s.cartazes}/7.`, `Coins: ${s.moedas}. Clubex secrets: ${s.segredos}/12. Cavalo Capinha posters: ${s.cartazes}/7.`)],
+        ['BOLETIM', tx(`Moedas: ${s.moedas}. Segredos do Clubex: ${s.segredos}/12. Cartazes do Cavalo Capinha: ${s.cartazes}/7.`, `Coins: ${s.moedas}. Clubex secrets: ${s.segredos}/12. Little Cape Horse posters: ${s.cartazes}/7.`)],
         ['BOLETIM', s.luta ? tx(`Luta: nota ${s.luta.nota}, ${s.luta.tempo} segundos, ${s.luta.tentativas} tentativa${N(s.luta.tentativas)}.`, `Fight: grade ${s.luta.nota}, ${s.luta.tempo} seconds, ${s.luta.tentativas} tr${s.luta.tentativas === 1 ? 'y' : 'ies'}.`) : tx('Luta: sem registro.', 'Fight: no record.')],
         ['BOLETIM', tx(`Conquistas: ${s.conq}. Finais vistos: ${s.finais}/4.`, `Achievements: ${s.conq}. Endings seen: ${s.finais}/4.`)],
         ['BOLETIM', tx(`NOTA GERAL: ${s.geral}. `, `OVERALL GRADE: ${s.geral}. `) + (s.geral === 'S' ? tx('Aura máxima. O Homem-Distinto já sabia.', 'Maximum aura. The Distinguished Man already knew.') : tx('Fale com cada um da festa: todo mundo tem uma opinião sobre você.', 'Talk to everyone at the party: they all have an opinion about you.')), '#ffd23a'],

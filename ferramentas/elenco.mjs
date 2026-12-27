@@ -64,13 +64,12 @@ export const ELENCO = {
   'NABUCO': { cria: 'male, elderly, very low pitch', seed: 526, vel: .95, amostra: 'Bem-vindo à botica do Nabuco. Tenho remédio para tudo, menos para dor nos olhos.' },
   'FUNGA': { cria: 'female, elderly, moderate pitch', seed: 537, vel: .94, amostra: 'Goiaba doce, goiaba azeda! Quer uma? Eu sou um cogumelo, meu bem. Nunca tive cabelo.' },
   'ESQUELÊNCIO': { cria: 'male, elderly, moderate pitch', seed: 548, vel: .95, amostra: 'Todo mundo ficou careca e entrou em pânico. Eu recebi parabéns pela tranquilidade.' },
-  // v1.14.0: quem conta a lenda dos Acerolitos (lenda.js). Voz sintética de contador de histórias
-  'NARRAÇÃO': { cria: 'male, elderly, low pitch', seed: 559, vel: .92, amostra: 'Sentem-se perto do fogo. Esta história é antiga, e ninguém que a contou entendeu o final.' },
 };
 // o mesmo personagem com outro nome na tela
 export const APELIDOS = { 'O BICHO QUE SABE': 'BICHO QUE SABE', 'MAGNIFIC CEROLITOS-MAN': 'HOMEM-CEROLITOS', 'SERJÃO DOS ESPETOS': 'SERJÃO', 'RÁDIO CLUBEX FM': 'DJ CEROLITO', 'UPER FLÉGUIS': 'FUNGURURURURURUSUSUSUUP' };
 // Sem voz DE PROPÓSITO. O auditor lista, mas não cobra.
 export const SILENCIO = [
+  [/^NARRAÇÃO$/, 'a história dos Acerolitos (lenda.js) fica sem voz (decisão do Davy, v1.15.0)'],
   [/^VOC[ÊE]$/, 'o protagonista não fala em voz alta (decisão do Davy)'],
   [/^(PLACA|CARTAZ|MONUMENTO|MEMORIAL|BOLETIM|PERGUNTA|RESPOSTA|O NAVIRAIENSE|ARQUIVO DO CLUBEX|FOLHA)/, 'texto escrito: o jogador lê'],
   [/^(ORELHA|TED|MARIVALDA|TUCTUC|CACHORRO)$/, 'cachorros: latido é efeito sonoro, não fala'],

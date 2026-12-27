@@ -46,7 +46,7 @@ export function instalarCena(E) {
   const baixo = document.createElement('div'); baixo.className = 'cenaFx baixo';
   const tit = document.createElement('div'); tit.className = 'cenaTit';
   const pula = document.createElement('button'); pula.type = 'button'; pula.className = 'cenaPula'; pula.setAttribute('aria-label', 'Segure para pular a cena');
-  pula.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle class="fundo" cx="16" cy="16" r="13"/><circle class="arco" cx="16" cy="16" r="13"/></svg><span class="txt">PULAR<small></small></span>';
+  pula.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true"><circle class="fundo" cx="16" cy="16" r="13"/><circle class="arco" cx="16" cy="16" r="13"/></svg><span class="txt"><span data-no-tr>${window.I18N && I18N.lang === 'en' ? 'SKIP' : 'PULAR'}</span><small></small></span>`;
   const arco = pula.querySelector('.arco'), peq = pula.querySelector('small');
   wrap.append(cima, baixo, tit); document.body.appendChild(pula);   // fora do #wrap: nada cobre o botão (nem a camada de toque)
 

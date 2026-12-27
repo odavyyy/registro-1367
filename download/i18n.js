@@ -32,7 +32,7 @@
       if (v === null) { const q = n.match(/^([A-ZÀ-Ú][A-ZÀ-Ú .'-]{2,30}): (.+)$/); if (q) { const r = tr1(q[2]); if (r !== null) v = (tr1(q[1]) ?? q[1]) + ': ' + r; } }   // "NOME: fala"
       if (v === null) { v = modelo(n); if (v === null && m) { const r = modelo(m[2]); if (r !== null) v = m[1] + r; } }
       if (v === null) { const m2 = n.match(/^(.*?)(\s*\([\d\/ ]+\)|\s*\d+\/\d+|\s*\d+s)$/); if (m2) { const r = tr1(m2[1]); if (r !== null) v = r + m2[2]; } }   // "texto (0/3)"
-      if (v === null && n.includes(' · ')) { const ps = n.split(' · '); const rs = ps.map(p => tr1(p)); if (rs.some(r => r !== null)) v = ps.map((p, i) => rs[i] ?? p).join(' · '); }
+      if (v === null && n.includes(' · ')) { const ps = n.split(' · '); const rs = ps.map(p => tr1(p)); if (rs.some(r => r !== null)) { v = ps.map((p, i) => rs[i] ?? p).join(' · '); if (window.__i18nFaltas) ps.forEach((p, i) => { if (rs[i] === null && /[A-Za-zÀ-ÿ]{3}/.test(p)) window.__i18nFaltas.add(p); }); } }
     }
     if (v === null && window.__i18nFaltas && /[A-Za-zÀ-ÿ]{3}/.test(n)) window.__i18nFaltas.add(n);   // depuração: o que não tem tradução
     const out = v === null ? s : lead + v + trail;
@@ -45,10 +45,18 @@
   document.documentElement.lang = 'en';
 
   // canvas: placas, cartazes, jornal, a luta, o fliperama
-  const C2 = CanvasRenderingContext2D.prototype;
+  const C2 = CanvasRenderingContext2D.prototype, mede = C2.measureText;
   for (const f of ['fillText', 'strokeText', 'measureText']) {
     const o = C2[f];
-    C2[f] = function (t, ...r) { return o.call(this, typeof t === 'string' ? T(t) : t, ...r); };
+    C2[f] = function (t, ...r) {
+      const v = typeof t === 'string' ? T(t) : t; if (v === t || f === 'measureText' || r.length > 2 || this.canvas.isConnected) return o.call(this, v, ...r);
+      // placa ou cartaz (textura): se a frase traduzida passa da borda, a letra diminui até caber
+      const w = mede.call(this, v).width, m = this.getTransform(); if (!w || m.b || !(m.a > 0)) return o.call(this, v, ...r);
+      const x = m.a * r[0] + m.e, W = this.canvas.width, l = w * m.a, al = this.textAlign, folga = 2;
+      const cabe = al === 'center' ? 2 * Math.min(x, W - x) - 2 * folga : al === 'right' || al === 'end' ? x - folga : W - x - folga;
+      if (l <= cabe || cabe <= 0) return o.call(this, v, ...r);
+      const fonte = this.font; this.font = fonte.replace(/([\d.]+)px/, (_, p) => (p * Math.max(.5, cabe / l)).toFixed(2) + 'px'); const s = o.call(this, v, ...r); this.font = fonte; return s;
+    };
   }
   // HTML: traduz cada texto que entra na página (e o que muda depois)
   const pula = el => el && el.closest && el.closest('script,style,[data-no-tr]');

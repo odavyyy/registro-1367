@@ -5,6 +5,7 @@ import { abrirSinuca } from '../sinuca.js';
 
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const trad = t => window.I18N ? I18N.T(t) : t;   // para o que junta tradução com nome de jogador na mesma linha
 const DIFS = [{ n: 'Fácil', c: 0x4ad08a }, { n: 'Médio', c: 0xe8c040 }, { n: 'Difícil', c: 0xe0503c }];
 const TIPOS = [   // goiabas da batalha
   { id: 'doce', n: 'Goiaba doce', ico: '🍈', dano: 1, vel: 15, cd: .45, cor: 0x8ac048, raio: .45, info: 'rápida' },
@@ -456,8 +457,8 @@ export function build(E, L) {
     if (run.corrida && jogoAtual) {
       const todos = jogadoresDe(jogoAtual.go.ids).map(p => ({ n: p.n, pr: p.eu ? NET.pExtra.pr : p.pr || 0, fin: p.fin })).sort((a, b) => b.pr - a.pr);
       linhas = todos.map((p, i) => `${i + 1}º ${p.n}${p.pr > 900 ? ' 🏁' : ''}`).join('\n');
-    } else linhas = `recorde: ${(NET.dados.stats['race' + c.dif + '.melhor'] || 0) ? NET.dados.stats['race' + c.dif + '.melhor'].toFixed(2) + 's' : '—'}`;
-    NET.hud(`${run.fim ? '🏁 ' : ''}${t.toFixed(2)}s`, `${DIFS[c.dif].n} · cp ${run.cp}/${c.cps.length - 1}${run.quedas ? ' · quedas ' + run.quedas : ''}\n${linhas}`);
+    } else linhas = `${trad('recorde')}: ${(NET.dados.stats['race' + c.dif + '.melhor'] || 0) ? NET.dados.stats['race' + c.dif + '.melhor'].toFixed(2) + 's' : '—'}`;
+    NET.hud(`${run.fim ? '🏁 ' : ''}${t.toFixed(2)}s`, `${trad(DIFS[c.dif].n)} · cp ${run.cp}/${c.cps.length - 1}${run.quedas ? ` · ${trad('quedas')} ${run.quedas}` : ''}\n${linhas}`);
     if (!run.corrida && !run.fim && player.pos.z > c.z0 + 4) { run = null; NET.hud(null); }   // voltou pra praça
   }
   NET.on('race.fin', (d, from) => {   // anfitrião
@@ -803,7 +804,7 @@ export function build(E, L) {
     if (Math.abs(G.push.x) + Math.abs(G.push.z) > .05) { const s = suporte(player.pos.x + G.push.x * dt, player.pos.z + G.push.z * dt, v.y); if (s.top > v.y - 1) { player.pos.x += G.push.x * dt; player.pos.z += G.push.z * dt; } G.push.x *= 1 - 4 * dt; G.push.z *= 1 - 4 * dt; }
     const dentro = Math.hypot(player.pos.x - z.x, player.pos.z - z.z) < 3.2 && v.y < 1.8;
     if (dentro && ag - G.ult >= 1) { G.ult = ag; G.pts++; NET.toHost('rei.p', { n: 1 }); NET.sfx('oi'); }
-    NET.hud(`${Math.max(0, dur - t).toFixed(0)}s`, `${dentro ? '👑 ponto!' : 'vá pro círculo!'} · você: ${G.pts}\n` + jogadoresDe(J.go.ids).map(p => ({ n: p.n, s: p.eu ? G.pts : (p.reiPts || 0) })).sort((a, b) => b.s - a.s).slice(0, 5).map((p, i) => `${i + 1}º ${p.n} ${p.s}`).join('\n'));
+    NET.hud(`${Math.max(0, dur - t).toFixed(0)}s`, `${trad(dentro ? '👑 ponto!' : 'vá pro círculo!')} · ${trad('você')}: ${G.pts}\n` + jogadoresDe(J.go.ids).map(p => ({ n: p.n, s: p.eu ? G.pts : (p.reiPts || 0) })).sort((a, b) => b.s - a.s).slice(0, 5).map((p, i) => `${i + 1}º ${p.n} ${p.s}`).join('\n'));
     if (v.y < -10) { tp(ARENA_J.x, 0, ARENA_J.z + 6); G.pts = Math.max(0, G.pts - 1); NET.msg('Caiu! -1 ponto'); }
   }
   function reiPush() {

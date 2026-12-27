@@ -65,7 +65,7 @@ export function abrirMural(E, { dentro = false } = {}) {
     else if (m === 'jogar') { el.remove(); E.clubexEntrar(); }
     else if (m === 'entra') entra();
     else if (m === 'copc' || m === 'copl') { const v = m === 'copc' ? D.code : link(); (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => msg(m === 'copc' ? 'Código copiado! Mande pro seu amigo.' : 'Link copiado! Quem abrir já entra na sua sala.', true), () => { prompt('Copie:', v); }); }
-    else if (m === 'comp') navigator.share({ title: 'Clubex', text: 'Entra na minha sala do Clubex! Código: ' + D.code, url: link() }).catch(() => {});
+    else if (m === 'comp') navigator.share({ title: 'Clubex', text: (window.I18N && I18N.lang === 'en' ? 'Join my Clubex room! Code: ' : 'Entra na minha sala do Clubex! Código: ') + D.code, url: link() }).catch(() => {});
     else if (m === 'nome') { const n = $('mrNome').value.trim(); if (N.ativo) N.mudaNome(n); else { D.nome = n.replace(/[<>]/g, '').slice(0, 20); N.me.n = D.nome || 'Jogador ' + D.code.slice(0, 3); N.salva(); } msg('Nome salvo: ' + N.me.n, true); }
     else if (m === 'add') { const c2 = cod($('mrAm').value); if (c2.length < 4 || c2 === D.code) return msg('Código inválido. O código do amigo tem 6 letras e números.'); N.addAmigo(c2); $('mrAm').value = ''; lista(); msg('Amigo adicionado. Toque em ⟳ pra ver se está online.', true); }
     else if (m === 'tira') { D.amigos = D.amigos.filter(x => x.code !== c); N.salva(); lista(); }

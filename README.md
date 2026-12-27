@@ -10,9 +10,15 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.14.1: a masmorra cresceu.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.15.0: o inglês foi revisado.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.15.0 · O inglês revisado (dezembro de 2026)
+- **Inglês revisado**: Nomes, lugares e bordões agora são os mesmos em todo o jogo (Aceroland, Goldex, Cerolite-Man, The Bacans). Centenas de textos que ainda saíam em português foram traduzidos, no diário, no Clubex, na sala de amigos e nos botões do celular.
+- **História do El Rosengo em inglês**: A cutscene das colinas ganhou versão própria em inglês, com as placas dos desenhos também traduzidas.
+- **Só a música da cena**: A narração da história saiu, em português e em inglês, e a música da fase não toca mais por cima da cutscene.
+- **Botão de pular**: Em inglês, ele aparecia como JUMP. Agora é SKIP.
 
 ### 1.14.1 · Acertos no inglês (dezembro de 2026)
 - **Jogo em inglês**: Cartazes, placas do Clubex, avisos da sala com o nome do jogador e algumas falas ainda apareciam em português. Agora estão traduzidos.

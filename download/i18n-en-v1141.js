@@ -2,7 +2,7 @@
 Object.assign(window.I18N_EN, {
   // menu
   "com os amigos, mesma sala": "with friends, same room", "tela inicial": "title screen", "volta pra tela inicial": "back to the title screen",
-  "versão 1.14": "version 1.14", "A outra Naviraí": "The other Naviraí",
+  "versão #.#": "version #.#", "A outra Naviraí": "The other Naviraí",
   // cartazes
   "FIADO NÃO.": "NO CREDIT.", "MAS SE VOCÊ": "BUT IF YOU", "QUISER PAGAR": "WANT TO BUY", "UMA FATIA PRO": "A SLICE FOR THE", "PROGRAMADOR": "PROGRAMMER",
   "PERDEU-SE": "LOST", "UM PIX.": "ONE PIX.", "SE ACHAR,": "IF FOUND,", "PODE MANDAR": "SEND IT", "PRA CÁ.": "OVER HERE.",
@@ -21,11 +21,11 @@ Object.assign(window.I18N_EN, {
   "a branca caiu": "the cue ball went in", "não tocou em nenhuma bola": "didn't touch any ball", "tocou na bola errada": "touched the wrong ball", "tocou na # com a mesa aberta": "touched the # on an open table",
   "ELE ACORDA EM #s": "HE WAKES UP IN #s", "ELE ACORDA EM #s · CAFÉ NA MÃO": "HE WAKES UP IN #s · COFFEE IN HAND",
   "#/# conquistas · 🪙 # moedas juntadas · segredos do Clubex #/#": "#/# achievements · 🪙 # coins collected · Clubex secrets #/#",
-  "(Mais um cartaz do Cavalo Capinha. # de #.)": "(Another Cavalo Capinha poster. # of #.)",
+  "(Mais um cartaz do Cavalo Capinha. # de #.)": "(Another Little Cape Horse poster. # of #.)",
 });
 // Frases com um nome no meio (jogador, sala, atividade). "*" é o pedaço que muda; na tradução, $1 entra como está e @1 entra traduzido.
 window.I18N_EN_MODELOS = [
-  ["* entrou na sala", "$1 joined the room"], ["* saiu da sala", "$1 left the room"], ["Você entrou na sala de *", "You joined $1's room"], ["* chamou você pro Clubex!", "$1 invited you to the Clubex!"], ["👋 * cumprimentou você", "👋 $1 waved at you"],
+  ["* entrou na sala", "$1 joined the room"], ["* saiu da sala", "$1 left the room"], ["Você entrou na sala de *", "You joined $1's room"], ["* chamou você pro Clubex!", "$1 invited you to Clubex!"], ["👋 * cumprimentou você", "👋 $1 waved at you"],
   ["Sala de * · código", "$1's room · code"], ["🎪 ENTRAR NA SALA *", "🎪 JOIN ROOM $1"], ["▶ ENTRAR NA SALA *", "▶ JOIN ROOM $1"], ["🟢 online · * · * na sala", "🟢 online · $1 · $2 in the room"], ["🟢 online · * na sala", "🟢 online · $1 in the room"],
   ["* em andamento. Espere acabar.", "@1 in progress. Wait for it to end."], ["* em andamento", "@1 in progress"], ["* começou", "@1 has started"], ["*: abrir votação", "@1: open a vote"], ["* · prepare-se", "@1 · get ready"], ["✨ Novo título: *", "✨ New title: @1"],
   ["* procura em *s", "$1 seeks in $2s"], ["Fuja de *!", "Run from $1!"], ["* precisa de *+ jogadores", "@1 needs $2+ players"], ["* foi para: *", "$1 went to: @2"], ["* foi para *", "$1 went to @2"],

@@ -204,7 +204,7 @@ async function cenarioPad() {
   await h.menu('main', 40000); await esp(300);
   await aperta('A'); await h.menu('golpe', 15000); ok(true, 'A no menu principal abre os golpes (ATACAR é a opção marcada)');
   await aperta('DOWN'); await j.foto('upper-17-pad-foco'); await aperta('A');
-  await esp(600); ok(await j.jogo(() => /ASSOBIO/.test(G.L.debug.B.msgEl.textContent)), 'direcional ↓ + A escolhem o golpe 2 (ASSOBIO)');
+  await esp(600); ok(await j.jogo(() => /ASSOBIO|WHISTLE/.test(G.L.debug.B.msgEl.textContent)), 'direcional ↓ + A escolhem o golpe 2 (ASSOBIO)');
   await h.menu('main', 40000);
   console.log('  erros de console:', j.erros.length ? j.erros.slice(0, 5) : 'nenhum'); if (j.erros.length) ruim++;
   await j.fecha();

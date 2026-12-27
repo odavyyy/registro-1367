@@ -59,7 +59,7 @@ const RW = 426, RH = 240;   // medida de partida (16:9). v1.7.2: a forma da imag
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 // v2.25: etiqueta de versão no canto da tela (pra saber qual versão está rodando)
-const VERSAO = 'v1.14.1';
+const VERSAO = 'v1.15.0';
 { const d = document.createElement('div'); d.id = 'versao'; d.textContent = VERSAO; d.style.cssText = 'position:fixed;right:6px;bottom:2px;z-index:99999;font:11px VT323,monospace;letter-spacing:.08em;color:#ece6cf;opacity:.5;pointer-events:none;text-shadow:0 1px 0 #000'; document.body.appendChild(d); }
 
 const E = { THREE, $, VERSAO };
@@ -474,7 +474,7 @@ let PROC = null;
 function setMusic(name, vol = .2) {
   if (!AC) return;
   if (MUS.name === name && MUS.src) { MUS.base = vol; return; }
-  if (MUS.src) { const { src, g } = MUS; g.gain.setTargetAtTime(0, AC.currentTime, .4); setTimeout(() => { try { src.stop(); } catch (e) {} try { g.disconnect(); } catch (e) {} }, 2600); }
+  if (MUS.src) { const { src, g } = MUS; g.gain.setTargetAtTime(0, AC.currentTime, name === 'proc:lenda' ? .08 : .4); setTimeout(() => { try { src.stop(); } catch (e) {} try { g.disconnect(); } catch (e) {} }, 2600); }
   MUS.name = name; MUS.src = null; MUS.proc = null; MUS.base = vol;
   // v2.21: trilhas geradas na hora (musica-proc.js): nome "proc:arvore", "proc:matagale", "proc:centro"
   if (name && name.startsWith('proc:')) {
@@ -508,8 +508,20 @@ E.tema = (nome, vol = .35) => {
   return loadSfx([k]).then(() => { if (TEMA === k && !RADIO_ON && !state.ended) setMusic(k, vol); });
 };
 E.temaFim = (restaura = true) => { if (!TEMA) return; TEMA = null; if (restaura) levelMusic(); };
+// v1.15.0: na história dos Acerolitos (lenda.js) só toca a música dela. A rádio e o tema de batalha esperam a cena acabar
+let SO_CENA = null;
+E.soMusicaDaCena = on => {
+  if (on) {
+    if (!SO_CENA) { const a = E.radioAudio, toca = !!(a && a.getAttribute('src') && !a.paused); if (toca) a.pause(); SO_CENA = { toca, suno: RADIO_ON && !toca && $('radioEmbed').innerHTML ? radioI : -1 }; if (SO_CENA.suno >= 0) $('radioEmbed').innerHTML = ''; }
+    levelMusic(); return;
+  }
+  const antes = SO_CENA; SO_CENA = null; if (!antes) return;
+  if (RADIO_ON) { setMusic(null); if (antes.toca) { const p = E.radioAudio.play(); p && p.catch && p.catch(() => {}); } else if (antes.suno >= 0) tocarRadio(antes.suno); }
+  else if (TEMA) E.tema(TEMA.slice(8));
+  else levelMusic();
+};
 function levelMusic() {
-  if (RADIO_ON || TEMA) return;
+  if ((RADIO_ON || TEMA) && !SO_CENA) return;
   const faseM = () => { const m = L && MUSICA_FASE[L.id]; return (typeof m === 'function' ? m() : m) || (m === null ? [null, 0] : ['trilha', .22]); };
   const [nome, vol] = noPesadelo(faseM());
   if (!AC) return;
