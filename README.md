@@ -24,6 +24,7 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 - **Corações novos**: As batalhas contra chefes em 3D usam os corações das batalhas em 2D, e dá para ver bem quantos você já perdeu.
 - **Objetivo no celular**: A barra ficou menor. Em Editar controles dá para mudar o tamanho, arrastar para onde quiser ou voltar ao padrão.
 - **A policial da delegacia**: Ganhou modelo 3D.
+- **Vozes novas**: 246 falas dubladas entraram no jogo, com o Jerualdo, o Passarex, os grupos do Clubex e mais alguém.
 - **Correções**: Em alguns casos, objetos de uma fase continuavam na campanha seguinte. O montinho de terra da Vila do Precipício ficava em um vão onde quase não dava para passar, e mudou de lugar.
 
 ### 1.17.0 · Ele sempre sabe (dezembro de 2026)

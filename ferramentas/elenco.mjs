@@ -81,8 +81,11 @@ export const SILENCIO = [
 ];
 const UN = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'catorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'], DZ = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'], CE = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];
 export const extenso = n => n < 20 ? UN[n] : n < 100 ? DZ[n / 10 | 0] + (n % 10 ? ' e ' + UN[n % 10] : '') : n === 100 ? 'cem' : n < 1000 ? CE[n / 100 | 0] + (n % 100 ? ' e ' + extenso(n % 100) : '') : (n < 2000 ? 'mil' : extenso(n / 1000 | 0) + ' mil') + (n % 1000 ? (n % 1000 < 100 || n % 100 === 0 ? ' e ' : ' ') + extenso(n % 1000) : '');
+const fem = n => extenso(n).replace(/dois$/, 'duas').replace(/um$/, 'uma');
 // o que a voz lê (o texto da tela não muda)
 export function paraVoz(t) {
+  t = t.replace(/\b(\d+) vezes, e levantar (\d+)\b/, (m, a, b) => `${fem(+a)} vezes, e levantar ${fem(+b)}`).replace(/^(E não foi uma vez só\. Foram) (\d+)\.$/, (m, a, n) => `${a} ${fem(+n)}.`);   // 'vezes' é feminino
+  t = t.replace(/\b(\d{1,2}) (pessoas|visitas|testemunhas|vezes)\b/g, (m, n, x) => fem(+n) + ' ' + x);
   return t.replace(/mi(?:-i){4,}-?/g, 'miiiiiiii').replace(/^EY-E! E-E! EY EY Ê!$/, 'Êi, ê! Ê, ê! Êi, êi, ê!').replace(/([^\s.,!?:;…])\n/g, '$1, ').replace(/U[ÊE]N/g, 'uêin').replace(/[Ss]qui[k]+/gi, 'skuík').replace(/\([^)]*\)/g, ' ').replace(/\*[^*]*\*/g, ' ').replace(/<[^>]+>/g, ' ').replace(/[“”"¡¿]/g, '').replace(/\[Q\]/g, 'quê').replace(/IFMS/g, 'ífe eme ésse').replace(/\bIF\b/g, 'ífe').replace(/\bTV\b/g, 'tevê').replace(/\bQG\b/g, 'quartel-general').replace(/([Nn]ota(?: é)?) (A\+|[SABC])(?=[.,])/g, (m, n, l) => n + ' ' + { S: 'ésse', 'A+': 'á mais', A: 'á', B: 'bê', C: 'cê' }[l]).replace(/\bDJ\b/g, 'didjei').replace(/\bMC\b/g, 'ême cê')
     .replace(/Cerolitos-Man/gi, 'Cerolitos Mén').replace(/(\d+)%/g, '$1 por cento').replace(/\b(\d{1,4})\b/g, (m, n) => extenso(+n)).replace(/Fungurururururusususuup/gi, 'Fungururu sussuúp').replace(/uper fléguis/gi, 'úper fléguis').replace(/upper flégui/gi, 'úper flégui')
     .replace(/^Ah\. Ah, é\? É\?$/, "Ah... Ah, é? É?").replace(/o assobio não/g, "o assobío não")

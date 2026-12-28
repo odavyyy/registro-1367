@@ -387,6 +387,8 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 - **Túnel**: `TUN` (vilarejo.js) fica no beco a oeste da prisão, com 2,5 m livres.
 - **Testes**: `otimiza.mjs` (compara os pixels com e sem o corte), `v180.mjs` (os dez assuntos desta versão), `jerualdo.mjs tunel`.
 - **Inglês**: `i18n-en-v1180.js`.
+- **Vozes** (pacote `vozes-v1.17`): 246 MP3. Falas montadas na hora têm uma gravação por caso: combinações de culpas, 1 a 20 quedas, 2 a 10 julgamentos, grupos de 2 a 8. Fora disso fica só a legenda. `testes/falas.mjs` chama `discurso()` e `lembra()` de verdade para achar os textos. `testes/vozes.mjs` toca as cenas e confere pedido, áudio e corte.
+- **Última fase do Juízo**: a vida para em 22% ao começar a cena. Antes, um golpe maior que isso zerava a vida no meio dela e a luta não acabava.
 
 ## v1.17.0 · Notas rápidas (o Julgamento, a ficha da build e o túnel)
 

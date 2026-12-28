@@ -9235,5 +9235,1973 @@
   "rit": 11.5,
   "ouviu": "O macaco jura que o pássaro das esferas faz dessas coisas. É só ir lá na floresta e pedir.",
   "tent": 1
+ },
+ "f_0cf99ab5": {
+  "quem": "PASSAREX",
+  "txt": "F-fiu? Quem apagou a l-luz?",
+  "s": 0.895,
+  "d": 2.81,
+  "ouviu": "F viu quem apagou a luz.",
+  "tent": 3
+ },
+ "f_e9f05b86": {
+  "quem": "PASSAREX",
+  "txt": "Você apagou a fita. Apagou os arquivos. Um por um.",
+  "s": 1,
+  "d": 5.28,
+  "ouviu": "Você apagou a fita, apagou os arquivos, um por um.",
+  "tent": 1
+ },
+ "f_d8b66775": {
+  "quem": "PASSAREX",
+  "txt": "Esqueceu de um.",
+  "s": 1,
+  "d": 1.99,
+  "ouviu": "Esqueceu de um.",
+  "tent": 1
+ },
+ "f_dacf3f86": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Chega.",
+  "s": 1,
+  "d": 1.27,
+  "ouviu": "Chega!",
+  "tent": 1
+ },
+ "f_723ded0c": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Mil fitas. Mil jogadores. Eu nunca precisei descer do ar para nenhum deles.",
+  "s": 1,
+  "d": 4.96,
+  "ouviu": "Mil fitas. Mil jogadores. Eu nunca precisei descer do ar para nenhum deles.",
+  "tent": 1
+ },
+ "f_89666b73": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Para você, eu vou me levantar.",
+  "s": 1,
+  "d": 1.97,
+  "ouviu": "Para você, eu vou me levantar.",
+  "tent": 1
+ },
+ "f_63300dcc": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Não.",
+  "s": 1,
+  "d": 1.11,
+  "ouviu": "Não.",
+  "tent": 1
+ },
+ "f_76a72efe": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu sei como isto termina. Eu SEMPRE sei. E não é assim.",
+  "s": 0.976,
+  "d": 3.5,
+  "ouviu": "Eu sei como isso termina. Eu sempre sei. E não é assim.",
+  "tent": 1
+ },
+ "f_edd823de": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Você... venceu.",
+  "s": 1,
+  "d": 1.65,
+  "ouviu": "Você venceu.",
+  "tent": 1
+ },
+ "f_cf5a5d0b": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu sabia. Eu sempre soube. Só não sabia que ia doer.",
+  "s": 1,
+  "d": 3.24,
+  "ouviu": "Eu sabia. Eu sempre soube. Só não sabia que ia doer.",
+  "tent": 1
+ },
+ "f_4bf7be1b": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Mas olhe para a minha mão, Jogador. A fita ainda está nela.",
+  "s": 0.978,
+  "d": 3.75,
+  "ouviu": "Mas olhe para minha mão, jogador. A fita ainda está nela.",
+  "tent": 1
+ },
+ "f_997ef486": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Se não posso destruir você junto com ela... então eu escrevo tudo de novo.",
+  "s": 1,
+  "d": 4.62,
+  "ouviu": "Se não posso destruir você junto com ela, então eu escrevo tudo de novo.",
+  "tent": 1
+ },
+ "f_da2e9b4f": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Cada colina. Cada praça. Cada um deles. Da maneira que sempre devia ter sido.",
+  "s": 1,
+  "d": 5.07,
+  "ouviu": "Cada colina, cada praça, cada um deles, da maneira que sempre devia ter sido.",
+  "tent": 1
+ },
+ "f_4b96faba": {
+  "quem": "JERUALDO",
+  "txt": "TREMAM, PLEBEUS! Eu disse que ia subir na vida!",
+  "s": 1,
+  "d": 3.1,
+  "ouviu": "Tremam, plebeus. Eu disse que ia subir na vida.",
+  "tent": 1
+ },
+ "f_327224bc": {
+  "quem": "PASSAREX",
+  "txt": "Tem... um abacaxi na minha cabeça.",
+  "s": 1,
+  "d": 3.63,
+  "ouviu": "Tem um abacaxi na minha cabeça.",
+  "tent": 1
+ },
+ "f_e0285857": {
+  "quem": "JERUALDO",
+  "txt": "É uma coroa! Uma coroa que já vem com coroa! Agora ande, montaria. Ataque enquanto eu jogo coisas.",
+  "s": 1,
+  "d": 6.72,
+  "ouviu": "É uma coroa. Uma coroa que já vem com coroa. Agora ande, montaria. Ataque enquanto eu jogo coisas.",
+  "tent": 1
+ },
+ "f_0b882b88": {
+  "quem": "JERUALDO",
+  "txt": "Isto também fazia parte do plano. A parte ruim.",
+  "s": 1,
+  "d": 3.35,
+  "ouviu": "Isto também fazia parte do plano, a parte ruim.",
+  "tent": 1
+ },
+ "f_fafcce21": {
+  "quem": "GUARDA GORGULHO",
+  "txt": "O prisioneiro? Está lá dentro, quietinho. Faz horas que não fala. Nunca vi um abacaxi tão comportado.",
+  "s": 1,
+  "d": 6.3,
+  "ouviu": "O prisioneiro? Está lá dentro, quietinho. Faz horas que não fala. Nunca vi um abacaxi tão comportado.",
+  "tent": 1
+ },
+ "f_557d7f1a": {
+  "quem": "JERUALDO",
+  "txt": "Quem está cavando do lado de FORA? Isto não está em nenhuma fase do plano!",
+  "s": 1,
+  "d": 5.14,
+  "ouviu": "Quem está cavando do lado de fora? Isto não está em nenhuma fase do plano.",
+  "tent": 1
+ },
+ "f_e7e62feb": {
+  "quem": "JERUALDO",
+  "txt": "Espere. Entalei. A coroa é larga. Puxe! Pela folhagem, não! PELA FOLHAGEM, NÃO!",
+  "s": 1,
+  "d": 5.32,
+  "ouviu": "Espere, entalei, a coroa é larga, puxe, pela folhagem não, pela folhagem não.",
+  "tent": 1
+ },
+ "f_64c4d557": {
+  "quem": "JERUALDO",
+  "txt": "Nenhuma grade deste lado. Nem daquele. Nem... EU ESTOU LIVRE! De verdade! Da outra vez foi ensaio!",
+  "s": 1,
+  "d": 6.63,
+  "ouviu": "Nenhuma grade deste lado, nem daquele, nem eu estou livre. De verdade, da outra vez foi ensaio.",
+  "tent": 1
+ },
+ "f_85a6c98e": {
+  "quem": "JERUALDO",
+  "txt": "Você cavou por mim, capanga. Ninguém nunca cavou por mim. Isto não é um obrigado. É um decreto.",
+  "s": 1,
+  "d": 6.18,
+  "ouviu": "Você cavou por mim, capanga, ninguém nunca cavou por mim. Isto não é um obrigado, é um decreto.",
+  "tent": 1
+ },
+ "f_b13b92e9": {
+  "quem": "JERUALDO",
+  "txt": "Agora ande. Nós nunca nos vimos. Eu sou só uma fruta passando.",
+  "s": 1,
+  "d": 3.88,
+  "ouviu": "Agora ande. Nós nunca nos vimos. Eu sou só uma fruta passando.",
+  "tent": 1
+ },
+ "f_c413b9ca": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Você... Jogador.",
+  "s": 1,
+  "d": 1.63,
+  "ouviu": "Você, jogador.",
+  "tent": 1
+ },
+ "f_2b5cc40d": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Você chegou.",
+  "s": 1,
+  "d": 0.81,
+  "ouviu": "Você chegou!",
+  "tent": 1
+ },
+ "f_1db3787c": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "É, eu sei o que você fez, eu sempre sei.",
+  "s": 1,
+  "d": 2.45,
+  "ouviu": "É, eu sei o que você fez. Eu sempre sei.",
+  "tent": 1
+ },
+ "f_4bcbaacf": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Talvez esse seja meu fardo, mas sei que acima de tudo, eu devo cuidar disso.",
+  "s": 1,
+  "d": 4.81,
+  "ouviu": "Talvez esse seja meu fardo, mas sei que, acima de tudo, eu devo cuidar disso.",
+  "tent": 1
+ },
+ "f_9da7fd84": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Como guardião destes portões, não estou mais no mesmo nível que o pássaro, muito menos no mesmo nível que você.",
+  "s": 1,
+  "d": 6.93,
+  "ouviu": "Como guardião destes portões, não estou mais no mesmo nível que o pássaro, muito menos no mesmo nível que você.",
+  "tent": 1
+ },
+ "f_835e4913": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu vou além disso tudo.",
+  "s": 1,
+  "d": 1.84,
+  "ouviu": "Eu vou além disso tudo.",
+  "tent": 1
+ },
+ "f_7e1a6d1c": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu sei o que você fez nessa fita. Eu sei de tudo.",
+  "s": 1,
+  "d": 3.07,
+  "ouviu": "Eu sei o que você fez nessa fita. Eu sei de tudo.",
+  "tent": 1
+ },
+ "f_3c3a7d21": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "O Serjão esperou na árvore. A brasa apagou. Você assobiou e foi lutar.",
+  "s": 1,
+  "d": 4.57,
+  "ouviu": "O serjão esperou na árvore. A brasa apagou. Você assobiou e foi lutar.",
+  "tent": 1
+ },
+ "f_d9e12b69": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "O boné do Rosengo nunca voltou para a cabeça dele.",
+  "s": 1,
+  "d": 3.31,
+  "ouviu": "O boné do Rosengo nunca voltou para a cabeça dele.",
+  "tent": 1
+ },
+ "f_79a333ad": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "A Dona Cida ainda procura o terço. Você disse “pode deixar”. Ela deixou.",
+  "s": 1,
+  "d": 4.56,
+  "ouviu": "A dona Cida ainda procura o terço. Você disse pode deixar. Ela deixou.",
+  "tent": 1
+ },
+ "f_e0fb4b1e": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "O Douradex apontou o rumo. Você virou o leme para o outro lado.",
+  "s": 1,
+  "d": 4.14,
+  "ouviu": "O Douradex apontou o rumo. Você virou o leme para o outro lado.",
+  "tent": 1
+ },
+ "f_0ba80103": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Você encostou nos tênis sagrados da Uper Fléguis, com ela dormindo.",
+  "s": 0.945,
+  "d": 4.3,
+  "ouviu": "Você encostou nos tênis sagrados da Uperflags, com ela dormindo.",
+  "tent": 1
+ },
+ "f_d9a3723e": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Você jurou ao Marcão que não tocaria nos tênis da Uper Fléguis. Tocou.",
+  "s": 0.946,
+  "d": 4.63,
+  "ouviu": "Você jurou ao Marcão que não tocaria nos tênis da Uperflags. Tocou.",
+  "tent": 1
+ },
+ "f_5e10b862": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Você fugiu da Uper Fléguis e deixou a Calçada Sagrada sozinha.",
+  "s": 0.941,
+  "d": 4.14,
+  "ouviu": "Você fugiu da Uperflags e deixou a calçada sagrada sozinha.",
+  "tent": 1
+ },
+ "f_faf3f736": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Você mandou embora, descalço, um Acerolito que só queria um par de tênis.",
+  "s": 1,
+  "d": 4.83,
+  "ouviu": "Você mandou embora, descalço, um acerolito que só queria um par de tênis.",
+  "tent": 1
+ },
+ "f_2b0419e2": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "O Bicho que Sabe não sabia o que fazer. Você bateu nele até ele parar de perguntar.",
+  "s": 1,
+  "d": 5.19,
+  "ouviu": "O bicho que sabe não sabia o que fazer. Você bateu nele até ele parar de perguntar.",
+  "tent": 1
+ },
+ "f_e0e5e3b6": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Você escondeu do Bicho o que achou no arquivo dele. Logo dele, que só queria saber.",
+  "s": 1,
+  "d": 5.4,
+  "ouviu": "Você escondeu do bicho o que achou no arquivo dele, logo dele, que só queria saber.",
+  "tent": 1
+ },
+ "f_a4415bcb": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "O Batata ainda espera o exame para saber quem é o pai dele. Você disse que levava.",
+  "s": 1,
+  "d": 5.22,
+  "ouviu": "O Batata ainda espera o exame para saber quem é o pai dele. Você disse que levava.",
+  "tent": 1
+ },
+ "f_ba6c4603": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "O Sigma ainda conta as pedras que você disse que ia buscar.",
+  "s": 1,
+  "d": 3.77,
+  "ouviu": "O Sigma ainda conta as pedras que você disse que ia buscar.",
+  "tent": 1
+ },
+ "f_2d3c88af": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "O Ouriço contou um segredo para você levar. Você não levou a lugar nenhum.",
+  "s": 1,
+  "d": 4.59,
+  "ouviu": "O ouriço contou um segredo para você levar. Você não levou a lugar nenhum.",
+  "tent": 1
+ },
+ "f_f5982a78": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "O Jerualdo pediu uma colher. Uma colher, Jogador. E você não voltou.",
+  "s": 0.981,
+  "d": 4.48,
+  "ouviu": "O Gerualdo pediu uma colher. Uma colher, jogador, e você não voltou.",
+  "tent": 1
+ },
+ "f_6797d8d2": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "A Grizelda ficou sem a peruca. Você disse que já voltava.",
+  "s": 0.978,
+  "d": 3.67,
+  "ouviu": "A Griselda ficou sem a peruca. Você disse que já voltava.",
+  "tent": 1
+ },
+ "f_c212d4a9": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "E, no fim, você apagou todos eles.",
+  "s": 1,
+  "d": 2.17,
+  "ouviu": "E no fim, você apagou todos eles.",
+  "tent": 1
+ },
+ "f_293dbc76": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Já que fez todo esse caminho por conta própria, devo agora julgá-lo.",
+  "s": 1,
+  "d": 4.49,
+  "ouviu": "Já que fez todo esse caminho por conta própria, devo agora julgá-lo.",
+  "tent": 1
+ },
+ "f_ef6ab38c": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Não...",
+  "s": 1,
+  "d": 0.55,
+  "ouviu": "Não.",
+  "tent": 1
+ },
+ "f_ccf7021e": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Espera, julgá-lo não é o termo correto.",
+  "s": 1,
+  "d": 2.66,
+  "ouviu": "Espera, julgá-lo não é o termo correto.",
+  "tent": 1
+ },
+ "f_6eebdced": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Junto desta fita, irei destruí-lo e depois reconstruir tudo da maneira que sempre devia ter sido.",
+  "s": 1,
+  "d": 6.5,
+  "ouviu": "Junto desta fita, irei destruí-lo e depois reconstruir tudo da maneira que sempre devia ter sido.",
+  "tent": 1
+ },
+ "f_41aadd67": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Te desejo uma boa sorte.",
+  "s": 1,
+  "d": 1.86,
+  "ouviu": "Te desejo uma boa sorte.",
+  "tent": 1
+ },
+ "f_f8add1c2": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "De novo, Jogador. A fita mudou. Você, não.",
+  "s": 1,
+  "d": 2.7,
+  "ouviu": "De novo, jogador. A fita mudou. Você não.",
+  "tent": 1
+ },
+ "f_1a9e70ba": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Espere.",
+  "s": 1,
+  "d": 1.35,
+  "ouviu": "Espere.",
+  "tent": 1
+ },
+ "f_14879fc9": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Esta fita é nova. As colinas são novas. O seu save é novo.",
+  "s": 1,
+  "d": 3.64,
+  "ouviu": "Esta fita é nova. As colinas são novas. O seu save é novo.",
+  "tent": 1
+ },
+ "f_b3a4f035": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Você não é.",
+  "s": 1,
+  "d": 1.49,
+  "ouviu": "Você não é.",
+  "tent": 1
+ },
+ "f_e94c2738": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu reescrevi tudo naquela noite. Cada arquivo, cada praça, cada um deles. Só esqueci de reescrever um: eu.",
+  "s": 1,
+  "d": 6.93,
+  "ouviu": "Eu reescrevi tudo naquela noite, cada arquivo, cada praça, cada um deles, só esqueci de reescrever um, eu.",
+  "tent": 1
+ },
+ "f_f143a7f9": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, ignorou o Douradex e largou o exame do Batata.",
+  "s": 0.986,
+  "d": 5.58,
+  "ouviu": "Eu lembro de quem deixou o serjão na árvore, ignorou o Doradex e largou o exame do batata.",
+  "tent": 1
+ },
+ "f_5e4e8dc9": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Você não caiu nenhuma vez. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 6.12,
+  "ouviu": "Eu lembro do tribunal. Você não caiu nenhuma vez. E lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_40879026": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Ninguém mais lembra. Fica entre nós dois.",
+  "s": 1,
+  "d": 2.74,
+  "ouviu": "Ninguém mais lembra. Fica entre nós dois.",
+  "tent": 1
+ },
+ "f_2643155e": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Desta vez, faça diferente. Eu vou saber.",
+  "s": 1,
+  "d": 2.63,
+  "ouviu": "Desta vez, faça diferente. Eu vou saber.",
+  "tent": 1
+ },
+ "f_7a2421b3": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, ignorou o Douradex e largou as pedras do Sigma.",
+  "s": 0.986,
+  "d": 5.84,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, ignorou o Duradex e largou as pedras do Sigma.",
+  "tent": 1
+ },
+ "f_155475b9": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, ignorou o Douradex e largou o recado do Ouriço.",
+  "s": 1,
+  "d": 5.59,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, ignorou o Douradex e largou o recado do Ouriço.",
+  "tent": 1
+ },
+ "f_124d4568": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, ignorou o Douradex e deixou o Jerualdo esperando a colher.",
+  "s": 0.988,
+  "d": 6.47,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, ignorou o Douradex e deixou o Gerualdo esperando acolher.",
+  "tent": 1
+ },
+ "f_54d0b7a3": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, ignorou o Douradex e deixou a Grizelda sem a peruca.",
+  "s": 0.974,
+  "d": 5.77,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, ignorou o Duradex e deixou a Griselda sem a peruca.",
+  "tent": 1
+ },
+ "f_60e338e3": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, quebrou a jura feita ao Marcão e largou o exame do Batata.",
+  "s": 1,
+  "d": 6.58,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, quebrou a jura feita ao Marcão e largou o exame do Batata.",
+  "tent": 1
+ },
+ "f_514dd7e9": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, quebrou a jura feita ao Marcão e largou as pedras do Sigma.",
+  "s": 1,
+  "d": 6.41,
+  "ouviu": "Eu lembro de quem deixou o serjão na árvore, quebrou a jura feita ao Marcão e largou as pedras do Sigma.",
+  "tent": 1
+ },
+ "f_fb5be863": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, quebrou a jura feita ao Marcão e largou o recado do Ouriço.",
+  "s": 1,
+  "d": 6.22,
+  "ouviu": "Eu lembro de quem deixou o serjão na árvore, quebrou a jura feita ao marcão e largou o recado do ouriço.",
+  "tent": 1
+ },
+ "f_83602a72": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, quebrou a jura feita ao Marcão e deixou o Jerualdo esperando a colher.",
+  "s": 0.989,
+  "d": 7.12,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, quebrou a jura feita ao Marcão e deixou o Gerualdo esperando acolher.",
+  "tent": 1
+ },
+ "f_9518a339": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, quebrou a jura feita ao Marcão e deixou a Grizelda sem a peruca.",
+  "s": 0.988,
+  "d": 6.71,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, quebrou a jura feita ao Marcão e deixou a Griselda sem a peruca.",
+  "tent": 1
+ },
+ "f_8f3ad8d0": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, quebrou a jura feita ao Marcão e mandou um Acerolito embora descalço.",
+  "s": 1,
+  "d": 7.15,
+  "ouviu": "Eu lembro de quem deixou o serjão na árvore, quebrou a jura feita ao Marcão e mandou um acerolito embora descalço.",
+  "tent": 1
+ },
+ "f_4ed4e521": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, mexeu nos tênis da Uper Fléguis e largou o exame do Batata.",
+  "s": 0.976,
+  "d": 6.42,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, mexeu nos tênis da Uperflegs e largou o exame do Batata.",
+  "tent": 1
+ },
+ "f_d8bc976b": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, mexeu nos tênis da Uper Fléguis e largou as pedras do Sigma.",
+  "s": 0.976,
+  "d": 6.25,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, mexeu nos tênis da Uperflegs e largou as pedras do Sigma.",
+  "tent": 1
+ },
+ "f_54b7f761": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, mexeu nos tênis da Uper Fléguis e largou o recado do Ouriço.",
+  "s": 0.976,
+  "d": 6.54,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, mexeu nos tênis da Uperflegs e largou o recado do Ouriço.",
+  "tent": 1
+ },
+ "f_d2f3bf30": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, mexeu nos tênis da Uper Fléguis e deixou o Jerualdo esperando a colher.",
+  "s": 0.968,
+  "d": 7.54,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, mexeu nos tênis da Uperflegs e deixou o Gerualdo esperando a colher.",
+  "tent": 1
+ },
+ "f_2544227b": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, mexeu nos tênis da Uper Fléguis e deixou a Grizelda sem a peruca.",
+  "s": 0.966,
+  "d": 6.56,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, mexeu nos tênis da Uperflegs e deixou a Griselda sem a peruca.",
+  "tent": 1
+ },
+ "f_c08d3552": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, mexeu nos tênis da Uper Fléguis e mandou um Acerolito embora descalço.",
+  "s": 0.978,
+  "d": 7.14,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, mexeu nos tênis da Uperflegs e mandou um acerolito embora descalço.",
+  "tent": 1
+ },
+ "f_151d2431": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, fugiu da Uper Fléguis e largou o exame do Batata.",
+  "s": 0.973,
+  "d": 5.71,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, fugiu da Uperflegs e largou o exame do Batata.",
+  "tent": 1
+ },
+ "f_f30aa87b": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, fugiu da Uper Fléguis e largou as pedras do Sigma.",
+  "s": 0.973,
+  "d": 6.19,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, fugiu da Uperflegs e largou as pedras do Sigma.",
+  "tent": 1
+ },
+ "f_bad12071": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, fugiu da Uper Fléguis e largou o recado do Ouriço.",
+  "s": 0.973,
+  "d": 6.13,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, fugiu da Uperflegs e largou o recado do Ouriço.",
+  "tent": 1
+ },
+ "f_925fee20": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, fugiu da Uper Fléguis e deixou o Jerualdo esperando a colher.",
+  "s": 0.965,
+  "d": 6.48,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, fugiu da Uperflegs e deixou o Gerualdo, esperando acolher.",
+  "tent": 1
+ },
+ "f_c5acc56b": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, fugiu da Uper Fléguis e deixou a Grizelda sem a peruca.",
+  "s": 0.962,
+  "d": 6.12,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, fugiu da Uperflegs e deixou a Griselda sem a peruca.",
+  "tent": 1
+ },
+ "f_09862e42": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, fugiu da Uper Fléguis e mandou um Acerolito embora descalço.",
+  "s": 0.976,
+  "d": 6.9,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, fugiu da Uperflegs e mandou um acerolito embora descalço.",
+  "tent": 1
+ },
+ "f_1e2ed998": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, bateu no Bicho que Sabe e largou o exame do Batata.",
+  "s": 1,
+  "d": 6.14,
+  "ouviu": "Eu lembro de quem deixou o serjão na árvore, bateu no bicho que sabe e largou o exame do batata.",
+  "tent": 1
+ },
+ "f_bbfeedb2": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, bateu no Bicho que Sabe e largou as pedras do Sigma.",
+  "s": 1,
+  "d": 6.25,
+  "ouviu": "Eu lembro de quem deixou o serjão na árvore, bateu no bicho que sabe e largou as pedras do Sigma.",
+  "tent": 1
+ },
+ "f_55627878": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, bateu no Bicho que Sabe e largou o recado do Ouriço.",
+  "s": 1,
+  "d": 6.25,
+  "ouviu": "Eu lembro de quem deixou o serjão na árvore, bateu no bicho que sabe e largou o recado do ouriço.",
+  "tent": 1
+ },
+ "f_86656349": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, bateu no Bicho que Sabe e deixou o Jerualdo esperando a colher.",
+  "s": 0.988,
+  "d": 6.73,
+  "ouviu": "Eu lembro de quem deixou o serjão na árvore, bateu no bicho que sabe e deixou o gerualdo, esperando a colher.",
+  "tent": 1
+ },
+ "f_58c5b282": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, bateu no Bicho que Sabe e deixou a Grizelda sem a peruca.",
+  "s": 0.988,
+  "d": 6.46,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, bateu no bicho que sabe e deixou a Griselda sem a peruca.",
+  "tent": 1
+ },
+ "f_bd91a5b1": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, bateu no Bicho que Sabe e mentiu para o Bicho que Sabe.",
+  "s": 1,
+  "d": 5.97,
+  "ouviu": "Eu lembro de quem deixou o serjão na árvore, bateu no bicho que sabe e mentiu para o bicho que sabe.",
+  "tent": 1
+ },
+ "f_304e51c6": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, prometeu o terço à Dona Cida e ignorou o Douradex.",
+  "s": 0.947,
+  "d": 6.13,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, prometeu ter sua donacida e ignorou o Doradex.",
+  "tent": 1
+ },
+ "f_08d8d31c": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, prometeu o terço à Dona Cida e quebrou a jura feita ao Marcão.",
+  "s": 1,
+  "d": 6.38,
+  "ouviu": "Eu lembro de quem deixou o serjão na árvore, prometeu o terço à dona Cida e quebrou a jura feita ao Marcão.",
+  "tent": 1
+ },
+ "f_4eee9f7e": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, prometeu o terço à Dona Cida e mexeu nos tênis da Uper Fléguis.",
+  "s": 0.976,
+  "d": 6.4,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, prometeu o terço à Dona Cida e mexeu nos tênis da Uperflegs.",
+  "tent": 1
+ },
+ "f_f2e2956e": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, prometeu o terço à Dona Cida e fugiu da Uper Fléguis.",
+  "s": 0.935,
+  "d": 5.78,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, prometeu ter sua dona Cida e fugiu da Uperflegs.",
+  "tent": 1
+ },
+ "f_00fdb427": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, prometeu o terço à Dona Cida e bateu no Bicho que Sabe.",
+  "s": 1,
+  "d": 6,
+  "ouviu": "Eu lembro de quem deixou o serjão na árvore, prometeu o terço à dona Cida e bateu no bicho que sabe.",
+  "tent": 1
+ },
+ "f_5d8b1158": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, ignorou o Douradex e largou o exame do Batata.",
+  "s": 0.986,
+  "d": 5.96,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, ignorou o Duradex e largou o exame do Batata.",
+  "tent": 1
+ },
+ "f_592c9ff2": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, ignorou o Douradex e largou as pedras do Sigma.",
+  "s": 1,
+  "d": 6.06,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, ignorou o Douradex e largou as pedras do Sigma.",
+  "tent": 1
+ },
+ "f_e91f1db8": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, ignorou o Douradex e largou o recado do Ouriço.",
+  "s": 0.986,
+  "d": 6.11,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, ignorou o Duradex e largou o recado do Ouriço.",
+  "tent": 1
+ },
+ "f_6dff9b89": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, ignorou o Douradex e deixou o Jerualdo esperando a colher.",
+  "s": 0.976,
+  "d": 6.92,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, ignorou o Duradex e deixou o Gerualdo esperando acolher.",
+  "tent": 1
+ },
+ "f_ce4d4dc2": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, ignorou o Douradex e deixou a Grizelda sem a peruca.",
+  "s": 0.974,
+  "d": 6.2,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, ignorou o Duradex e deixou a Griselda sem a peruca.",
+  "tent": 1
+ },
+ "f_537dcdc2": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, quebrou a jura feita ao Marcão e largou o exame do Batata.",
+  "s": 1,
+  "d": 6.82,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, quebrou a jura feita ao Marcão e largou o exame do Batata.",
+  "tent": 1
+ },
+ "f_2f9971a8": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, quebrou a jura feita ao Marcão e largou as pedras do Sigma.",
+  "s": 1,
+  "d": 6.53,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, quebrou a jura feita ao Marcão e largou as pedras do Sigma.",
+  "tent": 1
+ },
+ "f_4c3c28e2": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, quebrou a jura feita ao Marcão e largou o recado do Ouriço.",
+  "s": 1,
+  "d": 6.83,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, quebrou a jura feita ao Marcão e largou o recado do Ouriço.",
+  "tent": 1
+ },
+ "f_97022c13": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, quebrou a jura feita ao Marcão e deixou o Jerualdo esperando a colher.",
+  "s": 0.989,
+  "d": 7.11,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, quebrou a jura feita ao Marcão e deixou o Gerualdo esperando a colher.",
+  "tent": 1
+ },
+ "f_a34ea3d8": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, quebrou a jura feita ao Marcão e deixou a Grizelda sem a peruca.",
+  "s": 0.989,
+  "d": 7.13,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, quebrou a jura feita ao Marcão e deixou a Griselda sem a peruca.",
+  "tent": 1
+ },
+ "f_9175c651": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, quebrou a jura feita ao Marcão e mandou um Acerolito embora descalço.",
+  "s": 1,
+  "d": 7.14,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, quebrou a jura feita ao Marcão e mandou um acerolito embora descalço.",
+  "tent": 1
+ },
+ "f_2814c7a0": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, mexeu nos tênis da Uper Fléguis e largou o exame do Batata.",
+  "s": 0.976,
+  "d": 6.7,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, mexeu nos tênis da Uperflegs e largou o exame do Batata.",
+  "tent": 1
+ },
+ "f_6ea9108a": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, mexeu nos tênis da Uper Fléguis e largou as pedras do Sigma.",
+  "s": 0.976,
+  "d": 6.74,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, mexeu nos tênis da Uperflegs e largou as pedras do Sigma.",
+  "tent": 1
+ },
+ "f_0416d140": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, mexeu nos tênis da Uper Fléguis e largou o recado do Ouriço.",
+  "s": 0.976,
+  "d": 6.87,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, mexeu nos tênis da Uperflegs e largou o recado do Ouriço.",
+  "tent": 1
+ },
+ "f_34384b71": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, mexeu nos tênis da Uper Fléguis e deixou o Jerualdo esperando a colher.",
+  "s": 0.968,
+  "d": 6.84,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, mexeu nos tênis da Uperflegs e deixou o Gerualdo esperando acolher.",
+  "tent": 1
+ },
+ "f_5bc069ba": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, mexeu nos tênis da Uper Fléguis e deixou a Grizelda sem a peruca.",
+  "s": 0.966,
+  "d": 7.24,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, mexeu nos tênis da Uperflegs e deixou a Griselda sem a peruca.",
+  "tent": 1
+ },
+ "f_fd5551b3": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, mexeu nos tênis da Uper Fléguis e mandou um Acerolito embora descalço.",
+  "s": 0.979,
+  "d": 7.71,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, mexeu nos tênis da Uperflegs e mandou um acerolito embora descalço.",
+  "tent": 1
+ },
+ "f_395b58b0": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, fugiu da Uper Fléguis e largou o exame do Batata.",
+  "s": 0.973,
+  "d": 6.14,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, fugiu da Uperflegs e largou o exame do Batata.",
+  "tent": 1
+ },
+ "f_33bfb39a": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, fugiu da Uper Fléguis e largou as pedras do Sigma.",
+  "s": 0.974,
+  "d": 6.24,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, fugiu da Uperflegs e largou as pedras do Sigma.",
+  "tent": 1
+ },
+ "f_14f88c50": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, fugiu da Uper Fléguis e largou o recado do Ouriço.",
+  "s": 0.974,
+  "d": 6.13,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, fugiu da Uperflegs e largou o recado do Ouriço.",
+  "tent": 1
+ },
+ "f_1cadcc61": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, fugiu da Uper Fléguis e deixou o Jerualdo esperando a colher.",
+  "s": 0.965,
+  "d": 7.04,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, fugiu da Uperflegs e deixou o Gerualdo esperando acolher.",
+  "tent": 1
+ },
+ "f_351cdeaa": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, fugiu da Uper Fléguis e deixou a Grizelda sem a peruca.",
+  "s": 0.963,
+  "d": 6.42,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, fugiu da Uperflegs e deixou a Griselda sem a peruca.",
+  "tent": 1
+ },
+ "f_ea755ca3": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, fugiu da Uper Fléguis e mandou um Acerolito embora descalço.",
+  "s": 0.977,
+  "d": 6.73,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, fugiu da Uperflegs e mandou um acerolito embora descalço.",
+  "tent": 1
+ },
+ "f_652a2119": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, bateu no Bicho que Sabe e largou o exame do Batata.",
+  "s": 1,
+  "d": 6.26,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, bateu no bicho que sabe e largou o exame do Batata.",
+  "tent": 1
+ },
+ "f_091fdd93": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, bateu no Bicho que Sabe e largou as pedras do Sigma.",
+  "s": 1,
+  "d": 6.36,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, bateu no bicho que sabe e largou as pedras do Sigma.",
+  "tent": 1
+ },
+ "f_46112a99": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, bateu no Bicho que Sabe e largou o recado do Ouriço.",
+  "s": 1,
+  "d": 6.34,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, bateu no bicho que sabe e largou o recado do ouriço.",
+  "tent": 1
+ },
+ "f_a4c9b388": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, bateu no Bicho que Sabe e deixou o Jerualdo esperando a colher.",
+  "s": 0.989,
+  "d": 6.26,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, bateu no bicho que sabe e deixou o Gerualdo esperando acolher.",
+  "tent": 1
+ },
+ "f_50b967c3": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, bateu no Bicho que Sabe e deixou a Grizelda sem a peruca.",
+  "s": 0.988,
+  "d": 6.65,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, bateu no bicho que sabe e deixou a Griselda sem a peruca.",
+  "tent": 1
+ },
+ "f_a0fb4530": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, bateu no Bicho que Sabe e mentiu para o Bicho que Sabe.",
+  "s": 1,
+  "d": 6.24,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, bateu no bicho que sabe e mentiu para o bicho que sabe.",
+  "tent": 1
+ },
+ "f_69e67467": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, prometeu o terço à Dona Cida e ignorou o Douradex.",
+  "s": 1,
+  "d": 6.24,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, prometeu o terço a Dona Cida e ignorou o Douradex.",
+  "tent": 1
+ },
+ "f_86f90bbd": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, prometeu o terço à Dona Cida e quebrou a jura feita ao Marcão.",
+  "s": 1,
+  "d": 7.03,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, prometeu o terço à dona Cida e quebrou a jura feita ao Marcão.",
+  "tent": 1
+ },
+ "f_804ef4ff": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, prometeu o terço à Dona Cida e mexeu nos tênis da Uper Fléguis.",
+  "s": 0.977,
+  "d": 7.07,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, prometeu o terço à Dona Cida e mexeu nos tênis da Uperflegs.",
+  "tent": 1
+ },
+ "f_24f8756f": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, prometeu o terço à Dona Cida e fugiu da Uper Fléguis.",
+  "s": 0.936,
+  "d": 6.05,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, prometeu ter sua donacida e fugiu da Uperflegs.",
+  "tent": 1
+ },
+ "f_34568766": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem ficou com o boné do Rosengo, prometeu o terço à Dona Cida e bateu no Bicho que Sabe.",
+  "s": 0.962,
+  "d": 6.48,
+  "ouviu": "Eu lembro de quem ficou com o boné do Rosengo, prometeu ter sua dona Cida e bateu no bicho que sabe.",
+  "tent": 1
+ },
+ "f_76b4b03c": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, ficou com o boné do Rosengo e ignorou o Douradex.",
+  "s": 0.986,
+  "d": 5.6,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, ficou com o boné do Rosengo e ignorou o Duradex.",
+  "tent": 1
+ },
+ "f_e0c4c466": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, ficou com o boné do Rosengo e quebrou a jura feita ao Marcão.",
+  "s": 1,
+  "d": 6.35,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, ficou com o boné do Rosengo e quebrou a jura feita ao Marcão.",
+  "tent": 1
+ },
+ "f_b7b59a04": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, ficou com o boné do Rosengo e mexeu nos tênis da Uper Fléguis.",
+  "s": 0.976,
+  "d": 6.48,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, ficou com o boné do Rosengo e mexeu nos tênis da Uperflegs.",
+  "tent": 1
+ },
+ "f_27c4f294": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, ficou com o boné do Rosengo e fugiu da Uper Fléguis.",
+  "s": 0.974,
+  "d": 5.64,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, ficou com o boné do Rosengo e fugiu da Uperflegs.",
+  "tent": 1
+ },
+ "f_b9058edd": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, ficou com o boné do Rosengo e bateu no Bicho que Sabe.",
+  "s": 1,
+  "d": 5.87,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, ficou com o boné do Rosengo e bateu no bicho que sabe.",
+  "tent": 1
+ },
+ "f_1cb65f4e": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro de quem deixou o Serjão na árvore, ficou com o boné do Rosengo e prometeu o terço à Dona Cida.",
+  "s": 0.963,
+  "d": 6.72,
+  "ouviu": "Eu lembro de quem deixou o Serjão na árvore, ficou com o boné do Rosengo e prometeu ter sua dona Cida.",
+  "tent": 1
+ },
+ "f_96921e9c": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Lembro de você cair uma vez, e levantar uma. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 7.22,
+  "ouviu": "Eu lembro do tribunal, lembro de você cair uma vez, e levantar uma, e lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_7594176a": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Lembro de você cair 2 vezes, e levantar 2. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 7.56,
+  "ouviu": "Eu lembro do tribunal, lembro de você cair duas vezes, e levantar duas, e lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_5db5a5ea": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Lembro de você cair 3 vezes, e levantar 3. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 7.58,
+  "ouviu": "Eu lembro do tribunal, lembro de você cair três vezes, e levantar três, e lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_860e21ea": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Lembro de você cair 4 vezes, e levantar 4. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 7.86,
+  "ouviu": "Eu lembro do tribunal, lembro de você cair quatro vezes, e levantar quatro, e lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_ddb7b26a": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Lembro de você cair 5 vezes, e levantar 5. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 7.7,
+  "ouviu": "Eu lembro do tribunal, lembro de você cair cinco vezes, e levantar cinco, e lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_2db3d46a": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Lembro de você cair 6 vezes, e levantar 6. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 7.59,
+  "ouviu": "Eu lembro do tribunal, lembro de você cair seis vezes, e levantar seis, e lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_15d562ea": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Lembro de você cair 7 vezes, e levantar 7. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 7.57,
+  "ouviu": "Eu lembro do tribunal, lembro de você cair sete vezes, e levantar sete, e lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_c8886aea": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Lembro de você cair 8 vezes, e levantar 8. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 7.59,
+  "ouviu": "Eu lembro do tribunal, lembro de você cair oito vezes, e levantar oito, e lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_2031fb6a": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Lembro de você cair 9 vezes, e levantar 9. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 7.57,
+  "ouviu": "Eu lembro do tribunal. Lembro de você cair nove vezes e levantar nove. E lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_990d27ea": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Lembro de você cair 10 vezes, e levantar 10. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 7.37,
+  "ouviu": "Eu lembro do tribunal. Lembro de você cair dez vezes e levantar dez. E lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_30b0998a": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Lembro de você cair 11 vezes, e levantar 11. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 7.57,
+  "ouviu": "Eu lembro do tribunal, lembro de você cair 11 vezes, e levantar 11, e lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_060a8eaa": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Lembro de você cair 12 vezes, e levantar 12. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 7.57,
+  "ouviu": "Eu lembro do tribunal, lembro de você cair 12 vezes, e levantar 12, e lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_5da1814a": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Lembro de você cair 13 vezes, e levantar 13. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 7.72,
+  "ouviu": "Eu lembro do tribunal. Lembro de você cair treze vezes e levantar treze. E lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_c6b3956a": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Lembro de você cair 14 vezes, e levantar 14. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 8,
+  "ouviu": "Eu lembro do tribunal, lembro de você cair 14 vezes, e levantar 14, e lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_eecf050a": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Lembro de você cair 15 vezes, e levantar 15. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 7.87,
+  "ouviu": "Eu lembro do tribunal, lembro de você cair 15 vezes, e levantar 15, e lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_c428fa2a": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Lembro de você cair 16 vezes, e levantar 16. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 8.33,
+  "ouviu": "Eu lembro do tribunal, lembro de você cair 16 vezes, e levantar 16, e lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_1bbfecca": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Lembro de você cair 17 vezes, e levantar 17. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 8.32,
+  "ouviu": "Eu lembro do tribunal, lembro de você cair 17 vezes, e levantar 17, e lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_7351ceea": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Lembro de você cair 18 vezes, e levantar 18. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 8,
+  "ouviu": "Eu lembro do tribunal, lembro de você cair 18 vezes, e levantar 18, e lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_0af5408a": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Lembro de você cair 19 vezes, e levantar 19. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 8.16,
+  "ouviu": "Eu lembro do tribunal, lembro de você cair 19 vezes e levantar 19, e lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_a206258a": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu lembro do tribunal. Lembro de você cair 20 vezes, e levantar 20. E lembro da última goiaba, bem aqui na testa.",
+  "s": 1,
+  "d": 7.72,
+  "ouviu": "Eu lembro do tribunal, lembro de você cair 20 vezes e levantar 20, e lembro da última goiaba, bem aqui na testa.",
+  "tent": 1
+ },
+ "f_a7f4d132": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "E não foi uma vez só. Foram 2.",
+  "s": 1,
+  "d": 2.06,
+  "ouviu": "E não foi uma vez só. Foram duas.",
+  "tent": 1
+ },
+ "f_a7f4d113": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "E não foi uma vez só. Foram 3.",
+  "s": 1,
+  "d": 2.05,
+  "ouviu": "E não foi uma vez só. Foram três.",
+  "tent": 1
+ },
+ "f_a7f4d0f4": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "E não foi uma vez só. Foram 4.",
+  "s": 1,
+  "d": 2.27,
+  "ouviu": "E não foi uma vez só. Foram quatro.",
+  "tent": 1
+ },
+ "f_a7f4d0d5": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "E não foi uma vez só. Foram 5.",
+  "s": 1,
+  "d": 2.13,
+  "ouviu": "E não foi uma vez só. Foram cinco.",
+  "tent": 1
+ },
+ "f_a7f4d0b6": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "E não foi uma vez só. Foram 6.",
+  "s": 1,
+  "d": 2.06,
+  "ouviu": "E não foi uma vez só. Foram seis.",
+  "tent": 1
+ },
+ "f_a7f4d097": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "E não foi uma vez só. Foram 7.",
+  "s": 1,
+  "d": 2.08,
+  "ouviu": "E não foi uma vez só. Foram sete.",
+  "tent": 1
+ },
+ "f_a7f4d078": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "E não foi uma vez só. Foram 8.",
+  "s": 1,
+  "d": 2.09,
+  "ouviu": "E não foi uma vez só. Foram oito.",
+  "tent": 1
+ },
+ "f_a7f4d059": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "E não foi uma vez só. Foram 9.",
+  "s": 1,
+  "d": 2.04,
+  "ouviu": "E não foi uma vez só. Foram nove.",
+  "tent": 1
+ },
+ "f_a68efb01": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "E não foi uma vez só. Foram 10.",
+  "s": 1,
+  "d": 2.04,
+  "ouviu": "E não foi uma vez só. Foram dez.",
+  "tent": 1
+ },
+ "f_7c694b0b": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu ainda lembro do tribunal, Jogador. Só não conto para os outros.",
+  "s": 1,
+  "d": 4.34,
+  "ouviu": "Eu ainda lembro do tribunal, jogador. Só não conto para os outros.",
+  "tent": 1
+ },
+ "f_ee64a10e": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "A minha testa ainda dói. Você sabe por quê. Eu também.",
+  "s": 1,
+  "d": 3.44,
+  "ouviu": "A minha testa ainda dói. Você sabe por quê. Eu também.",
+  "tent": 1
+ },
+ "f_fc088b0c": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Esta fita está limpa. Eu estou de olho para que continue.",
+  "s": 1,
+  "d": 3.52,
+  "ouviu": "Esta fita está limpa. Eu estou de olho para que continue.",
+  "tent": 1
+ },
+ "f_ed2623f5": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Eu já sabia que você ia tentar de novo.",
+  "s": 1,
+  "d": 2.51,
+  "ouviu": "Eu já sabia que você ia tentar de novo.",
+  "tent": 1
+ },
+ "f_06973433": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "De novo. Eu contei.",
+  "s": 1,
+  "d": 1.77,
+  "ouviu": "De novo, eu contei.",
+  "tent": 1
+ },
+ "f_1b97a4fc": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Você insiste. Isso, eu admito, é distinto.",
+  "s": 1,
+  "d": 2.82,
+  "ouviu": "Você insiste. Isso, eu admito, é distinto.",
+  "tent": 1
+ },
+ "f_71b93198": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Tem espaço para todo mundo aqui dentro.",
+  "s": 1,
+  "d": 2.35,
+  "ouviu": "Tem espaço para todo mundo aqui dentro.",
+  "tent": 1
+ },
+ "f_8528d2a5": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Ordem no tribunal.",
+  "s": 1,
+  "d": 1.77,
+  "ouviu": "Ordem no Tribunal",
+  "tent": 1
+ },
+ "f_879a4521": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Que conste nos autos.",
+  "s": 0.941,
+  "d": 1.45,
+  "ouviu": "que conste nos altos.",
+  "tent": 1
+ },
+ "f_de1e7fdb": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Leia com atenção.",
+  "s": 1,
+  "d": 1.68,
+  "ouviu": "Leia com atenção.",
+  "tent": 1
+ },
+ "f_bb23b0f6": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "A fita anda. Ande com ela.",
+  "s": 1,
+  "d": 1.89,
+  "ouviu": "A fita anda. Ande com ela.",
+  "tent": 1
+ },
+ "f_92703ce5": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Chega de descanso.",
+  "s": 1,
+  "d": 1.74,
+  "ouviu": "Chega de descanso.",
+  "tent": 1
+ },
+ "f_87b9be51": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Interessante.",
+  "s": 1,
+  "d": 1.64,
+  "ouviu": "Interessante.",
+  "tent": 1
+ },
+ "f_d0f31f85": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Você aprendeu depressa.",
+  "s": 1,
+  "d": 1.54,
+  "ouviu": "Você aprendeu depressa.",
+  "tent": 1
+ },
+ "f_b8ea8215": {
+  "quem": "MAGO",
+  "txt": "Viajantes. No plural. 2 de vocês na minha floresta.",
+  "s": 1,
+  "d": 3.59,
+  "ouviu": "Viajantes. No plural, dois de vocês na minha floresta.",
+  "tent": 1
+ },
+ "f_34716a94": {
+  "quem": "MAGO",
+  "txt": "Viajantes. No plural. 3 de vocês na minha floresta.",
+  "s": 1,
+  "d": 3.58,
+  "ouviu": "Viajantes, no plural. Três de vocês na minha floresta.",
+  "tent": 1
+ },
+ "f_9ad3f593": {
+  "quem": "MAGO",
+  "txt": "Viajantes. No plural. 4 de vocês na minha floresta.",
+  "s": 1,
+  "d": 3.72,
+  "ouviu": "Viajantes. No plural, quatro de vocês na minha floresta.",
+  "tent": 1
+ },
+ "f_165ade12": {
+  "quem": "MAGO",
+  "txt": "Viajantes. No plural. 5 de vocês na minha floresta.",
+  "s": 1,
+  "d": 3.61,
+  "ouviu": "Viajantes, no plural. Cinco de vocês na minha floresta.",
+  "tent": 1
+ },
+ "f_90b08411": {
+  "quem": "MAGO",
+  "txt": "Viajantes. No plural. 6 de vocês na minha floresta.",
+  "s": 1,
+  "d": 3.57,
+  "ouviu": "Viajantes, no plural, seis de vocês na minha floresta.",
+  "tent": 1
+ },
+ "f_0c376c90": {
+  "quem": "MAGO",
+  "txt": "Viajantes. No plural. 7 de vocês na minha floresta.",
+  "s": 1,
+  "d": 3.57,
+  "ouviu": "Viajantes, no plural, sete de vocês na minha floresta.",
+  "tent": 1
+ },
+ "f_7ba86f9f": {
+  "quem": "MAGO",
+  "txt": "Viajantes. No plural. 8 de vocês na minha floresta.",
+  "s": 1,
+  "d": 3.56,
+  "ouviu": "Viajantes, no plural, oito de vocês na minha floresta.",
+  "tent": 1
+ },
+ "f_cdaef5d8": {
+  "quem": "PÁSSARO COCÔ",
+  "txt": "Boa noite, pessoal do grupo! Agora sim tem grupo! 2 pessoas! Todo mundo já fez cocô hoje? Levanta a mão.",
+  "s": 1,
+  "d": 9.37,
+  "ouviu": "Boa noite, pessoal do grupo. Agora sim tem grupo. Duas pessoas. Todo mundo já fez cocô hoje? Levanta a mão.",
+  "tent": 1
+ },
+ "f_f5fdafb9": {
+  "quem": "PÁSSARO COCÔ",
+  "txt": "Boa noite, pessoal do grupo! Agora sim tem grupo! 3 pessoas! Todo mundo já fez cocô hoje? Levanta a mão.",
+  "s": 1,
+  "d": 9.36,
+  "ouviu": "Boa noite, pessoal do grupo. Agora sim tem grupo. Três pessoas. Todo mundo já fez cocô hoje? Levanta a mão.",
+  "tent": 1
+ },
+ "f_74d5729e": {
+  "quem": "PÁSSARO COCÔ",
+  "txt": "Boa noite, pessoal do grupo! Agora sim tem grupo! 4 pessoas! Todo mundo já fez cocô hoje? Levanta a mão.",
+  "s": 1,
+  "d": 10.02,
+  "ouviu": "Boa noite, pessoal do grupo. Agora sim tem grupo. Quatro pessoas. Todo mundo já fez cocô hoje. Levanta a mão.",
+  "tent": 1
+ },
+ "f_008b2d7f": {
+  "quem": "PÁSSARO COCÔ",
+  "txt": "Boa noite, pessoal do grupo! Agora sim tem grupo! 5 pessoas! Todo mundo já fez cocô hoje? Levanta a mão.",
+  "s": 1,
+  "d": 9.87,
+  "ouviu": "Boa noite, pessoal do grupo, agora sim tem grupo, cinco pessoas, todo mundo já fez cocô hoje, levanta a mão.",
+  "tent": 1
+ },
+ "f_7559d35c": {
+  "quem": "PÁSSARO COCÔ",
+  "txt": "Boa noite, pessoal do grupo! Agora sim tem grupo! 6 pessoas! Todo mundo já fez cocô hoje? Levanta a mão.",
+  "s": 1,
+  "d": 9.37,
+  "ouviu": "Boa noite, pessoal do grupo. Agora sim tem grupo. Seis pessoas. Todo mundo já fez cocô hoje? Levanta a mão.",
+  "tent": 1
+ },
+ "f_273f8d3d": {
+  "quem": "PÁSSARO COCÔ",
+  "txt": "Boa noite, pessoal do grupo! Agora sim tem grupo! 7 pessoas! Todo mundo já fez cocô hoje? Levanta a mão.",
+  "s": 1,
+  "d": 9.37,
+  "ouviu": "— Boa noite, pessoal do grupo. Agora sim tem grupo. Sete pessoas. Todo mundo já fez cocô hoje. Levanta a mão.",
+  "tent": 1
+ },
+ "f_2875da12": {
+  "quem": "PÁSSARO COCÔ",
+  "txt": "Boa noite, pessoal do grupo! Agora sim tem grupo! 8 pessoas! Todo mundo já fez cocô hoje? Levanta a mão.",
+  "s": 1,
+  "d": 9.39,
+  "ouviu": "Boa noite pessoal do grupo. Agora sim tem grupo. Oito pessoas. Todo mundo já fez cocô hoje? Levanta a mão.",
+  "tent": 1
+ },
+ "f_d82e54f2": {
+  "quem": "EL ROSENGO",
+  "txt": "El Rosengo conta 2. ¡El Rosengo! ¡El Rosengo!",
+  "s": 1,
+  "d": 3.09,
+  "ouviu": "El Rosengo conta dois. El Rosengo. El Rosengo.",
+  "tent": 1
+ },
+ "f_bf51c537": {
+  "quem": "EL ROSENGO",
+  "txt": "El Rosengo conta 3. ¡El Rosengo! ¡El Rosengo! ¡El Rosengo!",
+  "s": 1,
+  "d": 3.96,
+  "ouviu": "El Rosengo conta três. El Rosengo, El Rosengo, El Rosengo.",
+  "tent": 1
+ },
+ "f_bcddc834": {
+  "quem": "EL ROSENGO",
+  "txt": "El Rosengo conta 4. ¡El Rosengo! ¡El Rosengo! ¡El Rosengo! ¡El Rosengo!",
+  "s": 1,
+  "d": 4.93,
+  "ouviu": "El Rosengo conta quatro. El Rosengo, El Rosengo, El Rosengo, El Rosengo.",
+  "tent": 3
+ },
+ "f_7c799415": {
+  "quem": "EL ROSENGO",
+  "txt": "El Rosengo conta 5. ¡El Rosengo! ¡El Rosengo! ¡El Rosengo! ¡El Rosengo!",
+  "s": 1,
+  "d": 4.83,
+  "ouviu": "El Rosengo conta cinco. El Rosengo. El Rosengo, El Rosengo, El Rosengo.",
+  "tent": 1
+ },
+ "f_0b5bfff6": {
+  "quem": "EL ROSENGO",
+  "txt": "El Rosengo conta 6. ¡El Rosengo! ¡El Rosengo! ¡El Rosengo! ¡El Rosengo!",
+  "s": 1,
+  "d": 4.85,
+  "ouviu": "El Rosengo conta seis. El Rosengo, El Rosengo, El Rosengo, El Rosengo.",
+  "tent": 2
+ },
+ "f_b39247d7": {
+  "quem": "EL ROSENGO",
+  "txt": "El Rosengo conta 7. ¡El Rosengo! ¡El Rosengo! ¡El Rosengo! ¡El Rosengo!",
+  "s": 1,
+  "d": 4.89,
+  "ouviu": "El Rosengo conta sete. El Rosengo, El Rosengo, El Rosengo, El Rosengo.",
+  "tent": 1
+ },
+ "f_1932b3b8": {
+  "quem": "EL ROSENGO",
+  "txt": "El Rosengo conta 8. ¡El Rosengo! ¡El Rosengo! ¡El Rosengo! ¡El Rosengo!",
+  "s": 1,
+  "d": 4.84,
+  "ouviu": "El Rosengo conta oito. El Rosengo, El Rosengo, El Rosengo, El Rosengo.",
+  "tent": 1
+ },
+ "f_ab9ace9c": {
+  "quem": "EL LARENJO",
+  "txt": "Visita do Clubex! 2 de uma vez! Agora sim o chapéu faz sentido: É FESTA!",
+  "s": 0.93,
+  "d": 4.41,
+  "ouviu": "Visita do Clube X2 de uma vez, agora sim o chapéu faz sentido, é festa!",
+  "tent": 1
+ },
+ "f_55cd393d": {
+  "quem": "EL LARENJO",
+  "txt": "Visita do Clubex! 3 de uma vez! Agora sim o chapéu faz sentido: É FESTA!",
+  "s": 1,
+  "d": 4.53,
+  "ouviu": "Visita do Clubex! Três de uma vez, agora sim o chapéu faz sentido! É festa!",
+  "tent": 1
+ },
+ "f_2d2c6a5a": {
+  "quem": "EL LARENJO",
+  "txt": "Visita do Clubex! 4 de uma vez! Agora sim o chapéu faz sentido: É FESTA!",
+  "s": 1,
+  "d": 4.6,
+  "ouviu": "Visita do Clubex, 4 de uma vez. Agora sim o chapéu faz sentido, é festa!",
+  "tent": 1
+ },
+ "f_2f5c52fb": {
+  "quem": "EL LARENJO",
+  "txt": "Visita do Clubex! 5 de uma vez! Agora sim o chapéu faz sentido: É FESTA!",
+  "s": 1,
+  "d": 4.48,
+  "ouviu": "Visita do Clubex 5 de uma vez, agora sim o chapéu faz sentido. É festa!",
+  "tent": 1
+ },
+ "f_17b4e618": {
+  "quem": "EL LARENJO",
+  "txt": "Visita do Clubex! 6 de uma vez! Agora sim o chapéu faz sentido: É FESTA!",
+  "s": 0.93,
+  "d": 4.4,
+  "ouviu": "Visita do Clube X6 de uma vez! Agora sim o chapéu faz sentido! É festa!",
+  "tent": 1
+ },
+ "f_c1e750b9": {
+  "quem": "EL LARENJO",
+  "txt": "Visita do Clubex! 7 de uma vez! Agora sim o chapéu faz sentido: É FESTA!",
+  "s": 1,
+  "d": 4.57,
+  "ouviu": "Visita do Clubex, sete de uma vez, agora sim o chapéu faz sentido. É festa!",
+  "tent": 1
+ },
+ "f_0538cbd6": {
+  "quem": "EL LARENJO",
+  "txt": "Visita do Clubex! 8 de uma vez! Agora sim o chapéu faz sentido: É FESTA!",
+  "s": 1,
+  "d": 4.43,
+  "ouviu": "Visita do Clubex, 8 de uma vez, agora sim o chapéu faz sentido, é festa!",
+  "tent": 1
+ },
+ "f_3439b465": {
+  "quem": "CEROLINO",
+  "txt": "2 visitas! Ninguém encosta nos gibis. E ninguém comenta que o Homem-Cerolitos e eu nunca estamos no mesmo lugar. Ninguém!",
+  "s": 0.99,
+  "d": 7.77,
+  "ouviu": "Duas visitas. Ninguém encosta nos gibis. E ninguém comenta que o homem serolitos e eu nunca estamos no mesmo lugar. Ninguém.",
+  "tent": 1
+ },
+ "f_0e2410a4": {
+  "quem": "CEROLINO",
+  "txt": "3 visitas! Ninguém encosta nos gibis. E ninguém comenta que o Homem-Cerolitos e eu nunca estamos no mesmo lugar. Ninguém!",
+  "s": 0.99,
+  "d": 7.59,
+  "ouviu": "Três visitas. Ninguém encosta nos gibis. E ninguém comenta que o homem serolitos e eu nunca estamos no mesmo lugar. Ninguém.",
+  "tent": 1
+ },
+ "f_71e747e3": {
+  "quem": "CEROLINO",
+  "txt": "4 visitas! Ninguém encosta nos gibis. E ninguém comenta que o Homem-Cerolitos e eu nunca estamos no mesmo lugar. Ninguém!",
+  "s": 0.99,
+  "d": 7.92,
+  "ouviu": "Quatro visitas. Ninguém encosta nos gibis. E ninguém comenta que o homem serolitos e eu nunca estamos no mesmo lugar. Ninguém.",
+  "tent": 1
+ },
+ "f_d8d52822": {
+  "quem": "CEROLINO",
+  "txt": "5 visitas! Ninguém encosta nos gibis. E ninguém comenta que o Homem-Cerolitos e eu nunca estamos no mesmo lugar. Ninguém!",
+  "s": 0.99,
+  "d": 7.57,
+  "ouviu": "Cinco visitas, ninguém encosta nos gibis, e ninguém comenta que o homem serolitos e eu nunca estamos no mesmo lugar. Ninguém.",
+  "tent": 1
+ },
+ "f_f2a15861": {
+  "quem": "CEROLINO",
+  "txt": "6 visitas! Ninguém encosta nos gibis. E ninguém comenta que o Homem-Cerolitos e eu nunca estamos no mesmo lugar. Ninguém!",
+  "s": 0.99,
+  "d": 7.75,
+  "ouviu": "Seis visitas. Ninguém encosta nos gibis. E ninguém comenta que o homem serolitos e eu nunca estamos no mesmo lugar. Ninguém.",
+  "tent": 1
+ },
+ "f_cc8bb4a0": {
+  "quem": "CEROLINO",
+  "txt": "7 visitas! Ninguém encosta nos gibis. E ninguém comenta que o Homem-Cerolitos e eu nunca estamos no mesmo lugar. Ninguém!",
+  "s": 0.99,
+  "d": 7.76,
+  "ouviu": "Sete visitas. Ninguém encosta nos gibis. E ninguém comenta que o homem serolitos e eu nunca estamos no mesmo lugar. Ninguém.",
+  "tent": 1
+ },
+ "f_16d279ef": {
+  "quem": "CEROLINO",
+  "txt": "8 visitas! Ninguém encosta nos gibis. E ninguém comenta que o Homem-Cerolitos e eu nunca estamos no mesmo lugar. Ninguém!",
+  "s": 0.99,
+  "d": 7.75,
+  "ouviu": "Oito visitas. Ninguém encosta nos gibis. E ninguém comenta que o homem serolitos e eu nunca estamos no mesmo lugar. Ninguém.",
+  "tent": 1
+ },
+ "f_71c69fd3": {
+  "quem": "ACEROLITO DETETIVE",
+  "txt": "2 testemunhas! Agora sim. Quem acha que viu o Homem-Cerolitos sem a máscara, levanta a mão. Ninguém? Estranho.",
+  "s": 0.978,
+  "d": 7.22,
+  "ouviu": "Duas testemunhas, agora sim, quem acha que viu o homem serolito sem a máscara, levanta a mão, ninguém, estranho.",
+  "tent": 1
+ },
+ "f_4144aa72": {
+  "quem": "ACEROLITO DETETIVE",
+  "txt": "3 testemunhas! Agora sim. Quem acha que viu o Homem-Cerolitos sem a máscara, levanta a mão. Ninguém? Estranho.",
+  "s": 0.978,
+  "d": 7.15,
+  "ouviu": "Três testemunhas. Agora sim. Quem acha que viu o homem serolito sem a máscara, levanta a mão. Ninguém? Estranho.",
+  "tent": 1
+ },
+ "f_8f7d1f15": {
+  "quem": "ACEROLITO DETETIVE",
+  "txt": "4 testemunhas! Agora sim. Quem acha que viu o Homem-Cerolitos sem a máscara, levanta a mão. Ninguém? Estranho.",
+  "s": 0.978,
+  "d": 7.16,
+  "ouviu": "Quatro testemunhas. Agora sim. Quem acha que viu o homem serolito sem a máscara levanta a mão. Ninguém? Estranho.",
+  "tent": 1
+ },
+ "f_23bb63b4": {
+  "quem": "ACEROLITO DETETIVE",
+  "txt": "5 testemunhas! Agora sim. Quem acha que viu o Homem-Cerolitos sem a máscara, levanta a mão. Ninguém? Estranho.",
+  "s": 0.978,
+  "d": 7.2,
+  "ouviu": "Cinco testemunhas. Agora sim. Quem acha que viu o homem serolito sem a máscara levanta a mão. Ninguém? Estranho.",
+  "tent": 1
+ },
+ "f_693d1b57": {
+  "quem": "ACEROLITO DETETIVE",
+  "txt": "6 testemunhas! Agora sim. Quem acha que viu o Homem-Cerolitos sem a máscara, levanta a mão. Ninguém? Estranho.",
+  "s": 0.978,
+  "d": 7.14,
+  "ouviu": "Seis testemunhas. Agora sim. Quem acha que viu o homem serolito sem a máscara, levanta a mão. Ninguém? Estranho.",
+  "tent": 1
+ },
+ "f_f6ce27f6": {
+  "quem": "ACEROLITO DETETIVE",
+  "txt": "7 testemunhas! Agora sim. Quem acha que viu o Homem-Cerolitos sem a máscara, levanta a mão. Ninguém? Estranho.",
+  "s": 0.978,
+  "d": 7.15,
+  "ouviu": "Sete testemunhas. Agora sim, quem acha que viu o homem serolito sem a máscara, levanta a mão. Ninguém? Estranho.",
+  "tent": 1
+ },
+ "f_79b1ec99": {
+  "quem": "ACEROLITO DETETIVE",
+  "txt": "8 testemunhas! Agora sim. Quem acha que viu o Homem-Cerolitos sem a máscara, levanta a mão. Ninguém? Estranho.",
+  "s": 0.978,
+  "d": 7.15,
+  "ouviu": "Oito testemunhas. Agora sim, quem acha que viu o homem serolito sem a máscara levanta a mão. Ninguém? Estranho.",
+  "tent": 1
+ },
+ "f_bc3d1ac8": {
+  "quem": "ACEROLITO",
+  "txt": "Que isso? 2 pessoas do Clubex? QUE ISSO? Vou chamar o resto da vila!",
+  "s": 1,
+  "d": 4.28,
+  "ouviu": "Que isso? Duas pessoas do Clubex? Que isso? Vou chamar o resto da vila!",
+  "tent": 1
+ },
+ "f_ea7414a9": {
+  "quem": "ACEROLITO",
+  "txt": "Que isso? 3 pessoas do Clubex? QUE ISSO? Vou chamar o resto da vila!",
+  "s": 1,
+  "d": 4.28,
+  "ouviu": "Que isso? Três pessoas do Clubex? Que isso? Vou chamar o resto da vila!",
+  "tent": 2
+ },
+ "f_ca8bc48e": {
+  "quem": "ACEROLITO",
+  "txt": "Que isso? 4 pessoas do Clubex? QUE ISSO? Vou chamar o resto da vila!",
+  "s": 1,
+  "d": 4.44,
+  "ouviu": "Que isso? Quatro pessoas do Clubex? Que isso? Vou chamar o resto da vila!",
+  "tent": 1
+ },
+ "f_5b287a6f": {
+  "quem": "ACEROLITO",
+  "txt": "Que isso? 5 pessoas do Clubex? QUE ISSO? Vou chamar o resto da vila!",
+  "s": 1,
+  "d": 4.35,
+  "ouviu": "Que isso, cinco pessoas do Clubex? Que isso, vou chamar o resto da vila.",
+  "tent": 1
+ },
+ "f_aff5764c": {
+  "quem": "ACEROLITO",
+  "txt": "Que isso? 6 pessoas do Clubex? QUE ISSO? Vou chamar o resto da vila!",
+  "s": 1,
+  "d": 4.29,
+  "ouviu": "Que isso, seis pessoas do Clubex? Que isso, vou chamar o resto da vila!",
+  "tent": 1
+ },
+ "f_de2c702d": {
+  "quem": "ACEROLITO",
+  "txt": "Que isso? 7 pessoas do Clubex? QUE ISSO? Vou chamar o resto da vila!",
+  "s": 1,
+  "d": 4.28,
+  "ouviu": "Que isso, sete pessoas do Clubex? Que isso, vou chamar o resto da vila!",
+  "tent": 1
+ },
+ "f_001c2202": {
+  "quem": "ACEROLITO",
+  "txt": "Que isso? 8 pessoas do Clubex? QUE ISSO? Vou chamar o resto da vila!",
+  "s": 1,
+  "d": 4.28,
+  "ouviu": "Que isso? Oito pessoas do Clubex? Que isso? Vou chamar o resto da vila!",
+  "tent": 1
+ },
+ "f_e8f1b83a": {
+  "quem": "DJ CEROLITO",
+  "txt": "Que isso? Plateia! 2 pessoas! Bate palma no ritmo!",
+  "s": 1,
+  "d": 3.13,
+  "ouviu": "Que isso, plateia, duas pessoas, bate palma no ritmo!",
+  "tent": 1
+ },
+ "f_1308127b": {
+  "quem": "DJ CEROLITO",
+  "txt": "Que isso? Plateia! 3 pessoas! Bate palma no ritmo!",
+  "s": 1,
+  "d": 3.13,
+  "ouviu": "Que isso, plateia, três pessoas, bate palma no ritmo.",
+  "tent": 1
+ },
+ "f_712f4abc": {
+  "quem": "DJ CEROLITO",
+  "txt": "Que isso? Plateia! 4 pessoas! Bate palma no ritmo!",
+  "s": 0.93,
+  "d": 3.15,
+  "ouviu": "Que isso? Plateia? Quatro pessoas? Bate palma no hit?",
+  "tent": 1
+ },
+ "f_9b45a4fd": {
+  "quem": "DJ CEROLITO",
+  "txt": "Que isso? Plateia! 5 pessoas! Bate palma no ritmo!",
+  "s": 1,
+  "d": 3.1,
+  "ouviu": "Que isso, plateia, cinco pessoas, bate palma no ritmo!",
+  "tent": 1
+ },
+ "f_7914613e": {
+  "quem": "DJ CEROLITO",
+  "txt": "Que isso? Plateia! 6 pessoas! Bate palma no ritmo!",
+  "s": 1,
+  "d": 3.12,
+  "ouviu": "Que isso, plateia, seis pessoas, bate palma no ritmo!",
+  "tent": 1
+ },
+ "f_a32abb7f": {
+  "quem": "DJ CEROLITO",
+  "txt": "Que isso? Plateia! 7 pessoas! Bate palma no ritmo!",
+  "s": 1,
+  "d": 3.11,
+  "ouviu": "Que isso, plateia, sete pessoas, bate palma no ritmo!",
+  "tent": 1
+ },
+ "f_d0e589b0": {
+  "quem": "DJ CEROLITO",
+  "txt": "Que isso? Plateia! 8 pessoas! Bate palma no ritmo!",
+  "s": 1,
+  "d": 3.11,
+  "ouviu": "Que isso, plateia, oito pessoas, bate palma no ritmo!",
+  "tent": 1
+ },
+ "f_dd4623b6": {
+  "quem": "PESCADOR DO BREJO",
+  "txt": "Shhh! 2 pessoas fazem 2 vezes mais barulho. Os sapos já foram embora.",
+  "s": 0.933,
+  "d": 4.87,
+  "ouviu": "Duas pessoas fazem duas vezes mais barulho. Os sapos já foram embora.",
+  "tent": 1
+ },
+ "f_bd094476": {
+  "quem": "PESCADOR DO BREJO",
+  "txt": "Shhh! 3 pessoas fazem 3 vezes mais barulho. Os sapos já foram embora.",
+  "s": 0.933,
+  "d": 4.72,
+  "ouviu": "Três pessoas fazem três vezes mais barulho Os sapos já foram embora",
+  "tent": 1
+ },
+ "f_784002b6": {
+  "quem": "PESCADOR DO BREJO",
+  "txt": "Shhh! 4 pessoas fazem 4 vezes mais barulho. Os sapos já foram embora.",
+  "s": 0.938,
+  "d": 5.03,
+  "ouviu": "Quatro pessoas fazem quatro vezes mais barulho. Os sapos já foram embora.",
+  "tent": 1
+ },
+ "f_58032376": {
+  "quem": "PESCADOR DO BREJO",
+  "txt": "Shhh! 5 pessoas fazem 5 vezes mais barulho. Os sapos já foram embora.",
+  "s": 0.935,
+  "d": 4.89,
+  "ouviu": "Cinco pessoas fazem cinco vezes mais barulho. Os sapos já foram embora.",
+  "tent": 1
+ },
+ "f_b8b863b6": {
+  "quem": "PESCADOR DO BREJO",
+  "txt": "Shhh! 6 pessoas fazem 6 vezes mais barulho. Os sapos já foram embora.",
+  "s": 0.933,
+  "d": 4.88,
+  "ouviu": "Seis pessoas fazem seis vezes mais barulho. Os sapos já foram embora.",
+  "tent": 1
+ },
+ "f_987b8476": {
+  "quem": "PESCADOR DO BREJO",
+  "txt": "Shhh! 7 pessoas fazem 7 vezes mais barulho. Os sapos já foram embora.",
+  "s": 0.933,
+  "d": 4.85,
+  "ouviu": "Sete pessoas fazem sete vezes mais barulho. Os sapos já foram embora.",
+  "tent": 1
+ },
+ "f_8fb2c2b6": {
+  "quem": "PESCADOR DO BREJO",
+  "txt": "Shhh! 8 pessoas fazem 8 vezes mais barulho. Os sapos já foram embora.",
+  "s": 0.95,
+  "d": 4.87,
+  "ouviu": "Chá! Oito pessoas fazem oito vezes mais barulho. Os sapos já foram embora.",
+  "tent": 1
+ },
+ "f_0eecfb4e": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Bem-vindos, todos. 2 convidados. O Clubex gosta de casa cheia.",
+  "s": 1,
+  "d": 4.34,
+  "ouviu": "Bem-vindos todos, dois convidados, o Clubex gosta de casa cheia.",
+  "tent": 1
+ },
+ "f_a68a7f4f": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Bem-vindos, todos. 3 convidados. O Clubex gosta de casa cheia.",
+  "s": 1,
+  "d": 4.35,
+  "ouviu": "Bem-vindos todos, três convidados, o Clubex gosta de casa cheia.",
+  "tent": 1
+ },
+ "f_7928d0c8": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Bem-vindos, todos. 4 convidados. O Clubex gosta de casa cheia.",
+  "s": 1,
+  "d": 4.48,
+  "ouviu": "Bem-vindos todos, quatro convidados. O Clubex gosta de casa cheia.",
+  "tent": 1
+ },
+ "f_10c654c9": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Bem-vindos, todos. 5 convidados. O Clubex gosta de casa cheia.",
+  "s": 1,
+  "d": 4.36,
+  "ouviu": "Bem-vindos todos, 5 convidados, o Clubex gosta de casa cheia.",
+  "tent": 1
+ },
+ "f_0e18664a": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Bem-vindos, todos. 6 convidados. O Clubex gosta de casa cheia.",
+  "s": 1,
+  "d": 4.34,
+  "ouviu": "Bem-vindos todos, seis convidados, o Clubex gosta de casa cheia.",
+  "tent": 1
+ },
+ "f_a5b5ea4b": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Bem-vindos, todos. 7 convidados. O Clubex gosta de casa cheia.",
+  "s": 1,
+  "d": 4.3,
+  "ouviu": "Bem-vindos todos, 7 convidados, o Clubex gosta de casa cheia.",
+  "tent": 1
+ },
+ "f_76ee91c4": {
+  "quem": "HOMEM-DISTINTO",
+  "txt": "Bem-vindos, todos. 8 convidados. O Clubex gosta de casa cheia.",
+  "s": 1,
+  "d": 4.31,
+  "ouviu": "Bem-vindos todos, oito convidados. O Clubex gosta de casa cheia.",
+  "tent": 1
  }
 }

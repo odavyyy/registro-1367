@@ -1,12 +1,20 @@
 // Levanta TODAS as falas do jogo lendo o código (árvore sintática, sem rodar o jogo). Usado por auditoria-audio.mjs e pela geração da dublagem.
 // Cada fala: { quem, txt, id, tipo: 'dialogo' | 'voz', arq, linha, dinamica }   dinamica = tem um pedaço que só existe com o jogo rodando
 import fs from 'fs'; import path from 'path'; import { parse } from 'acorn'; import { ancestor, simple, full } from 'acorn-walk';
+import { ACUSA, discurso, lembra } from '../download/fases/juizo-falas.js';
 export const DL = new URL('../download/', import.meta.url);
 export const idFala = s => { let h = 5381; for (const c of s) h = (Math.imul(h, 33) ^ c.codePointAt(0)) >>> 0; return 'f_' + h.toString(16).padStart(8, '0'); };
 // quem aparece em tabelas (elenco dos finais, da festa, dos pedestais)
 export const ELENCO = /^(SERJÃO|EL ROSENGO|EL LARENJO|ACEROLITO|MACACO|MAGO|PÁSSARO|MARCÃO|BICHO|O BICHO|PROF|MANUEL|DOURADEX|COLOMBO|TONHO|RATABRUMGA|TED$|CACHORRO ORELHA|ORELHA|PASSAREX|HOMEM-DISTINTO|MAGNIFIC|DAVYY|LUIS|GUSTAVO|DONA|MESTRE|SEU |DJ |MC )/;
 export const SEM_VOZ = /^(VOCÊ|VOCE)$/;   // o protagonista não tem voz: decisão do Davy
 const FURO = '\u0001';
+const GRUPO = 8;   // maior grupo com voz gravada nas falas que contam pessoas
+// as 3 primeiras culpas que a pior rota pode juntar num save (mesma ordem de culpas(), em escolhas.js): 74 combinações
+export function lembrancas() {
+  const r = new Set(), vila = ['vila_pat', 'vila_ped', 'vila_fof', 'vila_col', 'vila_per'], rotas = [['douradex'], ...['upper_jura', 'upper', 'upper_fuga'].flatMap(u => [[u], [u, 'descalco']]), ['bicho'], ['bicho', 'bicho_mentira']];
+  for (const a of [['serjao'], ['bone'], ['serjao', 'bone']]) for (const c of [[], ['cida']]) for (const ro of rotas) for (const v of [[], ...vila.map(x => [x])]) { const l = [...a, ...c, ...ro, ...v]; if (l.length >= 3 && (c.length || v.length || a.length === 2)) r.add(l.slice(0, 3).join()); }
+  return [...r].map(x => x.split(','));
+}
 export function levanta() {
   const arqs = [...fs.readdirSync(DL).filter(f => f.endsWith('.js') && !/^i18n|^sw\.js|three/.test(f)), ...fs.readdirSync(new URL('fases/', DL)).filter(f => f.endsWith('.js')).map(f => 'fases/' + f)];
   const out = new Map(), naoLidas = [], lixo = [], mods = {};
@@ -115,6 +123,17 @@ export function levanta() {
   // as aulas do IFMS e as falas soltas das tabelas de objetos
   for (const nome of ['VH', 'ED']) { const [[o]] = busca('fases/escola-dados.js', nome).length ? busca('fases/escola-dados.js', nome) : [[null]]; if (!o) continue; const g = k => o.properties.find(p => p.key.name === k).value, quem = [g('quem').value], l = o.loc.start.line, A = 'fases/escola-dados.js';
     for (const e of g('aula').elements) junta(quem, textos(e.properties.find(p => p.key.name === 't').value, A), A, l); for (const e of g('opcoes').elements) junta(quem, textos(e.elements[1], A), A, l); junta(quem, textos(g('fim'), A), A, l); junta(quem, textos(g('depois'), A), A, l); }
+  // v1.17.0: o Julgamento do Homem-Distinto. Em juizo-falas.js as falas são montadas por funções (e o título da acusação parecia nome de personagem): aqui elas são chamadas de verdade
+  { const A = 'fases/juizo-falas.js', HD = 'HOMEM-DISTINTO', diz = (ls, arq = A, linha = 1) => { for (const l of ls) { if (l[0] !== HD) continue; const id = idFala(HD + '|' + l[1]); if (!out.has(id)) out.set(id, { quem: HD, txt: l[1], id, tipo: 'dialogo', arq, linha, dinamica: false }); } };
+    for (const [k, f] of [...out]) if (f.arq === A && f.quem !== 'VOCÊ') out.delete(k);
+    for (const v of [0, 1]) { const d = discurso(Object.keys(ACUSA), v); diz([...d.abre, ...d.acusa, ...d.sentenca, ...d.fim]); }
+    for (const culpas of lembrancas()) diz(lembra({ culpas, quedas: 0, vezes: 1 })); for (let q = 1; q <= 20; q++) diz(lembra({ quedas: q })); for (let v = 2; v <= 10; v++) diz(lembra({ vezes: v })); for (const ditas of [0, 1, 2]) diz(lembra({ ditas }, true));
+    // os gritos dele durante a luta: fala('...') em juizo-chefe.js (vira a legenda 'HOMEM-DISTINTO: ...')
+    const C = 'fases/juizo-chefe.js'; full(mods[C].ast, n => { if (n.type === 'CallExpression' && n.callee.type === 'Identifier' && n.callee.name === 'fala') diz(textos(n.arguments[0], C).filter(t => t !== FURO).map(t => [HD, t]), C, n.loc.start.line); }); }
+  out.delete(idFala('JERUALDO|Tem... um abacaxi na minha cabeça.'));   // quem diz é o PASSAREX (TX): leitura errada da tabela
+  // falas de grupo que só mudam pelo número de pessoas (sem nome de jogador): uma gravação para cada tamanho de grupo
+  for (const [k, f] of [...out]) { if (f.arq !== 'explorar.js' || !f.dinamica) continue; const ros = f.quem === 'EL ROSENGO', resto = f.txt.replaceAll('{…}1', ''); if (!f.txt.includes('{…}1') || (resto.includes('{…}') && !ros)) continue; out.delete(k);
+    for (let n = 2; n <= GRUPO; n++) { const txt = f.txt.replaceAll('{…}1', n).replace('{…}', '¡El Rosengo! '.repeat(Math.min(4, n)).trim()), id = idFala(f.quem + '|' + txt); out.set(id, { ...f, txt, id, dinamica: false }); } }
   return { falas: [...out.values()], naoLidas, lixo };
 }
 if (process.argv[1] && process.argv[1].endsWith('falas.mjs')) {

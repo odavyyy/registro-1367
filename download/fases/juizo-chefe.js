@@ -118,7 +118,7 @@ export function montaLuta(E, L, R, o) {
     if (typeof onde === 'number') { const m = M[onde]; if (m.cai > 0) return; d = Math.min(d, m.hp); m.hp -= d; bl.ganha(d); m.treme = .12; b.hp -= d * EQJ.mao; if (m.hp <= 0) derrubaMao(m); }
     else if (b.forma === 1) { const k = exposto() ? EQJ.exposto : EQJ.rosto; if (esp) { d *= exposto() ? 1.25 : .7; for (const m of M) if (!(m.cai > 0) && !exposto()) { m.hp -= d * .5; if (m.hp <= 0) derrubaMao(m); } } else { d *= k; bl.ganha(exposto() ? 1 : .4); } b.hp -= d; rosto.pisca(); }
     else { const k = b.st === 'cansado' ? EQJ.cansado : onde === 'rosto' ? EQJ.cabeca : EQJ.corpo; if (esp) d *= b.st === 'cansado' ? 1.2 : .85; else { d *= k; bl.ganha(b.st === 'cansado' ? 1.3 : .8); } b.hp -= d; rosto.pisca(); }
-    if (b.forma === 1 && b.hp <= b.max * EQJ.corte) { b.hp = b.max * EQJ.corte; levanta(); return; } if (b.fase === 1 && b.hp <= b.max * EQJ.fim) return ultima(); if (b.hp <= 0) { b.hp = 0; derrota(); }
+    if (b.forma === 1 && b.hp <= b.max * EQJ.corte) { b.hp = b.max * EQJ.corte; levanta(); return; } if (b.fase === 1 && b.hp <= b.max * EQJ.fim) { b.hp = b.max * EQJ.fim; return ultima(); } if (b.hp <= 0) { b.hp = 0; derrota(); }
   }
   function derrubaMao(m) {
     m.hp = 0; m.cai = EQJ.volta; m.livre = true; m.pose('solta', 6); vP.set(m.x, m.y, m.z); estoura(vP, 14, 0xffd86a, 8); E.noiseHit(.5, .34, 260); E.tone(420, .5, .1, 'square', null, 0, 0, 70); R.shake = .3; E.vibra && E.vibra(.4, 140);
