@@ -53,6 +53,7 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave, slots,
   /* v1.0: com CONTINUAR na lista o menu passava do fim da tela em 720p e 768p: linhas mais juntas e, se ainda faltar altura, rola */
   @media (min-aspect-ratio:1/1) and (min-height:501px){#start.soma .sm-esq{justify-content:safe center;gap:1.5vmin;overflow-y:auto;scrollbar-width:none;padding-top:3vmin;padding-bottom:2vmin}#start.soma .sm-tit{white-space:nowrap;font-size:clamp(34px,min(9vmin,5.2vw),84px)}#start.soma .sm-lista button{font-size:clamp(20px,4vmin,36px);line-height:1.05;padding:.3em .9em;white-space:nowrap}}
   @media (max-height:500px){#start.soma .sm-esq{justify-content:flex-start;overflow-y:auto;scrollbar-width:none;padding-top:max(10px,env(safe-area-inset-top));gap:1.4vmin}#start.soma .sm-tit{font-size:clamp(28px,11vmin,52px)}#start.soma .sm-lista button{font-size:clamp(18px,6vmin,26px);padding:.3em .8em}#start.soma .sm-rod .langs{margin-top:.3em}}
+  #start.soma.juizo .sm-rod,#start.soma.juizo .sm-ver{display:none} #start.soma.juizo .sm-tit{color:#e8d8b8;text-shadow:1px 0 #8a1420,-1px 0 #4a3a10;animation:none;letter-spacing:.14em} #start.soma.juizo .sm-esq{gap:5vmin;background:linear-gradient(90deg,rgba(4,2,4,.97) 60%,rgba(4,2,4,0))} #start.soma.juizo .sm-lista button{color:#8a7f76} #start.soma.juizo .sm-lista button::before{background:linear-gradient(90deg,rgba(130,20,30,.6),rgba(130,20,30,.08))}
   @media (max-aspect-ratio:1/1) and (max-height:760px){#start.soma .sm-esq{overflow-y:auto;scrollbar-width:none;justify-content:flex-start;padding-top:30vh}}
   `; document.head.appendChild(css);
   const esq = document.createElement('div'); esq.className = 'sm-esq';
@@ -94,11 +95,13 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave, slots,
   const renderiza = foco => {
     const ul = esq.querySelector('.sm-lista'), lib = E.clubexLiberado && E.clubexLiberado();
     st.classList.toggle('slots', tela === 'slots' || tela === 'dif'); st.classList.toggle('dif', tela === 'dif');
-    ul.innerHTML = tela === 'dif' ? difHTML() : tela === 'slots' ? slotsHTML() : montaItens().map(([k, t, sub]) => `<li><button type="button" data-k="${k}"${k === 'club' && !lib ? ' class="trava"' : ''}>${t}${sub ? `<small>${sub}</small>` : ''}</button></li>`).join('');
+    ul.innerHTML = tela === 'dif' ? difHTML() : tela === 'slots' ? slotsHTML() : juizo() ? '<li><button type="button" data-k="jz:play">Dar Play</button></li><li><button type="button" data-k="jz:sair">Sair</button></li>' : montaItens().map(([k, t, sub]) => `<li><button type="button" data-k="${k}"${k === 'club' && !lib ? ' class="trava"' : ''}>${t}${sub ? `<small>${sub}</small>` : ''}</button></li>`).join('');
     btns = [...ul.querySelectorAll('button')]; liga();
     const i = foco ? btns.findIndex(b => b.dataset.k === foco) : -1; marca(i >= 0 ? i : 0);
     if (!raf) raf = requestAnimationFrame(quadro);
   };
+  // v1.17.0: o menu do JUÍZO FINAL (E.juizoNoMenu, main.js). Mesma fita, mesma letra, mesmo lugar: só que ele não está mais no desenho, e quase nada responde
+  const juizo = () => { const on = !!E.juizoNoMenu, h = esq.querySelector('.sm-tit'); st.classList.toggle('juizo', on); if (h.dataset.j !== (on ? '1' : '0')) { h.dataset.j = on ? '1' : '0'; h.innerHTML = on ? 'JUÍZO FINAL' : 'REGISTRO 1367<small>ARQUIVO PASSAREX</small>'; } return on; };
   const abreSlots = modo => {
     tela = 'slots'; modoSlots = modo; conf = 0;
     const l = slots(), alvo = modo === 'cont' ? (l.find(c => c.ativo && !c.vazio) || l.find(c => !c.vazio)) : (l.find(c => c.vazio) || l.find(c => c.ativo) || l[0]);
@@ -115,6 +118,7 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave, slots,
     else if (a === 'y') { if (conf !== num) return; abreDif(num, 'sobrescrever'); }
   };
   const acao = k => {
+    if (k === 'jz:play') return E.juizoPlay(); if (k === 'jz:sair') return E.juizoSair();
     if (k.startsWith('df:')) { const d = k.slice(3), p = pend; pend = null; if (d === 'v' || !p) return abreSlots('novo'); if (!escolhe(p.n, p.modo, d)) abreSlots('novo'); return; }
     if (k.startsWith('sl:')) return acaoSlot(k);
     if (k === 'cont') { if (slots) abreSlots('cont'); else continuar(); } else if (k === 'novo') { if (slots) abreSlots('novo'); else novo(); }
@@ -124,7 +128,7 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave, slots,
   const liga = () => { btns.forEach((b, i) => { b.addEventListener('mouseenter', () => marca(i)); b.addEventListener('click', e => { e.stopPropagation(); marca(i); acao(b.dataset.k); }, true); }); };
   liga(); marca(0);
   // ao voltar pra cá (sair do jogo, VOLTAR do menu) a lista é refeita: o CONTINUAR aparece se agora existe um save
-  E.somaAtualiza = () => { tela = 'menu'; conf = 0; renderiza(); };
+  E.somaAtualiza = () => { tela = 'menu'; conf = 0; juizo(); renderiza(); };
   addEventListener('keydown', e => {
     if (st.classList.contains('hidden') || !st.isConnected || e.target.tagName === 'INPUT') return;
     if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); marca(sel + 1); }
@@ -142,6 +146,7 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave, slots,
   function quadro(now) {
     if (st.classList.contains('hidden') || !st.isConnected) { raf = 0; return; }
     raf = requestAnimationFrame(quadro); const t = (now - t0) / 1000;
+    if (st.classList.contains('juizo')) return quadroJuizo(t);
     const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#07030f'); gr.addColorStop(.6, '#2a1250'); gr.addColorStop(1, '#4a1f58'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     for (const s of estr) { g.fillStyle = (Math.sin(t * 2 + s[2]) > .2) ? '#fff' : '#6a5a98'; g.fillRect(s[0] | 0, s[1] | 0, 1, 1); }
     g.fillStyle = '#f2e9c4'; g.beginPath(); g.arc(238, 48, 21, 0, 6.3); g.fill(); g.fillStyle = '#d6cc9f'; g.fillRect(230, 40, 5, 4); g.fillRect(244, 55, 6, 4); g.fillRect(236, 58, 3, 3);
@@ -161,6 +166,15 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave, slots,
     if (Math.sin(t * 1.7) > .93 || (t % 6) < .12) { const y = (Math.random() * H) | 0, h = 6 + (Math.random() * 18 | 0), d = (Math.random() * 14 - 7) | 0; g.drawImage(cv, 0, y, W, h, d, y, W, h); }
     g.fillStyle = 'rgba(0,0,0,.18)'; for (let y = 0; y < H; y += 2) g.fillRect(0, y, W, 1);
     const vg = g.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, 200); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.65)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  }
+  // a mesma noite, a mesma lua, os mesmos morros. O pássaro não está. No lugar dele tem uma cartola, e a lua está olhando
+  function quadroJuizo(t) {
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#040203'); gr.addColorStop(.6, '#1c0a0e'); gr.addColorStop(1, '#34121a'); g.fillStyle = gr; g.fillRect(0, 0, W, H); for (const s of estr) if (s[2] < 1.2) { g.fillStyle = '#5a4a48'; g.fillRect(s[0] | 0, s[1] | 0, 1, 1); }
+    g.fillStyle = '#c8962a'; g.beginPath(); g.arc(238, 48, 21, 0, 6.3); g.fill(); g.fillStyle = '#8a6418'; g.fillRect(222, 40, 12, 2); g.fillRect(243, 40, 12, 2); const pk = t % 9 > 8.8; g.fillStyle = '#120608'; if (!pk) { g.fillRect(224, 43, 10, 5); g.fillRect(243, 43, 10, 5); g.fillStyle = '#f4ecd8'; const ox = Math.round(Math.sin(t * .23) * 3); g.fillRect(228 + ox, 44, 3, 3); g.fillRect(247 + ox, 44, 3, 3); } else { g.fillRect(224, 45, 10, 1); g.fillRect(243, 45, 10, 1); } g.fillStyle = '#6a4210'; g.fillRect(231, 59, 14, 1);
+    g.fillStyle = '#0e0508'; g.beginPath(); g.moveTo(0, 140); for (let x = 0; x <= W; x += 20) g.lineTo(x, 128 + Math.sin(x * .05) * 8); g.lineTo(W, H); g.lineTo(0, H); g.fill(); g.fillStyle = '#060203'; g.beginPath(); g.moveTo(0, 156); for (let x = 0; x <= W; x += 16) g.lineTo(x, 150 + Math.sin(x * .09 + 1) * 5); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+    const bx = 206, by = 118 + Math.round(Math.sin(t * .6) * 1.5); g.fillStyle = '#020102'; g.fillRect(bx - 34, by, 68, 5); g.fillRect(bx - 21, by - 41, 42, 42); g.fillRect(bx - 23, by - 43, 46, 5); g.fillStyle = '#5a1018'; g.fillRect(bx - 21, by - 9, 42, 7);   // a cartola, sem ninguém embaixo
+    for (const s of [-1, 1]) { const x = bx + s * 52, y = by + 6 + Math.round(Math.sin(t * .8 + s) * 3); g.fillStyle = '#5a4210'; g.fillRect(x - 8, y, 16, 14); for (let k = 0; k < 4; k++) g.fillRect(x - 8 + k * 4 + (k > 1 ? 1 : 0), y - 9 + Math.abs(k - 1.5) * 2 | 0, 3, 11); g.fillRect(x - s * 12 - 2, y + 3, 5, 4); g.fillStyle = '#6a645c'; g.fillRect(x - 7, y + 14, 14, 4); }
+    g.fillStyle = 'rgba(0,0,0,.22)'; for (let y = 0; y < H; y += 2) g.fillRect(0, y, W, 1); const vg = g.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, 200); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.8)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
   }
   raf = requestAnimationFrame(quadro);
 }

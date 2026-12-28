@@ -5,6 +5,8 @@ import { amigos, ALIADOS, desenhaCida } from './aliados.js';
 import { criaPiado, criaMaquina, criaArmas, blocos, vox } from './piado.js';
 import { escuro } from './despertar.js';
 import { criaBlaster } from './blaster.js';
+import { criaJerualdo, VIDA_EXTRA } from './jerualdo3d.js';
+import { tela as desenhoVila, COR as CORV } from './vilarejo-elenco.js';
 export const TEMA_PIADO = 'run';   // audio/batalha/<nome>.mp3 (trocou o arquivo: mude aqui)
 export const EQ = { vida: 1500, amigo: .7, cad: .15, voa: [1.2, .35], pousa: [2.2, .6], tonto: [3.2, 1.2], medidor: [16, 21], tontoT: [5.2, 4.2], pousaT: [4.4, 2.9], voaT: [2.3, 1.25], ataques: [2, 3], pena: [11, 14.5] };   // balanço: [1ª fase, 2ª fase]; dano: [bico, corpo]
 const TX = 'PASSAREX', CT = '#ff6f5e';
@@ -79,6 +81,9 @@ export function build(E, L) {
   const faisca = pool(26, () => new THREE.Mesh(new THREE.BoxGeometry(.13, .13, .13), new THREE.MeshBasicMaterial({ color: 0xffd05a, fog: false })));
   const estoura = (p, n, c, f = 5) => { for (let i = 0; i < n; i++) { const o = livre(faisca); if (!o) return; o.on = true; o.t = .5; o.m.visible = true; o.m.material.color.setHex(c); o.m.position.copy(p); o.v.set((U() - .5) * f, U() * f * .8, (U() - .5) * f); } };
 
+  // v1.17.0: quem soltou o Jerualdo por trás da prisão (vilarejo.js) encontra ele aqui em cima. Quem não soltou não vê diferença nenhuma
+  const jer = R.jer = F.jerualdo === 'livre' ? criaJerualdo(E, R, { cabeca: px.partes.cabeca, pai: rui, P, estoura, machuca: () => machuca(), st: () => R.luta ? b.st : '' }) : null; if (jer) E.retrato.registra('JERUALDO', desenhoVila('JERUALDO'), { cor: CORV.jerualdo, recorte: { cx: .5, topo: .1, lado: 1 } });
+
   /* ================= OS AMIGOS ================= */
   E.retrato.registra('DONA CIDA', desenhaCida(), { cor: '#f0a8c8' });   // sempre o desenho dela: sem registro, o nome 'DONA ...' cai no Acerolito (retratos.js)
   E.retrato.apelido('UPER FLÉGUIS', 'uperFleguis', '#9fd8ff');
@@ -141,7 +146,7 @@ export function build(E, L) {
   const limpa = () => { [tiros, joga, inim, avisos, itens].forEach(p => p.forEach(some)); onda.on = false; onda.carga = 0; onda.g.visible = onda.s.visible = faixa.visible = false; R.aliados.forEach(a => { a.arma = false; if (a.f2) { a.f.visible = true; a.f2.visible = false; } }); };
   function comeca() {
     const D = E.dif(), pes = E.difId() === 'pesadelo'; R.max = R.hp = pes ? 3 : Math.max(3, 6 + D.vida) + (R.aliados.length ? 0 : 2);   // sozinho: dois corações a mais
-    b.max = b.hp = R.EQ.vida * D.chefe * (pes ? 1 : 1 - Math.min(3, R.tries) * .1); if (R.vidaTeste) b.max = b.hp = R.vidaTeste;
+    b.max = b.hp = R.EQ.vida * D.chefe * (pes ? 1 : 1 - Math.min(3, R.tries) * .1); if (jer) { b.max = b.hp = b.max * VIDA_EXTRA; jer.limpa(); } if (R.vidaTeste) b.max = b.hp = R.vidaTeste;
     limpa(); Object.assign(b, { st: 'voa', t: 0, y: 3, x: 0, z: -10, ang: Math.PI, fase: 0, med: 0, n: 0, esq: 1, dx: 0, cad: 1.4, ult: '', dir: 1 }); R.luta = true; bl.zera(); R.inv = 1.5; R.rean = null; R.it = 9; R.tL = 0; px.g.visible = true; R.guardou = true; E.segurando = null;
     formacao(); R.aliados.forEach(a => { a.hp = a.A.vida; a.cai = false; a.g.visible = true; a.gira.rotation.z = 0; }); P.set(0, 0, 15); E.player.yaw = 0; E.player.pitch = .12; if (bT) bT.style.display = '';
     E.perigo && E.perigo('luta'); E.tema && E.tema(TEMA_PIADO, .34).then(() => ritmo(1)); E.toast(E.isTouch && !(E.padLigado && E.padLigado()) ? 'Mire no BICO<small>segure o botão da goiaba para atirar</small>' : 'Mire no BICO<small>segure o clique ou [F] para atirar · Shift corre · [E] reanima um amigo</small>');
@@ -257,6 +262,8 @@ export function build(E, L) {
     await E.cena(async c => {
       c.corta({ x: 17, y: 11, z: 22 }, { x: -6, y: 4, z: -20 }); E.noiseHit(3, .08, 300); await c.camera({ x: -15, y: 8, z: 19 }, { x: 4, y: 3, z: -22 }, 4.6);
       c.corta({ x: 1.6, y: 1.5, z: 11 }, { x: 0, y: 14, z: -4 }); E.whistle(.12, { pitch: .7 }); R.desce = 1; c.camera({ x: 3.4, y: 1.5, z: 11.5 }, { x: 0, y: 6.2, z: -4 }, 2.6); await c.espera(2.5); b.y = 0; R.desce = 0; R.cenaPose = { voa: 0, abre: 1, brilha: 1 }; E.noiseHit(.9, .45, 150); c.treme(1.6); estoura(V3(0, .4, -4), 20, 0x7a7078, 11); E.scream(.3); L.glitchT = .6; c.titulo('PASSAREX · O PIADO SUPREMO'); await c.espera(2.4); c.titulo('');
+      if (jer) { px.g.updateMatrixWorld(true); const q = jer.g.getWorldPosition(V3()); jer.ri(); c.corta({ x: q.x + 1.6, y: q.y - .6, z: q.z + 6.2 }, { x: q.x, y: q.y + .5, z: q.z }); c.camera({ x: q.x + .9, y: q.y + .5, z: q.z + 4.4 }, { x: q.x, y: q.y + .7, z: q.z }, 1.6); E.tone(660, .12, .06, 'square'); E.tone(880, .2, .06, 'square', null, .12); await c.espera(1.2);
+        await E.conversa([['JERUALDO', 'TREMAM, PLEBEUS! Eu disse que ia subir na vida!', CORV.jerualdo, { anim: 'pulo', ico: '!' }], [TX, 'Tem... um abacaxi na minha cabeça.', CT], ['JERUALDO', 'É uma coroa! Uma coroa que já vem com coroa! Agora ande, montaria. Ataque enquanto eu jogo coisas.', CORV.jerualdo]]); }
       R.cenaPose = { voa: 0 }; R.arma = 1; c.corta({ x: 1.5, y: 1.5, z: 18.6 }, { x: 0, y: 4.2, z: -4 }); E.sfx.pick(); await c.espera(.7); await E.conversa([VOCE('Eu não vou conseguir vencer sozinho...')]);
       if (R.aliados.length) {
         c.corta({ x: 0, y: 2.4, z: 3.4 }, { x: 0, y: 1, z: 13.4 }); for (const a of R.aliados) { a.g.visible = true; estoura(a.g.position.clone().setY(1), 3, parseInt(a.A.cor.slice(1), 16), 5); E.tone(440 + U() * 300, .16, .05, 'triangle'); await c.espera(.28); }
@@ -271,7 +278,7 @@ export function build(E, L) {
     PI.st = 2; E.marcaCap && E.marcaCap('piado'); E.save(); E.conquista('piado'); if (todos) E.conquista('piado_todos'); E.noiseHit(1.4, .4, 200); E.scream(.3); L.glitchT = .8; R.aliados.forEach(a => { a.cai = false; a.hp = a.A.vida; });
     await E.cena(async c => {
       const a = Math.atan2(P.x - b.x, P.z - b.z), s = Math.sin(a), k = Math.cos(a); b.yaw = a; c.corta({ x: b.x + s * 14 + k * 3, y: 2.2, z: b.z + k * 14 - s * 3 }, { x: b.x, y: 5, z: b.z }); c.treme(1); await c.espera(1.8); c.camera({ x: b.x + s * 11 + k * 2, y: 4.6, z: b.z + k * 11 - s * 2 }, { x: b.x + s * 1.4, y: 6.6, z: b.z + k * 1.4 }, 14); R.boca = 1;
-      await E.conversa([[TX, 'Então... nem mesmo minha forma final, o Piado Supremo, foi capaz de vencer você.', CT], [TX, 'Sua determinação foi maior do que eu imaginava.', CT], [TX, 'Mas isso não muda o que aconteceu. Você ainda é o Registro 1368.', CT]]); R.boca = 0;
+      await E.conversa([[TX, 'Então... nem mesmo minha forma final, o Piado Supremo, foi capaz de vencer você.', CT], [TX, 'Sua determinação foi maior do que eu imaginava.', CT], [TX, 'Mas isso não muda o que aconteceu. Você ainda é o Registro 1368.', CT]]); R.boca = 0; if (jer) await E.conversa([['JERUALDO', 'Isto também fazia parte do plano. A parte ruim.', CORV.jerualdo, { anim: 'treme' }]]);
       E.whistle(.1); await c.espera(.8); R.cenaPose = { voa: 1, freq: 9 }; R.fuga = .1; E.noiseHit(1.6, .25, 600); await c.camera({ x: b.x + s * 9, y: 2, z: b.z + k * 9 }, { x: b.x - 6, y: 20, z: b.z - 26 }, 2.8); await c.espera(.5);
     });
     R.fuga = 0; px.g.visible = false; calmaria(true);
@@ -306,7 +313,7 @@ export function build(E, L) {
         if (!S.cine) R.tL += dt; R.inv -= dt; if (!S.cine || b.st === 'furia') chefe(dt); if (R.luta && !S.cine) { R.cdT = (R.cdT || 0) - dt; if (R.fogo && R.cdT <= 0 && !S.dlg && !(bl.on && bl.sup)) { R.cdT = EQ.cad; atira(); }
           if (R.rean) { const q = R.rean.a.g.position; R.rean.t += dt; if (Math.hypot(q.x - P.x, q.z - P.z) > 3.2) R.rean = null; else if (R.rean.t >= 1.3) { const a = R.rean.a; a.cai = false; a.hp = Math.ceil(a.A.vida * .7); a.inv = 2; R.rean = null; E.sfx.chime(); estoura(q.clone().setY(1), 6, 0x6aff9a, 4); } } }
       }
-      amigosTick(dt); if (!S.dead && !S.cine) voam(dt); bl.tick(dt); maq.tick(dt, !!(R.arma && !S.cine && !S.dead && !(E.third && E.third()) && PI.st < 2)); pintaHud(dt);
+      amigosTick(dt); if (!S.dead && !S.cine) voam(dt); jer && jer.tick(S.dead || S.cine && b.st === 'furia' ? 0 : dt, R.luta && !S.dead && !S.cine); bl.tick(dt); maq.tick(dt, !!(R.arma && !S.cine && !S.dead && !(E.third && E.third()) && PI.st < 2)); pintaHud(dt);
       if (R.shake > 0) { R.shake -= dt; E.camera.position.x += (U() - .5) * R.shake * .3 * E.calma(); E.camera.position.y += (U() - .5) * R.shake * .3 * E.calma(); }
       if (R.po && !S.trans) R.po.rotation.y = Math.atan2(P.x, P.z);
     }

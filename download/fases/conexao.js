@@ -6,6 +6,7 @@
 import { criaPiado, blocos, vox } from './piado.js';
 import { modeloPassarex } from '../passarex.js';
 import { criaBlaster } from './blaster.js';
+import { criaMao } from './distinto3d.js';
 export const TEMA = 'conexao-perdida';   // audio/batalha/<nome>.mp3 (gerado por ferramentas/musica-conexao.py)
 // o que não muda com a dificuldade; dano: [bico, corpo]
 export const EQ = { cad: .15, voa: [1.2, .4], pousa: [2.4, .7], tonto: [3.3, 1.3], bala: [9.5, 10.6], corte: .5 };
@@ -21,15 +22,8 @@ export const NIVEL = {
 const TX = 'PASSAREX', CT = '#7dffb0', PI2 = Math.PI * 2;
 const COD = ['passarex.vida -= 1;', 'while (true) { fiu(); fiu(); }', 'mundo = null;', 'delete amigos[i];', 'if (voce.fugiu) return;', 'throw new Fim();', 'undefined undefined NaN', 'fita.rebobina(); // nunca funcionou', 'for (;;) eleTeVe();', 'const casa = undefined;', 'catch (e) { grita(e); }', '0x00000557 = 1367'];
 
-export function build(E, L) {
-  const { THREE } = E, S = E.state, F = S.flags, { lam, basic } = E, $ = id => document.getElementById(id), V3 = (x, y, z) => new THREE.Vector3(x, y, z); E.seed(1369);
-  const PG = F.conexao = F.conexao || { st: 0 }, AR = 20, P = E.player.pos, U = Math.random, rnd = E.rnd, tr = t => window.I18N ? I18N.T(t) : t; F.final = 'B';
-  const R = L.debug = { luta: false, fogo: false, hp: 0, max: 0, inv: 0, tries: 0, PI: PG, EQ, NIVEL, cenaK: 0 }; let N = R.N = NIVEL[E.difId()] || NIVEL.normal;
-  L.floor = 'stone'; L.eye = 1.62; L.reach = 2; L.speed = 3.3; L.semAssombro = true; L.noIdle = true; L.semRetoma = true; L.onCap = () => {}; L.clock = () => 'NaN:NaN'; E.camera.far = 130;
-  L.spawn = { x: 0, z: 14, yaw: 0 }; L.walkable = (x, z) => Math.hypot(x, z) < AR; E.scene.background = new THREE.Color(0x030208); E.scene.fog = new THREE.FogExp2(0x05040c, .012);
-  const hemi = E.add(new THREE.HemisphereLight(0x9fe8c8, 0x3a2050, 2.6)), sol = E.add(new THREE.DirectionalLight(0xc8d8ff, 2)); sol.position.set(12, 26, 14); const clarao = E.add(new THREE.PointLight(0x60ffa0, 0, 22, 1.3));
-
-  /* ================= O DEFEITO: um sombreador que desloca fatias e troca pedaços da textura ================= */
+// o sombreador do defeito, usado aqui e nos portões do Julgamento (juizo.js)
+export function criaDefeito() {
   const uT = { value: 0 }, uK = { value: .5 }, uKc = { value: .25 }, uM = { value: 0 };   // tempo · quanto corrompe o chefe · e o cenário · aparência trocada (durante alguns ataques)
   const corrompe = (m, k = uK) => {
     const a = m.onBeforeCompile; m.customProgramCacheKey = () => 'corrompido'; m.onBeforeCompile = sh => {
@@ -45,6 +39,19 @@ export function build(E, L) {
         #include <opaque_fragment>`);
     }; return m;
   };
+  return { corrompe, uT, uK, uKc, uM };
+}
+
+export function build(E, L) {
+  const { THREE } = E, S = E.state, F = S.flags, { lam, basic } = E, $ = id => document.getElementById(id), V3 = (x, y, z) => new THREE.Vector3(x, y, z); E.seed(1369);
+  const PG = F.conexao = F.conexao || { st: 0 }, AR = 20, P = E.player.pos, U = Math.random, rnd = E.rnd, tr = t => window.I18N ? I18N.T(t) : t; F.final = 'B';
+  const R = L.debug = { luta: false, fogo: false, hp: 0, max: 0, inv: 0, tries: 0, PI: PG, EQ, NIVEL, cenaK: 0 }; let N = R.N = NIVEL[E.difId()] || NIVEL.normal;
+  L.floor = 'stone'; L.eye = 1.62; L.reach = 2; L.speed = 3.3; L.semAssombro = true; L.noIdle = true; L.semRetoma = true; L.onCap = () => {}; L.clock = () => 'NaN:NaN'; E.camera.far = 130;
+  L.spawn = { x: 0, z: 14, yaw: 0 }; L.walkable = (x, z) => Math.hypot(x, z) < AR; E.scene.background = new THREE.Color(0x030208); E.scene.fog = new THREE.FogExp2(0x05040c, .012);
+  const hemi = E.add(new THREE.HemisphereLight(0x9fe8c8, 0x3a2050, 2.6)), sol = E.add(new THREE.DirectionalLight(0xc8d8ff, 2)); sol.position.set(12, 26, 14); const clarao = E.add(new THREE.PointLight(0x60ffa0, 0, 22, 1.3));
+
+  /* ================= O DEFEITO: um sombreador que desloca fatias e troca pedaços da textura ================= */
+  const { corrompe, uT, uK, uKc, uM } = criaDefeito();
   const txtT = (() => { const c = {}; return (t, cor = '#7dffb0', fundo = null) => c[t + cor] || (c[t + cor] = E.canvasTex(256, 20, g => { if (fundo) { g.fillStyle = fundo; g.fillRect(0, 0, 256, 20); } g.fillStyle = cor; g.font = 'bold 15px monospace'; g.textAlign = 'center'; g.fillText(t, 128, 15, 250); })); })();
   const placaTxt = (t, w, cor, o = {}) => new THREE.Mesh(new THREE.PlaneGeometry(w, w * 20 / 256), new THREE.MeshBasicMaterial({ map: txtT(t, cor), transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, ...o }));
 
@@ -266,9 +273,26 @@ export function build(E, L) {
     if (E.L === L) { px.g.visible = false; E.goTo('fita'); }
   }
 
+  // v1.17.0, só na pior rota (S.flags.juizo, posto por fita.js): a batalha começa igual, você bate um pouco, e aí alguém de fora resolve. Uma mão, do tamanho de uma casa.
+  async function maoDoCeu() {
+    R.maoFoi = 1; R.luta = false; R.fogo = false; limpa(); bl.para(); tiros.forEach(some); if (bT) bT.style.display = 'none'; E.perigo && E.perigo(null); E.temaFim && E.temaFim(false); E.setMusic(null); poe('cena'); b.some = 0; copias.forEach(c => { c.g.visible = false; }); R.pose = { voa: 1, freq: 5, furia: true };
+    const m = criaMao(E, 1), g = m.g, sb = chato(new THREE.CircleGeometry(1, 40), plano(0x000000, 0)), luz = E.add(new THREE.PointLight(0xffc060, 0, 90, 1)); g.rotation.order = 'YXZ'; g.scale.setScalar(9); g.visible = false; m.crava('aberta'); mundo.add(g, sb); sb.position.y = .16; sb.renderOrder = 3; const q = { x: 0, y: 40, z: -4, yaw: 0, pit: 0, rol: 0, v: 3 }, voo = { t: 0, v: V3() }; R.mao = { g, m, q, voo };
+    R.maoT = dt => { m.tick(dt); const k = 1 - Math.exp(-dt * q.v); for (const e of ['x', 'y', 'z']) g.position[e] += (q[e] - g.position[e]) * k; g.rotation.y += (q.yaw - g.rotation.y) * k; g.rotation.x += (q.pit - g.rotation.x) * k; g.rotation.z += (q.rol - g.rotation.z) * k; if (R.sombraM) { R.sombraM = Math.min(1, R.sombraM + dt * .5); sb.scale.setScalar(2 + R.sombraM * 17); sb.material.opacity = R.sombraM * .72; sb.position.x = b.x; sb.position.z = b.z; } luz.position.set(g.position.x, g.position.y + 4, g.position.z + 8); luz.intensity = g.visible ? 38 : 0;
+      if (voo.t) { voo.t += dt; b.x += voo.v.x * dt; b.y += voo.v.y * dt; b.z += voo.v.z * dt; voo.v.y -= 5 * dt; b.yaw += dt * 13; const e = Math.max(.01, 1 - voo.t / 2.1); px.g.scale.setScalar(e); if (voo.t > 2.1 && !voo.f) { voo.f = 1; b.some = 1; vT.set(b.x, b.y, b.z); E.tone(2100, .7, .08, 'triangle', null, 0, 0, 2900); R.brilho = 1; } } };
+    await E.cena(async c => {
+      b.yaw = Math.atan2(P.x - b.x, P.z - b.z); b.x *= .4; b.z = Math.min(b.z, 2) * .5 - 4; b.y = 2.4; c.corta({ x: 1.6, y: 1.7, z: b.z + 15 }, { x: b.x, y: 4, z: b.z }); E.tone(33, 7, .2, 'sine', null, 0, 0, 40); await c.espera(1.1); R.sombraM = .001; E.noiseHit(3, .14, 140); await c.espera(.9); pia(.1, .55); await E.conversa([[TX, 'F-fiu? Quem apagou a l-luz?', CT, { anim: 'treme' }]]);
+      g.visible = true; g.position.set(13, 46, b.z - 5); g.rotation.set(-.15, -.5, -.5); Object.assign(q, { x: 15, y: 11, z: b.z - 4, yaw: -.5, pit: 0, rol: -.25, v: 1.5 }); c.camera({ x: -3.4, y: 1.1, z: b.z + 16.5 }, { x: 6.5, y: 15, z: b.z - 2 }, 1.7); E.tone(55, 2.6, .16, 'sawtooth', null, 0, 0, 82); E.noiseHit(2.2, .24, 260); c.treme(.9); await c.espera(2.5); await E.conversa([['VOCÊ', '(...Que isso?)']]);
+      // o tapa: puxa para trás, para um instante, e vem de lado, inteira
+      Object.assign(q, { x: 27, y: 4, z: b.z - 1, yaw: -PI2 / 4, pit: .1, rol: .1, v: 3.2 }); c.camera({ x: -7, y: 2.2, z: b.z + 17 }, { x: 5, y: 5.5, z: b.z }, 1); await c.espera(1.15); E.noiseHit(.7, .4, 700); Object.assign(q, { x: -34, v: 7.5 }); await c.espera(.13); voo.t = .001; voo.v.set(-58, 21, -34); R.sombraM = 0; sb.material.opacity = 0; E.noiseHit(.5, .6, 1300); E.noiseHit(1.3, .5, 130); E.tone(70, .9, .22, 'square', null, 0, 0, 28); c.treme(2.4); R.shake = .7; L.glitchT = .35; estoura(V3(b.x, 4, b.z), 30, 0xffe9a8, 20); pia(.24, 1.7); E.vibra && E.vibra(.9, 320); await c.espera(.3); c.camera({ x: 3, y: 2, z: b.z + 17 }, { x: -46, y: 18, z: b.z - 40 }, .9); await c.espera(2.3);
+      // e agora é com você: ela vira a palma, aponta e estala os dedos
+      Object.assign(q, { x: 0, y: 3, z: -9, yaw: 0, pit: .12, rol: 0, v: 2 }); g.position.set(-30, 20, -14); g.rotation.set(0, 1, .6); m.pose('solta', 4); c.camera({ x: 0, y: 1.6, z: 15 }, { x: 0, y: 9, z: -8 }, 1.1); await c.espera(1.6); m.pose('aponta', 6); Object.assign(q, { pit: 1.15, y: 8, z: -8, v: 3 }); E.tone(110, .8, .12, 'triangle', null, 0, 0, 165); await c.espera(1.3); Object.assign(q, { pit: .1, y: 2.4, v: 4 }); m.pose('estalo', 7); await c.espera(1);
+    });
+    if (E.L !== L) return; F.juizo.st = 1; E.tone(1700, .07, .16, 'square'); E.noiseHit(.09, .5, 3200, null, 'highpass'); E.tone(60, 1.6, .2, 'sine'); L.glitchT = 1; E.save(); E.goTo('juizo');
+  }
+
   /* ================= FASE ================= */
   L.ambience = bus => { E.loopNoise('lowpass', 90, 0, .1, bus); R.chia = E.loopNoise('bandpass', 2600, 1.2, .012, bus); };
-  L.enter = () => { E.osd('<span class="rec">● R█C</span>', 'FITA NaN%'); if (PG.st >= 2) return E.goTo('fita'); if (PG.st === 1 && PG.viu) E.later(.8, comeca); else transforma(); };
+  L.enter = () => { E.osd('<span class="rec">● R█C</span>', 'FITA NaN%'); if (F.juizo && F.juizo.st >= 1) return E.goTo('juizo'); if (PG.st >= 2) return E.goTo('fita'); if (PG.st === 1 && PG.viu) E.later(.8, comeca); else transforma(); };
   L.missaoNome = () => 'CONEXÃO PERDIDA'; L.objetivo = () => S.cine ? null : R.luta ? 'Acerte o bico até ele parar de responder.' : 'Prepare-se.';
   L.hint = () => ({ text: 'Rosa machuca, verde é seguro. O bico é o ponto fraco: espere ele pousar ou acerte sem parar até ele travar. Acertar enche as cartas do Blaster de Goiaba.', target: vB.clone() });
   L.update = dt => {
@@ -276,6 +300,7 @@ export function build(E, L) {
     for (const m of ilhas) { const u = m.userData; m.rotation.y += u.r * dt * K; m.rotation.x += u.r * .4 * dt * K; m.position.y = u.y + Math.sin(L.t * u.v) * 1.2; } for (const m of voam_) { const u = m.userData; if (u.ui) m.position.y = u.y + Math.sin(L.t * .8 + u.y) * .4; else { m.position.y += u.v * dt * K; if (m.position.y > 27) m.position.y = -8; } } for (const m of R.faltas) m.visible = (Math.floor(L.t * .4) + m.userData.k) % 7 > 4 - b.fase * 2;
     if (R.cenaK) { R.cenaK += dt; for (const m of engole) { const u = m.userData, k = Math.max(0, Math.min(1, (R.cenaK - 1.2 - u.at) / 1.5)); m.visible = R.cenaK > .3 && k < 1; const q = k * k, g = k * 5; m.position.set(u.de.x * (1 - q) * Math.cos(g) - (u.de.z + 5) * (1 - q) * Math.sin(g), u.de.y * (1 - q) + 2.4 * q + Math.sin(L.t + u.gx) * .3, -5 + u.de.x * (1 - q) * Math.sin(g) + (u.de.z + 5) * (1 - q) * Math.cos(g)); m.rotation.x += dt * u.gx * .4; m.rotation.y += dt * u.gy * .4; } if (normal.visible) { const e = 1 + Math.min(1, R.cenaK / 8) * 1.15; normal.scale.set(e * (1 + (U() < .1 ? (U() - .5) * .5 : 0)), e, e); normal.userData.treme(.03 + R.cenaK * .012); } for (const m of ilhas) m.position.lerp(vT.set(0, 4, -5), dt * .035 * Math.min(1, R.cenaK / 4)); }
     else for (const m of ilhas) { const c = m.userData.casa; m.position.x += (c.x - m.position.x) * Math.min(1, dt); m.position.z += (c.z - m.position.z) * Math.min(1, dt); }
+    if (F.juizo && !R.maoFoi && R.luta && !S.cine && !S.dead) { R.tJ = (R.tJ || 0) + dt; if ((R.tJ > 6 && b.hp <= b.max * .96) || R.tJ > 32) maoDoCeu(); } if (R.maoT) R.maoT(dt);
     if (b.st === 'cena') { if (R.cresce) { b.esc = Math.min(1, b.esc + dt * .42); px.g.scale.setScalar(b.esc); } if (R.apaga) { R.apaga += dt; const q = Math.min(1, R.apaga / 3.2); px.g.scale.setScalar(Math.max(.01, 1 - q)); uK.value = 1.6 + q * 5; uKc.value = 1.4 + q * 9; hemi.intensity = 2.6 * (1 - q); sol.intensity = 2 * (1 - q); for (const m of voam_) m.material.opacity *= 1 - dt * 1.2; } mostra(dt, R.pose || { voa: b.esc < .95 ? 1 : 0, freq: 11, abre: 1, brilha: 1, furia: true }); }
     if (R.luta && S.cine && b.st === 'furia') chefe(dt); if (R.luta && !S.dead && !S.cine) { R.tL += dt; R.inv -= dt; chefe(dt); if (R.luta) { R.cdT = (R.cdT || 0) - dt; if (R.fogo && R.cdT <= 0 && !S.dlg && !(bl.on && bl.sup)) { R.cdT = EQ.cad; atira(); } } }
     if (R.etqT > 0) { R.etqT -= dt; R.etq.visible = R.luta; } else R.etq.visible = false;
@@ -283,5 +308,5 @@ export function build(E, L) {
     if (R.shake > 0) { R.shake -= dt; const q = R.shake * .28 * E.calma(); E.camera.position.x += (U() - .5) * q; E.camera.position.y += (U() - .5) * q; }
     if (L.redT > 0) L.redT -= dt; L.red = Math.max(0, L.redT || 0) * .8; if (L.glitchT > 0) L.glitchT -= dt; L.glitch = (L.glitchT > 0 ? .5 : 0) + (R.luta ? b.fase * .02 : 0);
   };
-  Object.assign(R, { comeca, transforma, fere, px, vB, vC, machuca, inicia, cob, derrota, pilha, ATQ, AR });
+  Object.assign(R, { comeca, transforma, fere, px, vB, vC, machuca, inicia, cob, derrota, pilha, ATQ, AR, maoDoCeu });
 }

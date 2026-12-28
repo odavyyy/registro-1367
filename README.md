@@ -10,9 +10,16 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.16.0: a masmorra em dupla.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.17.0: ele sempre sabe.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.17.0 · Ele sempre sabe (dezembro de 2026)
+
+- **Um respiro entre as ondas**: A última pancada acaba, a sala fica quieta por um instante e só então aparecem as recompensas. Um clique perdido da luta não escolhe mais por você.
+- **A ficha da sua build**: Aperte B (ou Tab, SELECT no controle, BUILD no celular) e veja o seu personagem com tudo o que ele tem agora: arma, habilidade, melhorias, relíquias, atributos e efeitos ativos. Também abre na hora de escolher a recompensa.
+- **Alguém cavou**: Tem um montinho de terra atrás de um lugar da Vila do Precipício. O jogo não vai dizer mais nada sobre isso.
+- **As escolhas pesam mais**: A fita agora lembra do que você começou e largou pela metade. E tem gente que sabe.
 
 ### 1.16.0 · A masmorra em dupla (dezembro de 2026)
 - **Masmorra em dupla**: Convide alguém na praça do Clubex. Os dois veem quem já confirmou, dá para voltar atrás, e a descida é ao mesmo tempo.

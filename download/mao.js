@@ -65,7 +65,7 @@ export function instalarMao(E, api) {   // api: { temComida(), comer(), elemento
     const tem = E.boneComVoce(), cab = E.boneNaCabeca(), est = !tem ? 0 : cab ? 2 : 1;
     if (est !== ultimo) { ultimo = est; entra = 0; E.pintaSkin && E.pintaSkin(); }
     entra = Math.min(1, entra + dt * 3.2);
-    const oculto = S.cine || S.exerc || S.dead || S.painting || !!(E.idleAvatar);
+    const oculto = L.semBone || S.cine || S.exerc || S.dead || S.painting || !!(E.idleAvatar);
     mao.visible = est === 1 && !third && !oculto; const voce = E.META.skin === 'voce';
     solto.visible = !oculto && third && (est === 1 || (est === 2 && !voce));
     if (mao.visible) {   // preso à câmera, no canto esquerdo (a direita é do espeto), com o balanço do passo

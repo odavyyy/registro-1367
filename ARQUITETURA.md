@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.16.0** (dezembro de 2026).
+> Última revisão: **1.17.0** (dezembro de 2026).
 
 ## 1. Visão geral
 
@@ -69,6 +69,12 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 | `pixel.js` (1.7) | O personagem em pixels: desenha o boneco 3D numa tela de 640×360 sem suavização e o shader final compõe com contorno (`E.pixel.marca`) |
 | `pesadelo.js` (1.7) | O Pesadelo: o escuro e a lanterna (uniformes do shader final), limite de dicas, vultos, sons e decoração de terror por fase |
 | `fases/conexao.js` (1.7) | A batalha do final B: Piado Supremo corrompido, sozinho, com a linha de código |
+| `fases/juizo.js` (1.17) | O Julgamento do Homem-Distinto: portões estragados, salão do trono, "desligamento" e a fita reescrita |
+| `fases/juizo-chefe.js` (1.17) | A batalha: duas formas e a última fase (`NIVELJ`, `EQJ`, `AT1`, `AT2`) |
+| `fases/juizo-falas.js` (1.17) | O que ele diz: `ACUSA` (uma entrada por culpa), `discurso`, `lembra` |
+| `fases/distinto3d.js` (1.17) | Modelo 3D dele: `criaMao`, `criaRosto`, `criaCorpo` |
+| `fases/jerualdo3d.js` (1.17) | O Jerualdo na cabeça do Piado Supremo (só se foi solto) |
+| `fases/masmorra-build.js` (1.17) | A ficha da build da masmorra |
 | `montarias.js` (1.6) | Orelha, TED e Marivalda em 3D, com passo, trote e galope |
 | `fases/chefes-arte.js` (1.6) | As marionetes das batalhas 2D: herói, Passarex, Colombo e RataBrumga. Só desenho, nenhuma regra |
 | `vertical.js` (1.5) | Pulo e plataformas para as fases da campanha |
@@ -361,6 +367,21 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 - No navio (`fases/navio.js`): sprite `download/img/tuctuc.png` no convés (billboard) + 4 jacarés (`crocs`) que pulam e levam soco; contador `C.defended`. Arte gerada em pixel art cartoon a partir das fotos do Davy.
 - v2.24: quadro movido pra z=.35 (a estante tampava), áudio `audio/sfx/tuctuc.mp3` ao falar com o TUCTUC (`E.somGravado('tuctuc')`), 6 jacarés nadando junto do casco (`bx`/`bz`), lunge a cada 2-4 s. Cuidado: o timer `c.t` dos jacarés só desce no estado `nada`.
 - v2.25: etiqueta de versão (`#versao`, constante `VERSAO` no topo do `main.js`). A cada versão nova, troque `VERSAO`, o `CACHE` do `sw.js` e o log do `index.html`.
+
+## v1.17.0 · Notas rápidas (o Julgamento, a ficha da build e o túnel)
+
+- **A pior rota** (`escolhas.js`, puro): `culpas(S)` lista o que aconteceu de ruim na campanha; `piorRota(S, META)` decide. Exige final B + o pior desfecho da rota da sala que foi jogada (navio, upperflags e bicho se excluem) + Serjão largado ou boné do Rosengo não devolvido + uma promessa começada e abandonada (Dona Cida ou Vila do Precipício). O que nunca foi começado não conta. `S.flags.missoes[id] = 'ini' | 'fim'` é gravado por `passa()` em `vilarejo.js`.
+- **Veterano**: Dona Cida e a Vila valem uma vez para todos os saves. Quem já fez tudo não tem promessa para quebrar: aí o requisito vira Serjão E boné, sem ter ajudado ninguém nesta campanha.
+- **Caminho**: `fita.js` (`piorFim`: apaga a fita e os arquivos) → `conexao.js` (`maoDoCeu` interrompe com 4% de dano, ou aos 32 s) → `juizo.js` st 1 → menu JUÍZO FINAL (st 2) → `juizo-chefe.js` → st 3 → `reescreve` apaga o save. `S.flags.juizo = { st, culpas, viu, trono }`.
+- **Menu alterado**: `E.juizoNoMenu`, `E.menuJuizo`, `E.juizoPlay`, `E.juizoSair` em `main.js`; desenho em `soma.js` (classe `juizo`, `quadroJuizo`). Com ele aberto o volume geral fica em zero. Vale só para o slot ativo; SAIR tenta fechar a aba e, se o navegador não deixar, volta ao menu normal.
+- **Ele lembra**: `META.juizo = { vezes, culpas, quedas, lembrou, data }` fica fora do save. O invólucro de `E.conversa` em `escolhas.js` põe as falas de `lembra()` antes da primeira linha do HOMEM-DISTINTO, em qualquer fase; depois, uma frase por campanha (`S.flags.distintoLembrou`).
+- **Batalha**: na 1ª forma as mãos protegem o rosto (derrubar as duas = exposto, dano x2,5). Na 2ª, ele descansa depois de cada golpe (dano x2). `R.ck` = 2 depois da transformação: cair recomeça ali. Todo golpe tem aviso no chão; a cartola usa `curva()` tanto no desenho quanto no voo.
+- **Capítulo `juizo`**: `so: true` = só aparece para quem já chegou nele. Nem o código 1367 libera.
+- **Masmorra**: `RESPIRO` (pausa depois da onda) e `TRAVA` (cartas que ainda não aceitam clique) em `masmorra.js`. A ficha lê os números de verdade (`resumo(R)`), nada é copiado.
+- **Jerualdo**: `S.flags.jerualdo = 'livre'`. Em `ruinas.js` ele só existe com essa marca: +3% de vida no chefe e, no máximo, arranhões.
+- **Músicas**: `ferramentas/musica-juizo.py` gera `juizo-final.mp3` e `juizo-final-2.mp3`. São mais altas que as outras: toque com volume perto de .25.
+- **Testes**: `juizo.mjs`, `jerualdo.mjs`, `masmorra-build.mjs` (apoio em `juizo-apoio.mjs`). Na masmorra, os testes esperam 26 quadros antes de clicar numa carta.
+- **Inglês**: `i18n-en-v1170.js`.
 
 ## v1.16.0 · Notas rápidas (masmorra em dupla e menus do Clubex)
 

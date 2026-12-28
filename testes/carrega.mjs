@@ -1,0 +1,4 @@
+// Abre todos os capítulos com o relógio virtual, anda 8 s em cada um e confere erros. Funciona em máquina sem placa de vídeo (o fases.mjs mede o tempo real).
+import { abreJ, META, conta } from './juizo-apoio.mjs'; const { diz, sai } = conta(); let j = await abreJ({ q: 'debug' }); const caps = process.argv.length > 2 ? process.argv.slice(2) : await j.jogo(() => G.E.CAPS.map(c => c.id)); await j.fecha();
+for (const c of caps) { j = await abreJ({ q: `cap=${c}&repetir=1&debug`, meta: { ...META, caps: { [c]: 1 } } }); try { await j.comeca(); await j.passo(8); const r = await j.jogo(() => [G.state.started, G.L && G.L.id, !!(G.L && G.L.erroLogado)]); diz(r[0] && r[1] && !r[2] && !j.erros.length, `${c}: ${r[1]} ${[...new Set(j.erros)].slice(0, 2).join(' | ')}`); } catch (e) { diz(false, c + ' ' + e.message.split('\n')[0]); } await j.fecha(); }
+sai();

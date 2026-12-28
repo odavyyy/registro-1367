@@ -54,6 +54,7 @@ export function instalar(E) {
     ['final_c', 'Registro 1368', 'Veja o final secreto.'],
     ['piado', 'O Piado Supremo', 'Vença a forma final do Passarex no final C.'],
     ['conexao', 'Última linha', 'Vença o Piado Supremo corrompido, sozinho, no final B.'],
+    ['juizo', 'Eu sempre sei', 'Alguém lembra de uma coisa que não aconteceu.'],
     ['piado_todos', 'Ninguém ficou no chão', 'Vença o Piado Supremo com todos os amigos de pé.'],
     ['colombo', 'Não tá no mapa', 'Um segredo que fica muito longe daqui.'],
     ['final_d', 'Ele nunca foi mau', 'Um final que não acontece em 1997.'],

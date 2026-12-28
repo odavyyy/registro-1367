@@ -24,6 +24,7 @@ import * as fita from './fases/fita.js';
 import * as arquivo from './fases/arquivo.js';
 import * as ruinas from './fases/ruinas.js';
 import * as conexao from './fases/conexao.js';
+import * as juizo from './fases/juizo.js';
 import * as matagale from './fases/matagale.js';
 import * as vilarejo from './fases/vilarejo.js';
 import * as masmorra from './fases/masmorra.js';
@@ -53,13 +54,13 @@ import { instalarIdleCam } from './idlecam.js';
 import { instalarApoio } from './apoio.js';
 import { instalarTelefone } from './telefone.js';
 
-const FASES = { casa, colinas, amarelas, sonho, brinquedo, upperflags, bicho, navio, salabranca, avenida: centro /* v1.13: a avenida fica no mapa do centro (ver load) */, centro, floresta, vilarejo, masmorra, matagale, arvore, portoes, ilha, escola, pizzaria, fita, arquivo, ruinas, conexao, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
+const FASES = { casa, colinas, amarelas, sonho, brinquedo, upperflags, bicho, navio, salabranca, avenida: centro /* v1.13: a avenida fica no mapa do centro (ver load) */, centro, floresta, vilarejo, masmorra, matagale, arvore, portoes, ilha, escola, pizzaria, fita, arquivo, ruinas, conexao, juizo, clubex, vilasol: sonho, estrelas: sonho, reino: sonho };
 const $ = id => document.getElementById(id);
 const RW = 426, RH = 240;   // medida de partida (16:9). v1.7.2: a forma da imagem segue a tela (resize, abaixo)
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 // v2.25: etiqueta de versão no canto da tela (pra saber qual versão está rodando)
-const VERSAO = 'v1.16.0';
+const VERSAO = 'v1.17.0';
 { const d = document.createElement('div'); d.id = 'versao'; d.textContent = VERSAO; d.style.cssText = 'position:fixed;right:6px;bottom:2px;z-index:99999;font:11px VT323,monospace;letter-spacing:.08em;color:#ece6cf;opacity:.5;pointer-events:none;text-shadow:0 1px 0 #000'; document.body.appendChild(d); }
 
 const E = { THREE, $, VERSAO };
@@ -496,7 +497,7 @@ function duckMusic() {   // abaixa a música enquanto uma voz fala
 }
 E.setMusic = setMusic; E.MUS = MUS; E.loadSfx = loadSfx;
 // a trilha toca em loop o jogo inteiro; a floresta e os lugares do sonho têm a música dark fantasy deles
-const MUSICA_FASE = { colinas: () => (L && L.lenda ? ['proc:lenda', .7] : ['trilha', .22]), masmorra: ['proc:masmorra', .6], amarelas: null /* Backrooms: só o zumbido */, navio: () => (L && L.noTiro ? ['proc:naval', .62] : L && L.noLeme ? ['proc:navio', .6] : ['trilha', .22]), clubex: ['musica', .1], arvore: ['proc:arvore', .6], matagale: ['proc:matagale', .6], vilarejo: ['proc:vilarejo', .55], fita: null, arquivo: ['proc:registro', .55], conexao: null, ruinas: () => (L && L.musicaR ? ['proc:saudade', .6] : [null, 0]) /* a batalha tem tema próprio */, escola: null, pizzaria: ['proc:pizzaria', .5], centro: () => (L && L.naAvenida ? ['trilha', .22] : L && L.musicaFim ? [L.musicaFim === 'A' ? 'proc:aurora' : 'proc:ruina', .6] : L && L.musicaApoc ? ['trilha', .22] : ['proc:centro', .6]), floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
+const MUSICA_FASE = { colinas: () => (L && L.lenda ? ['proc:lenda', .7] : ['trilha', .22]), masmorra: ['proc:masmorra', .6], amarelas: null /* Backrooms: só o zumbido */, navio: () => (L && L.noTiro ? ['proc:naval', .62] : L && L.noLeme ? ['proc:navio', .6] : ['trilha', .22]), clubex: ['musica', .1], arvore: ['proc:arvore', .6], matagale: ['proc:matagale', .6], vilarejo: ['proc:vilarejo', .55], fita: null, arquivo: ['proc:registro', .55], conexao: null, juizo: null, ruinas: () => (L && L.musicaR ? ['proc:saudade', .6] : [null, 0]) /* a batalha tem tema próprio */, escola: null, pizzaria: ['proc:pizzaria', .5], centro: () => (L && L.naAvenida ? ['trilha', .22] : L && L.musicaFim ? [L.musicaFim === 'A' ? 'proc:aurora' : 'proc:ruina', .6] : L && L.musicaApoc ? ['trilha', .22] : ['proc:centro', .6]), floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
 // v1.2.0: tema de batalha (audio/batalha/<nome>.mp3), em loop no lugar da música da fase; E.temaFim() devolve a da fase.
 // Baixa só quando a batalha começa. Com a rádio ligada a música de fundo continua calada.
 let TEMA = null;
@@ -948,7 +949,7 @@ const SAVE_OLD = 'registro1367-save', SAVE_PFX = 'registro1367-save-', SLOT_KEY 
 let SLOT = (() => { try { const n = parseInt(localStorage.getItem(SLOT_KEY), 10); return n >= 1 && n <= N_SLOTS ? n : 1; } catch (e) { return 1; } })();
 const saveKey = (n = SLOT) => SAVE_PFX + n;
 function setSlot(n) { SLOT = n; try { localStorage.setItem(SLOT_KEY, String(n)); } catch (e) {} }
-const NOMES = { vilarejo: 'a Vila do Precipício', masmorra: 'a masmorra da vila', escola: 'o IFMS de Naviraí', pizzaria: 'a pizzaria do Manuel', fita: 'a fita se desfazendo', conexao: 'o fim da fita', arquivo: 'o arquivo 1368', ruinas: 'Naviraí em ruínas', ilha: 'a ilha dos Passarex', casa: 'a sala de casa', colinas: 'as colinas', amarelas: 'as salas amarelas', sonho: 'a vila do sol que dorme', vilasol: 'a vila do sol que dorme', estrelas: 'a estrada das estrelas', reino: 'o reino adormecido', brinquedo: 'a sala de brincar', upperflags: 'a Calçada Sagrada', bicho: 'o Arquivo do Bicho que Sabe', avenida: 'a avenida de Naviraí', navio: 'o navio de 1491', salabranca: 'a sala branca', centro: 'o centro de Naviraí', floresta: 'a floresta de cogumelos', matagale: 'Matagalé', arvore: 'a árvore do Passarex', portoes: 'os Portões do Clubex' };
+const NOMES = { vilarejo: 'a Vila do Precipício', masmorra: 'a masmorra da vila', escola: 'o IFMS de Naviraí', pizzaria: 'a pizzaria do Manuel', fita: 'a fita se desfazendo', conexao: 'o fim da fita', juizo: 'os portões', arquivo: 'o arquivo 1368', ruinas: 'Naviraí em ruínas', ilha: 'a ilha dos Passarex', casa: 'a sala de casa', colinas: 'as colinas', amarelas: 'as salas amarelas', sonho: 'a vila do sol que dorme', vilasol: 'a vila do sol que dorme', estrelas: 'a estrada das estrelas', reino: 'o reino adormecido', brinquedo: 'a sala de brincar', upperflags: 'a Calçada Sagrada', bicho: 'o Arquivo do Bicho que Sabe', avenida: 'a avenida de Naviraí', navio: 'o navio de 1491', salabranca: 'a sala branca', centro: 'o centro de Naviraí', floresta: 'a floresta de cogumelos', matagale: 'Matagalé', arvore: 'a árvore do Passarex', portoes: 'os Portões do Clubex' };
 function readSaveN(n) {
   try { const s = JSON.parse(localStorage.getItem(saveKey(n))); return s && FASES[s.fase] ? s : null; } catch (e) { return null; }
 }
@@ -985,7 +986,7 @@ function markDone(id) {
   if (REPLAY || !FASE_ORDER.includes(id) || DONE.has(id)) return;
   DONE.add(id); try { localStorage.setItem(DONE_KEY, JSON.stringify([...DONE])); } catch (e) {}
 }
-if (!(params.get('fase') || params.get('cap'))) for (const SV of [1, 2, 3].map(readSaveN).filter(Boolean)) FASE_ORDER.slice(0, Math.max(0, FASE_ORDER.indexOf({ vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', escola: 'centro', pizzaria: 'centro', vilarejo: 'floresta', masmorra: 'floresta', fita: 'arvore', conexao: 'arvore', arquivo: 'arvore', ruinas: 'arvore' }[SV.fase] || SV.fase))).filter(id => {
+if (!(params.get('fase') || params.get('cap'))) for (const SV of [1, 2, 3].map(readSaveN).filter(Boolean)) FASE_ORDER.slice(0, Math.max(0, FASE_ORDER.indexOf({ vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', escola: 'centro', pizzaria: 'centro', vilarejo: 'floresta', masmorra: 'floresta', fita: 'arvore', juizo: 'arvore', conexao: 'arvore', arquivo: 'arvore', ruinas: 'arvore' }[SV.fase] || SV.fase))).filter(id => {
   // v1.1: as três rotas da sala de brincar se excluem; só a rota jogada conta como feita (save antigo: infere pelas portas visitadas, senão o navio)
   if (!['navio', 'upperflags', 'bicho'].includes(id)) return true;
   const f = SV.flags || {}, p = f.portas || {}, r = f.rotaSala || (f.porta === 'escada' ? 'bicho' : f.porta === 'campo' ? 'upperflags' : f.porta ? 'navio' : p.bicho ? 'bicho' : p.upperflags ? 'upperflags' : 'navio');   // v1.0 gravava flags.porta = a última porta escolhida (escada/campo = lembranças, o resto = navio)
@@ -1016,12 +1017,13 @@ const CAPS = [
   { id: 'ilha', nome: '★ A ilha dos Passarex', fase: 'ilha', secreto: true },   // só aparece com o final D ou com o código
   { id: 'piado', nome: '★ O Piado Supremo', fase: 'ruinas', secreto: true, Q: { ...ACHOU, st: 3, plano: 1, doces: 1, azedas: 1, armas: 1, mata: 6 }, flags: { final: 'C', piadoTodos: 1, piado: { st: 1 } } },   // v1.4.0: a batalha do final C, com todos os amigos (só depois de chegar lá na campanha)
   { id: 'conexao', nome: '★ Conexão Perdida', fase: 'conexao', secreto: true, Q: { ...ACHOU, st: 3, plano: 1, doces: 1, azedas: 1, armas: 1, mata: 6, fim: 'B' }, flags: { final: 'B', conexao: { st: 0 } } },   // v1.7.0: a batalha do final B (só depois de chegar lá na campanha)
+  { id: 'juizo', nome: '★ Juízo Final', fase: 'juizo', secreto: true, so: true, flags: { final: 'B', juizo: { st: 2, culpas: [] } } },   // v1.17.0: só a batalha, e só para quem já chegou nela. Nem o código 1367 abre
 ];
 E.CAPS = CAPS;
 let CAP0 = CAPS.find(c => c.id === params.get('cap')) || null;
 E.marcaCap = id => { if (REPLAY || !E.META) return; E.META.caps = E.META.caps || {}; if (!E.META.caps[id]) { E.META.caps[id] = 1; E.salvarMeta(); } };
 const finalD = () => { try { return (JSON.parse(localStorage.getItem('registro1367-finais')) || []).includes('D'); } catch (e) { return false; } };
-const capLiberado = c => (E.META && E.META.caps && E.META.caps[c.id]) || (c.id === 'piado' || c.id === 'conexao' ? false : c.secreto ? finalD() : DONE.has(c.fase)) || (c.id === 'casa') || (c.id === 'sonho' && ['vilasol', 'estrelas', 'reino'].some(k => E.META && E.META.caps && E.META.caps[k]));
+const capLiberado = c => (E.META && E.META.caps && E.META.caps[c.id]) || (c.id === 'piado' || c.id === 'conexao' || c.so ? false : c.secreto ? finalD() : DONE.has(c.fase)) || (c.id === 'casa') || (c.id === 'sonho' && ['vilasol', 'estrelas', 'reino'].some(k => E.META && E.META.caps && E.META.caps[k]));
 E.buildFases = () => buildFases();
 E.nomeFase = id => NOMES[id] || id;
 function buildFases() {
@@ -1069,6 +1071,12 @@ function voltarMenu() {
 }
 E.irInicio = () => { show('start'); E.somaAtualiza && E.somaAtualiza(); };
 E.voltarMenu = voltarMenu;
+// v1.17.0 · O JUÍZO FINAL NO MENU. O jogo finge que desligou e volta com outro título, só duas opções e nenhum som (soma.js desenha).
+// Vale para o slot ativo enquanto a campanha dele estiver em S.flags.juizo.st 2 ou 3; Sair devolve o menu de sempre, e Continuar nesse slot traz este de novo.
+const noJuizo = () => { const s = readSave(); return !!(s && s.fase === 'juizo' && ((s.flags || {}).juizo || {}).st >= 2); };
+E.menuJuizo = () => { if (REPLAY) return voltarMenu(); if (RADIO_ON) pararRadio(); E.juizoNoMenu = true; voltarMenu(); };
+E.juizoPlay = () => { if (starting) return; E.juizoNoMenu = false; E.juizoVai = true; applyOpt(); if (!escolheSlot(SLOT, 'cont')) E.irInicio(); E.juizoVai = false; };
+E.juizoSair = () => { try { window.close(); } catch (e) {} setTimeout(() => { E.juizoNoMenu = false; E.irInicio(); applyOpt(); }, 350); };   // numa aba comum o navegador não deixa fechar: aí volta o menu normal
 /* ============ Clubex (v2.14): pós-game multiplayer ============ */
 E.clubexLiberado = () => !!(E.META && (E.META.zerou || (E.META.conq && E.META.conq.portoes)));
 E.abrirMural = o => abrirMural(E, o);
@@ -1080,7 +1088,7 @@ E.clubexEntrar = (codigo) => {
   load('clubex'); begin(false);
   return true;
 };
-E.clubexFases = () => CAPS.filter(c => c.id === c.fase && c.id !== 'arvore' && !c.opcional && capLiberado(c) && FASES[c.fase]).map(c => ({ id: c.id, nome: c.nome }));
+E.clubexFases = () => CAPS.filter(c => c.id === c.fase && c.id !== 'arvore' && !c.opcional && !c.so && capLiberado(c) && FASES[c.fase]).map(c => ({ id: c.id, nome: c.nome }));
 E.clubexVai = id => {
   const c = CAPS.find(x => x.id === id && x.id === x.fase); if (!c || !capLiberado(c)) return;
   state.flags = { rota: 'noite' };
@@ -1106,7 +1114,7 @@ $('codigoForm').addEventListener('submit', e => {
   box.classList.remove('erro');
   if (v === '1367') {
     E.liberarTudo && E.liberarTudo();
-    E.META.caps = E.META.caps || {}; for (const c of CAPS) E.META.caps[c.id] = 1; E.salvarMeta();
+    E.META.caps = E.META.caps || {}; for (const c of CAPS) if (!c.so) E.META.caps[c.id] = 1; E.salvarMeta();
     buildFases();
     $('codigoMsg').innerHTML = '<b style="color:#9fe3aa">✔ TUDO LIBERADO</b>: todos os capítulos, skins, roupas, conquistas e finais.';
     $('codigoIn').value = ''; E.tone && (E.tone(660, .12, .05, 'square'), E.tone(990, .2, .05, 'square', null, .12));
@@ -1198,7 +1206,7 @@ const OPT_KEY = 'registro1367-opcoes';
 const OPT = Object.assign({ vol: .9, music: .7, menuMusic: true, subs: true, sens: 1, qualidade: 'auto', natal: 'auto', legenda: 1, legFundo: false, balanco: true, calmo: matchMedia('(prefers-reduced-motion:reduce)').matches }, (() => { try { return JSON.parse(localStorage.getItem(OPT_KEY)) || {}; } catch (e) { return {}; } })());
 E.OPT = OPT;
 // v1.14.0 · o passo de todo mundo: 10% mais rápido a pé, e o Tênis do Terço (da Dona Cida) vale +15%. Clubex, masmorra e a Conexão têm percurso e luta medidos à parte: lá só o tênis conta, como antes.
-const PASSO = 1.1, TENIS = 1.15, MEDIDAS = ['clubex', 'masmorra', 'conexao'];
+const PASSO = 1.1, TENIS = 1.15, MEDIDAS = ['clubex', 'masmorra', 'conexao', 'juizo'];
 const comTenis = () => !!(E.META && E.META.inv && E.META.inv.tenisTerco);
 E.ritmo = () => { const L = E.L; if (L.speedFixa || L.montaria) return 1; return MEDIDAS.includes(L.id) ? (comTenis() ? 1.07 : 1) : PASSO * (comTenis() ? TENIS : 1); };
 // quem persegue acompanha: a mesma distância de antes sem o tênis, e com ele uma folga pequena
@@ -1212,10 +1220,10 @@ E.salvarOpt = () => saveOpt();
 E.calma = () => OPT.calmo ? .15 : 1;
 function saveOpt() { try { localStorage.setItem(OPT_KEY, JSON.stringify(OPT)); } catch (e) {} applyOpt(); }
 function applyOpt() {
-  if (master) master.gain.value = OPT.vol;
+  if (master) master.gain.value = E.juizoNoMenu ? 0 : OPT.vol;   // v1.17.0: no menu do Juízo Final não toca nada, nem o chiado do fundo
   if (E.radioAudio) E.radioAudio.volume = radioVol();
   if (MUS.g && AC) MUS.g.gain.setTargetAtTime(MUS.cala.size ? 0 : MUS.base * OPT.music * (state.paused ? .5 : 1), AC.currentTime, .2);
-  if (!state.started && AC && !RADIO_ON) { if (OPT.menuMusic) setMusic('musica', .4); else setMusic(null); }
+  if (!state.started && AC && !RADIO_ON) { if (OPT.menuMusic && !E.juizoNoMenu) setMusic('musica', .4); else setMusic(null); }
   document.body.classList.toggle('nosubs', !OPT.subs);
   document.body.classList.toggle('calmo', !!OPT.calmo); document.body.classList.toggle('legFundo', !!OPT.legFundo);
   document.documentElement.style.setProperty('--leg', OPT.legenda);
@@ -1296,7 +1304,7 @@ montaSoma(E, {
 
 /* ============ slots de campanha (v1.1): os cartões da tela NOVO JOGO / CONTINUAR ============ */
 function slotsInfo() {
-  const MAPA_FASE = { vilarejo: 'floresta', masmorra: 'floresta', vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', escola: 'centro', pizzaria: 'centro', fita: 'arvore', arquivo: 'arvore' };
+  const MAPA_FASE = { vilarejo: 'floresta', masmorra: 'floresta', vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', escola: 'centro', pizzaria: 'centro', fita: 'arvore', arquivo: 'arvore', conexao: 'arvore', juizo: 'arvore' };
   return [1, 2, 3].map(n => {
     const sv = readSaveN(n); if (!sv) return { n, vazio: true, ativo: n === SLOT };
     const i = FASE_ORDER.indexOf(MAPA_FASE[sv.fase] || sv.fase), f = sv.flags || {}, c = sv.clues || {};
@@ -1313,6 +1321,7 @@ function escolheSlot(n, modo, dif) {
   if (!(n >= 1 && n <= N_SLOTS) || starting) return false;
   const ocupado = !!readSaveN(n);
   if (modo === 'cont' && !ocupado) return false;
+  if (modo === 'cont' && !E.juizoVai) { const a = SLOT; setSlot(n); if (noJuizo()) { E.juizoNoMenu = true; E.irInicio(); applyOpt(); return true; } setSlot(a); }
   if (modo === 'novo' && ocupado) return false;   // nunca apaga sem passar por 'sobrescrever'
   setSlot(n); SAVE0 = readSave();
   begin(modo === 'cont', dif);
@@ -1481,7 +1490,7 @@ const HIST = {
   portoes: [12, 'O Clubex. Uma Confraria que só abre os portões pra quem tem aura.'],
 };
 function capituloAtual() {
-  if ((L.id === 'casa' && state.flags.final) || (L.id === 'centro' && (state.flags.centro || {}).fim) || L.id === 'conexao') return null;
+  if ((L.id === 'casa' && state.flags.final) || (L.id === 'centro' && (state.flags.centro || {}).fim) || L.id === 'conexao' || L.id === 'juizo') return null;
   if (L.naAvenida) return 'avenida';
   if (L.id === 'centro') { const st = (state.flags.centro || {}).st || 0; return (st >= 3 && (state.flags.centro || {}).alt) ? 'volta' : st >= 3 ? 'apoc' : st >= 2 ? 'luta' : 'centro'; }
   return L.id;
@@ -1547,7 +1556,7 @@ function load(id) {
   scene.fog = null; scene.background = new THREE.Color(0); camera.far = 90;
   FASES[id].build(E, L);
   if (state.clubex && id !== 'clubex' && id !== 'masmorra') explorarFase(E, L);
-  if (!['clubex', 'amarelas', 'upperflags', 'bicho', 'fita', 'arquivo', 'masmorra'].includes(id) && !state.flags.final && !(E.pesadelo && E.pesadelo() && OPT.natal !== 'sim')) try { decorarNatal(E, L); } catch (e) { console.error('natal ' + id, e); }
+  if (!['clubex', 'amarelas', 'upperflags', 'bicho', 'fita', 'arquivo', 'masmorra', 'juizo'].includes(id) && !state.flags.final && !(E.pesadelo && E.pesadelo() && OPT.natal !== 'sim')) try { decorarNatal(E, L); } catch (e) { console.error('natal ' + id, e); }
   // chão em camadas (rua, calçada, caminho, tapete...) piscava: cada camada plana perto do chão ganha um "empurrão" de profundidade
   L.group.updateMatrixWorld(true);
   const up = new THREE.Vector3(), nq = new THREE.Quaternion();
@@ -1692,6 +1701,7 @@ instalarApoio(E);
 instalarNet(E, { state, player, OPT });
 instalarExplorar(E);
 instalarCursor(E, { state, cv, lock, toque: IS_TOUCH });
+if (noJuizo() && !params.has('fase') && !params.has('cap')) E.juizoNoMenu = true;   // recarregou a página no meio do Juízo: o menu continua errado
 if (E.somaAtualiza && !$('start').classList.contains('hidden')) E.somaAtualiza();   // a lista nasceu antes do progresso (META/convite) carregar
 instalarUI(E, { state, OPT, temSave: () => false,   // NOVO JOGO agora passa pela tela de slots, que pede a confirmação de sobrescrever
   pausar: () => { state.paused = true; document.exitPointerLock && document.exitPointerLock(); $('pause').classList.remove('hidden'); } });
