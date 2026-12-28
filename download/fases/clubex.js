@@ -557,7 +557,7 @@ export function build(E, L) {
   function pvpHudPinta(J, ag) {
     hudP.classList.remove('off');
     const hp = Math.max(0, pvp.hp), tp_ = TIPOS[pvp.tipo], placar = pvp.sc || {}, ids = J.go.ids;
-    hudP.querySelector('.vida').innerHTML = '♥'.repeat(hp) + '<i>' + '♥'.repeat(Math.max(0, 3 - hp)) + '</i><small>' + (pvp.morto > 0 ? `reaparece em ${Math.ceil(pvp.morto)}s` : pvp.inv > 0 ? 'protegido' : 'sua vida') + '</small>';
+    E.poeCoracoes(hudP.querySelector('.vida'), hp, Math.max(3, hp), '<small>' + (pvp.morto > 0 ? `reaparece em ${Math.ceil(pvp.morto)}s` : pvp.inv > 0 ? 'protegido' : 'sua vida') + '</small>');
     hudP.querySelector('.arma').textContent = `${tp_.ico} ${tp_.n}${pvp.cd > 0 ? ' · recarregando' : ''}`;
     const ord = ids.slice().sort((a, b) => (placar[b] || 0) - (placar[a] || 0));
     hudP.querySelector('.lista').innerHTML = ord.map(id => { const h = id === me.id ? hp : (hpDe[id] ?? 3), eu = id === me.id; return `<div class="${eu ? 'eu' : ''}${h <= 0 ? ' morto' : ''}"><span>${(nome(id) || '').slice(0, 12)}${J.go.cfg.modo === 'time' ? (J.go.ids.indexOf(id) % 2 ? ' 🔵' : ' 🔴') : ''}</span><span>${'♥'.repeat(Math.max(0, h))} ${placar[id] || 0}⚔</span></div>`; }).join('');
@@ -959,7 +959,7 @@ export function build(E, L) {
     for (const it of ap.itens.values()) { it.m.rotation.y += dt * 3; it.m.position.y = .7 + Math.sin(ag * 3) * .15; }
     // HUD
     const vidas = Math.max(0, ap.hp);
-    apQ('.vida').innerHTML = '♥'.repeat(vidas) + '<i>' + '♥'.repeat(Math.max(0, AP_VIDA - vidas)) + '</i><small>' + (ap.caido ? 'CAÍDO' : 'sua vida') + '</small>';
+    E.poeCoracoes(apQ('.vida'), vidas, AP_VIDA, '<small>' + (ap.caido ? 'CAÍDO' : 'sua vida') + '</small>');
     apQ('.pente').textContent = ap.caido ? '—' : ap.rec > 0 ? '🔄 recarregando...' : `🎯 ${'|'.repeat(ap.pente)}${'·'.repeat(AP_PENTE - ap.pente)}  ${ap.pente}/${AP_PENTE}${E.isTouch ? '' : ' · R'}`;
     if (st) {
       const jog = J.go.ids.map(id => ({ id, n: nome(id), s: st.j[id] || [0, 0, 0, 1, 0] })).sort((a, b) => b.s[1] - a.s[1]);

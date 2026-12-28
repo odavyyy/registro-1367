@@ -42,6 +42,7 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave, slots,
   #start.soma .sm-sh b{display:block;font-weight:normal;color:#ffd94a;letter-spacing:.14em;font-size:1.2em}
   #start.soma .sm-sh span{display:block;white-space:normal;opacity:.85}
   #start.soma .sm-sh .av{color:#ff9a8a;opacity:1}
+  #start.soma .sm-lista li.sm-slot button.io{flex:1 1 22%;font-size:clamp(14px,2.7vmin,22px)!important;opacity:.8}
   #start.soma .sm-lista li.sm-slot button{font-size:clamp(17px,3.4vmin,28px)!important;padding:.2em .9em!important}
   #start.soma .sm-lista li.sm-slot button.perigo{color:#ff9a8a}
   #start.soma.slots .sm-tit{display:none}
@@ -81,11 +82,11 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave, slots,
   const dataTxt = t => { try { const d = new Date(t); return d.toLocaleDateString(window.I18N && I18N.lang === 'en' ? 'en-US' : 'pt-BR') + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); } catch (e) { return ''; } };
   const slotsHTML = () => slots().map(c => {
     let corpo, aviso = '', bot;
-    if (c.vazio) { corpo = '<span>vazio</span>'; bot = `<button type="button" data-k="sl:n:${c.n}">Nova campanha</button>`; }
+    if (c.vazio) { corpo = '<span>vazio</span>'; bot = `<button type="button" data-k="sl:n:${c.n}">Nova campanha</button><button type="button" class="io" data-k="sl:i:${c.n}">Importar</button>`; }
     else {
       corpo = `<span>${c.cap ? 'Cap. ' + c.cap + '/' + c.total + ' · ' : ''}${esc(c.nome)}</span><span>Progresso ${c.pct}%</span><span>Penas ${c.penas}/3 · Pistas ${c.pistas}/3${c.t ? ' · ' + hms(c.t) : ''}</span><span>${esc(dataTxt(c.data))}</span>${c.ferro ? '<span class="av">⛓ ALMA DE FERRO</span>' : c.dif ? `<span>${c.dif}</span>` : ''}`;
       if (conf === c.n) { aviso = '<div class="sm-sh"><span class="av">Apagar esta campanha e começar do zero?</span></div>'; bot = `<button type="button" class="perigo" data-k="sl:y:${c.n}">Sim, sobrescrever</button><button type="button" data-k="sl:x:${c.n}">Cancelar</button>`; }
-      else bot = `<button type="button" data-k="sl:c:${c.n}">Continuar</button><button type="button" data-k="sl:o:${c.n}">Sobrescrever</button>`;
+      else bot = `<button type="button" data-k="sl:c:${c.n}">Continuar</button><button type="button" data-k="sl:o:${c.n}">Sobrescrever</button><button type="button" class="io" data-k="sl:e:${c.n}">Exportar</button><button type="button" class="io" data-k="sl:i:${c.n}">Importar</button>`;
     }
     return `<li class="sm-slot${c.ativo ? ' ativo' : ''}" data-slot="${c.n}"><div class="sm-sh"><b>CAMPANHA ${c.n}</b>${corpo}</div>${aviso}${bot}</li>`;
   }).join('') + '<li><button type="button" data-k="sl:v">‹ VOLTAR</button></li>';
@@ -112,6 +113,7 @@ export function montaSoma(E, { entra, continuar, novo, temSave, nomeSave, slots,
     const [, a, n] = k.split(':'), num = +n;
     if (a === 'v') { tela = 'menu'; conf = 0; renderiza(); }
     else if (a === 'c') escolhe(num, 'cont');
+    else if (a === 'e') E.saveExporta(num); else if (a === 'i') E.saveImporta(num);   // saveio.js
     else if (a === 'n') abreDif(num, 'novo');
     else if (a === 'o') { conf = num; renderiza('sl:x:' + num); }   // o foco cai em CANCELAR: dois Enter seguidos nunca apagam nada
     else if (a === 'x') { conf = 0; renderiza('sl:o:' + num); }

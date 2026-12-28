@@ -51,7 +51,7 @@ export function instalarUI(E, api) {
   #edit .barra{pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(10,8,20,.96);border:2px solid #ffd94a;border-radius:10px;padding:10px 14px;text-align:center;font-size:19px;width:min(86vw,360px)}
   #edit button{font:inherit;color:#ffe9a8;background:#221b36;border:2px solid #6a5a90;border-radius:6px;padding:6px 12px;margin:6px 3px 0}
   #edit input{width:100%;accent-color:#ffd94a;touch-action:none}
-  body.editando #touch{display:block!important;z-index:75;background:rgba(0,0,0,.55)} body.editando #touch button{outline:2px dashed #9fe3aa;outline-offset:3px;touch-action:none} body.editando #tzMove,body.editando #tzLook{pointer-events:none}`;
+  body.editando #touch{display:block!important;z-index:75;background:rgba(0,0,0,.55)} body.editando #touch button{outline:2px dashed #9fe3aa;outline-offset:3px;touch-action:none} body.editando>#obj{position:fixed!important;z-index:76;display:block!important;opacity:1!important;outline:2px dashed #9fe3dc;outline-offset:4px;touch-action:none;cursor:move} body.editando>#obj.batendo{outline-color:#ff5a5a} #edit .barra br{line-height:1.5} body.editando #tzMove,body.editando #tzLook{pointer-events:none}`;
   document.head.appendChild(css);
 
   /* ---------- tela cheia: só quando a pessoa pede ---------- */
@@ -118,9 +118,24 @@ export function instalarUI(E, api) {
   /* ---------- editor: arrastar, mudar o tamanho e salvar ---------- */
   const KEY = 'registro1367-controles';
   const IDS = ['bAct', 'bHint', 'bRun', 'bCap', 'bCam', 'bInv', 'bPause'];
-  let cfg = { pos: {}, esc: 1 };
+  // v1.18.0: cfg.obj = { x, y, e }: canto de cima da barra de objetivos (fração da tela) e o tamanho dela. Sem nada = o padrão da folha de estilo
+  let cfg = { pos: {}, esc: 1, obj: null };
   try { cfg = Object.assign(cfg, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+  const OE = .86, objBase = () => document.body.classList.contains('touch') ? OE : 1;
+  // a barra nunca sai da tela, nem quando o texto cresce
+  function ajustaObjetivo() {
+    const o = $('obj'); if (!o) return; const s = o.style, c = cfg.obj; if (!c || !document.body.classList.contains('touch')) { for (const k of ['left', 'top', 'margin', 'max-width', '--objE']) s.removeProperty(k); return; }
+    const w = o.parentNode === document.body ? { left: 0, top: 0 } : $('wrap').getBoundingClientRect(), g = 3; s.setProperty('--objE', objBase() * (c.e || 1)); s.setProperty('margin', '0', 'important'); if (c.x === undefined) { s.removeProperty('left'); s.removeProperty('top'); s.removeProperty('max-width'); const r = o.getBoundingClientRect(); if (r.width && r.right > innerWidth - g) s.setProperty('max-width', Math.max(110, innerWidth - g - r.left) + 'px', 'important'); return; }
+    s.setProperty('max-width', Math.min(innerWidth - g * 2, Math.max(150, innerWidth * .42 * Math.max(1, c.e || 1))) + 'px', 'important'); const W = o.offsetWidth, H = o.offsetHeight, x = Math.max(g, Math.min(innerWidth - W - g, c.x * innerWidth)), y = Math.max(g, Math.min(innerHeight - H - g, c.y * innerHeight)); s.setProperty('left', x - w.left + 'px', 'important'); s.setProperty('top', y - w.top + 'px', 'important');
+  }
+  E.ajustaObjetivo = ajustaObjetivo;
+  const botoesNaTela = () => IDS.map($).filter(b => b && b.getClientRects().length).map(b => b.getBoundingClientRect()), bate = (a, l) => l.some(b => a.left < b.right + 2 && a.right > b.left - 2 && a.top < b.bottom + 2 && a.bottom > b.top - 2);
+  // soltou em cima de um botão: vai para o lugar livre mais perto
+  function livraObjetivo() {
+    const o = $('obj'); if (!cfg.obj || cfg.obj.x === undefined) return; const l = botoesNaTela(), r = o.getBoundingClientRect(); if (!bate(r, l)) return; let m = null, md = 1e9; for (let x = 3; x <= innerWidth - r.width - 3; x += 8) for (let y = 3; y <= innerHeight - r.height - 3; y += 8) { const d = Math.hypot(x - r.left, y - r.top); if (d < md && !bate({ left: x, right: x + r.width, top: y, bottom: y + r.height }, l)) { md = d; m = [x, y]; } } if (m) { cfg.obj.x = m[0] / innerWidth; cfg.obj.y = m[1] / innerHeight; ajustaObjetivo(); }
+  }
   function aplica() {
+    ajustaObjetivo();
     $('touch').style.setProperty('--esc', cfg.esc);
     for (const id of IDS) {
       const b = $(id), p = cfg.pos[id], s = b.style;
@@ -138,20 +153,24 @@ export function instalarUI(E, api) {
     const voltar = [...document.querySelectorAll('.overlay:not(.hidden)')]; voltar.forEach(o => o.classList.add('hidden'));
     document.body.classList.add('editando'); $('touch').classList.remove('hidden', 'off'); $('bCap').style.display = '';
     const d = document.createElement('div'); d.id = 'edit';
-    d.innerHTML = `<div class="barra">Arraste os botões pra onde quiser.<br>Tamanho<input type="range" min=".7" max="1.5" step=".05" value="${cfg.esc}"><br><button data-a="salvar">SALVAR</button><button data-a="padrao">PADRÃO</button><button data-a="cancelar">CANCELAR</button></div>`;
-    document.body.appendChild(d); aplica();
-    let pego = null;
-    const down = e => { const b = e.target.closest('#touch button'); if (!b || !IDS.includes(b.id)) return; pego = b.id; e.preventDefault(); e.stopPropagation(); };
-    const move = e => { if (!pego) return; e.preventDefault(); cfg.pos[pego] = { x: e.clientX / innerWidth, y: e.clientY / innerHeight }; aplica(); };
-    const up = () => { pego = null; };
-    const trava = e => { if (e.target.closest('#touch')) { e.preventDefault(); e.stopPropagation(); } };
+    d.innerHTML = `<div class="barra">Arraste os botões e a barra de objetivos.<br>Botões<input class="tB" type="range" min=".7" max="1.5" step=".05" value="${cfg.esc}"><br>Objetivos<input class="tO" type="range" min=".7" max="1.7" step=".05" value="${(cfg.obj && cfg.obj.e) || 1}"><br><button data-a="salvar">SALVAR</button><button data-a="objPadrao">OBJETIVOS NO PADRÃO</button><button data-a="padrao">TUDO NO PADRÃO</button><button data-a="cancelar">CANCELAR</button></div>`;
+    document.body.appendChild(d); const o = $('obj'), oH = o.innerHTML, oC = o.className, oD = o.dataset.h, oP = o.style.pointerEvents;   // a barra vira um exemplo enquanto se arruma a tela
+    document.body.appendChild(o); o.className = 'missao'; o.innerHTML = '<span class="tt"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#1a1226" d="M1 0h1v8H1z"/><path fill="#c8302c" d="M2 0h5v1H6v2h1v1H2z"/></svg><span class="mn">OBJETIVO</span></span><span class="tx">Aqui aparece o que fazer agora.</span>'; o.style.pointerEvents = 'auto'; aplica();
+    let pego = null, dx = 0, dy = 0;
+    const down = e => { if (e.target.closest('#obj')) { const r = o.getBoundingClientRect(); pego = 'obj'; dx = e.clientX - r.left; dy = e.clientY - r.top; e.preventDefault(); e.stopPropagation(); return; } const b = e.target.closest('#touch button'); if (!b || !IDS.includes(b.id)) return; pego = b.id; e.preventDefault(); e.stopPropagation(); };
+    const move = e => { if (!pego) return; e.preventDefault(); if (pego === 'obj') { cfg.obj = { e: 1, ...cfg.obj, x: Math.max(0, (e.clientX - dx) / innerWidth), y: Math.max(0, (e.clientY - dy) / innerHeight) }; ajustaObjetivo(); o.classList.toggle('batendo', bate(o.getBoundingClientRect(), botoesNaTela())); return; } cfg.pos[pego] = { x: e.clientX / innerWidth, y: e.clientY / innerHeight }; aplica(); };
+    const up = () => { if (pego) { livraObjetivo(); o.classList.remove('batendo'); const r = o.getBoundingClientRect(); if (pego === 'obj') { cfg.obj.x = r.left / innerWidth; cfg.obj.y = r.top / innerHeight; } } pego = null; };
+    const trava = e => { if (e.target.closest('#touch,#obj')) { e.preventDefault(); e.stopPropagation(); } };
     addEventListener('pointerdown', down, true); addEventListener('pointermove', move, { capture: true, passive: false }); addEventListener('pointerup', up, true); addEventListener('touchstart', trava, { capture: true, passive: false });
-    d.querySelector('input').addEventListener('input', e => { cfg.esc = +e.target.value; aplica(); });
+    d.querySelector('.tB').addEventListener('input', e => { cfg.esc = +e.target.value; aplica(); livraObjetivo(); });
+    d.querySelector('.tO').addEventListener('input', e => { cfg.obj = { ...cfg.obj, e: +e.target.value }; ajustaObjetivo(); livraObjetivo(); });
     d.addEventListener('click', e => {
       const a = e.target.dataset.a; if (!a) return;
-      if (a === 'padrao') { cfg = { pos: {}, esc: 1 }; d.querySelector('input').value = 1; aplica(); return; }
+      if (a === 'objPadrao') { cfg.obj = null; d.querySelector('.tO').value = 1; aplica(); return; }
+      if (a === 'padrao') { cfg = { pos: {}, esc: 1, obj: null }; d.querySelectorAll('input').forEach(i => { i.value = 1; }); aplica(); return; }
       if (a === 'cancelar') cfg = JSON.parse(antes); else try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (er) {}
       removeEventListener('pointerdown', down, true); removeEventListener('pointermove', move, { capture: true }); removeEventListener('pointerup', up, true); removeEventListener('touchstart', trava, { capture: true });
+      $('wrap').appendChild(o); o.className = oC; o.innerHTML = oH; if (oD !== undefined) o.dataset.h = oD; o.style.pointerEvents = oP;
       d.remove(); document.body.classList.remove('editando'); $('bCap').style.display = cap; voltar.forEach(o => o.classList.remove('hidden')); aplica();
     });
   };

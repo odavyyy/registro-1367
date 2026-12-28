@@ -147,7 +147,7 @@ export function build(E, L) {
   function pintaHud(dt) {
     hud.classList.toggle('on', R.luta); if (!R.luta) return; hB.style.width = Math.max(0, b.hp / b.max * 100) + '%'; hM.style.width = Math.min(100, b.med / N.medidor[b.fase] * 100) + '%';
     txt(hA, tr(b.st === 'tonto' ? 'TRAVOU! TUDO NO BICO!' : b.st === 'pousa' ? 'O BICO ESTÁ ABERTO!' : b.st === 'atq' ? AVISO[b.atq.id] : '')); txt(hN, ['PIADO SUPREMO.exe', 'P█AD▒ S█PR░M█.exe'][b.fase]);
-    txt(hV, '♥'.repeat(Math.max(0, R.hp)) + '<s>' + '♥'.repeat(Math.max(0, R.max - R.hp)) + '</s>'); R.mk = Math.max(0, (R.mk || 0) - dt); hMi.classList.toggle('ok', R.mk > 0); hP.classList.toggle('on', N !== NIVEL.pesadelo && R.inv <= 0 && emPerigo());
+    E.poeCoracoes(hV, Math.max(0, R.hp), R.max); R.mk = Math.max(0, (R.mk || 0) - dt); hMi.classList.toggle('ok', R.mk > 0); hP.classList.toggle('on', N !== NIVEL.pesadelo && R.inv <= 0 && emPerigo());
   }
   // você está em cima de algum aviso? (o Pesadelo não conta)
   function emPerigo() { for (const o of avisos) if (o.on && Math.hypot(P.x - o.m.position.x, P.z - o.m.position.z) < o.r) return true; for (const o of faixas) if (o.on && !o.verde && Math.abs((P.x - o.x) * Math.cos(o.a) - (P.z - o.z) * Math.sin(o.a)) < o.w / 2 + .1 && Math.abs((P.x - o.x) * Math.sin(o.a) + (P.z - o.z) * Math.cos(o.a)) < o.c / 2) return true; return false; }

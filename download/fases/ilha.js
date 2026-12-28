@@ -134,7 +134,7 @@ export function build(E, L) {
   function final() {
     if (C.fimFeito) return; C.fimFeito = true;
     let got = []; try { got = JSON.parse(localStorage.getItem('registro1367-finais')) || []; } catch (e) {}
-    if (!got.includes('D')) got.push('D'); try { localStorage.setItem('registro1367-finais', JSON.stringify(got)); } catch (e) {}
+    if (!got.includes('D') && !E.sessaoCap()) got.push('D'); try { localStorage.setItem('registro1367-finais', JSON.stringify(got)); } catch (e) {}
     S.flags.final = 'D';
     // v2.19: a viagem no tempo reescreveu a realidade. Você volta pra Naviraí de 1997, mas é outra Naviraí (fases/realidade.js)
     const Qc = S.flags.centro = S.flags.centro || { found: {} }; Object.assign(Qc, { st: 4, alt: 1, mata: 6 }); E.save();

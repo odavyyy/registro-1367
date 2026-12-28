@@ -26,6 +26,8 @@ import * as ruinas from './fases/ruinas.js';
 import * as conexao from './fases/conexao.js';
 import * as juizo from './fases/juizo.js';
 import { instalarOtimiza } from './otimiza.js';
+import { instalarSaveIO } from './saveio.js';
+import { instalarCoracoes } from './coracao.js';
 import * as matagale from './fases/matagale.js';
 import * as vilarejo from './fases/vilarejo.js';
 import * as masmorra from './fases/masmorra.js';
@@ -61,7 +63,7 @@ const RW = 426, RH = 240;   // medida de partida (16:9). v1.7.2: a forma da imag
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 // v2.25: etiqueta de versão no canto da tela (pra saber qual versão está rodando)
-const VERSAO = 'v1.17.0';
+const VERSAO = 'v1.18.0';
 { const d = document.createElement('div'); d.id = 'versao'; d.textContent = VERSAO; d.style.cssText = 'position:fixed;right:6px;bottom:2px;z-index:99999;font:11px VT323,monospace;letter-spacing:.08em;color:#ece6cf;opacity:.5;pointer-events:none;text-shadow:0 1px 0 #000'; document.body.appendChild(d); }
 
 const E = { THREE, $, VERSAO };
@@ -870,7 +872,7 @@ function move(dt) {
   if (l > .08) {
     const m = Math.min(1, l); vx /= l; vz /= l;
     const run = keys.ShiftLeft || keys.ShiftRight || touch.run;
-    const sp = L.speed * E.dif().vel * (run ? 1.5 : 1) * m * dt * (1 - (L.pull || 0) * .8) * E.ritmo(), p = player.pos;
+    const sp = L.speed * E.dif().vel * (run ? 1.5 : 1) * m * dt * (1 - (L.pull || 0) * .8) * E.ritmo() * (E.embalo ? E.embalo() : 1), p = player.pos;
     if (!blocked(p.x + vx * sp, p.z)) p.x += vx * sp;
     if (!blocked(p.x, p.z + vz * sp)) p.z += vz * sp;
     player.run = !!run && !L.speedFixa;
@@ -975,6 +977,17 @@ function salvaFlags() {
 E.faseId = () => L.naAvenida ? 'avenida' : L.id;
 E.salvaFlags = salvaFlags;
 E.repetindo = () => REPLAY;
+// v1.18.0 · SESSÃO DE CAPÍTULOS: começou pela SELEÇÃO DE CAPÍTULOS. Dá para seguir jogando até o fim, mas nada disso vira campanha: sem save, sem conquista, sem final contado.
+// As missões que só se fazem uma vez na vida (Vila, terço, Acerolândia...) voltam a ser como eram, para ainda poderem ser feitas valendo. Moedas, segredos, roupas e ajustes ficam
+let CAPITULOS = false; const SO_UMA_VEZ = ['vilarejo', 'terco', 'vila', 'capinha', 'capinhaVisto', 'capinhaTchau', 'outroEu', 'inv', 'invDado', 'espetoInf', 'egg', 'sobra', 'ted', 'mari', 'zerou', 'juizo', 'juizoQuedas', 'ferroQuedas', 'masmorra'];
+E.sessaoCap = () => CAPITULOS && REPLAY && !state.clubex;
+function abreSessao() { if (CAPITULOS) return; CAPITULOS = true; if (!E.META) return; const g = {}; for (const k of SO_UMA_VEZ) g[k] = E.META[k] === undefined ? undefined : JSON.parse(JSON.stringify(E.META[k])); E.metaGuarda = g; }
+function fechaSessao() { if (!CAPITULOS) return; CAPITULOS = false; const g = E.metaGuarda; E.metaGuarda = null; if (g) { for (const k in g) if (g[k] === undefined) delete E.META[k]; else E.META[k] = g[k]; E.salvarMeta(); } $('capAviso') && $('capAviso').classList.remove('on'); }
+// o aviso ao passar para a próxima fase. Não para o jogo
+function avisaCapitulos() {
+  let a = $('capAviso'); if (!a) { a = document.createElement('div'); a.id = 'capAviso'; const st = document.createElement('style'); st.textContent = '#capAviso{position:absolute;left:50%;bottom:max(7%,env(safe-area-inset-bottom));transform:translate(-50%,20px);width:min(84%,34em);box-sizing:border-box;padding:.6em .9em;background:rgba(13,10,22,.93);border:2px solid #9fe3dc;color:#f4efdc;font-family:VT323,monospace;font-size:clamp(14px,2.9vmin,22px);line-height:1.12;text-align:center;opacity:0;transition:opacity .4s,transform .4s;z-index:8;pointer-events:none} #capAviso.on{opacity:1;transform:translate(-50%,0)} body.touch #capAviso{bottom:auto;top:24%;width:min(56%,30em)}'; document.head.appendChild(st); $('wrap').appendChild(a); }
+  a.textContent = 'Você está jogando pelo modo de seleção de capítulos. As conquistas estão desativadas nesta sessão. Para desbloqueá-las, inicie uma nova campanha pelo menu de saves.'; a.classList.add('on'); clearTimeout(avisaCapitulos.t); avisaCapitulos.t = setTimeout(() => a.classList.remove('on'), 9000);
+}
 E.clearSave = () => { if (REPLAY) return; try { localStorage.removeItem(saveKey()); } catch (e) {} };
 let SAVE0 = params.get('fase') || params.get('cap') ? null : readSave();
 
@@ -987,7 +1000,7 @@ function markDone(id) {
   if (REPLAY || !FASE_ORDER.includes(id) || DONE.has(id)) return;
   DONE.add(id); try { localStorage.setItem(DONE_KEY, JSON.stringify([...DONE])); } catch (e) {}
 }
-if (!(params.get('fase') || params.get('cap'))) for (const SV of [1, 2, 3].map(readSaveN).filter(Boolean)) FASE_ORDER.slice(0, Math.max(0, FASE_ORDER.indexOf({ vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', escola: 'centro', pizzaria: 'centro', vilarejo: 'floresta', masmorra: 'floresta', fita: 'arvore', juizo: 'arvore', conexao: 'arvore', arquivo: 'arvore', ruinas: 'arvore' }[SV.fase] || SV.fase))).filter(id => {
+if (!(params.get('fase') || params.get('cap'))) for (const SV of [1, 2, 3].map(readSaveN).filter(s => s && !s.importado)) FASE_ORDER.slice(0, Math.max(0, FASE_ORDER.indexOf({ vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', escola: 'centro', pizzaria: 'centro', vilarejo: 'floresta', masmorra: 'floresta', fita: 'arvore', juizo: 'arvore', conexao: 'arvore', arquivo: 'arvore', ruinas: 'arvore' }[SV.fase] || SV.fase))).filter(id => {
   // v1.1: as três rotas da sala de brincar se excluem; só a rota jogada conta como feita (save antigo: infere pelas portas visitadas, senão o navio)
   if (!['navio', 'upperflags', 'bicho'].includes(id)) return true;
   const f = SV.flags || {}, p = f.portas || {}, r = f.rotaSala || (f.porta === 'escada' ? 'bicho' : f.porta === 'campo' ? 'upperflags' : f.porta ? 'navio' : p.bicho ? 'bicho' : p.upperflags ? 'upperflags' : 'navio');   // v1.0 gravava flags.porta = a última porta escolhida (escada/campo = lembranças, o resto = navio)
@@ -1044,7 +1057,7 @@ function irPara(novos) {
   const c = novos.cap && CAPS.find(x => x.id === novos.cap);
   voltarMenu();
   if (!c) return;
-  REPLAY = true; CAP0 = c; SAVE0 = null;
+  REPLAY = true; CAP0 = c; SAVE0 = null; abreSessao();
   if (c.Q) state.flags.centro = JSON.parse(JSON.stringify(c.Q));
   if (c.flags) Object.assign(state.flags, JSON.parse(JSON.stringify(c.flags)));
   if (!state.flags.rota) state.flags.rota = 'noite';
@@ -1063,7 +1076,7 @@ function voltarMenu() {
   $('escuro') && $('escuro').remove();   // a cortina preta do final C não pode sobrar por cima do menu
   postU.fade.value = 0; postU.pull.value = 0; postU.red.value = 0; postU.glitch.value = 0;
   Object.assign(state, { noticed: 0, clues: {}, penas: 0, flags: {}, rota: null });
-  REPLAY = false; CAP0 = null; starting = false; resumePos = null; touch.run = false;
+  fechaSessao(); REPLAY = false; CAP0 = null; starting = false; resumePos = null; touch.run = false;
   SAVE0 = readSave();
   load('casa'); if (L) L.pull = 0;
   atualizaCont();
@@ -1075,7 +1088,8 @@ E.voltarMenu = voltarMenu;
 // v1.17.0 · O JUÍZO FINAL NO MENU. O jogo finge que desligou e volta com outro título, só duas opções e nenhum som (soma.js desenha).
 // Vale para o slot ativo enquanto a campanha dele estiver em S.flags.juizo.st 2 ou 3; Sair devolve o menu de sempre, e Continuar nesse slot traz este de novo.
 const noJuizo = () => { const s = readSave(); return !!(s && s.fase === 'juizo' && ((s.flags || {}).juizo || {}).st >= 2); };
-E.menuJuizo = () => { if (REPLAY) return voltarMenu(); if (RADIO_ON) pararRadio(); E.juizoNoMenu = true; voltarMenu(); };
+E.menuJuizo = () => { if (REPLAY) { if (E.sessaoCap() && !(CAP0 && CAP0.id === 'juizo')) return E.goTo('juizo'); return voltarMenu(); }   // vindo dos capítulos não há save para o menu alterado abrir: vai direto para a batalha
+  if (RADIO_ON) pararRadio(); E.juizoNoMenu = true; voltarMenu(); };
 E.juizoPlay = () => { if (starting) return; E.juizoNoMenu = false; E.juizoVai = true; applyOpt(); if (!escolheSlot(SLOT, 'cont')) E.irInicio(); E.juizoVai = false; };
 E.juizoSair = () => { try { window.close(); } catch (e) {} setTimeout(() => { E.juizoNoMenu = false; E.irInicio(); applyOpt(); }, 350); };   // numa aba comum o navegador não deixa fechar: aí volta o menu normal
 /* ============ Clubex (v2.14): pós-game multiplayer ============ */
@@ -1305,13 +1319,16 @@ montaSoma(E, {
 
 /* ============ slots de campanha (v1.1): os cartões da tela NOVO JOGO / CONTINUAR ============ */
 function slotsInfo() {
-  const MAPA_FASE = { vilarejo: 'floresta', masmorra: 'floresta', vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', escola: 'centro', pizzaria: 'centro', fita: 'arvore', arquivo: 'arvore', conexao: 'arvore', juizo: 'arvore' };
   return [1, 2, 3].map(n => {
     const sv = readSaveN(n); if (!sv) return { n, vazio: true, ativo: n === SLOT };
-    const i = FASE_ORDER.indexOf(MAPA_FASE[sv.fase] || sv.fase), f = sv.flags || {}, c = sv.clues || {};
-    return { n, vazio: false, ativo: n === SLOT, fase: sv.fase, nome: NOMES[sv.fase] || sv.fase, cap: i >= 0 ? i + 1 : 0, total: FASE_ORDER.length, pct: i >= 0 ? Math.round((i + 1) / FASE_ORDER.length * 100) : 0,
-      penas: sv.penas || 0, pistas: ['recorte', 'diario', 'colorir'].filter(k => c[k]).length, t: f.t || 0, data: sv.t || 0, ferro: !!f.ferro, dif: f.ferro ? '' : (DIFS[f.modo] || {}).nome || '' };
+    return { n, vazio: false, ativo: n === SLOT, ...cartaoSave(sv) };
   });
+}
+function cartaoSave(sv) {   // o que aparece do save: nos cartões dos slots e na janela de importar/exportar
+    const MAPA_FASE = { vilarejo: 'floresta', masmorra: 'floresta', vilasol: 'sonho', estrelas: 'sonho', reino: 'sonho', escola: 'centro', pizzaria: 'centro', fita: 'arvore', arquivo: 'arvore', conexao: 'arvore', juizo: 'arvore', ruinas: 'arvore' };
+    const i = FASE_ORDER.indexOf(MAPA_FASE[sv.fase] || sv.fase), f = sv.flags || {}, c = sv.clues || {};
+    return { fase: sv.fase, nome: NOMES[sv.fase] || sv.fase, cap: i >= 0 ? i + 1 : 0, total: FASE_ORDER.length, pct: i >= 0 ? Math.round((i + 1) / FASE_ORDER.length * 100) : 0,
+      penas: sv.penas || 0, pistas: ['recorte', 'diario', 'colorir'].filter(k => c[k]).length, t: f.t || 0, data: sv.t || 0, ferro: !!f.ferro, dif: f.ferro ? '' : (DIFS[f.modo] || {}).nome || '' };
 }
 function atualizaCont() {
   const o = slotsInfo().filter(s => !s.vazio); $('mCont').classList.toggle('hidden', !o.length);
@@ -1358,6 +1375,7 @@ async function begin(cont, dif) {   // dif: 'facil' | 'normal' | 'dificil' | 'pe
   E.sr.sair(); E.sr.entrou(E.faseId(), !(cont && SAVE0 && SAVE0.pos));
   E.save(cont && SAVE0 && SAVE0.pos ? { pos: SAVE0.pos } : {});
   if (E.ferroConfere()) return;
+  if (!REPLAY && !state.clubex) { if (E.totalMoedas() >= 40) E.conquista('moedas'); if (E.ovosAchados() >= OVOS_TOTAL) E.conquista('segredos'); }
   L.enter && L.enter();
   capituloEntra();
   setTimeout(() => { E.tutorialBasico && E.tutorialBasico(); E.pesadeloAviso && setTimeout(() => { if (!state.noteOpen && !state.cine && !state.dlg) E.pesadeloAviso(); }, 6000); }, 2500);
@@ -1590,7 +1608,7 @@ E.goTo = id => {
   if (REPLAY && L && !state.clubex) {
     const Q = state.flags.centro || {};
     const segue = CAP0 && ((CAP0.id === 'floresta' && id === 'centro' && (Q.st || 0) < 2) || (CAP0.id === 'floresta' && id === 'floresta') || (['floresta', 'vilarejo', 'masmorra'].includes(id) && ['floresta', 'vilarejo', 'masmorra'].includes(L.id)) || (['matagale', 'arvore'].includes(CAP0.id) && ['matagale', 'arvore'].includes(id)) || (id === L.id && !(CAP0.id === 'luta' && Q.st >= 3)) || (CAP0.id === 'apoc' && ['floresta', 'centro', 'ilha', 'ruinas'].includes(id)) || (CAP0.id === 'ilha' && id === 'portoes') || (CAP0.id === 'conexao' && id === 'fita'));
-    if (!segue && (id !== L.id || CAP0)) { fimRepeticao(); return; }
+    if (!segue && (id !== L.id || CAP0)) { if (!E.sessaoCap()) { fimRepeticao(); return; } if (!state.trans) { E.sr.fimCapitulo(); avisar = true; } }   // v1.18.0: em vez de acabar ali, a sessão segue para a próxima fase
   }
   if (state.trans) { if (state.trans.swapped && L) E.later(.4, () => E.goTo(id)); return; }   // a tela ainda está abrindo: espera e vai (antes o pedido se perdia)
   state.trans = { id, t: 0, swapped: false };
@@ -1598,7 +1616,7 @@ E.goTo = id => {
 };
 
 /* ============ laço ============ */
-let last = performance.now(), gameT = 0, quadrosMenu = 0;
+let last = performance.now(), gameT = 0, quadrosMenu = 0, avisar = false;
 // pausado = true: menu aberto numa fase online (Clubex com amigos). O mundo segue (partida, rede, física),
 // só o SEU boneco fica parado e sem atirar, como em jogo online de verdade.
 function update(dt, pausado = false) {
@@ -1609,7 +1627,7 @@ function update(dt, pausado = false) {
     postU.fade.value = tr.t < .7 ? tr.t / .7 : Math.max(0, 1 - (tr.t - .9) / .9);
     if (!tr.swapped && tr.t >= .75) { tr.swapped = true; load(tr.id); tr.prep = aquecerFase(); }
     if (tr.prep && !tr.prep.ok && performance.now() < tr.prep.ate) tr.t = Math.min(tr.t, .85);   // segura no preto até a fase nova estar pronta pra desenhar
-    if (tr.t > 1.8) { state.trans = null; postU.fade.value = 0; }
+    if (tr.t > 1.8) { state.trans = null; postU.fade.value = 0; if (avisar) { avisar = false; CAP0 = CAPS.find(c => c.id === capituloAtual()) || CAP0; avisaCapitulos(); } }
   }
   if (!pausado && !state.noteOpen && !state.dlg && !state.exerc && !state.cine && !(tr && tr.t < .9) && !state.ended && !state.dead) move(dt);
   updateScare(dt);
@@ -1696,6 +1714,9 @@ instalarPesadelo(E, { state });
 instalarEscolhas(E);
 instalarFerro(E, { state, repetindo: () => REPLAY, apagaSave: () => { try { localStorage.removeItem(saveKey()); } catch (e) {} SAVE0 = null; }, voltarMenu });
 instalarCena(E);
+instalarCoracoes(E);
+instalarSaveIO(E, { le: n => { const s = readSaveN(n); if (s) delete s.importado; return s; }, fases: FASES, versao: VERSAO, info: sv => cartaoSave(sv), mudou: () => { SAVE0 = readSave(); atualizaCont(); E.somaSlots && E.somaSlots('cont', true); },
+  grava: (n, s) => { try { localStorage.setItem(saveKey(n), JSON.stringify({ ...s, importado: 1 })); return !!readSaveN(n); } catch (e) { return false; } } });
 instalarFolego(E, { state });
 instalarDiario(E);
 instalarIdleCam(E, { state, player, camera, OPT, post: postU });
@@ -1707,6 +1728,7 @@ if (noJuizo() && !params.has('fase') && !params.has('cap')) E.juizoNoMenu = true
 if (E.somaAtualiza && !$('start').classList.contains('hidden')) E.somaAtualiza();   // a lista nasceu antes do progresso (META/convite) carregar
 instalarUI(E, { state, OPT, temSave: () => false,   // NOVO JOGO agora passa pela tela de slots, que pede a confirmação de sobrescrever
   pausar: () => { state.paused = true; document.exitPointerLock && document.exitPointerLock(); $('pause').classList.remove('hidden'); } });
+if (REPLAY && CAP0) abreSessao();
 if (CAP0) { if (CAP0.Q) state.flags.centro = JSON.parse(JSON.stringify(CAP0.Q)); if (CAP0.flags) Object.assign(state.flags, JSON.parse(JSON.stringify(CAP0.flags))); if (!state.flags.rota) state.flags.rota = 'noite'; }
 const startAt = CAP0 ? CAP0.fase : FASES[params.get('fase')] ? params.get('fase') : 'casa';
 // a primeira fase só monta depois que a imagem do Passarex está pronta (senão as figurinhas dele ficariam vazias)

@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.17.0** (dezembro de 2026).
+> Última revisão: **1.18.0** (dezembro de 2026).
 
 ## 1. Visão geral
 
@@ -73,6 +73,12 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 | `fases/juizo-chefe.js` (1.17) | A batalha: duas formas e a última fase (`NIVELJ`, `EQJ`, `AT1`, `AT2`) |
 | `fases/juizo-falas.js` (1.17) | O que ele diz: `ACUSA` (uma entrada por culpa), `discurso`, `lembra` |
 | `fases/distinto3d.js` (1.17) | Modelo 3D dele: `criaMao`, `criaRosto`, `criaCorpo` |
+| `otimiza.js` (1.18) | O que não precisa ser desenhado: fora da câmera, atrás de parede, longe demais, sombra repetida |
+| `saveio.js` (1.18) | Exportar e importar campanha: `leSave` (valida, sem DOM) e o painel `#saveIO` |
+| `premios.js` (1.18) | `E.conquista`, metais, moedas, marcos e a tela de Conquistas |
+| `coracao.js` (1.18) | Os corações das batalhas 2D dentro das batalhas 3D (`E.poeCoracoes`) |
+| `espeto3d.js` (1.18) | Modelos dos três espetos. Quem segura é o `mao.js` |
+| `policial3d.js` (1.18) | A policial na porta da delegacia |
 | `fases/jerualdo3d.js` (1.17) | O Jerualdo na cabeça do Piado Supremo (só se foi solto) |
 | `fases/masmorra-build.js` (1.17) | A ficha da build da masmorra |
 | `montarias.js` (1.6) | Orelha, TED e Marivalda em 3D, com passo, trote e galope |
@@ -367,6 +373,20 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 - No navio (`fases/navio.js`): sprite `download/img/tuctuc.png` no convés (billboard) + 4 jacarés (`crocs`) que pulam e levam soco; contador `C.defended`. Arte gerada em pixel art cartoon a partir das fotos do Davy.
 - v2.24: quadro movido pra z=.35 (a estante tampava), áudio `audio/sfx/tuctuc.mp3` ao falar com o TUCTUC (`E.somGravado('tuctuc')`), 6 jacarés nadando junto do casco (`bx`/`bz`), lunge a cada 2-4 s. Cuidado: o timer `c.t` dos jacarés só desce no estado `nada`.
 - v2.25: etiqueta de versão (`#versao`, constante `VERSAO` no topo do `main.js`). A cada versão nova, troque `VERSAO`, o `CACHE` do `sw.js` e o log do `index.html`.
+
+## v1.18.0 · Notas rápidas (desempenho, saves em arquivo e sessão por capítulos)
+
+- **Desempenho** (`otimiza.js`): roda em `scene.onBeforeRender`, zera `layers.mask` do que não aparece e devolve tudo depois do quadro. As regras do jogo nunca veem diferença, e vale para qualquer câmera. Malhas grandes são cortadas em pedaços; parede só esconde o que cabe inteiro atrás de UMA caixa opaca (conta exata, sem adivinhar). `malha.userData.semCorte = true` deixa uma peça de fora. `?semcorte` no endereço desliga tudo. Se der erro, ele se desliga sozinho.
+- **Nada de `E.scene.add` em fase.** O que é da fase vai em `L.group`, que `liberaFase` remove e apaga da memória. As peças neon do Juízo ficavam na cena por causa disso. O teste `v180.mjs residuo` compara a cena com a de um jogo limpo em 14 fases.
+- **Saves em arquivo** (`saveio.js`): `{ jogo, formato, versao, exportado, save }`. `leSave` também aceita o save puro. Recusa JSON quebrado, outro jogo, fase que não existe, número fora do limite, HTML escondido em texto e `__proto__`. Só o slot escolhido é gravado; `META` (moedas, roupas, inventário, conquistas) não entra no arquivo. `importado: 1` no save evita que ele libere capítulos no menu.
+- **Sessão por capítulos**: `E.sessaoCap()`. `E.goTo` segue para a fase seguinte em vez de `fimRepeticao`. Não grava save nem final nem conquista. As chaves de `META` que valem uma vez só (`SO_UMA_VEZ`) usam uma cópia, e o valor de antes volta quando a sessão fecha. Moedas ficam.
+- **Conquistas**: `META.conq[id]` = data; `META.premio[id]` = moedas já pagas; `META.marcos`. Conquista nova: ponha o id em `CONQ` (extras.js) e o metal em `premios.js` (sem metal = bronze).
+- **Vulto na TV**: `META.juizo.tv = 1` a cada vitória; `casa.js` gasta em um quadro só, aos 13,4 s da fita, e só em campanha normal.
+- **Espetos**: `E.embalo()` = 1,15 por 10 s e multiplica a velocidade em `move()`. Comer de novo recomeça os 10 s, não soma. `L.semEspeto` esconde da mão.
+- **Barra de objetivo**: `cfg.obj = { x, y, e }` junto dos botões, em `ui.js`. Solta em cima de um botão, ela vai para o lugar livre mais perto. Nas batalhas 3D fica estreita para não cobrir a vida do chefe.
+- **Túnel**: `TUN` (vilarejo.js) fica no beco a oeste da prisão, com 2,5 m livres.
+- **Testes**: `otimiza.mjs` (compara os pixels com e sem o corte), `v180.mjs` (os dez assuntos desta versão), `jerualdo.mjs tunel`.
+- **Inglês**: `i18n-en-v1180.js`.
 
 ## v1.17.0 · Notas rápidas (o Julgamento, a ficha da build e o túnel)
 

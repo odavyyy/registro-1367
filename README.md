@@ -10,9 +10,21 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.17.0: ele sempre sabe.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.18.0: mais leve.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.18.0 · Mais leve (dezembro de 2026)
+
+- **Mais leve**: O jogo só desenha o que a câmera está vendo. O que está atrás de uma parede não é desenhado, e o que está longe usa uma versão mais simples. Vale nas três câmeras.
+- **Leve sua campanha com você**: No menu de saves dá para exportar uma campanha em um arquivo e importar em outro slot, outro navegador ou no celular. Antes de substituir, o jogo mostra as duas e pergunta.
+- **Conquistas que pagam**: Cada conquista tem um troféu e dá moedas. Juntar 10, 20, 35 e todas dá um prêmio maior. Quem já tinha conquistas pode resgatar tudo na tela de Conquistas.
+- **Capítulos que continuam**: Quem começa pela seleção de capítulos segue para a próxima fase sem voltar ao menu. Nessa sessão as conquistas ficam desativadas e nenhum save é alterado.
+- **Os espetos do Serjão**: Agora são 3D, aparecem na mão nas três câmeras e somem pedaço por pedaço. Comer deixa você 15% mais rápido por 10 segundos. O espetão também dá para comer.
+- **Corações novos**: As batalhas contra chefes em 3D usam os corações das batalhas em 2D, e dá para ver bem quantos você já perdeu.
+- **Objetivo no celular**: A barra ficou menor. Em Editar controles dá para mudar o tamanho, arrastar para onde quiser ou voltar ao padrão.
+- **A policial da delegacia**: Ganhou modelo 3D.
+- **Correções**: Em alguns casos, objetos de uma fase continuavam na campanha seguinte. O montinho de terra da Vila do Precipício ficava em um vão onde quase não dava para passar, e mudou de lugar.
 
 ### 1.17.0 · Ele sempre sabe (dezembro de 2026)
 

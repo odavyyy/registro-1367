@@ -129,7 +129,7 @@ export function build(E, L) {
   function pintaHud(dt) {
     hud.classList.toggle('on', R.luta); if (!R.luta) return; hB.style.width = Math.max(0, b.hp / b.max * 100) + '%'; hM.style.width = Math.min(100, b.med / EQ.medidor[b.fase] * 100) + '%';
     txt(hA, tr(b.st === 'tonto' ? 'ATORDOADO! TUDO NO BICO!' : b.st === 'pousa' ? 'O BICO ESTÁ ABERTO!' : b.st === 'piado' && onda.carga > 0 ? 'FIQUE NA ABERTURA VERDE!' : b.st === 'mira' ? 'SAIA DA FAIXA!' : ''));
-    txt(hV, '♥'.repeat(Math.max(0, R.hp)) + '<s>' + '♥'.repeat(Math.max(0, R.max - R.hp)) + '</s>');
+    E.poeCoracoes(hV, Math.max(0, R.hp), R.max);
     R.mk = Math.max(0, (R.mk || 0) - dt); hMi.classList.toggle('ok', R.mk > 0);
     hR.style.display = R.rean ? 'block' : 'none'; if (R.rean) hR.firstElementChild.style.width = R.rean.t / 1.3 * 100 + '%';
   }

@@ -1,3 +1,4 @@
+import { criaPolicial } from '../policial3d.js';
 import { asfalto, terra } from './texturas.js';
 import { urbano } from './urbano.js';
 import { criaLuzes } from './referencial.js';
@@ -797,12 +798,8 @@ export function build(E, L) {
       cafe.position.set(-21.2, 1.02, 2.0);
       const glow = E.add(new THREE.PointLight(0xffe0a0, 6, 3, 1.5)); glow.position.set(-21.2, 1.6, 2.0); C.cafeGlow = glow;
       E.interact(E.hitbox(.6, .7, .6, -21.2, 1.25, 2.0), { label: () => C.cafe ? '' : '[E] Pegar o café de Naviraí', act: () => { if (C.cafe) return; C.cafe = true; cafe.visible = false; glow.intensity = 0; E.sfx.chime(); E.toast('Café de Naviraí<small>leve pra delegacia, do outro lado da praça!</small>'); if (VOLTA_NO_TEMPO()) E.later(4.5, () => E.say('(O soro acaba com isso. Mas e se desse para voltar para antes de tudo? O Pássaro das Esferas concede pedidos...)', 6)); } }); }
-    // o policial na porta da delegacia
-    { const c = document.createElement('canvas'); c.width = 48; c.height = 96; const g = c.getContext('2d');
-      g.fillStyle = '#1a2a4a'; g.fillRect(14, 50, 8, 44); g.fillRect(26, 50, 8, 44); g.fillStyle = '#2a3a6a'; g.fillRect(10, 24, 28, 30); g.fillStyle = '#f2c84a'; g.fillRect(28, 30, 5, 5);
-      g.fillStyle = '#c89a78'; g.beginPath(); g.arc(24, 16, 9, 0, 7); g.fill(); g.fillStyle = '#1a2a4a'; g.fillRect(13, 4, 22, 6); g.fillRect(10, 9, 28, 2);
-      g.fillStyle = '#1a1a1a'; g.fillRect(20, 15, 2, 2); g.fillRect(27, 15, 2, 2);
-      police = E.add(new THREE.Group()); const m = new THREE.Mesh(new THREE.PlaneGeometry(.85, 1.75), basic({ map: E.texFrom(c), transparent: true, alphaTest: .5 })); m.position.y = .87; police.add(m); L.billboards.push(police);
+    // a policial na porta da delegacia (policial3d.js)
+    { const PM = criaPolicial(E); police = E.add(PM.g); police.userData.tick = PM.tick; L.billboards.push(police); (L._anims || (L._anims = [])).push(() => PM.tick(L.t));
       { const q = Math.SQRT1_2, px = (RR - .6 + 1.4) * q, pz = (1.4 - RR + .6) * q; police.position.set(px, 0, pz); E.circle(px, pz, .3); } }
   }
   function entregar() {

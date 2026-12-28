@@ -1,4 +1,5 @@
 import { criarAvatar } from './avatar.js';
+import { instalarPremios } from './premios.js';
 import { desenhaBota } from './fases/masmorra-bota.js';
 import { instalarAvatarMundo } from './avatar-mundo.js';
 import { instalarMao } from './mao.js';
@@ -12,7 +13,8 @@ export function instalar(E) {
   const KEY = 'registro1367-meta';
   const META = Object.assign({ coins: {}, conq: {}, zerou: false, skin: 'voce', roupa: 'bone', owned: { voce: 1, bone: 1 }, gastas: 0 },
     (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
-  const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(META)); } catch (e) {} };
+  // v1.18.0: E.metaGuarda (main.js) existe durante uma sessão da SELEÇÃO DE CAPÍTULOS: as missões que só se fazem uma vez continuam gravadas como estavam antes dela
+  const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(E.metaGuarda ? { ...META, ...E.metaGuarda } : META)); } catch (e) {} };
   E.META = META; E.salvarMeta = salvar;
 
   /* ---------------- caixa de diálogo: dialogo.js (retrato, nome, digitação, animação) ---------------- */
@@ -91,12 +93,7 @@ export function instalar(E) {
     ['evitor', 'É Victor!', 'Acerte o nome dele. Uma hora.'],
   ];
   E.CONQ = CONQ;
-  E.conquista = id => {
-    if (META.conq[id] || !CONQ.find(c => c[0] === id)) return;
-    META.conq[id] = Date.now(); salvar();
-    const c = CONQ.find(c => c[0] === id);
-    setTimeout(() => { E.toast(`🏆 ${c[1]}<small>${c[2]}</small>`); E.sfx && E.sfx.chime(); }, 400);
-  };
+  instalarPremios(E, { META, CONQ, salvar });   // premios.js: E.conquista, os metais, as moedas e a faixa
 
   /* ---------------- moedas ---------------- */
   const coinTex = E.canvasTex(32, 32, g => {
@@ -158,7 +155,7 @@ export function instalar(E) {
   E.SKINS = SKINS;
   E.liberarTudo = () => {   // código 1367: libera capítulos, skins, roupas, conquistas e os finais
     META.zerou = true; META.ted = 1; META.mari = 1; for (const it of SKINS) META.owned[it.id] = 1; AV.liberarTudo();
-    for (const c of CONQ) if (!META.conq[c[0]]) META.conq[c[0]] = Date.now();
+    for (const c of CONQ) if (!META.conq[c[0]]) { META.conq[c[0]] = Date.now(); META.premio[c[0]] = 1; }   // liberada por código não paga moeda
     salvar();
     try { const f = JSON.parse(localStorage.getItem('registro1367-finais')) || []; localStorage.setItem('registro1367-finais', JSON.stringify([...new Set([...f, 'A', 'B', 'C', 'D'])])); } catch (e) {}
   };
@@ -245,7 +242,7 @@ export function instalar(E) {
   E.abrirConquistas = () => {
     const n = Object.keys(META.conq).length;
     pConq.querySelector('.dim').textContent = `${n}/${CONQ.length} conquistas · 🪙 ${E.totalMoedas()} moedas juntadas · segredos do Clubex ${E.ovosAchados ? E.ovosAchados() : 0}/${E.OVOS_TOTAL || 12}`;
-    pConq.querySelector('.grid3').innerHTML = CONQ.map(([id, t, d]) => `<div class="c ${META.conq[id] ? 'ok' : 'lock'}">${META.conq[id] ? '🏆' : '🔒'} ${t}<small>${d}</small></div>`).join('');
+    E.pintaConquistas(pConq);
     pConq.classList.remove('hidden');
   };
   E.abrirSkins = () => AV.abrir(skinsLista, 'roupa');
@@ -254,7 +251,7 @@ export function instalar(E) {
   const css2 = document.createElement('style');
   css2.textContent = `
     @keyframes sobeMont{0%{margin-bottom:-24%}55%{margin-bottom:1.5%}100%{margin-bottom:0}}
-    #obj{position:absolute;left:max(8%,calc(8px + env(safe-area-inset-left)));top:12.6%;max-width:44%;font-family:'VT323',monospace;font-size:max(3.1vmin,14px);color:#ffe9a8;text-shadow:1px 1px 0 #000,0 0 4px #000;z-index:4;pointer-events:none;line-height:1.1;opacity:.92}
+    #obj{position:absolute;left:max(8%,calc(8px + env(safe-area-inset-left)));top:12.6%;max-width:44%;font-family:'VT323',monospace;font-size:calc(max(3.1vmin,14px)*var(--objE,1));color:#ffe9a8;text-shadow:1px 1px 0 #000,0 0 4px #000;z-index:4;pointer-events:none;line-height:1.1;opacity:.92}
     /* v2.18: missão (fases com L.objetivo): painel com nome da missão, progresso e aviso de objetivo concluído / novo */
     /* v1.14.0: um cartão de fita, com a bandeirinha, o nome da missão, os passos e a frase */
     #obj.missao{background:rgba(13,10,22,.84);border:2px solid #f4efdc;box-shadow:0 0 0 2px #0d0a16,4px 5px 0 2px rgba(0,0,0,.4);padding:0;margin-left:-.4em;max-width:42%;width:max-content;box-sizing:border-box;opacity:1;text-shadow:none;transition:transform .25s steps(3)}
@@ -264,7 +261,7 @@ export function instalar(E) {
     #obj .tx{display:block;padding:.28em .6em .4em;color:#fff4d0}
     #obj .cl{display:block;margin:0 .6em;padding:.22em 0 .42em;border-top:1px dashed rgba(255,210,58,.45);color:#9fe3dc;font-size:.92em}
     #obj .cl i,#obj .cl b{font-style:normal;color:#ffd23a}
-    #obj.claro{font-size:max(3.6vmin,16px);max-width:46%!important}
+    #obj.claro{font-size:calc(max(3.6vmin,16px)*var(--objE,1));max-width:46%!important}
     #obj.missao .pg{display:inline-flex;gap:.25em;margin-left:.4em;vertical-align:middle}
     #obj.missao .pg i{width:.5em;height:.5em;border:1px solid #1a1226;display:inline-block}
     #obj.missao .pg i.ok{background:#1a1226}
@@ -278,7 +275,8 @@ export function instalar(E) {
     #objFx .d{font-size:clamp(15px,3.3vmin,28px);color:#f4efdc;text-shadow:2px 2px 0 #000,0 0 6px #000;margin-top:.35em}
     #objFx.feito{color:#9fe3aa}#objFx.feito .d{text-decoration:line-through;text-decoration-color:#9fe3aa;opacity:.85}
     #objFx.novo{color:#ffd23a}
-    body.touch #obj.missao{max-width:52%}
+    body.touch #obj{--objE:.86} body.touch #obj.missao{max-width:42%}
+    #wrap:has(#piadoHud.on,#conexHud.on,#juizoHud.on) #obj.missao{max-width:18%}   /* nas batalhas 3D: estreita, para não entrar embaixo da vida do chefe */
     #capCard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:7;pointer-events:none;font-family:'VT323',monospace;opacity:0;transition:opacity .8s;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),rgba(0,0,0,0) 70%)}
     #capCard .n{font-size:4vmin;color:#ff8f6a;letter-spacing:.3em}
     #capCard .t{font-size:9vmin;color:#ffe9a8;text-shadow:3px 0 rgba(40,220,255,.4),-3px 0 rgba(255,60,60,.4)}
@@ -320,7 +318,7 @@ export function instalar(E) {
     const txt = h && h.text ? h.text : '';
     // OPÇÕES → Objetivos mais claros: a dica da vez aparece embaixo do objetivo (no Pesadelo a dica é contada, então não)
     const claro = !!E.OPT.objClaro; let aj = ''; if (claro && !(E.pesadelo && E.pesadelo())) { try { const d = L.hint(), q = d && d.target, p = E.player.pos; aj = d && d.text && d.text !== txt ? d.text : ''; if (q && q.x !== undefined) { const x = q.x - p.x, z = q.z - p.z, m = Math.hypot(x, z), a = Math.atan2(x, -z) + E.player.yaw; if (m > 2.5) aj += `${aj ? '<br>' : ''}<b>${'↑↗→↘↓↙←↖'[((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8]}</b> ${Math.round(m)} m`; } } catch (e) {} }
-    const quadro = (nome, pg) => { const html = txt ? `<span class="tt"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#1a1226" d="M1 0h1v8H1z"/><path fill="#c8302c" d="M2 0h5v1H6v2h1v1H2z"/></svg><span class="mn">${nome || 'OBJETIVO'}</span>${pg}</span><span class="tx">${txt}</span>${aj ? `<span class="cl"><i>▸</i> ${aj}</span>` : ''}` : ''; objEl.classList.toggle('missao', !!txt); objEl.classList.toggle('claro', claro); if (objEl.dataset.h !== html) { objEl.dataset.h = html; objEl.innerHTML = html; } };
+    const quadro = (nome, pg) => { const html = txt ? `<span class="tt"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#1a1226" d="M1 0h1v8H1z"/><path fill="#c8302c" d="M2 0h5v1H6v2h1v1H2z"/></svg><span class="mn">${nome || 'OBJETIVO'}</span>${pg}</span><span class="tx">${txt}</span>${aj ? `<span class="cl"><i>▸</i> ${aj}</span>` : ''}` : ''; objEl.classList.toggle('missao', !!txt); objEl.classList.toggle('claro', claro); if (objEl.dataset.h !== html) { objEl.dataset.h = html; objEl.innerHTML = html; E.ajustaObjetivo && E.ajustaObjetivo(); } };
     if (!missao) return quadro('', '');
     // missão: o objetivo vem do estado da história, então quando ele muda é porque você concluiu um passo
     if (objFase !== L) { objFase = L; objUlt = txt; objNasce = L.t; }
@@ -414,15 +412,15 @@ export function instalar(E) {
   /* ---------------- inventário: o que você carrega (e o que dá pra segurar na mão) ---------------- */
   // itens guardados pra sempre (META.inv) + itens da missão do centro (Q)
   const ITENS = {
-    espeto: { nome: 'Espeto do Serjão', info: 'Espetinho no capricho, com farofa. Dá pra comer.', segura: true, cor: '#8a4a22' },
-    espetao: { nome: 'ESPETÃO do Serjão', info: 'O espeto gigante. Comprado com moedas. Pesa, mas dá pra carregar.', segura: true, cor: '#6a3a1a' },
+    espeto: { nome: 'Espeto do Serjão', info: 'Espetinho no capricho, com farofa. Comeu: 10 s mais rápido.', segura: true, cor: '#8a4a22' },
+    espetao: { nome: 'ESPETÃO do Serjão', info: 'O espeto gigante. Uma mordida: 10 s mais rápido. É tanta carne que nunca acaba.', segura: true, cor: '#6a3a1a' },
     refri: { nome: 'Refri gelado', info: 'Da Pobresa. Pro Pássaro Cocô.', cor: '#2a6ac8' },
     doces: { nome: 'Goiabas doces', info: 'Do Pássaro das Esferas (você pediu).', cor: '#f2a6c8' },
     azedas: { nome: 'Goiabas azedas', info: 'Do Pássaro Cocô.', cor: '#b8e05a' },
     botaMacaco: { nome: 'Bota do Macaco', info: 'Item de missão. Vermelha, com uma banana costurada. Estava com o chefe da onda 5 da masmorra.', cor: '#b8402a' },
     armas: { nome: 'Máquinas de goiaba', info: 'Doce atira rápido, azeda bate forte. Montadas pelo Macaco.', cor: '#3a6a2a' },
     cafe: { nome: 'Café de Naviraí', info: 'O único jeito de fazer o soro.', cor: '#2a3a8a' },
-    espetoInf: { nome: 'Espetinhos infinitos do Serjão', info: 'Presente do Rosengo. Nunca acabam.', segura: true, cor: '#c8782a' },
+    espetoInf: { nome: 'Espetinhos infinitos do Serjão', info: 'Presente do Rosengo. Nunca acabam. Cada um: 10 s mais rápido.', segura: true, cor: '#c8782a' },
     boloAcerola: { nome: 'Bolo de Acerola Dourada', info: 'Da Dona Acerolinda. Pra quem é maneiro, tem aura, é distinto e espirituoso.', cor: '#e8a82a' },
     carteirinha: { nome: 'Carteirinha de Acerolito honorário', info: 'Válida em Acerolândia e arredores. Não vale como RG.', cor: '#d8c8a0' },
     arco: { nome: 'Arco antigo', info: 'Achado na árvore do Passarex. Com o boné virado, aparece o que mirar.', cor: '#8a5a2a' },
@@ -447,7 +445,7 @@ export function instalar(E) {
   };
   const UNICOS = ['espetao', 'boloAcerola', 'carteirinha', 'certidao', 'pedraSigma', 'cracha', 'pente'];   // v1.1: item único não é concedido de novo em outra campanha (espeto é consumível: repete)
   E.ganhaItem = (id, n = 1) => { META.invDado = META.invDado || {}; if (UNICOS.includes(id) && (META.invDado[id] || META.inv[id])) { META.invDado[id] = 1; salvar(); return; } META.invDado[id] = 1; META.inv[id] = (META.inv[id] || 0) + n; salvar(); E.toast(`🎒 ${ITENS[id].nome}<small>no inventário · ${E.isTouch ? 'botão da mochila' : E.entrada === 'pad' && E.padRotulo ? E.padRotulo('KeyI') : 'tecla I'}</small>`); };
-  const ehEspeto = id => id === 'espeto' || id === 'espetoInf';   // os que dá pra comer
+  const ehEspeto = id => id === 'espeto' || id === 'espetoInf' || id === 'espetao';   // os que dá pra comer
   function icone(g, id, w, h) {
     const it = ITENS[id]; g.clearRect(0, 0, w, h);
     if (id === 'botaMacaco') return desenhaBota(g, w, h);
@@ -459,7 +457,7 @@ export function instalar(E) {
       g.fillStyle = '#e8e8f0'; g.beginPath(); g.moveTo(w * .12, h * .62); g.lineTo(w * .42, h * .62); g.lineTo(w * .5, h * .42); g.lineTo(w * .62, h * .5); g.lineTo(w * .9, h * .62); g.lineTo(w * .9, h * .78); g.lineTo(w * .12, h * .78); g.fill();
       g.fillStyle = '#3a8ad8'; g.fillRect(w * .12, h * .72, w * .78, h * .1); g.fillStyle = '#c8302c'; g.fillRect(w * .5, h * .5, w * .1, h * .1); return;
     }
-    if (ehEspeto(id) || id === 'espetao') {
+    if (ehEspeto(id)) {
       const big = id === 'espetao';
       g.strokeStyle = '#c8a070'; g.lineWidth = big ? 3 : 2; g.beginPath(); g.moveTo(w * .15, h * .85); g.lineTo(w * .85, h * .15); g.stroke();
       for (let k = 0; k < (big ? 5 : 3); k++) { const t = .35 + k * (big ? .11 : .15); g.fillStyle = k % 2 ? '#a85a2a' : '#7a3a1a'; g.beginPath(); g.ellipse(w * (.15 + .7 * t), h * (.85 - .7 * t), w * (big ? .11 : .08), h * (big ? .09 : .07), -.8, 0, 7); g.fill(); }
@@ -543,35 +541,37 @@ export function instalar(E) {
   const maoC = document.createElement('canvas'); maoC.width = 96; maoC.height = 96;
   maoC.style.cssText = 'position:absolute;right:max(6%,env(safe-area-inset-right));bottom:0;width:calc(var(--u,1vw)*18);image-rendering:pixelated;pointer-events:none;z-index:2;display:none;transform-origin:bottom right';
   $('wrap').appendChild(maoC);
-  let maoMesh = null; const maoTex = E.texFrom(maoC);
   function pintaMao() {
-    const id = E.segurando; maoC.style.display = id ? 'block' : 'none';
-    if (!id) { if (maoMesh) maoMesh.visible = false; return; }
+    const id = E.segurando; maoC.style.display = id && !ehEspeto(id) ? 'block' : 'none';   // os espetos são 3D (mao.js)
+    if (!id) return;
     const g = maoC.getContext('2d'); g.clearRect(0, 0, 96, 96);
     icone(g, id, 96, 96);
     g.fillStyle = '#f2c8a0'; g.beginPath(); g.ellipse(30, 74, 13, 9, -.6, 0, 7); g.fill();   // a mão segurando
-    maoTex.needsUpdate = true;
   }
   E.segurar = id => { E.segurando = id; pintaMao(); };
   function comerEspeto(id = 'espeto') {
     if (id === 'espetoInf') { if (!META.espetoInf) return; }   // infinito: não gasta e continua na mão
+    else if (id === 'espetao') { if (!META.inv.espetao) return; }   // v1.18.0: o espetão se come aos poucos e nunca acaba
     else {
       if (!META.inv.espeto) return;
       META.inv.espeto--; if (!META.inv.espeto) delete META.inv.espeto; salvar();
       if (E.segurando === 'espeto' && !META.inv.espeto) E.segurando = null;
     }
-    pintaMao(); E.say(id === 'espetoInf' ? '(Comi um. Já tem outro no lugar. El Rosengo.)' : '(Hmm. O Serjão é o rei da churrasqueira mesmo.)', 3); E.tone(300, .1, .04, 'square');
+    pintaMao(); E.espetoSolta && E.espetoSolta(); embala(); E.say(id === 'espetoInf' ? '(Comi um. Já tem outro no lugar. El Rosengo.)' : id === 'espetao' ? '(Uma mordida. Faltam umas quarenta.)' : '(Hmm. O Serjão é o rei da churrasqueira mesmo.)', 3); E.tone(300, .1, .04, 'square');
   }
+  // v1.18.0: BARRIGA CHEIA. Qualquer espeto do Serjão deixa você 15% mais rápido por 10 s. Comer de novo recomeça a contagem, não soma
+  const EMBALO = 10, FORCA = 1.15; let embalo = 0; const embEl = document.createElement('div'); embEl.id = 'embalo'; embEl.innerHTML = '<canvas width="16" height="16"></canvas><b><i></i></b>'; { const g = embEl.querySelector('canvas').getContext('2d'), p = (k, x, y, w, h) => { g.fillStyle = k; g.fillRect(x, y, w, h); }; for (let i = 0; i < 14; i++) p('#d8b080', 1 + i, 14 - i, 1, 1); for (const [k, x, y] of [['#7a3a1a', 4, 8], ['#b8622e', 7, 5], ['#7a3a1a', 10, 2]]) { p(k, x, y, 4, 4); p('#e8a060', x, y, 2, 1); } }
+  { const st = document.createElement('style'); st.textContent = '#embalo{position:absolute;left:50%;bottom:4.5%;transform:translate(-50%,8px);display:flex;align-items:center;gap:7px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:4} #embalo.on{opacity:1;transform:translate(-50%,0)} #embalo canvas{width:26px;height:26px;image-rendering:pixelated} #embalo b{display:block;width:92px;height:8px;background:#1a0f0a;border:2px solid #ffb070;box-shadow:0 0 0 2px #1a0f0a} #embalo i{display:block;height:100%;background:linear-gradient(#ffd98a,#ff9a3a)} body.cine #embalo{opacity:0}'; document.head.appendChild(st); $('wrap').appendChild(embEl); }
+  function embala() { embalo = EMBALO; [392, 523, 659].forEach((f, i) => E.tone(f, .09, .04, 'square', null, i * .06)); }
+  E.embalo = () => embalo > 0 ? FORCA : 1; E.embaloT = () => embalo;
+  const tickEmbalo = dt => { if (embalo > 0) embalo = Math.max(0, S.started && !S.ended ? embalo - dt : 0); embEl.classList.toggle('on', embalo > 0); if (embalo > 0) embEl.querySelector('i').style.width = embalo / EMBALO * 100 + '%'; };
   // igual no Minecraft: com o espeto na mão, segure o botão pra comer (mao.js: mouse, F, toque e controle)
   instalarMao(E, { temComida: () => ehEspeto(E.segurando), comer: () => comerEspeto(E.segurando), elemento: maoC });
   E.maoTick = (dt, third) => {
-    if (!E.segurando) return;
+    tickEmbalo(dt); if (!E.segurando || ehEspeto(E.segurando)) return;
     const b = Math.sin(E.player.bob) * 6;
     maoC.style.display = third || S.exerc ? 'none' : 'block';
     maoC.style.transform = `translateY(${Math.abs(b)}px) rotate(${b * .4}deg)`;
-    if (!maoMesh) { maoMesh = new THREE.Mesh(new THREE.PlaneGeometry(.7, .7), E.basic({ map: maoTex, transparent: true, alphaTest: .4 })); E.scene.add(maoMesh); }
-    maoMesh.visible = third && !S.exerc;
-    if (third) { const p = E.player.pos, yaw = E.player.yaw; maoMesh.position.set(p.x + Math.cos(yaw) * .45, E.ground(p.x, p.z) + .9, p.z - Math.sin(yaw) * .45); maoMesh.rotation.y = Math.atan2(E.camera.position.x - maoMesh.position.x, E.camera.position.z - maoMesh.position.z); }
   };
 
   /* ---------------- exercício (academia): a câmera mostra o boneco treinando em 3ª pessoa ---------------- */
@@ -679,7 +679,7 @@ export function instalar(E) {
   /* ---------------- laço ---------------- */
   E.extrasTick = dt => {
     if (S.started && !S.paused && !S.ended) { S.flags.tempo = (S.flags.tempo || 0) + dt; META.tempoTotal = (META.tempoTotal || 0) + dt; }   // tempo de jogo (pra avaliação no fim)
-    E.dlgTick(dt); tickMoedas(dt); tickObj(dt); tickAssombro(dt); E.tensaoTick(dt); E.maoTick(dt, E.third()); E.maoTick2(dt, E.third());
+    E.dlgTick(dt); tickMoedas(dt); tickObj(dt); tickAssombro(dt); E.tensaoTick(dt); E.premioTick(dt); E.maoTick(dt, E.third()); E.maoTick2(dt, E.third());
     if (E.L && E.L._portais) for (const f of E.L._portais) f(dt);
     if (E.L && E.L._anims) E.L._anims = E.L._anims.filter(f => f(dt) !== false);   // animações que acabam (devolvem false)
     if (hudT > 0) { hudT -= dt; avHud.style.opacity = Math.min(1, hudT); } else avHud.style.opacity = 0;

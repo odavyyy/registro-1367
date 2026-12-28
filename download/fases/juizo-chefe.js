@@ -81,7 +81,7 @@ export function montaLuta(E, L, R, o) {
   function pintaHud(dt) {
     hud.classList.toggle('on', R.luta); if (!R.luta) return; const k = Math.max(0, b.hp / b.max * 100) + '%'; hB.style.width = hS.style.width = k; hMs.style.display = b.forma === 1 ? '' : 'none'; if (b.forma === 1) M.forEach((m, i) => { hM[i].classList.toggle('cai', m.cai > 0); hM[i].firstElementChild.style.width = (m.cai > 0 ? 100 - m.cai / EQJ.volta * 100 : m.hp / N.maoHp * 100) + '%'; });
     txt(hN, tr(b.forma === 1 ? 'O GUARDIÃO SEM CORPO' : b.fase === 2 ? 'O ÚLTIMO ARQUIVO' : 'FORMA CORPÓREA')); txt(hA, tr(b.st === 'exposto' ? 'ELE ESTÁ EXPOSTO! ACERTE A TESTA!' : b.st === 'cansado' ? 'ELE PAROU PARA RESPIRAR!' : b.st === 'atq' && b.atq ? AVISO[b.atq.id] : b.forma === 1 && M.some(m => m.cai > 0) ? 'FALTA A OUTRA MÃO!' : ''));
-    txt(hV, '♥'.repeat(Math.max(0, R.hp)) + '<s>' + '♥'.repeat(Math.max(0, R.max - R.hp)) + '</s>'); R.mk = Math.max(0, (R.mk || 0) - dt); R.mn = Math.max(0, (R.mn || 0) - dt); hMi.classList.toggle('ok', R.mk > 0); hMi.classList.toggle('nao', R.mk <= 0 && R.mn > 0);
+    E.poeCoracoes(hV, Math.max(0, R.hp), R.max); R.mk = Math.max(0, (R.mk || 0) - dt); R.mn = Math.max(0, (R.mn || 0) - dt); hMi.classList.toggle('ok', R.mk > 0); hMi.classList.toggle('nao', R.mk <= 0 && R.mn > 0);
   }
 
   /* ================= ENTRADA: a mesma das outras batalhas em 3D ================= */

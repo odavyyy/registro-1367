@@ -6,14 +6,14 @@ export const FINAIS = {
   C: ['FINAL C · REGISTRO 1368', 'Você desligou a TV. Alguém continua gravando.'],
   D: ['FINAL D · ELE NUNCA FOI MAU', 'Final secreto do tempo. Você voltou a 1491 e salvou o bando. Agora o fiu fiu é só um oi.'],
 };
-export function marcaFinal(F) {
+export function marcaFinal(F, E) {
   let got = []; try { got = JSON.parse(localStorage.getItem('registro1367-finais')) || []; } catch (e) {}
-  if (!got.includes(F)) { got.push(F); try { localStorage.setItem('registro1367-finais', JSON.stringify(got)); } catch (e) {} }
+  if (!got.includes(F) && !(E && E.sessaoCap && E.sessaoCap())) { got.push(F); try { localStorage.setItem('registro1367-finais', JSON.stringify(got)); } catch (e) {} }
   return got;
 }
 // o: { texto (linha do meio), faq: [[pergunta, resposta], ...] }
 export function terminaCampanha(E, F, o = {}) {
-  const S = E.state, T = FINAIS[F], got = marcaFinal(F);
+  const S = E.state, T = FINAIS[F], got = marcaFinal(F, E);
   E.META.zerou = true; E.salvarMeta();
   E.conquista('final_' + F.toLowerCase());
   if (E.ferro && E.ferro()) E.conquista('ferro');

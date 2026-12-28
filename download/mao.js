@@ -5,6 +5,7 @@
 //   E.usarSegurando(on)  → segurar pra usar o item da mão (mouse, F, botão COMER no celular, X/□ no controle)
 // O estado mora em S.flags.centro (mata, boneRos, boneCabeca) e vai junto no save da campanha.
 import * as THREE from 'three';
+import { criaEspeto } from './espeto3d.js';
 // o que está na mão fica a um palmo da lanterna: a cor vai até a cor de verdade do objeto e para (antes o boné virava um clarão amarelo)
 function naMao(o) {
   const m = new THREE.MeshLambertMaterial(o); m.customProgramCacheKey = () => 'na-mao';
@@ -80,6 +81,24 @@ export function instalarMao(E, api) {   // api: { temComida(), comer(), elemento
     }
   }
 
+  /* ---------------- o espeto em 3D (v1.18.0): na mão direita em 1ª pessoa, do lado do boneco em 3ª. Comer tira os pedaços um a um ---------------- */
+  const braco = new THREE.Group(), fora = new THREE.Group(), modelos = {}; braco.visible = fora.visible = false; E.scene.add(braco, fora);
+  const peleD = naMao({ color: 0xe8b48c, emissive: 0xe8b48c, emissiveIntensity: .25, flatShading: true }), mangaD = naMao({ color: 0x3a4a6a, emissive: 0x3a4a6a, emissiveIntensity: .25, flatShading: true }), carneM = naMao({ color: 0xffffff, vertexColors: true, emissive: 0x2a1c12, flatShading: true });
+  carneM.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * .32;'); }; carneM.customProgramCacheKey = () => 'espeto';   // brilha um pouco na própria cor: de noite ainda dá para ver a carne
+  { const q = new THREE.Mesh(new THREE.SphereGeometry(.036, 8, 6), peleD); q.scale.set(1.1, .85, 1); braco.add(q); for (let k = 0; k < 4; k++) { const d = new THREE.Mesh(new THREE.BoxGeometry(.04, .014, .014), peleD); d.position.set(-.012, -.024 + k * .0155, -.03); d.rotation.y = .3; braco.add(d); } const dd = new THREE.Mesh(new THREE.BoxGeometry(.014, .036, .014), peleD); dd.position.set(-.032, .02, -.012); dd.rotation.z = .4; braco.add(dd); const br = new THREE.Mesh(new THREE.CylinderGeometry(.03, .04, .24, 8), mangaD); br.position.set(.045, -.085, .085); br.rotation.set(.8, 0, .42); braco.add(br); }
+  const pega = tipo => modelos[tipo] || (modelos[tipo] = [criaEspeto(E, tipo, carneM), criaEspeto(E, tipo, carneM)]); let naMaoT = null, volta = 9, mordeu = 0;
+  E.espetoSolta = () => { volta = 0; };   // acabou de comer: o próximo sobe do zero
+  function tickEspeto(dt, third) {
+    const L = E.L, tipo = E.segurando, cab = !!(L && S.started && !S.ended && /^espet/.test(tipo || '') && !S.cine && !S.exerc && !S.dead && !S.painting && !E.idleAvatar && !L.semEspeto); if (tipo !== naMaoT) { naMaoT = tipo; volta = 0; for (const k in modelos) modelos[k].forEach(m => m.g.removeFromParent()); if (/^espet/.test(tipo || '')) { const [a, b] = pega(tipo); braco.add(a.g); fora.add(b.g); const g = tipo === 'espetao'; a.g.scale.setScalar(g ? .2 : .34); a.g.position.set(-.006, g ? 0 : -.004, -.012); b.g.scale.setScalar(g ? .72 : .95); } }
+    braco.visible = cab && !third; fora.visible = cab && third; if (!cab) return; volta += dt; const [m1, m2] = pega(tipo), p = Math.min(1, prog / TEMPO), n = fontes.size ? Math.floor(p * (tipo === 'espetao' ? 4 : m1.n) + .001) : 0; if (n !== mordeu || volta < .1) { mordeu = n; m1.mordidas(n); m2.mordidas(n); }
+    const ent = 1 - Math.pow(1 - Math.min(1, volta / .35), 3), k = fontes.size ? Math.min(1, prog * 5) : 0, bo = E.player.bob || 0;
+    if (!third) { const cam = E.camera, m = Math.sin(prog * 22) * .008 * k, g = tipo === 'espetao'; v.set(.175 - k * .125 + Math.sin(bo * .5) * .005, -.15 - (1 - ent) * .22 + k * (g ? -.03 : .012) + m + Math.abs(Math.sin(bo * .5)) * .007 + Math.sin(L.t * 1.5) * .0015, -.3 + k * .05).applyQuaternion(cam.quaternion); braco.position.copy(cam.position).add(v); braco.quaternion.copy(cam.quaternion); qt.setFromEuler(eu.set(-.35 + k * .75, .15, -.12 + k * .5)); braco.quaternion.multiply(qt);
+      const c = E.avatar && E.avatar.corpo ? E.avatar.corpo() : null; if (c && c.pele) { const w = c.pele + E.avatar.manga(); if (braco.userData.p !== w) { braco.userData.p = w; peleD.color.set(c.pele); peleD.emissive.set(c.pele); mangaD.color.set(E.avatar.manga()); mangaD.emissive.set(E.avatar.manga()); } } }
+    else { const P = E.player.pos, y = E.player.yaw, ch = L.vert ? L.vert.y : E.ground(P.x, P.z); fora.position.set(P.x + Math.cos(y) * (.3 - k * .16) - Math.sin(y) * (.1 + k * .14), ch + .57 + k * .46 + Math.abs(Math.sin(bo * .5)) * .03, P.z - Math.sin(y) * (.3 - k * .16) - Math.cos(y) * (.1 + k * .14)); fora.rotation.set(0, y, 0); qt.setFromEuler(eu.set(-.5 + k * .3, 0, k * .9)); fora.quaternion.multiply(qt); }
+  }
+  const qt = new THREE.Quaternion(), eu = new THREE.Euler();
+  E.espetoDebug = () => ({ mao: braco.visible, fora: fora.visible, tipo: naMaoT, mordidas: mordeu });
+
   /* ---------------- segurar pra comer ---------------- */
   const TEMPO = 1.4, fontes = new Set(); let prog = 0, nhac = 0, som = 0;
   const anel = document.createElement('div'); anel.id = 'comeAnel'; anel.style.cssText = 'position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;pointer-events:none;z-index:4;opacity:0;transition:opacity .12s;-webkit-mask:radial-gradient(circle,transparent 19px,#000 20px);mask:radial-gradient(circle,transparent 19px,#000 20px)';
@@ -108,6 +127,6 @@ export function instalarMao(E, api) {   // api: { temComida(), comer(), elemento
     if (prog > nhac * .28) { nhac++; E.noiseHit(.06, .05, 900 + Math.random() * 600); }
     if (k >= 1) { solta(); som = 1; api.comer(); }   // som = precisa soltar antes de comer outro
   }
-  E.maoTick2 = (dt, third) => { tickBone(dt, third); tickComer(dt); };
+  E.maoTick2 = (dt, third) => { tickBone(dt, third); tickComer(dt); tickEspeto(dt, third); };
   E.boneDebug = () => ({ mao: mao.visible, solto: solto.visible, estado: ultimo, cabeca: E.boneNaCabeca() });
 }

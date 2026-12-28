@@ -5,7 +5,7 @@
 //    → o cursor aparece sozinho, sem pausar;
 //  · fechou a última tela → a câmera volta a seguir o mouse sozinha (o clique que fechou a tela já serve de "permissão").
 // O cursor é desenhado no estilo do jogo (seta pixelada creme com borda roxa).
-const TELAS = [
+const TELAS = ['#saveIO',
   '#fimFerro', '#menu', '#pause', '#start', '#opts', '#how', '#cred', '#fasesP', '#extrasP', '#end', '#lost',
   '.cxP', '#cxChat.aberto', '#cxVoto', '#cxDupla', '#cxRes', '#cxMural', '#sinuca', '#criaP', '#arcade', '#conqP', '#radioP:not(.bg)',
   '#invP', '#skinP', '#rolagem', '.cxConv', '#ctrlEd', '#apP',

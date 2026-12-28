@@ -40,7 +40,7 @@ const ROT = {
 const TECLA_BOTAO = { KeyE: 'A', Enter: 'A', PadVoltar: 'B', KeyH: 'LB', KeyC: 'RB', KeyF: 'RT', KeyI: 'Y', Tab: 'Y', KeyJ: 'SEL', KeyV: 'R3', Escape: 'START', KeyP: 'START', KeyR: 'X', KeyX: 'B', Space: 'A', ShiftLeft: 'LT' };
 const TECLA_DIR = { KeyQ: '↑', KeyT: '←→', Digit1: '↓', Digit2: '↓', Digit3: '↓' };
 const TOKENS = { E: 'KeyE', H: 'KeyH', C: 'KeyC', T: 'KeyT', Q: 'KeyQ', V: 'KeyV', I: 'KeyI', J: 'KeyJ', F: 'KeyF', Tab: 'Tab', Esc: 'Escape', 'Espaço': 'Space', Space: 'Space', Shift: 'ShiftLeft' };
-const TELAS = [
+const TELAS = ['#saveIO',
   '#fimFerro', '#menu', '#pause', '#opts', '#how', '#cred', '#fasesP', '#extrasP', '#end', '#lost',
   '.cxP', '#cxChat.aberto', '#cxVoto', '#cxRes', '#cxMural', '#criaP', '#conqP', '#radioP:not(.bg)',
   '#invP', '#skinP', '#ctrlEd', '#apP', '#colorir', '#telP', '#linhaP', '#masP', '#masB',

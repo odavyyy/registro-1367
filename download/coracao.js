@@ -1,0 +1,15 @@
+// OS CORAÇÕES DAS BATALHAS (v1.18.0): o mesmo desenho da luta 2D contra o Passarex (fases/boss.js) para as batalhas em 3D: Piado Supremo, Conexão Perdida, Juízo Final e o chefe do Apocalipse no Clubex.
+//   coracaoEm(g, x, y, cor)   pinta no canvas (11×11) · E.coracoes(hp, max) → HTML com cheios e vazios · só desenho: vida, dano e cura continuam com cada batalha
+export function coracaoEm(g, x, y, c, vazio) {
+  g.fillStyle = '#241726'; g.fillRect(x - 1, y, 11, 6); g.fillRect(x, y - 1, 4, 9); g.fillRect(x + 5, y - 1, 4, 9); g.fillRect(x + 2, y + 6, 5, 4);
+  const miolo = (q, k) => { g.fillStyle = q; g.fillRect(x + k, y + 1, 9 - k * 2, 4); g.fillRect(x + 1 + k, y + k * .5, 3 - k, 6); g.fillRect(x + 5, y + k * .5, 3 - k, 6); g.fillRect(x + 2 + k * .5, y + 5, 5 - k, 2 - k * .5); if (!k) g.fillRect(x + 3, y + 7, 3, 1); }; miolo(c, 0);
+  if (vazio) { g.fillStyle = '#17101c'; g.fillRect(x + 1, y + 1, 3, 4); g.fillRect(x + 5, y + 1, 3, 4); g.fillRect(x + 2, y + 3, 5, 3); g.fillRect(x + 3, y + 5, 3, 2); } else { g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(x + 2, y + 1, 2, 2); g.fillStyle = 'rgba(60,0,20,.28)'; g.fillRect(x + 6, y + 4, 2, 1); g.fillRect(x + 4, y + 6, 2, 1); }
+}
+export function instalarCoracoes(E) {
+  const url = (c, v) => { const k = document.createElement('canvas'); k.width = 13; k.height = 13; coracaoEm(k.getContext('2d'), 2, 2, c, v); return k.toDataURL(); }, st = document.createElement('style');
+  st.textContent = `.cors{display:inline-flex;flex-wrap:wrap;gap:.06em;vertical-align:middle;max-width:min(46vw,13em);filter:drop-shadow(0 .06em 0 rgba(0,0,0,.55))} .cors i{display:block;width:1.02em;height:1.02em;background:url(${url('#ff5d6e')}) center/100% 100% no-repeat;image-rendering:pixelated;font-style:normal} .cors i.v{background-image:url(${url('#6d5a72', true)});opacity:.92} .cors i.u{background-image:url(${url('#ff5d4e')});animation:corUlt .5s steps(2) infinite} .cors i.perdeu{animation:corPerde .42s steps(5)} .cors i.ganhou{animation:corGanha .42s steps(5)}
+    @keyframes corUlt{50%{filter:brightness(.62)}} @keyframes corPerde{0%{transform:scale(1.7);filter:brightness(3)}45%{transform:scale(.7) rotate(-12deg)}100%{transform:none}} @keyframes corGanha{0%{transform:scale(.3)}60%{transform:scale(1.35);filter:brightness(1.6)}100%{transform:none}} body.calmo .cors i{animation:none!important}`; document.head.appendChild(st);
+  E.coracoes = (hp, max, antes) => { hp = Math.max(0, Math.ceil(hp)); let h = ''; for (let i = 0; i < max; i++) { const on = i < hp; h += `<i class="${on ? hp === 1 ? 'u' : '' : 'v'}${antes > hp && i >= hp && i < antes ? ' perdeu' : antes < hp && i >= antes && on ? ' ganhou' : ''}"></i>`; } return `<span class="cors" role="img" aria-label="${hp}/${max}">${h}</span>`; };
+  // el só é refeito quando a vida muda (senão a animação do coração perdido recomeçava todo quadro)
+  E.poeCoracoes = (el, hp, max, resto = '') => { const k = hp + '/' + max + resto; if (el.dataset.c === k) return; const a = el.dataset.h; el.dataset.c = k; el.dataset.h = hp; el.innerHTML = E.coracoes(hp, max, a === undefined ? hp : +a) + resto; };
+}

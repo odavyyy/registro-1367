@@ -39,7 +39,7 @@ const erros = (j, t) => { if (j.erros.length) diz(false, t + ': ' + j.erros[0]);
   const c = await cartoes(j); diz(c.length === 0, 'menu: os cartões só aparecem depois de NOVO JOGO / CONTINUAR');
   await clica(j, 'cont'); await j.espera(() => document.querySelectorAll('#start .sm-slot').length === 3, 5000);
   const cs = await cartoes(j);
-  diz(cs.length === 3 && cs.every(x => x.ks.length === 2), 'CONTINUAR com 3 saves abre 3 cartões, cada um com Continuar e Sobrescrever');
+  diz(cs.length === 3 && cs.every(x => x.ks.length === 4), 'CONTINUAR com 3 saves abre 3 cartões, cada um com Continuar, Sobrescrever, Exportar e Importar');
   diz(/Cap\. 2\/14|Ch\. 2\/14/.test(cs[1].txt) && /2\/3/.test(cs[1].txt) && /1:15/.test(cs[1].txt) && /2023/.test(cs[1].txt), 'cartão do slot 2 mostra capítulo, penas, tempo e data: ' + JSON.stringify(cs[1].txt.replace(/\n+/g, ' | ')));
   if (EN) diz(/CAMPAIGN 2/i.test(cs[1].txt) && /Continue/i.test(cs[1].txt) && /Overwrite/i.test(cs[1].txt) && /Progress 14%/.test(cs[1].txt), 'inglês: cartão traduzido (' + cs[1].txt.replace(/\n+/g, ' | ') + ')');
   await j.foto('slots' + (TOQUE ? '-cel' : EN ? '-en' : ''));
@@ -59,7 +59,7 @@ const erros = (j, t) => { if (j.erros.length) diz(false, t + ': ' + j.erros[0]);
 // 3) sobrescrever pede confirmação; cancelar não apaga; Nova campanha só em slot vazio
 { const j = await abrir({}); await semear(j, [S1, S2, null], 2); const m0 = await metaCrua(j); await recarrega(j);
   await clica(j, 'novo'); await j.espera(() => document.querySelectorAll('#start .sm-slot').length === 3, 5000);
-  const cs = await cartoes(j); diz(cs[2].ks[0] === 'sl:n:3' && cs[2].ks.length === 1 && /vazio|empty/.test(cs[2].txt), 'slot vazio mostra só "Nova campanha"');
+  const cs = await cartoes(j); diz(cs[2].ks[0] === 'sl:n:3' && cs[2].ks.join() === 'sl:n:3,sl:i:3' && /vazio|empty/.test(cs[2].txt), 'slot vazio mostra só "Nova campanha" e "Importar"');
   const antes = await cru(j);
   await clica(j, 'sl:o:2'); await j.espera(() => document.querySelector('#start [data-k="sl:y:2"]'), 5000);
   diz(!(await j.jogo(() => G.state.started)) && JSON.stringify(await cru(j)) === JSON.stringify(antes), 'Sobrescrever só pergunta: nada foi apagado nem iniciado');

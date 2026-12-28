@@ -266,8 +266,13 @@ export function build(E, L) {
     for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
     g.putImageData(img, 0, 0);
   }
+  // v1.18.0: a primeira fita depois de cada vitória no Juízo Final. Por UM quadro, quem está na TV não é o passarinho. META.juizo.tv é gasto na hora (juizo.js põe de novo se você vencer outra vez)
+  const vulto = () => { const J = E.META && E.META.juizo; if (!J || !J.tv || E.repetindo() || S.clubex || S.flags.final || C.tapeT < 13.4 || S.paused) return false; J.tv = 0; E.salvarMeta(); C.vulto = (C.vulto || 0) + 1; return true; };
+  function drawVulto(g) {
+    drawStatic(g); g.fillStyle = 'rgba(16,4,8,.72)'; g.fillRect(0, 0, 160, 120); g.fillStyle = '#17151c'; g.fillRect(50, 30, 60, 7); g.fillRect(59, 0, 42, 31); g.fillStyle = '#c8202c'; g.fillRect(59, 22, 42, 7); g.fillStyle = '#f2c230'; g.beginPath(); g.ellipse(80, 68, 27, 34, 0, 0, 7); g.fill(); g.fillStyle = '#9a6410'; g.fillRect(56, 48, 20, 4); g.fillRect(84, 48, 20, 4); g.fillRect(77, 60, 6, 15); g.fillStyle = '#fff8e0'; g.beginPath(); g.moveTo(58, 53); g.lineTo(75, 58); g.lineTo(60, 62); g.fill(); g.beginPath(); g.moveTo(102, 53); g.lineTo(85, 58); g.lineTo(100, 62); g.fill(); g.fillStyle = '#241206'; g.fillRect(68, 82, 24, 3); g.beginPath(); g.moveTo(73, 92); g.lineTo(87, 92); g.lineTo(80, 108); g.fill(); g.strokeStyle = '#5a1a08'; g.beginPath(); for (let i = 0; i < 26; i++) { const a = i * .5, r = 1 + i * .2; g.lineTo(80 + Math.cos(a) * r, 43 + Math.sin(a) * r); } g.stroke(); g.fillStyle = 'rgba(255,255,255,.2)'; for (let y = 0; y < 120; y += 3) g.fillRect(0, y, 160, 1);
+  }
   function drawTV(t, now) {
-    const g = tvCtx;
+    const g = tvCtx; if (C.tapeIn && t > 13.4 && vulto()) return drawVulto(g);
     if (!C.tapeIn) {
       if (C.tvStaticT > 0) drawStatic(g);
       else { g.fillStyle = '#1b1d1f'; g.fillRect(0, 0, 160, 120); g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(14, 10, 40, 20); }
