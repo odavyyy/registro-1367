@@ -25,6 +25,7 @@ import * as arquivo from './fases/arquivo.js';
 import * as ruinas from './fases/ruinas.js';
 import * as conexao from './fases/conexao.js';
 import * as juizo from './fases/juizo.js';
+import { instalarOtimiza } from './otimiza.js';
 import * as matagale from './fases/matagale.js';
 import * as vilarejo from './fases/vilarejo.js';
 import * as masmorra from './fases/masmorra.js';
@@ -1570,7 +1571,7 @@ function load(id) {
   });
   camera.updateProjectionMatrix();
   if (E.pesadeloFase) try { E.pesadeloFase(L); } catch (e) { console.error('pesadelo ' + id, e); }
-  E.grafico && E.grafico.fase(L); E.pixel.fase(L);
+  E.grafico && E.grafico.fase(L); E.pixel.fase(L); E.otimiza && E.otimiza.fase(L);
   if (state.started && E.sr && !state.clubex) E.sr.entrou(E.faseId(), !resumePos);
   player.pos.set(L.spawn.x, 0, L.spawn.z); player.yaw = L.spawn.yaw || 0; player.pitch = L.spawn.pitch || 0;
   if (resumePos) { if (!L.semRetoma && !blocked(resumePos.x, resumePos.z)) { player.pos.set(resumePos.x, 0, resumePos.z); player.yaw = resumePos.yaw || 0; } resumePos = null; }   // v1.5.0: mapa mudou e o lugar salvo virou parede? começa do ponto da fase
@@ -1688,6 +1689,7 @@ function frame(now) {
 E.render = { renderer, scene, camera, rt, postScene, postCam, postU, atmosfera };
 instalarDesafio(E, { state, OPT, nomes: NOMES, repetindo: () => REPLAY });
 instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque: IS_TOUCH, atmosfera });
+instalarOtimiza(E, { renderer, scene, OPT });
 instalarFoto(E, { state, player, nomes: NOMES });
 instalarExtras(E);
 instalarPesadelo(E, { state });

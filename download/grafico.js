@@ -13,7 +13,7 @@ export function detalhe(sh) {
     if (uReal > 0.) {
       float perto = 1. - smoothstep(6., 22., length(vViewPosition));
       float mancha = rN(vRPos*1.3) * .6 + rN(vRPos*4.1) * .4;
-      float grao = rN(vRPos*19.) * .6 + rN(vRPos*47.) * .4;
+      float grao = perto > 0. ? rN(vRPos*19.) * .6 + rN(vRPos*47.) * .4 : .5;   // v1.18.0: de longe o grão nem aparece, então nem é calculado
       diffuseColor.rgb *= 1. + uReal * ((mancha - .5) * .26 + (grao - .5) * .22 * perto);
       if (abs(vRNor.y) < .5 && vRPos.y > -.3) diffuseColor.rgb *= mix(1., .62 + .38 * smoothstep(0., .75, vRPos.y), uReal);
     }`);
