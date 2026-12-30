@@ -2,9 +2,10 @@
 // Segue as lutas 2D (boss.js): acertar enche as cartas; 1 carta = um disparo; 5 cartas = o SUPER, com você invencível enquanto dura. O especial não devolve carta.
 // No lugar do parry, aqui a carta aparece no chão da arena e vale uma inteira.
 // Botões: direito do mouse ou X · Y no controle (o mesmo das lutas 2D) · #bEsp no celular.
-//   const bl = criaBlaster(E, L, R, { pai, hud, corrupto, mat, vB, vC, vH, da(), acerta(d), estoura })
+//   const bl = criaBlaster(E, L, R, { pai, hud, corrupto, mat, mira, alvos(), vB, da(), acerta(d), estoura })      mira: criaMira() da batalha (mira3d.js)
 //   bl.zera() no começo da luta · bl.ganha(dano) a cada tiro seu que acerta · bl.tick(dt) todo quadro · bl.para() nas cenas · bl.sai() no L.exit
 import { vox } from './piado.js';
+import { somBlaster } from '../mira3d.js';
 export const EQB = { carta: .012, dano: 7, passo: .1, dur: [.35, 1.55], raio: [.34, .72], espera: .7, noChao: [8, 15], fica: 12, max: 5 };   // passo: de quanto em quanto tempo o raio machuca (dano por passo)
 
 export function criaBlaster(E, L, R, o) {
@@ -54,16 +55,14 @@ export function criaBlaster(E, L, R, o) {
     if (bl.cartas < 1 - 1e-6 || !o.da()) { bl.esp = .3; E.tone(120, .1, .04, 'square'); if (bl.cartas < 1 - 1e-6) E.say(tr('sem carta de especial'), .8, 'som'); return false; }   // com ele sumido, a carta não é gasta
     bl.sup = bl.cartas >= EQB.max - 1e-6; bl.cartas = bl.sup ? 0 : bl.cartas - 1; bl.on = true; bl.t = 0; tq = 0; bl.usos++; if (bl.sup) { bl.supers++; R.inv = Math.max(R.inv, EQB.dur[1] + .3); }
     E.say(tr(bl.sup ? 'SUPER BLASTER DE GOIABA!' : 'BLASTER DE GOIABA!'), bl.sup ? 1.6 : .9, 'som'); E.vibra && E.vibra(bl.sup ? .8 : .45, bl.sup ? 500 : 160);
-    if (bl.sup) { E.tone(110, 1.5, .1, C ? 'square' : 'sawtooth', null, 0, 0, C ? 660 : 440); E.noiseHit(1.5, .22, C ? 2600 : 900, null, 'bandpass'); } else { E.tone(260, .35, .08, 'square', null, 0, 0, C ? 1400 : 620); E.noiseHit(.35, .2, C ? 3200 : 1200, null, 'bandpass'); } if (C) for (let i = 0; i < (bl.sup ? 6 : 2); i++) E.later(.08 + i * .2, () => E.tone([523, 392, 784, 330][i % 4], .06, .05, 'square'));
+    somBlaster(E, bl.sup, C); R.shake = Math.max(R.shake || 0, bl.sup ? .3 : .16); if (C) for (let i = 0; i < (bl.sup ? 6 : 2); i++) E.later(.08 + i * .2, () => E.tone([523, 392, 784, 330][i % 4], .06, .05, 'square'));
     return true;
   };
-  const vD = V3(), vO = V3(), vT = V3(), vF = V3(), vX = V3(), vY = V3(), Z = new THREE.Vector3(0, 0, 1), longe = (p, r) => { vT.copy(p).sub(vO); const t = vT.dot(vD); return t > 0 && vT.addScaledVector(vD, -t).length() < r ? t : 0; };
+  const vD = V3(), vO = V3(), vT = V3(), vF = V3(), vX = V3(), vY = V3(), Z = new THREE.Vector3(0, 0, 1);
   function dispara(dt) {
     bl.t += dt; const T = EQB.dur[bl.sup ? 1 : 0], t3 = E.third && E.third(), cam = E.camera; if (bl.t >= T) { bl.para(); bl.esp = EQB.espera; return; }
-    if (t3) { E.dirOlhar(vD); vO.set(P.x, 1.35, P.z); } else { cam.getWorldDirection(vD); vO.copy(cam.position); }
-    vT.copy(o.vB).sub(vO).normalize(); if (vT.dot(vD) > (E.isTouch || E.entrada === 'pad' ? .965 : .994)) vD.copy(vT);   // a mesma ajudinha da mira dos tiros, um pouco maior
-    const pode = o.da(), d = pode ? longe(o.vB, 1.5) || longe(o.vC, 2.5) || longe(o.vH, 1.5) : 0, comp = d || 34; vF.copy(vO).addScaledVector(vD, comp);
-    if (t3) { vX.set(-vD.z, 0, vD.x).normalize(); vO.addScaledVector(vX, .3).setY(1.05); } else { arma.visible = true; vX.set(-.2, -.17, -.5).applyQuaternion(cam.quaternion); arma.position.copy(cam.position).add(vX); arma.quaternion.copy(cam.quaternion); arma.rotateX(.05 + Math.sin(bl.t * 70) * .012 * E.calma()); arma.rotateY(-.1); arma.updateMatrixWorld(); vO.set(0, 0, -.34).applyMatrix4(arma.matrixWorld); }
+    const pode = o.da(); if (pode) o.mira.ima(dt, o.vB, .965); const A = o.mira.aponta(pode ? o.alvos() : [], .2), d = !!A.alvo; vF.copy(A.ponto);   // v1.19.0: o jato termina no ponto exato do retículo
+    if (t3) { o.mira.boca(null, vO); } else { arma.visible = true; vX.set(-.2, -.17, -.5).applyQuaternion(cam.quaternion); arma.position.copy(cam.position).add(vX); arma.quaternion.copy(cam.quaternion); arma.rotateX(.05 + Math.sin(bl.t * 70) * .012 * E.calma()); arma.rotateY(-.1); arma.updateMatrixWorld(); vO.set(0, 0, -.34).applyMatrix4(arma.matrixWorld); }
     vT.copy(vF).sub(vO); const l = vT.length(); vT.normalize(); const abre = Math.min(1, bl.t / .07) * Math.min(1, (T - bl.t) / .12), r = EQB.raio[bl.sup ? 1 : 0] * abre * (1 + Math.sin(bl.t * 38) * .06); raio.visible = true; raio.position.copy(vO); raio.quaternion.setFromUnitVectors(Z, vT); raio.scale.set(r, r, l); casca.rotation.z = C ? Math.floor(bl.t * 12) * .8 : bl.t * 9; tex.offset.y = C ? -Math.floor(bl.t * 20) / 8 : -bl.t * 4;
     vX.set(vT.z, 0, -vT.x).normalize(); vY.crossVectors(vT, vX); const n = bl.sup ? 9 : 4; gira.forEach((s, i) => { s.visible = i < n; if (i >= n) return; const k = (i / n + bl.t * 1.5) % 1, a = i * 2.4 + bl.t * 13, q = r * (.35 + k) * 1.15; s.position.copy(vO).addScaledVector(vT, l * (.12 + k * .86)).addScaledVector(vX, Math.cos(a) * q).addScaledVector(vY, Math.sin(a) * q); if (C && (Math.floor(bl.t * 15) + i) % 5 === 0) s.position.addScaledVector(vX, .5); s.scale.setScalar((bl.sup ? .55 : .36) * (.4 + k)); });
     if (bl.sup) R.shake = Math.max(R.shake || 0, .1); tq += dt; while (tq >= EQB.passo && bl.on) { tq -= EQB.passo; if (d) { bl.dano += EQB.dano; R.mk = .12; o.estoura(vF, 2, cor.n, 7); o.acerta(EQB.dano); } }

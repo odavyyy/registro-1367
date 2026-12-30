@@ -245,6 +245,8 @@ export function alvo(e) {
 const DASH = { p0: .75, k0: .5, p1: -1, k1: .35, tx: .62, cx: -.45, b0: 1.1, e0: -.3, b1: 1.1, e1: -.3, z0: .3, z1: .3, y: -.06, w: 1.3 };
 function gesto(P, e, t) {
   if (e.mira !== undefined) { P.b0 = -PI / 2 - e.mira + (e.tx || 0); P.e0 = -.05; P.z0 = .02; P.b0 -= P.tx; if (!e.mont) { P.b1 = -PI / 2 - e.mira + .25 - P.tx; P.e1 = -.75; P.z1 = -.3; } P.cx = lim(-e.mira * .5, -.6, .6); }
+  if (e.livro !== undefined) { const k = lim(e.livro, 0, 1), a = S(k * PI); P.b0 = -1.02 - .2 * a; P.b1 = -1.02; P.e0 = -.62 - .5 * a; P.e1 = -.62; P.z0 = -.16 + .75 * a; P.z1 = -.16; P.cx = .34; P.tx = .13 + .06 * a; P.ty = .16 * a; }   // v1.19.0: diante do livro: a esquerda segura, a direita leva a capa
+  if (e.porta !== undefined) { const f = e.porta; P.b0 = P.b1 = -1.42 + S(e.t * 23) * .05 * f; P.e0 = P.e1 = -.42; P.z0 = P.z1 = -.2; P.tx = .34 + .16 * f; P.cx = -.18; P.p0 = .62; P.k0 = .12; P.p1 = -.72; P.k1 = .95; P.y = -.12 - .04 * f; P.cz = S(e.t * 9) * .05 * f; }   // v1.19.0: segurando a maçaneta com as duas mãos, o corpo inteiro contra a porta
   const G = e.gesto; if (!G) return; const k = lim(S(lim(G.k, 0, 1) * PI) * 1.6, 0, 1);
   if (G.nome === 'pega') { P.b0 += (-1.45 - P.b0) * k; P.e0 += (-.15 - P.e0) * k; P.tx += .16 * k; P.ty += .25 * k; }
   else if (G.nome === 'chama') { P.b0 += (-1.9 - P.b0) * k; P.e0 += (-2.05 - P.e0) * k; P.z0 += (-.25 - P.z0) * k; P.cx -= .16 * k; }

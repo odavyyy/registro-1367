@@ -7,6 +7,7 @@
 import { criaMao, criaRosto, criaCorpo } from './distinto3d.js';
 import { blocos, criaMaquina, criaArmas } from './piado.js';
 import { criaBlaster } from './blaster.js';
+import { criaMira, somTiro } from '../mira3d.js';
 import { ACUSA } from './juizo-falas.js';
 export const TEMAS = ['juizo-final', 'juizo-final-2'];   // audio/batalha/*.mp3 (ferramentas/musica-juizo.py)
 export const EQJ = { cad: .15, rosto: .4, exposto: 2.5, mao: .6, corpo: .75, cabeca: 1.15, cansado: 2, corte: .5, fim: .22, volta: 11, bala: 8.6 };
@@ -87,7 +88,7 @@ export function montaLuta(E, L, R, o) {
   /* ================= ENTRADA: a mesma das outras batalhas em 3D ================= */
   const fogo = v => () => { R.fogo = v; }, onK = v => e => { if (e.code === 'KeyF') R.fogo = v; }, md = e => { if (e.button === 0) R.fogo = true; }, on = [[$('wrap'), 'mousedown', md], [window, 'mouseup', fogo(false)], [window, 'keydown', onK(true)], [window, 'keyup', onK(false)], [window, 'blur', fogo(false)]]; on.forEach(([a, e, f]) => a.addEventListener(e, f));
   let bT = null; if (E.isTouch) { bT = document.createElement('button'); bT.id = 'bJuizo'; bT.setAttribute('aria-label', 'Atirar goiaba'); const k = document.createElement('canvas'); k.width = k.height = 16; k.style.cssText = 'width:64%;height:64%;image-rendering:pixelated;pointer-events:none;display:block;margin:auto'; k.getContext('2d').drawImage(ARM.goiaba.m.map.userData.canvas, 0, 0, 16, 16); bT.appendChild(k); bT.style.display = 'none'; $('touch').appendChild(bT); bT.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); R.fogo = true; bT.classList.add('on'); }, { passive: false }); for (const ev of ['touchend', 'touchcancel']) bT.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); R.fogo = false; bT.classList.remove('on'); }, { passive: false }); }
-  const espeto = E.segurando, bl = R.bl = criaBlaster(E, L, R, { pai: mundo, hud, vB, vC, vH, estoura, da: () => b.hp > 0 && !b.fora && b.st !== 'cena', acerta: d => fere(d, 'esp') });
+  const espeto = E.segurando, bl = R.bl = criaBlaster(E, L, R, { pai: mundo, hud, vB, get mira() { return R.mira; }, alvos: () => R.alvosB(), estoura, da: () => b.hp > 0 && !b.fora && b.st !== 'cena', acerta: d => fere(d, 'esp') });
   R.sai = () => { bl.sai(); hud.remove(); bT && bT.remove(); on.forEach(([a, e, f]) => a.removeEventListener(e, f)); E.temaFim && E.temaFim(false); if (R.guardou) E.segurando = espeto; };
 
   /* ================= REGRAS ================= */
@@ -189,15 +190,23 @@ export function montaLuta(E, L, R, o) {
   }
 
   /* ================= O QUE VOA ================= */
-  const segura = p => { for (const c of cob) if (p.y < c.h && Math.hypot(p.x - c.x, p.z - c.z) < c.r) return true; return false; }, alvos = () => { const l = []; if (!b.fora) l.push([vB, b.forma === 1 ? 1.55 : .75, 'rosto']); if (b.forma === 1 && !exposto()) M.forEach((m, i) => { if (!(m.cai > 0)) l.push([m.ct || (m.ct = V3()), 1.1, i]); }); return l; };
-  function atira() {
-    const q = livre(tiros); if (!q) return; const cam = E.camera, t3 = E.third && E.third(); if (t3) { E.dirOlhar(vD); vM.set(P.x, 1.35, P.z); } else { cam.getWorldDirection(vD); maq.boca(vM); } M.forEach(m => { (m.ct || (m.ct = V3())).set(0, .55, 0); m.g.localToWorld(m.ct); });
-    const og = t3 ? vM : cam.position, aj = E.isTouch || E.entrada === 'pad' ? .972 : .9985; let melhor = null, ma = aj; for (const [p] of alvos()) { vT.copy(p).sub(og); const an = vT.normalize().dot(vD); if (an > ma) { ma = an; melhor = p; } } const al = melhor || vB, dB = al === vB && b.fora ? 20 : vT.copy(al).sub(og).length(); if (melhor) vD.copy(vT.copy(al).sub(og).normalize());
-    vT.copy(og).addScaledVector(vD, Math.max(6, dB)); q.on = true; q.t = 1.5; q.m.visible = true; q.m.position.copy(vM); q.v.copy(vT).sub(vM).normalize().multiplyScalar(42); maq.tiro(); E.tone(760 + U() * 120, .05, .022, 'square', null, 0, 0, 320); E.noiseHit(.05, .05, 1500);
+  const segura = p => { for (const c of cob) if (p.y < c.h && Math.hypot(p.x - c.x, p.z - c.z) < c.r) return true; return false; };
+  const maosCt = () => M.forEach(m => { (m.ct || (m.ct = V3())).set(0, .55, 0); m.g.localToWorld(m.ct); }), vP0 = V3(), mira = criaMira(E, { cob });
+  // onde o tiro pode bater nele: na 1ª forma as mãos (se inteiras) e o rosto; na 2ª, cabeça e corpo
+  const alvos = () => { if (!R.luta || b.hp <= 0 || b.fora) return []; maosCt(); if (b.forma === 2) return [{ id: 'rosto', p: vH, r: .95, antes: .3 }, { id: 'corpo', p: vP0.set(b.x, b.y, b.z), r: .85, h: 3.6 }]; const l = [{ id: 'rosto', p: vC, r: 1.75 }]; if (!exposto()) for (const m of M) if (!(m.cai > 0)) l.push({ id: 'mao' + m.i, p: m.ct, r: 1.15, mao: m }); return l; };
+  R.mira = mira; R.alvosB = alvos; R.tirosP = tiros;
+  function atira() {   // v1.19.0: sai da boca da arma e vai até o ponto exato do retículo (mira3d.js)
+    const q = livre(tiros); if (!q) return; mira.boca(maq, vM); mira.solta(q, vM, alvos()); maq.tiro(); somTiro(E);
   }
   function voam(dt) {
-    M.forEach(m => { (m.ct || (m.ct = V3())).set(0, .55, 0); m.g.localToWorld(m.ct); });
-    for (const q of tiros) if (q.on) { const p = q.m.position; q.t -= dt; p.addScaledVector(q.v, dt); let foi = false; if (R.luta) { if (b.forma === 1 && !exposto()) for (const m of M) if (!foi && !(m.cai > 0) && p.distanceTo(m.ct) < 1.15) { foi = true; fere(1, m.i); R.mk = .12; estoura(p, 3, 0xffd86a); E.noiseHit(.05, .09, 2600, null, 'highpass'); } if (!foi && !b.fora && b.forma === 1 && p.distanceTo(vC) < 1.75) { foi = true; fere(1, 'rosto'); if (exposto()) { R.mk = .12; estoura(p, 3, 0xffffff, 7); E.noiseHit(.05, .1, 3000, null, 'highpass'); } else { R.mn = .14; estoura(p, 1, 0x8a94a8, 4); E.tone(1500, .03, .02, 'square'); } } if (!foi && !b.fora && b.forma === 2) { const hd = p.distanceTo(vH) < .95; if (hd || (Math.hypot(p.x - b.x, p.z - b.z) < .85 && p.y > b.y && p.y < b.y + 3.6)) { foi = true; fere(1, hd ? 'rosto' : 'corpo'); R.mk = .12; estoura(p, 2, b.st === 'cansado' ? 0xffffff : 0xffd86a); if (hd) E.noiseHit(.04, .08, 2600, null, 'highpass'); } } } if (foi) some(q); else if (q.t <= 0 || p.y < 0 || segura(p)) { if (p.y < .1) estoura(p, 1, 0xe8708a, 2); some(q); } }
+    maosCt(); const AL = alvos(); if (R.fogo && R.luta) { let al = null, k = 2; for (const x of AL) { if (x.id === 'corpo') continue; vT.copy(x.p).sub(E.camera.position).normalize(); const g = 1 - vT.dot(E.fwd); if (g < k) { k = g; al = x; } } al && mira.ima(dt, al.p, .972); }
+    for (const q of tiros) if (q.on) {
+      const h = mira.voa(q, dt, AL); if (!h) continue; const p = h.ponto, al = R.luta && h.alvo; some(q);
+      if (!al) { estoura(p, 1, 0xe8708a, 2); continue; }
+      if (al.mao) { fere(1, al.mao.i); R.mk = .12; estoura(p, 3, 0xffd86a); E.noiseHit(.05, .09, 2600, null, 'highpass'); }
+      else if (b.forma === 1) { fere(1, 'rosto'); if (exposto()) { R.mk = .12; estoura(p, 3, 0xffffff, 7); E.noiseHit(.05, .1, 3000, null, 'highpass'); } else { R.mn = .14; estoura(p, 1, 0x8a94a8, 4); E.tone(1500, .03, .02, 'square'); } }
+      else { const hd = al.id === 'rosto'; fere(1, al.id); R.mk = .12; estoura(p, 2, b.st === 'cansado' ? 0xffffff : 0xffd86a); if (hd) E.noiseHit(.04, .08, 2600, null, 'highpass'); }
+    }
     let n = 0; for (const q of balas) if (q.on) { const p = q.m.position; q.t -= dt; p.addScaledVector(q.v, dt); p.y += (1.1 - p.y) * Math.min(1, dt * 3); if (Math.hypot(p.x - P.x, p.z - P.z) < .55) { machuca(); some(q); } else if (q.t <= 0 || Math.hypot(p.x, p.z) > AR + 5 || segura(p)) some(q); else sombras.setMatrixAt(n++, mS.makeTranslation(p.x, .09, p.z)); } sombras.count = n; if (n) sombras.instanceMatrix.needsUpdate = true;
     for (const q of avisos) if (q.on) { q.t -= dt; const k = 1 - q.t / q.T, { a, d } = q.m.userData; d.scale.setScalar(Math.max(.05, q.verde ? 1 : k)); a.material.opacity = .65 + Math.sin(L.t * 12) * .25; d.material.opacity = q.verde ? .3 : q.r > 9 ? .1 + k * .2 : .2 + k * .32; if (q.t <= 0) { some(q); if (q.f && R.luta) q.f(); } }
     for (const q of faixas) if (q.on) { q.t -= dt; const { a, c } = q.m.userData, k = lim(1 - q.t / q.T, 0, 1); a.material.opacity = q.verde ? .34 : .24 + .06 * Math.sin(L.t * 6); if (!q.verde) { c.scale.x = Math.max(.01, q.w * k); c.material.opacity = .2 + k * .4; } if (q.t <= 0) some(q); }

@@ -2,6 +2,8 @@ import { asfalto } from './texturas.js';
 import { urbano } from './urbano.js';
 import { montaChurrasqueira, pedido, SJ } from './serjao.js';
 import { referencial } from './referencial.js';
+import { montaLojas } from './avenida-lojas.js';
+import { MERC } from './mercado.js';
 // A avenida de Naviraí. Lojas fechadas, postes, um orelhão que toca, a escola com a página de colorir, a sua casa trancada
 // e, no fim, a praça. De tardinha ou de noite, conforme a porta que você escolheu.
 // v1.13: não é mais uma fase à parte. Quem monta é o centro.js, no mesmo mapa: aqui tudo continua em coordenadas da rua (x de -6.6 a 6.6,
@@ -65,7 +67,8 @@ export function montaAvenida(E0, L0, o) {
   // v1.12: vitrine, toldo, janelas, ar-condicionado e caixa d'água (urbano.js). Só o que fica além da calçada muda
   const shops = [];
   function building(side, zc, w, s) {
-    const h = 4.2 + rnd() * 2.6; URB.predio({ x: side * 7, z: zc, ry: -side * Math.PI / 2, w, h, d: 6, nome: s[0], cor: s[1], faixa: s[2] });
+    const h = 4.2 + rnd() * 2.6, pr = URB.predio({ x: side * 7, z: zc, ry: -side * Math.PI / 2, w, h, d: 6, nome: s[0], cor: s[1], faixa: s[2] });
+    if (side < 0 && zc === MERC.z) pr.visible = false;   // v1.19.0: aqui o Mercadinho virou o Mercado Alvorada (mercado.js). O prédio antigo continua valendo para a mira
     const b = { side, z: zc, name: s[0], tv: s[3] === 'tv' };
     shops.push(b); return b;
   }
@@ -113,6 +116,9 @@ export function montaAvenida(E0, L0, o) {
     g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(0, (t * 30) % 60 - 6, 64, 2);
     tvT.needsUpdate = true;
   }
+
+  /* v1.19.0: as lojas em que dá para entrar */
+  const LJ = montaLojas(E0, L0, { F, noite, hemi: o.hemi, luz: o.luz, C });
 
   /* postes */
   const poleM = lam({ color: 0x45454a });
@@ -401,6 +407,7 @@ export function montaAvenida(E0, L0, o) {
   L.update = dt => {
     const p = E.player.pos, ac = E.ac();
     if (!noite) sky.position.set(E.camera.position.x, 0, E.camera.position.z);
+    LJ.tick(dt); if (LJ.dentro()) return;   // dentro de uma loja a rua espera
     anoitece(p.z);
     for (const t of trechos) t.g.visible = Math.abs(t.z - p.z) < 88;   // o resto está dentro da névoa
     if (C.page && !C.abre && p.z < END_Z + 16) { C.abre = true; for (let k = 0; k < 4; k++) E.later(k * .28, () => E.noiseHit(.3, .13, 700, null, 'bandpass')); E.later(.8, () => E.say('(Os cavaletes saíram da frente. Ninguém empurrou.)', 3.5)); }
@@ -444,7 +451,7 @@ export function montaAvenida(E0, L0, o) {
     chirp -= dt; if (chirp <= 0 && K.v > .6) { chirp = .9 + rnd() * 2; E.tone(4300, .05, .012, 'sine', null, 0); E.tone(4300, .05, .012, 'sine', null, .09); }
     bark -= dt; if (bark <= 0) { bark = 14 + rnd() * 16; for (let k = 0; k < 2; k++) { E.noiseHit(.12, .05, 500, null, 'bandpass'); E.tone(320, .1, .02, 'sawtooth', null, k * .22, 0, 200); } }
   };
-  L.exit = () => { const ov = document.getElementById('colorir'); if (ov) ov.remove(); S.painting = false; };
+  L.exit = () => { LJ.exit(); const ov = document.getElementById('colorir'); if (ov) ov.remove(); S.painting = false; };
   /* segredos do Clubex na avenida */
   { const sj = shops.find(b => b.name.startsWith('ESPETINHO'));
     E.ovo('serjao', E.hitbox(.3, 2.2, 6, 6.9, 1.2, sj.z), 'Espetinho do Serjão', () => E.say('(Na porta, uma plaquinha nova: “VOLTEI. Mas só asso se pedirem.” — Serjão)', 4.5), 'avenida');
@@ -551,5 +558,5 @@ export function montaAvenida(E0, L0, o) {
   for (const m of [...F.g.children]) if (!solto.has(m) && !(m.isLine || m.isLineSegments) && !(Math.abs(m.position.z) < 1e-6 && !m.position.x)) trechos.reduce((a, b) => Math.abs(b.z - m.position.z) < Math.abs(a.z - m.position.z) ? b : a).g.add(m);
   for (const b of L0.billboards.slice(nBill)) if (!b.userData.ref) b.userData.ref = c => [-c.z, c.x - DX];
 
-  return { F, C, K, passa, enter: L.enter, update: L.update, exit: L.exit, ambience: L.ambience, hint: () => { const h = L.hint(); if (h.target) h.target = F.mundoV(h.target); if (h.path) h.path = h.path.map(F.mundoV); return h; }, debug: L.debug, clock: t => noite ? `23:${String(Math.min(59, 58 + Math.floor(t / 300))).padStart(2, '0')}` : (m => `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60 | 0).padStart(2, '0')}`)(1066 + K.v * 373) };
+  return { F, C, K, LJ, passa, enter: L.enter, update: L.update, exit: L.exit, ambience: L.ambience, hint: () => { const lj = LJ.dica(); if (lj) return lj; const h = L.hint(); if (h.target) h.target = F.mundoV(h.target); if (h.path) h.path = h.path.map(F.mundoV); return h; }, debug: L.debug, clock: t => noite ? `23:${String(Math.min(59, 58 + Math.floor(t / 300))).padStart(2, '0')}` : (m => `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60 | 0).padStart(2, '0')}`)(1066 + K.v * 373) };
 }

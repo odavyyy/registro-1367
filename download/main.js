@@ -35,10 +35,12 @@ import * as arvore from './fases/arvore.js';
 import * as clubex from './fases/clubex.js';
 import { instalarNet } from './net.js';
 import { mostraVolta } from './fases/clubex.js';
+import { entradaPortal } from './fases/portal.js';
 import { explorarFase, instalarExplorar } from './explorar.js';
 import { instalarDesafio, fmt as fmtT, DIFS } from './desafio.js';
 import { instalarFoto } from './foto.js';
 import { instalarGrafico, detalhe } from './grafico.js';
+import { criaPs1, sotaque, psPostU, PS_POST } from './ps1.js';
 import { criaAtmosfera } from './atmosfera.js';
 import { criaPixel } from './pixel.js';
 import { criaEscuro, instalarPesadelo } from './pesadelo.js';
@@ -48,6 +50,7 @@ import { instalarUI, img as pxImg } from './ui.js';
 import { instalarCursor } from './cursor.js';
 import { instalarCena } from './cena.js';
 import { instalarDiario } from './diario.js';
+import { instalarLivros } from './livros.js';
 import { instalarEscolhas } from './escolhas.js';
 import { instalarFerro } from './ferro.js';
 import { criaMusicaProc } from './musica-proc.js';
@@ -63,7 +66,7 @@ const RW = 426, RH = 240;   // medida de partida (16:9). v1.7.2: a forma da imag
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
 // v2.25: etiqueta de versão no canto da tela (pra saber qual versão está rodando)
-const VERSAO = 'v1.18.0';
+const VERSAO = 'v1.19.0';
 { const d = document.createElement('div'); d.id = 'versao'; d.textContent = VERSAO; d.style.cssText = 'position:fixed;right:6px;bottom:2px;z-index:99999;font:11px VT323,monospace;letter-spacing:.08em;color:#ece6cf;opacity:.5;pointer-events:none;text-shadow:0 1px 0 #000'; document.body.appendChild(d); }
 
 const E = { THREE, $, VERSAO };
@@ -87,14 +90,16 @@ rt.depthTexture = new THREE.DepthTexture(RW, RH);   // v1.3.0: a profundidade al
 
 const postU = E.post = {
   tDiffuse: { value: rt.texture }, time: { value: 0 }, glitch: { value: 0 }, pull: { value: 0 },
+  suga: { value: new THREE.Vector4(.5, .5, 0, .3) },   // v1.19.0: o espaço entortando em volta de um ponto da tela: centro (x, y), força, raio
   red: { value: 0 }, fade: { value: 0 }, real: { value: 1 }, res: { value: new THREE.Vector2(854, 480) }
 };
 const postMat = new THREE.ShaderMaterial({
-  uniforms: postU,
+  uniforms: Object.assign(postU, psPostU),
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
   fragmentShader: `
     uniform sampler2D tDiffuse, tAr, tPoca, tBrilho, tFundo, tBoneco, tBonecoP; uniform float time, glitch, pull, red, fade, real, uBrilho; uniform vec2 res; uniform vec3 uFrio; varying vec2 vUv;
-    uniform vec4 uBoneco;   // o personagem em pixels (pixel.js): ligado, tamanho do pixel
+    ${PS_POST}
+    uniform vec4 suga; uniform vec4 uBoneco;   // o personagem em pixels (pixel.js): ligado, tamanho do pixel
     uniform float uPes, uResto, uGanho, uFeixe; uniform vec3 uFeP, uFeD; uniform vec2 uFeC, uTan, uNF;   // o Pesadelo (pesadelo.js): o escuro e a lanterna
     #define VHS (mix(.85, .28, real))   // intensidade do visual de fita (1.0 = como era até a v2.8); sustos e transições não mudam
     float rnd(vec2 c){ return fract(sin(dot(c, vec2(12.9898,78.233))) * 43758.5453); }
@@ -142,6 +147,10 @@ const postMat = new THREE.ShaderMaterial({
       if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.){ gl_FragColor = vec4(0.,0.,0.,1.); return; }
       vec2 c = uv - .5; c *= 1. - pull*.55; float a = pull*pull*4.*length(c);
       c = mat2(cos(a),-sin(a),sin(a),cos(a))*c; uv = c + .5;
+      if(abs(suga.z) > .001){   // sucção: em volta do ponto a imagem escorre para dentro e torce
+        vec2 k = vec2(res.x/res.y, 1.), sd = (uv - suga.xy)*k; float sr = length(sd), sf = suga.z*exp(-sr*sr/(suga.w*suga.w));
+        float sa = sf*1.5, on = 1. + .05*sin(sr*46. - time*13.)*min(1., abs(suga.z)); sd = mat2(cos(sa),-sin(sa),sin(sa),cos(sa))*sd*(1. + sf)*mix(1., on, exp(-sr*3.)); uv = suga.xy + sd/k;
+      }
       float row = floor(uv.y*240.);
       uv.x += (rnd(vec2(row, floor(time*24.)))-.5)*(.0018*VHS + glitch*.02);
       float band = smoothstep(.0,.02, abs(fract(uv.y*.7 - time*.11) - .5) - .47);
@@ -155,12 +164,12 @@ const postMat = new THREE.ShaderMaterial({
       col *= 1. - .1*VHS;
       if(real > .5){   // imagem de filme: um pouco mais de contraste, sombras com a cor do lugar
         col = ombro(col); col += uFrio*(1. - smoothstep(0., .12, dot(col, vec3(.299,.587,.114))));
-        vec3 curva = clamp(col,0.,1.); col = mix(col, curva*curva*(3.-2.*curva), .22);
-        col = mix(vec3(dot(col, vec3(.299,.587,.114))), col, 1.14);
+        vec3 curva = clamp(col,0.,1.); col = mix(col, curva*curva*(3.-2.*curva), uPst.z);
+        col = mix(vec3(dot(col, vec3(.299,.587,.114))), col, uPst.w)*uTom;
       }
       col *= (1. - .16*VHS) + .16*VHS*sin(gl_FragCoord.y*3.14159*.5);
       float n = rnd(uv*res + time*61.);
-      col += (n-.5)*(.07*VHS + glitch*.25 + pull*.3);
+      col += (n-.5)*(.07*VHS*uPst.y + glitch*.25 + pull*.3);
       col += band*(.06*VHS);
       col = mix(col, vec3(.75,.04,.05)*(.6+.4*n), red);
       col = mix(col, mix(vec3(.97,.95,.93), vec3(.004,.002,.006), uPes) + (n-.5)*.08*(1. - uPes*.9), fade);
@@ -168,6 +177,7 @@ const postMat = new THREE.ShaderMaterial({
       col = mix(col, vec3(.95), smoothstep(.82, 1., pull));
       gl_FragColor = vec4(col, 1.);
       #include <colorspace_fragment>
+      if(uPst.x > 0.){ vec3 o = gl_FragColor.rgb; float b = psB4(gl_FragCoord.xy/max(1., floor(res.y/420.))); gl_FragColor.rgb = mix(o, floor(o*30. + b*.96)/30. + .004, uPst.x*(1. - smoothstep(.0, .5, max(glitch, pull)))); }   // v1.19.0: poucas cores, pontilhadas (ps1.js)
       if(real > .5) gl_FragColor.rgb += (rnd(uv*res + 7.) + rnd(uv*res + 19.) - 1.)/255.;   // pontilhado: céu e parede escura sem faixas
     }`
 });
@@ -206,10 +216,11 @@ function suaviza(t) {
 }
 function psx(mat) {
   if (E.mip && mat.map && !mat.transparent && !mat.alphaTest) suaviza(mat.map);
-  const real = mat.isMeshLambertMaterial;
-  mat.customProgramCacheKey = () => real ? 'psx-real' : 'psx';
+  const real = mat.isMeshLambertMaterial, plano = !!(mat.transparent || mat.alphaTest);   // figurinha e placa com recorte: a textura não entorta
+  mat.customProgramCacheKey = () => (real ? 'psx-real' : 'psx') + (plano ? '-r' : '');
   mat.onBeforeCompile = sh => {
     if (real) detalhe(sh);
+    sotaque(sh, real, plano);
     sh.uniforms.uSnap = snapU;
     sh.vertexShader = 'uniform vec2 uSnap;\n' + sh.vertexShader.replace('#include <project_vertex>',
       `#include <project_vertex>
@@ -478,7 +489,7 @@ let PROC = null;
 function setMusic(name, vol = .2) {
   if (!AC) return;
   if (MUS.name === name && MUS.src) { MUS.base = vol; return; }
-  if (MUS.src) { const { src, g } = MUS; g.gain.setTargetAtTime(0, AC.currentTime, name === 'proc:lenda' ? .08 : .4); setTimeout(() => { try { src.stop(); } catch (e) {} try { g.disconnect(); } catch (e) {} }, 2600); }
+  if (MUS.src) { const { src, g } = MUS; g.gain.setTargetAtTime(0, AC.currentTime, name === 'proc:lenda' ? .08 : L && ['clubex', 'portoes'].includes(L.id) ? .12 : .4); setTimeout(() => { try { src.stop(); } catch (e) {} try { g.disconnect(); } catch (e) {} }, 2600); }
   MUS.name = name; MUS.src = null; MUS.proc = null; MUS.base = vol;
   // v2.21: trilhas geradas na hora (musica-proc.js): nome "proc:arvore", "proc:matagale", "proc:centro"
   if (name && name.startsWith('proc:')) {
@@ -498,9 +509,9 @@ function duckMusic() {   // abaixa a música enquanto uma voz fala
   const talking = AC.currentTime < (VOZ.until || 0) || state.dlg;   // também abaixa durante as conversas
   MUS.g.gain.setTargetAtTime(MUS.cala.size ? 0 : MUS.base * OPT.music * (talking ? .4 : 1), AC.currentTime, .25);
 }
-E.setMusic = setMusic; E.MUS = MUS; E.loadSfx = loadSfx;
+E.setMusic = setMusic; E.MUS = MUS; E.loadSfx = loadSfx; E.sfxBuf = n => SFX[n];
 // a trilha toca em loop o jogo inteiro; a floresta e os lugares do sonho têm a música dark fantasy deles
-const MUSICA_FASE = { colinas: () => (L && L.lenda ? ['proc:lenda', .7] : ['trilha', .22]), masmorra: ['proc:masmorra', .6], amarelas: null /* Backrooms: só o zumbido */, navio: () => (L && L.noTiro ? ['proc:naval', .62] : L && L.noLeme ? ['proc:navio', .6] : ['trilha', .22]), clubex: ['musica', .1], arvore: ['proc:arvore', .6], matagale: ['proc:matagale', .6], vilarejo: ['proc:vilarejo', .55], fita: null, arquivo: ['proc:registro', .55], conexao: null, juizo: null, ruinas: () => (L && L.musicaR ? ['proc:saudade', .6] : [null, 0]) /* a batalha tem tema próprio */, escola: null, pizzaria: ['proc:pizzaria', .5], centro: () => (L && L.naAvenida ? ['trilha', .22] : L && L.musicaFim ? [L.musicaFim === 'A' ? 'proc:aurora' : 'proc:ruina', .6] : L && L.musicaApoc ? ['trilha', .22] : ['proc:centro', .6]), floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
+const MUSICA_FASE = { colinas: () => (L && L.lenda ? ['proc:lenda', .7] : ['trilha', .22]), masmorra: ['proc:masmorra', .6], amarelas: null /* Backrooms: só o zumbido */, portoes: null /* v1.19.0: aqui só toca o hino do Clubex (portoes.js). Sem isto a trilha padrão entrava por cima dele */, navio: () => (L && L.noTiro ? ['proc:naval', .62] : L && L.noLeme ? ['proc:navio', .6] : ['trilha', .22]), clubex: ['musica', .1], arvore: ['proc:arvore', .6], matagale: ['proc:matagale', .6], vilarejo: ['proc:vilarejo', .55], fita: null, arquivo: ['proc:registro', .55], conexao: null, juizo: null, ruinas: () => (L && L.musicaR ? ['proc:saudade', .6] : [null, 0]) /* a batalha tem tema próprio */, escola: null, pizzaria: ['proc:pizzaria', .5], centro: () => (L && L.naAvenida ? ['trilha', .22] : L && L.musicaFim ? [L.musicaFim === 'A' ? 'proc:aurora' : 'proc:ruina', .6] : L && L.musicaApoc ? ['trilha', .22] : ['proc:centro', .6]), floresta: ['fantasia', .3], sonho: ['fantasia', .3], vilasol: ['fantasia', .3], estrelas: ['fantasia', .3], reino: ['fantasia', .3] };
 // v1.2.0: tema de batalha (audio/batalha/<nome>.mp3), em loop no lugar da música da fase; E.temaFim() devolve a da fase.
 // Baixa só quando a batalha começa. Com a rádio ligada a música de fundo continua calada.
 let TEMA = null;
@@ -533,6 +544,7 @@ function levelMusic() {
   if (nome.startsWith('proc:')) { setMusic(nome, vol); return; }   // gerada na hora: não tem arquivo pra carregar
   loadSfx([nome]).then(() => { const [agora] = noPesadelo(faseM()); if (agora === nome && !state.ended && !RADIO_ON) setMusic(nome, vol); });
 }
+E.radioLigada = () => RADIO_ON; E.radioPara = () => { if (RADIO_ON) pararRadio(); };
 E.atualizaMusica = levelMusic;   // a fase mudou de momento (ex.: o leme do navio): reavalia a trilha
 
 // legenda de som (só no inglês): quem não entende português acompanha o que está acontecendo. No máximo uma a cada 6 s,
@@ -623,7 +635,7 @@ E.end = (html, o = {}) => {
   state.ended = true;
   document.exitPointerLock && document.exitPointerLock();
   if (AC && L.bus) L.bus.gain.setTargetAtTime(0, AC.currentTime + .4, .3);
-  if (o.semMusica) setMusic(null); else setTimeout(() => setMusic('musica', .45), 1500);
+  if (o.semMusica) setMusic(null); else setTimeout(() => { if (state.ended && !RADIO_ON) setMusic('musica', .45); }, 1500);
   setTimeout(() => {
     const e = $('end'); e.innerHTML = html; e.classList.remove('hidden'); e.scrollTop = 0;
     const deNovo = () => voltarMenu();
@@ -1074,7 +1086,7 @@ function voltarMenu() {
   for (const id of ['end', 'pause', 'note', 'lost', 'loading', 'scare', 'gtext']) $(id).classList.add('hidden');
   for (const el of document.querySelectorAll('.panel')) if (el.id !== 'radioP') el.classList.add('hidden');
   $('escuro') && $('escuro').remove();   // a cortina preta do final C não pode sobrar por cima do menu
-  postU.fade.value = 0; postU.pull.value = 0; postU.red.value = 0; postU.glitch.value = 0;
+  postU.fade.value = 0; postU.pull.value = 0; postU.red.value = 0; postU.glitch.value = 0; postU.suga.value.z = 0; E.corpoCena = null;
   Object.assign(state, { noticed: 0, clues: {}, penas: 0, flags: {}, rota: null });
   fechaSessao(); REPLAY = false; CAP0 = null; starting = false; resumePos = null; touch.run = false;
   SAVE0 = readSave();
@@ -1376,8 +1388,7 @@ async function begin(cont, dif) {   // dif: 'facil' | 'normal' | 'dificil' | 'pe
   E.save(cont && SAVE0 && SAVE0.pos ? { pos: SAVE0.pos } : {});
   if (E.ferroConfere()) return;
   if (!REPLAY && !state.clubex) { if (E.totalMoedas() >= 40) E.conquista('moedas'); if (E.ovosAchados() >= OVOS_TOTAL) E.conquista('segredos'); }
-  L.enter && L.enter();
-  capituloEntra();
+  chega(!!(cont && SAVE0 && SAVE0.pos));
   setTimeout(() => { E.tutorialBasico && E.tutorialBasico(); E.pesadeloAviso && setTimeout(() => { if (!state.noteOpen && !state.cine && !state.dlg) E.pesadeloAviso(); }, 6000); }, 2500);
 }
 // pausa: continuar, opções, menu principal
@@ -1520,7 +1531,8 @@ function capituloEntra() {
   state.ultimoCap = id;
   const i = CAPS.findIndex(c => c.id === id); if (i < 0) return;
   setTimeout(() => E.capCard && E.capCard(i + 1, CAPS[i].nome), 300);
-  const h = HIST[id]; if (h) E.later(h[0], () => { if (!state.dlg) E.voice('n_cap_' + id, h[1], 'nar'); });
+  const h = id === 'amarelas' && !L.salaAmarela ? null : HIST[id];   // v1.19.0: a narração dos "corredores amarelos" só vale no ambiente que é mesmo amarelo
+  if (h) E.later(h[0], () => { if (!state.dlg) E.voice('n_cap_' + id, h[1], 'nar'); });
 }
 // libera da GPU tudo que a fase deixou. Texturas/materiais que outra fase reaproveita voltam sozinhos na próxima renderização.
 function liberaFase(grupo) {
@@ -1564,6 +1576,7 @@ function load(id) {
     liberaFase(L.group);   // v2.20: libera também materiais, texturas e sombras (antes só a geometria: a memória da placa de vídeo só crescia a cada fase)
     if (L.bus) { const b = L.bus; b.gain.setTargetAtTime(0, AC.currentTime, .25); setTimeout(() => b.disconnect(), 2500); }
   }
+  postU.suga.value.z = 0; E.corpoCena = null;
   if (guide) { scene.remove(guide.sp); guide = null; }
   $('toast').classList.remove('on'); toastT = 0; $('sub').innerHTML = ''; subT = 0;
   L = E.L = {
@@ -1589,13 +1602,18 @@ function load(id) {
   });
   camera.updateProjectionMatrix();
   if (E.pesadeloFase) try { E.pesadeloFase(L); } catch (e) { console.error('pesadelo ' + id, e); }
-  E.grafico && E.grafico.fase(L); E.pixel.fase(L); E.otimiza && E.otimiza.fase(L);
+  E.ps1.fase(L); E.grafico && E.grafico.fase(L); E.pixel.fase(L); E.otimiza && E.otimiza.fase(L);
   if (state.started && E.sr && !state.clubex) E.sr.entrou(E.faseId(), !resumePos);
   player.pos.set(L.spawn.x, 0, L.spawn.z); player.yaw = L.spawn.yaw || 0; player.pitch = L.spawn.pitch || 0;
   if (resumePos) { if (!L.semRetoma && !blocked(resumePos.x, resumePos.z)) { player.pos.set(resumePos.x, 0, resumePos.z); player.yaw = resumePos.yaw || 0; } resumePos = null; }   // v1.5.0: mapa mudou e o lugar salvo virou parede? começa do ponto da fase
   player.camY = E.ground(player.pos.x, player.pos.z) + L.eye;
   if (AC) startAmb();
-  if (state.started) { E.save(); levelMusic(); L.enter && L.enter(); capituloEntra(); }
+  if (state.started) { E.save(); levelMusic(); chega(); }
+}
+// v1.19.0: quem chega numa fase pela primeira vez na campanha (ou começa um capítulo) cai de um portal no céu (fases/portal.js). O resto da chegada espera a cena acabar
+function chega(retoma) {
+  const de = L, segue = () => { if (L !== de) return; L.enter && L.enter(); capituloEntra(); };
+  if (retoma || !entradaPortal(E, L, E.faseId(), segue)) segue();
 }
 // v1.13: saiu da avenida andando e pisou na praça. Mesmo mapa, sem troca de tela: só o que a troca de fase fazia por fora
 E.chegouNoCentro = () => {
@@ -1675,7 +1693,8 @@ function update(dt, pausado = false) {
 
   postU.pull.value = L.pull || 0;
   postU.red.value = L.red || 0;
-  postU.glitch.value = Math.max(L.glitch || 0, (L.pull || 0) * .5) * E.calma();
+  if (E.glitchCena > 0) E.glitchCena = Math.max(0, E.glitchCena - dt * 1.6);   // interferência pedida por uma cena (portal.js, casa.js): some sozinha
+  postU.glitch.value = Math.max(L.glitch || 0, E.glitchCena || 0, (L.pull || 0) * .5) * E.calma();
 
   if (!$('debug').classList.contains('hidden'))
     $('debug').textContent = `${L.id} · notou ${state.noticed}/5 · pistas ${Object.keys(state.clues).length} · penas ${state.penas}/3 · x ${p.x.toFixed(1)} z ${p.z.toFixed(1)}`;
@@ -1687,7 +1706,7 @@ function frame(now) {
   const real = Math.min(1, Math.max(0, (now - last) / 1000));
   const dt = Math.min(.05, real); last = now;
   E.sr && E.sr.tick(real);
-  E.grafico && E.grafico.tick(player.pos, real);
+  E.grafico && E.grafico.tick(player.pos, real); E.ps1.tick(real);
   postU.time.value = now / 1000;
   updateTouchUI(); E.ferroTick(); E.padTick && E.padTick(dt);
   if (rodaMundo()) update(dt, state.paused);
@@ -1706,6 +1725,7 @@ function frame(now) {
 
 E.render = { renderer, scene, camera, rt, postScene, postCam, postU, atmosfera };
 instalarDesafio(E, { state, OPT, nomes: NOMES, repetindo: () => REPLAY });
+criaPs1(E, { OPT, snapU, rt });
 instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque: IS_TOUCH, atmosfera });
 instalarOtimiza(E, { renderer, scene, OPT });
 instalarFoto(E, { state, player, nomes: NOMES });
@@ -1714,6 +1734,7 @@ instalarPesadelo(E, { state });
 instalarEscolhas(E);
 instalarFerro(E, { state, repetindo: () => REPLAY, apagaSave: () => { try { localStorage.removeItem(saveKey()); } catch (e) {} SAVE0 = null; }, voltarMenu });
 instalarCena(E);
+instalarLivros(E);
 instalarCoracoes(E);
 instalarSaveIO(E, { le: n => { const s = readSaveN(n); if (s) delete s.importado; return s; }, fases: FASES, versao: VERSAO, info: sv => cartaoSave(sv), mudou: () => { SAVE0 = readSave(); atualizaCont(); E.somaSlots && E.somaSlots('cont', true); },
   grava: (n, s) => { try { localStorage.setItem(saveKey(n), JSON.stringify({ ...s, importado: 1 })); return !!readSaveN(n); } catch (e) { return false; } } });

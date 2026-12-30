@@ -325,7 +325,7 @@ export function build(E, L) {
     // zerou!
     E.META.zerou = true; E.salvarMeta();
     E.conquista('portoes'); E.conquista('final_' + (S.flags.final || 'a').toLowerCase());
-    E.setMusic && E.setMusic(null);
+    E.setMusic && E.setMusic(null); E.radioPara && E.radioPara();   // v1.19.0: aqui dentro só o hino. A rádio volta pela jukebox do salão
     L.eye = 9; C.sobe = 1;
     E.later(1, () => E.say('(Uma música começa a tocar. Você está subindo.)', 4));
     E.later(7, () => E.toast('Os Portões do Clubex<small>alguém está esperando no portão</small>'));
@@ -334,6 +334,7 @@ export function build(E, L) {
     sky.position.set(E.camera.position.x, 0, E.camera.position.z);
     if (C.sobe > 0) { C.sobe = Math.max(0, C.sobe - dt / 6); L.eye = 1.6 + C.sobe * C.sobe * 7.4;
       if (C.sobe === 0 && !C.chamou) { C.chamou = true; E.somGravado && E.somGravado('oclubex', 1.1); } }   // chegou: "O Clubex me chamou", uma vez só
+    if (hinoBus && E.radioLigada && E.radioLigada()) pararHino();   // ligou a rádio pelo menu ou pela jukebox: o hino sai
     acordeT -= dt; if (acordeT <= 0 && hinoBus) { acordeT = 3.2; acorde(ACORDES[acordeI++ % ACORDES.length], 3.4); }
     if (C.aberto && C.gate < 1) { C.gate = Math.min(1, C.gate + dt * .5); for (const p of portas) p.h.rotation.y = p.sx * C.gate * 1.6; }
     mon.rotation.y += dt * .4;

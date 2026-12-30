@@ -101,6 +101,7 @@ export function build(E, L) {
     rosengoEspera: () => Q.mata === 5,
   });
   L.vila = vila;
+  L.ps1Lugar = () => { const p = E.player.pos, o = vila.onde(p.x, p.z); return o === 'casa' && vila.I.dentro() === vila.biblioteca.sala ? 'biblioteca' : o === 'casa' || o === 'vila' ? 'vila' : 'matagale'; };   // a medida de PS1 de cada pedaço (ps1.js)
   // v2.19: o portão leste (a entrada de Acerolândia) agora aparece de longe: um facho dourado acima das copas e uma placa
   { const g = M.marca('L'), fachoM = new THREE.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: .22, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide });
     const facho = E.add(new THREE.Mesh(new THREE.CylinderGeometry(.5, .9, 16, 10, 1, true), fachoM)); facho.position.set(g.x, 8.4, g.z);

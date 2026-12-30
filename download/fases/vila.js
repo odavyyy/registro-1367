@@ -10,6 +10,7 @@ import { terra } from './texturas.js';
 import { criaInteriores } from './interiores.js';
 import { criaVida } from './vida.js';
 import { MATAGALE, NOVOS } from './vida-falas.js';
+import { montaBiblioteca } from './biblioteca.js';
 import { canvasCerolitosMan } from '../cerolitos-man.js';   // o desenho ORIGINAL do Magnific Cerolitos-Man (o mesmo dos Portões do Clubex)
 
 export const AC = '#ffd23a';
@@ -847,6 +848,9 @@ export function montaVila(E, L, ctx) {
     mora('sono', novo('sono', tronco(5.3)[0], tronco(5.3)[1], 1.05, 'rgba(90,100,220,.26)'), { cor: '#b0b8ff', vel: .55, sentado: tronco(5.3), pontos: [tronco(5.3), tronco(3.7), tronco(.4), [40.6, 2.4, 'olha']] });
     vida.conversas(X.papos); }
 
+  /* ================= a biblioteca (v1.19.0) ================= */
+  const biblioteca = montaBiblioteca(E, L, { I, occ, ponto, add, caixa, quad, placa, trilha, V, salva });
+
   /* ================= laço ================= */
   const tick = (dt, t) => {
     for (const [i, c] of fogo.chamas.entries()) { c.scale.set(1 + Math.sin(t * 9 + i) * .08, 1 + Math.sin(t * 13 + i * 2) * .15, 1 + Math.cos(t * 8 + i) * .08); }
@@ -855,7 +859,7 @@ export function montaVila(E, L, ctx) {
     for (const a of ACEROLAS) if (a.obj && a.obj.visible) { a.obj.position.y = .55 + Math.sin(t * 2 + a.x) * .08; a.obj.rotation.y += dt; }
     if (L.luzGruta) L.luzGruta.intensity = V.gruta ? 6 + Math.sin(t * 2) : 0;
     if (sR.larenjo) { const o = sR.larenjo.obj; o.position.y = .12 + Math.sin(t * 2.6) * .1; }   // ele flutua um pouquinho (as asas)
-    tickZeze(dt); tickPedras(dt); vida.tick(dt);
+    tickZeze(dt); tickPedras(dt); vida.tick(dt); biblioteca.tick(dt, t);
   };
   const anda = (x, z) => {
     if (em(ENTRADA, x, z, 0) && Math.abs(z + 6) < .7) return true;
@@ -877,8 +881,9 @@ export function montaVila(E, L, ctx) {
     if (ctx.missao && ctx.missao()) return { text: ctx.missao() + ' O labirinto fica pelo portão oeste da vila.', target: v3(18, -6) };
     if (V.boloPedido && !V.bolo) { const f = ACEROLAS.find(a => !V.acer[a.id]); if (f) return { text: `Acerola dourada: ${f.txt}. (${nAcer()}/5)`, target: v3(f.x, f.z) }; return { text: 'Leve as cinco acerolas pra Dona Acerolinda.', target: v3(CASAS.acerolinda.x, CASAS.acerolinda.z) }; }
     if (!V.larenjo) return { text: 'A casa do El Rosengo (o telhado é um boné) fica no norte da vila. Alguém mora lá.', target: v3(CASAS.rosengo.x, CASAS.rosengo.z + 3.6) };
+    if (!V.biblio) return { text: 'A torre de pedra no nordeste da vila é a Biblioteca dos Acerolitos. Dá para entrar e ler.', target: v3(48.5, -20.6) };
     if (V.batida && !V.gruta) return { text: 'As pedras que cantam ficam no leste do brejo. Toque a batida dos gêmeos.', target: v3(73.6, 25) };
     return { text: 'Acerolândia: casas pra visitar, o brejo no sul e segredos escondidos. (' + SEGREDOS.filter(k => V.seg[k]).length + '/' + SEGREDOS.length + ' segredos)', target: v3(PRACA.x, PRACA.z) };
   };
-  return { anda, tick, moedas, onde, dica, I, CASAS, V, PEDRAS, simon, cantam, ACEROLAS, zeze, mirante, vida, GENTE };
+  return { biblioteca, anda, tick, moedas, onde, dica, I, CASAS, V, PEDRAS, simon, cantam, ACEROLAS, zeze, mirante, vida, GENTE };
 }

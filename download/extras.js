@@ -193,7 +193,8 @@ export function instalar(E) {
   E.cameraTerceira = () => {
     const dt = dtAv();
     if (S.exerc) { E.exercTick(dt || 1 / 60); return; }
-    const m = E.idleAvatar || (E.third() ? modo() : 0);   // v2.20: a câmera de cinema (idlecam.js) pode forçar o boneco em quadro
+    let m = E.idleAvatar || (E.third() ? modo() : 0); if (m === 2 && !E.idleAvatar && E.L.miraPose && E.L.miraPose() !== null) m = 1;   // v1.19.0: mirando não existe câmera de frente (o retículo apontaria para você)
+      // v2.20: a câmera de cinema (idlecam.js) pode forçar o boneco em quadro
     MUNDO.tick(dt, m > 0);
     if (!m) return;
     const p = E.player.pos, cam = E.camera, yaw = E.player.yaw, pitch = E.player.pitch;

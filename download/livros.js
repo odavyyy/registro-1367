@@ -1,0 +1,86 @@
+// O LEITOR DE LIVROS (v1.19.0) · a tela do livro aberto: duas páginas, moldura dourada, gravuras e a folha que vira.
+//   await E.abreLivro('guardiao')  → abre e só volta quando a pessoa fecha      E.livroFecha() → fecha na hora (troca de fase)
+// O texto (livros-dados.js) é dividido em páginas aqui, medindo cada bloco no tamanho real da tela: no celular saem mais páginas, nunca letra menor.
+// Teclas: ← → ou A D viram; Esc, E ou Backspace fecham. No toque: tocar na página ou arrastar; no controle, os botões da tela.
+import { LIVROS } from './livros-dados.js';
+import { pinta } from './livros-arte.js';
+export function instalarLivros(E) {
+  const S = E.state, en = () => !!(window.I18N && I18N.lang === 'en'), t = p => p[en() ? 1 : 0]; let aberto = null;
+  const canto = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" fill="none" stroke="#b8842a" stroke-width="2"><path d="M2 42V12C2 6 6 2 12 2h30"/><path d="M7 42V16c0-5 4-9 9-9h26" stroke-width="1"/><path d="M12 12c8-4 14 2 10 8-3 4-9 2-7-3M12 12c-4 8 2 14 8 10" stroke-width="1.6"/><circle cx="12" cy="12" r="2.6" fill="#d8a830" stroke="none"/></svg>')}")`;
+  const css = document.createElement('style'); css.textContent = `
+  @font-face{font-family:"IM Fell";src:url(fonts/IMFell.woff2) format("woff2");font-display:swap} @font-face{font-family:"IM Fell";font-style:italic;src:url(fonts/IMFell-Italic.woff2) format("woff2");font-display:swap} @font-face{font-family:"Uncial";src:url(fonts/UncialAntiqua.woff2) format("woff2");font-display:swap}
+  body.lendo .cenaPula,body.lendo #touch,body.lendo .cenaFx,body.lendo #fsBtn{display:none!important}
+  #livro{position:fixed;inset:0;z-index:58;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,rgba(30,16,6,.55),rgba(6,3,1,.94));opacity:0;transition:opacity .3s;touch-action:none;user-select:none;-webkit-user-select:none;perspective:2200px;font-family:"IM Fell",Palatino,Georgia,serif;color:#2c1a0c}
+  #livro.on{opacity:1} #livro .capaL{position:relative;width:var(--w);height:var(--h);border-radius:6px;background:var(--couro);box-shadow:0 0 0 3px #140a05,0 0 0 5px var(--fita),0 18px 50px #000;padding:0;transform:rotateX(9deg);transform-style:preserve-3d;transform-origin:50% 60%}
+  #livro .capaL:before,#livro .capaL:after{content:"";position:absolute;top:5px;bottom:5px;width:9px;background:repeating-linear-gradient(90deg,#e8d29a 0 1px,#a8854c 1px 2px)} #livro .capaL:before{left:7px} #livro .capaL:after{right:7px}
+  #livro .pag{position:absolute;top:8px;bottom:8px;width:calc(50% - 15px);box-sizing:border-box;padding:var(--p);overflow:hidden;font-size:var(--f);line-height:1.27;background-color:#ecd9a6;background-image:radial-gradient(ellipse at 20% 15%,rgba(255,248,214,.75),transparent 55%),radial-gradient(ellipse at 85% 90%,rgba(140,84,30,.32),transparent 50%),radial-gradient(circle at 70% 30%,rgba(150,100,40,.12),transparent 22%)}
+  #livro .esq{left:15px;box-shadow:inset -26px 0 34px -18px rgba(60,30,8,.62)} #livro .dir{right:15px;box-shadow:inset 26px 0 34px -18px rgba(60,30,8,.62)}
+  #livro .pag:before{content:"";position:absolute;inset:7px;border:1px solid rgba(168,120,38,.75);outline:1px solid rgba(168,120,38,.35);outline-offset:-4px;pointer-events:none;background:${canto} 0 0/clamp(22px,5vmin,40px) no-repeat}
+  #livro .pag:after{content:"";position:absolute;inset:7px;pointer-events:none;background:${canto} 0 0/clamp(22px,5vmin,40px) no-repeat;transform:rotate(180deg)}
+  #livro .txt{position:relative;height:100%;overflow:hidden} #livro .num{position:absolute;bottom:calc(var(--p)*.42);left:0;right:0;text-align:center;font-size:.72em;color:#8a5a24;z-index:1}
+  #livro h3{font-family:Uncial,"IM Fell",serif;font-weight:400;font-size:1.16em;line-height:1.1;color:#7a1e16;margin:.1em 0 .45em;text-align:center} #livro h3:after{content:"";display:block;height:5px;margin:.32em auto 0;width:56%;background:linear-gradient(90deg,transparent,#c8942e 20% 80%,transparent) center/100% 1px no-repeat,radial-gradient(circle,#c8942e 0 2px,transparent 2.6px) center/9px 5px no-repeat}
+  #livro p{margin:0 0 .52em;text-align:justify;hyphens:auto;-webkit-hyphens:auto} #livro p.cont{text-indent:0} #livro p+p:not(.cont){text-indent:1.2em}
+  #livro p.ini{text-indent:0} #livro p.ini:first-letter{font-family:Uncial,serif;font-size:2.45em;line-height:.78;float:left;color:#8a1e16;padding:.07em .09em 0 0;text-shadow:1px 1px 0 #d8a830}
+  #livro .dep{margin:0 0 .6em;padding:0 0 0 .8em;border-left:2px solid #c8942e;font-style:italic} #livro .dep p{margin:0;text-indent:0} #livro .dep small{display:block;font-style:normal;font-size:.8em;color:#7a4a1c;text-align:right;margin-top:.12em}
+  #livro figure{margin:.1em 0 .55em;text-align:center} #livro figure canvas{display:block;margin:0 auto;width:100%;height:auto;max-height:var(--il);object-fit:contain;image-rendering:pixelated;box-sizing:border-box;border:2px solid #a87828;box-shadow:0 0 0 2px #ecd9a6,0 0 0 3px #6a4418} #livro figcaption{font-style:italic;font-size:.82em;line-height:1.15;color:#6a3c14;margin-top:.5em}
+  #livro .rosto{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.7em} #livro .rosto h2{font-family:Uncial,serif;font-weight:400;font-size:1.72em;line-height:1.08;margin:0;color:#7a1e16;text-shadow:1px 1px 0 rgba(216,168,48,.7)} #livro .rosto i{font-size:1.02em;line-height:1.2;color:#5a3414} #livro .rosto svg{width:34%;max-width:120px} #livro .rosto small{font-size:.82em;color:#7a4a1c}
+  #livro .folha{position:absolute;top:0;bottom:0;left:50%;width:50%;transform-style:preserve-3d;transform-origin:0 50%;z-index:3} #livro .folha .pag{backface-visibility:hidden;-webkit-backface-visibility:hidden;width:calc(100% - 15px)} #livro .folha .fr{left:0;right:auto} #livro .folha .vs{left:0;right:auto;transform:rotateY(180deg) translateX(0);transform-origin:50% 50%}
+  #livro .folha .pag .sb{position:absolute;inset:0;background:#2a1404;opacity:0;pointer-events:none}
+  #livro button{font-family:"IM Fell",serif;color:#f4dfa8;background:rgba(48,24,8,.92);border:2px solid #b8842a;border-radius:8px;cursor:pointer;min-width:48px;min-height:48px;font-size:22px;line-height:1;padding:0 .5em;touch-action:manipulation} #livro button:disabled{opacity:.28;cursor:default} #livro button:hover:not(:disabled){background:#6a3a12}
+  #livro .ant,#livro .prox{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:52px;height:76px;font-size:34px} #livro .ant{left:max(6px,env(safe-area-inset-left))} #livro .prox{right:max(6px,env(safe-area-inset-right))} #livro .fecha{position:absolute;top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));z-index:6;font-size:19px}
+  #livro .pe{position:absolute;bottom:max(3px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#d8b878;font-size:clamp(13px,2.4vmin,17px);pointer-events:none} body.touch #livro .pe{display:none}
+  #livro .med{position:absolute;visibility:hidden;left:0;top:0}`; document.head.appendChild(css);
+  const SELO = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#a87828" stroke-width="2"/><circle cx="50" cy="50" r="40" fill="none" stroke="#a87828" stroke-dasharray="2 4"/><path d="M34 62h32l-3-32H37z" fill="#2a1810"/><path d="M36 53h28l-.8-8H36.8z" fill="#a82a22"/><ellipse cx="50" cy="64" rx="27" ry="5" fill="#2a1810"/><path d="M22 76q28 12 56 0" fill="none" stroke="#a87828" stroke-width="2"/></svg>';
+
+  /* ---------- o texto vira páginas ---------- */
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+  async function pagina(LV, med) {
+    const caixa = med.querySelector('.txt'), limite = caixa.clientHeight, pags = []; let atual = null;
+    let espera = null;   // gravura que não coube: o texto segue e ela abre a página seguinte
+    const nova = () => { caixa.innerHTML = ''; atual = []; pags.push(atual); if (espera) { const f = espera; espera = null; caixa.appendChild(f); atual.push(f); } }, cabe = () => caixa.scrollHeight <= limite + 1, poe = n => { caixa.appendChild(n); if (cabe()) { atual.push(n); return true; } n.remove(); return false; };
+    // corta um parágrafo onde a página acaba e continua na outra
+    const corre = (texto, monta) => { let resto = texto.split(' '), primeiro = true; while (resto.length) { let a = 0, z = resto.length; const alvo = k => monta(resto.slice(0, k).join(' '), primeiro, k === resto.length); if (poe(alvo(z))) return; while (a < z) { const m = Math.ceil((a + z) / 2), n = alvo(m); caixa.appendChild(n); const ok = cabe(); n.remove(); if (ok) a = m; else z = m - 1; } if (a >= Math.min(7, resto.length)) { poe(alvo(a)); resto = resto.slice(a); primeiro = false; } else if (!atual.length) { atual.push(alvo(resto.length)); return; } nova(); } };
+    nova(); let ini = false;
+    for (const [i, b] of LV.blocos.entries()) {
+      if (b.h) { if (espera) nova(); const h = el('h3', '', t(b.h)); { const u = caixa.lastElementChild; if (u && u.offsetTop + u.offsetHeight > limite * .8) nova(); } if (!poe(h)) { nova(); poe(h); } else { const teste = el('p', '', 'x<br>x<br>x'); caixa.appendChild(teste); const ok = cabe(); teste.remove(); if (!ok) { atual.pop(); h.remove(); nova(); poe(h); } } ini = true; }
+      else if (b.il) { const f = el('figure'), arte = await pinta(E, b.il), c = document.createElement('canvas'); c.width = arte.width; c.height = arte.height; c.getContext('2d').drawImage(arte, 0, 0); c.setAttribute('role', 'img'); c.setAttribute('aria-label', t(b.leg)); f.append(c, el('figcaption', '', t(b.leg))); if (espera) nova(); if (!poe(f)) espera = f; }
+      else if (b.c) corre(t(b.c), (x, um, fim) => { const d = el('div', 'dep'); d.append(el('p', '', (um ? '“' : '') + x + (fim ? '”' : ''))); if (fim) d.append(el('small', '', t(b.de))); return d; });
+      else { const letra = ini; ini = false; corre(t(b.p), (x, um) => el('p', um ? (letra ? 'ini' : '') : 'cont', x)); } void i;
+    }
+    if (espera) nova(); return pags.filter(p => p.length);
+  }
+
+  E.abreLivro = async id => {
+    const LV = LIVROS.find(x => x.id === id); if (!LV || LV.breve || aberto) return false;
+    const L0 = E.L, ov = el('div'); ov.id = 'livro'; ov.setAttribute('data-no-tr', ''); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', t(LV.titulo)); ov.lang = en() ? 'en' : 'pt-BR'; ov.style.setProperty('--couro', LV.capa[0]); ov.style.setProperty('--fita', LV.capa[1]);
+    ov.innerHTML = `<div class="capaL"><div class="pag esq"></div><div class="pag dir"></div></div><button class="ant" aria-label="${en() ? 'Previous page' : 'Página anterior'}">‹</button><button class="prox" aria-label="${en() ? 'Next page' : 'Próxima página'}">›</button><button class="fecha">✕ ${en() ? 'Close' : 'Fechar'}</button><div class="pe">${en() ? '← → turn the page · Esc closes the book' : '← → viram a página · Esc fecha o livro'}</div>`;
+    const capa = ov.querySelector('.capaL'), bA = ov.querySelector('.ant'), bP = ov.querySelector('.prox'), esq = ov.querySelector('.esq'), dir = ov.querySelector('.dir'), M = E.META.livros = E.META.livros || {}, est = M[id] = M[id] || { p: 0 };
+    const antes = { painting: S.painting, noteOpen: S.noteOpen }; S.painting = true; S.noteOpen = true; document.body.classList.add('lendo'); document.body.appendChild(ov); E.soltarTeclas && E.soltarTeclas(); let resolve; const fim = new Promise(r => { resolve = r; }); aberto = { fecha: () => sai() };
+    let pags = [], n = 0, virando = false, fechado = false, vez = 0;
+    const mede = () => { const W = innerWidth, H = innerHeight, h = Math.min(H * (H < 480 ? .955 : .88), 860), w = Math.min(W * (W < 1000 ? .885 : .84), h * (H < 480 ? 2.02 : 1.52)), f = Math.max(15.5, Math.min(23, h / (H < 480 ? 21.5 : 31))); for (const [k, v] of [['--w', w], ['--h', h], ['--f', f], ['--p', Math.max(19, h * .062)], ['--il', h * .56]]) ov.style.setProperty(k, v + 'px'); };
+    // folha k: -2 e -1 são a guarda e o rosto; depois vem o texto
+    const total = () => pags.length + 2, enche = (alvo, k) => {
+      alvo.innerHTML = ''; const x = el('div', 'txt'); alvo.appendChild(x);
+      if (k === 0) x.innerHTML = `<div class="rosto">${SELO}<small>${en() ? 'Library of Aceroland' : 'Biblioteca de Acerolândia'}<br>${en() ? 'Return it with clean hands.' : 'Devolver de mão limpa.'}</small></div>`; else if (k === 1) x.innerHTML = `<div class="rosto"><h2>${t(LV.titulo)}</h2><i>${t(LV.sub)}</i>${SELO}</div>`;
+      else if (pags[k - 2]) { x.append(...pags[k - 2].map(q => { const c = q.cloneNode(true); const a = q.querySelector && q.querySelector('canvas'), b = c.querySelector && c.querySelector('canvas'); if (a && b) b.getContext('2d').drawImage(a, 0, 0); return c; })); alvo.appendChild(el('div', 'num', String(k - 1))); }
+    };
+    const botoes = () => { bA.disabled = n <= 0; bP.disabled = n + 2 >= total(); }, mostra = () => { enche(esq, n); enche(dir, n + 1); botoes(); est.p = n / Math.max(1, total()); if (n + 2 >= total()) est.lido = 1; };
+    async function monta() { const eu = ++vez; mede(); const med = el('div', 'pag med', '<div class="txt"></div>'); med.style.width = 'calc((var(--w) / 2) - 15px)'; med.style.height = 'calc(var(--h) - 16px)'; med.style.position = 'absolute'; med.style.bottom = 'auto'; ov.appendChild(med); try { await Promise.race([Promise.all(['16px "IM Fell"', 'italic 16px "IM Fell"', '16px Uncial'].map(x => document.fonts.load(x))), new Promise(r => setTimeout(r, 2500))]); } catch (e) {} if (eu !== vez) return med.remove(); const p = await pagina(LV, med); med.remove(); if (eu !== vez || fechado) return; const onde = pags.length ? n / total() : est.lido ? 0 : est.p; pags = p; if (total() % 2) pags.push([]); n = Math.min(Math.round(onde * total() / 2) * 2, total() - 2); mostra(); }
+    const som = () => { E.noiseHit(.07, .12, 3800, null, 'highpass'); E.noiseHit(.3, .13, 1700, null, 'bandpass'); E.noiseHit(.09, .08, 700); };
+    function vira(d) {
+      if (virando || fechado || n + d * 2 < 0 || n + d * 2 >= total()) return; virando = true; som(); const m = n + d * 2, dur = E.OPT.calmo ? 260 : 620;
+      const fl = el('div', 'folha', '<div class="pag fr dir"></div><div class="pag vs esq"></div>'), fr = fl.children[0], vs = fl.children[1]; enche(fr, d > 0 ? n + 1 : m + 1); enche(vs, d > 0 ? m : n); fr.appendChild(el('div', 'sb')); vs.appendChild(el('div', 'sb')); capa.appendChild(fl); if (d > 0) enche(dir, m + 1); else enche(esq, m);
+      const t0 = performance.now(); const passo = agora => { if (fechado) return; const k = Math.min(1, (agora - t0) / dur), e = k < .5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k), a = -180 * (d > 0 ? e : 1 - e), s = Math.sin(e * Math.PI); fl.style.transform = `rotateY(${a}deg) skewY(${(d > 0 ? -1 : 1) * s * 2.4}deg)`; fl.querySelectorAll('.sb').forEach(x => { x.style.opacity = s * .42; }); if (k < 1) return requestAnimationFrame(passo); n = m; mostra(); fl.remove(); virando = false; }; passo(t0); requestAnimationFrame(passo);
+    }
+    function sai() { if (fechado) return; fechado = true; aberto = null; E.salvarMeta(); removeEventListener('keydown', tecla, true); removeEventListener('resize', refaz); clearInterval(vigia); S.painting = antes.painting; S.noteOpen = antes.noteOpen; document.body.classList.remove('lendo'); ov.classList.remove('on'); som(); setTimeout(() => ov.remove(), 320); resolve(true); }
+    const tecla = e => { const c = e.code; if (S.paused) return; if (['ArrowRight', 'KeyD', 'Space', 'PageDown'].includes(c)) vira(1); else if (['ArrowLeft', 'KeyA', 'PageUp'].includes(c)) vira(-1); else if (['Escape', 'KeyE', 'Backspace', 'KeyX'].includes(c)) sai(); else if (!/^(F\d+|Tab|Enter)$/.test(c)) { e.stopImmediatePropagation(); return; } else return; e.preventDefault(); e.stopImmediatePropagation(); };
+    let rz = 0; const refaz = () => { clearTimeout(rz); rz = setTimeout(monta, 160); }, vigia = setInterval(() => { if (E.L !== L0 || !S.started) sai(); }, 200);
+    addEventListener('keydown', tecla, true); addEventListener('resize', refaz); bA.onclick = e => { e.stopPropagation(); vira(-1); }; bP.onclick = e => { e.stopPropagation(); vira(1); }; ov.querySelector('.fecha').onclick = e => { e.stopPropagation(); sai(); };
+    // arrastar ou tocar numa metade também vira
+    let px = null; ov.addEventListener('pointerdown', e => { if (!e.target.closest('button')) px = e.clientX; e.stopPropagation(); }); ov.addEventListener('pointerup', e => { e.stopPropagation(); if (px === null || e.target.closest('button')) { px = null; return; } const d = e.clientX - px; px = null; if (Math.abs(d) > 34) vira(d < 0 ? 1 : -1); else if (e.target.closest('.capaL')) vira(e.clientX > innerWidth / 2 ? 1 : -1); }); for (const ev of ['mousedown', 'touchstart', 'touchend', 'click']) ov.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+    await monta(); if (!fechado) requestAnimationFrame(() => ov.classList.add('on')); E.livroDbg = { get n() { return n; }, total, vira, sai, get pags() { return pags; }, get virando() { return virando; } };
+    return fim;
+  };
+  E.livroFecha = () => aberto && aberto.fecha();
+  E.livros = LIVROS; E.livroNome = LV => t(LV.titulo);
+}

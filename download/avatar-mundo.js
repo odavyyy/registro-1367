@@ -16,18 +16,20 @@ export function instalarAvatarMundo(E, { META, S, AV, roupa }) {
   function garante() {
     const l = roupa(), k = META.skin === 'voce' ? JSON.stringify([META.corpo, l]) : META.skin; if (k === chave && rig) return;
     const n = AV.rigDe({ s: META.skin, l, c: META.corpo }); if (!n) return;   // desenho da skin ainda carregando
-    if (rig) rig.fim(); rig = n; chave = k; dentro.add(rig.g); dentro.scale.setScalar(rig.plano ? 1 : ESCALA); arma = null; E.pixel && E.pixel.marca(av, !rig.plano);
+    if (rig) rig.fim(); rig = n; chave = k; dentro.add(rig.g); dentro.scale.setScalar(rig.plano ? 1 : ESCALA); if (arma) { arma.removeFromParent(); arma = null; } E.pixel && E.pixel.marca(av, !rig.plano);
   }
   const cao = k => caes[k] || (caes[k] = (() => { const c = criaCao(E, k, AV.matMundo()); c.g.visible = false; c.g.scale.setScalar(CAO); E.scene.add(c.g); E.pixel && E.pixel.marca(c.g, true); return c; })());
   // a aura do TED e a poeira das patas
   const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: E.canvasTex(32, 32, g => { const r = g.createRadialGradient(16, 16, 2, 16, 16, 16); r.addColorStop(0, 'rgba(255,225,120,.6)'); r.addColorStop(1, 'rgba(255,225,120,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); aura.visible = false; E.scene.add(aura);
   const po = Array.from({ length: 10 }, () => { const m = new THREE.Mesh(new THREE.BoxGeometry(.09, .09, .09), new THREE.MeshBasicMaterial({ color: 0x9a8a78, transparent: true, opacity: 0, depthWrite: false })); m.visible = false; m.userData.t = 0; E.scene.add(m); return m; }); let poT = 0;
   const levanta = (x, y, z) => { const p = po.find(o => o.userData.t <= 0); if (!p) return; p.userData.t = .5; p.visible = true; p.position.set(x + (Math.random() - .5) * .3, y + .06, z + (Math.random() - .5) * .3); };
-  let arma = null;
+  let arma = null; const ombro = new THREE.Group(); av.add(ombro);
+  E.bocaAvatar = v => { if (!arma || !arma.visible || !av.visible || !arma.userData.boca) return null; arma.updateWorldMatrix(true, false); return v.copy(arma.userData.boca).applyMatrix4(arma.matrixWorld); };   // a ponta do cano (mira3d.js)
   function poeArma(on) {   // a máquina de goiabas na mão, quando a fase manda mirar (L.miraPose)
-    if (!rig || !rig.nos.bracos.length) return; if (on && !arma && E.L.armaAvatar) { arma = E.L.armaAvatar(); arma.userData.de = E.L; rig.nos.bracos[0].ante.add(arma); }
+    if (!rig) return; const pai = rig.nos.bracos.length ? rig.nos.bracos[0].ante : ombro; if (pai === ombro) { ombro.position.set(-.34, .02, .5); ombro.rotation.x = -PI / 2 - (E.player.pitch || 0); }   // v1.19.0: figurinha (2D) não tem braço: a arma aparece ao lado do corpo
+    if (on && !arma && E.L.armaAvatar) { arma = E.L.armaAvatar(); arma.userData.de = E.L; pai.add(arma); }
     if (arma && arma.userData.de && arma.userData.de !== E.L) { arma.removeFromParent(); arma = null; }
-    if (on && !arma) { const m = (c, w, h, d, z, y = 0) => { const k = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), E.lam({ color: c, emissive: c, emissiveIntensity: .35 })); k.position.set(.12, -.38 - z, y + .04); arma.add(k); }; arma = new THREE.Group(); m(0x74502e, .12, .3, .13, 0); m(0x515866, .09, .26, .09, .26); m(0xe0b850, .12, .06, .12, .4); m(0xe8708a, .16, .16, .16, 0, .14); rig.nos.bracos[0].ante.add(arma); }
+    if (on && !arma) { const m = (c, w, h, d, z, y = 0) => { const k = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), E.lam({ color: c, emissive: c, emissiveIntensity: .35 })); k.position.set(.12, -.38 - z, y + .04); arma.add(k); }; arma = new THREE.Group(); m(0x74502e, .12, .3, .13, 0); m(0x515866, .09, .26, .09, .26); m(0xe0b850, .12, .06, .12, .4); m(0xe8708a, .16, .16, .16, 0, .14); arma.userData.boca = new THREE.Vector3(.12, -.83, .04); pai.add(arma); }
     if (arma) arma.visible = on;
   }
 
@@ -96,6 +98,8 @@ export function instalarAvatarMundo(E, { META, S, AV, roupa }) {
   function cena(dt) {
     garante(); if (!rig) return; const p = E.player.pos, by = E.ground(p.x, p.z); t += dt; some(M.kind); fimSaida();
     const quem = document.getElementById('dlg'), fala = !!S.dlg && !!quem && /VOCÊ|\bYOU\b/.test((quem.textContent || '').slice(0, 24));
+    const K = E.corpoCena;   // v1.19.0: a cena manda no corpo: { pos (a cintura), rx, ry, rz, esc: Vector3, est: o que a pose recebe, some }
+    if (K) { av.visible = !K.some; av.scale.copy(K.esc); av.rotation.order = 'YXZ'; av.position.copy(K.pos); av.rotation.set(K.rx || 0, K.ry || 0, K.rz || 0); const h = K.pos.y - .8 - by; sombra.visible = !K.some && h < 9; sombra.position.set(K.pos.x, by + .025, K.pos.z); sombra.scale.setScalar(Math.max(.25, .8 - h * .07)); rig.pose(dt, { t, v: 0, ...K.est }); A.x = null; return; }
     av.visible = sombra.visible = true; av.scale.set(1, 1, 1); av.position.set(p.x, by + .8, p.z); av.rotation.set(0, E.player.yaw + PI, 0); sombra.position.set(p.x, by + .025, p.z); sombra.scale.setScalar(.8); rig.pose(dt, { t, v: 0, fala }); A.x = null;
   }
   // academia: c = 0 em cima, 1 embaixo

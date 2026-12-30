@@ -14,7 +14,7 @@ export function build(E, L) {
     else if (v === undefined) v = (Math.random() * PRESETS.length) | 0;
     S.flags.backrooms = v; return v;
   })();
-  const PRE = PRESETS[BK], MUDO = !!PRE.mudo;
+  const PRE = PRESETS[BK], MUDO = !!PRE.mudo; L.salaAmarela = PRE.id === 'classica';   // v1.19.0: só ela é a sala amarela de verdade (narração em main.js)
   E.seed(PRE.seed);
   E.scene.background = new THREE.Color(PRE.fundo);
   E.scene.fog = new THREE.FogExp2(PRE.fundo, PRE.nevoa[0]);

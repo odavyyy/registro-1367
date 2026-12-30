@@ -47,6 +47,7 @@ export function build(E, L) {
   let AV = null, soPraca = [];
   L.walkable = (x, z) => {
     if (Math.hypot(x, z) < RR) return true;
+    if (x > 250 && AV) return AV.LJ.anda(x, z);                                                // v1.19.0: por dentro das lojas da avenida
     if (x > 17.5 && AV) return AV.passa(-z, x - AV.F.g.position.x);                          // avenida (leste)
     if (C.naAcademia && C.naAcademia(x, z)) return true;                                       // academia
     if (Math.abs(x) < 3.8 && z > 0 && z < IFZ - 5.5) return true;                       // avenida até o IF
@@ -1225,17 +1226,18 @@ export function build(E, L) {
   /* ---------------- a avenida, no leste ---------------- */
   if (RUA) {
     soPraca = []; L.group.traverse(o => { if ((o.isMesh || o.isLine || o.isPoints) && o !== road && o.renderOrder !== -1 && o.layers.isEnabled(0)) soPraca.push(o); });   // de dentro da rua a praça some na névoa: nem entra na fila de desenho
-    AV = montaAvenida(E, L, { naAvenida: L.naAvenida && !S.clubex, hemi });
+    AV = montaAvenida(E, L, { naAvenida: L.naAvenida && !S.clubex, hemi, luz: LUZES.poe });
     for (const l of AV.F.luzes) LUZES.poe(l, (v => () => v.set(l.position.z + AV.F.g.position.x, l.position.y, -l.position.x))(new THREE.Vector3()));
     const portal = on => C.portal && C.portal.children.forEach(c => { if (!c.isPointLight) c.visible = on; }); if (L.naAvenida && !S.clubex) portal(false);   // o portal da floresta só acende depois que você chega
     C.acende = () => portal(true);
     if (L.naAvenida) { L.spawn = { ...INICIO }; E.osd('▶ PLAY', 'REGISTRO 1367 · NAVIRAÍ — MS'); }
     if (S.clubex) L.naAvenida = false;   // passeio com amigos: só começa na avenida, sem a campanha dela
+    L.ps1Lugar = () => { const x = E.player.pos.x; if (x > 250) { const R = AV.LJ.dentro(); return R && R.id === 'mercado' ? 'mercado' : 'loja'; } return L.zonaCalma(x, E.player.pos.z) ? 'capela' : x > 24 ? 'avenida' : 'centro'; };
     L.semNatal = (x, z) => x > 14 && x < 30 && Math.abs(z) < 6.2;   // nada de enfeite atravessado onde a rua encontra a praça
     LUZES.tick(1, L.spawn);
     const amb = L.ambience, sai = L.exit, dica = L.hint, hora = L.clock; L.avenida = AV;
-    L.ambience = b => { amb(b); AV.ambience(b); }; L.exit = () => { sai(); AV.exit(); }; L.hint = () => L.naAvenida ? AV.hint() : dica(); L.clock = t => L.naAvenida ? AV.clock(t) : hora(t);
-    L.chao = (x, z) => x > 138.7 ? 'concreto' : x > 20 ? (z < -7.7 ? 'azulejo' : Math.abs(z) < 4 ? 'asfalto' : 'concreto') : null;
+    L.ambience = b => { const rua = AV.LJ.rua = E.gain(1, b); amb(rua); AV.ambience(rua); }; L.exit = () => { sai(); AV.exit(); }; L.hint = () => L.naAvenida ? AV.hint() : AV.LJ.dica() || dica(); L.clock = t => L.naAvenida ? AV.clock(t) : hora(t);
+    L.chao = (x, z) => x > 250 ? AV.LJ.piso(x, z) : x > 138.7 ? 'concreto' : x > 20 ? (z < -7.7 ? 'azulejo' : Math.abs(z) < 4 ? 'asfalto' : 'concreto') : null;
   } else ruaFechada();
   L.debug = { Q, C, AV, SJP, SHOW, dogs, achou, lutar: () => lutar(E), entregar, falarCao, montar: k => montar(k, dogs[k] ? dogs[k].obj : null) };
   if (FIM) centroFinal(E, L, { Q, C }, FIM);

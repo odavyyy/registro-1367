@@ -72,11 +72,11 @@ export function criaInteriores(E, L, cfg = {}) {
     for (const x of [R.x0 + .03, R.x1 - .03]) E.box(.04, .14, d, rod, x, .07, cz, { occ: false });
     // uma luz só pra todas as salas (cada luz a mais pesa em todo o mapa): ela vai pra sala onde você entrar
     R.luzCfg = { cor: o.luz ?? 0xffd8a0, forca: o.forca ?? 10, dist: Math.max(w, d) * 1.5, y: h - .4 };
-    const lampada = add(new THREE.Mesh(new THREE.SphereGeometry(.14, 8, 6), E.basic({ color: o.luz ?? 0xffe8c0 }))); lampada.position.set(cx, h - .25, cz);
-    add(new THREE.Mesh(new THREE.CylinderGeometry(.01, .01, .25, 4), lamb(0x222222))).position.set(cx, h - .12, cz);
+    if (!o.semLampada) { const lampada = add(new THREE.Mesh(new THREE.SphereGeometry(.14, 8, 6), E.basic({ color: o.luz ?? 0xffe8c0 }))); lampada.position.set(cx, h - .25, cz);
+    add(new THREE.Mesh(new THREE.CylinderGeometry(.01, .01, .25, 4), lamb(0x222222))).position.set(cx, h - .12, cz); }
     // a porta de saída fica sempre no meio da parede de baixo (z1)
     R.saida = { x: cx, z: R.z1 - .9, yaw: 0 };
-    { const b = batente({ cor: '#5a3420', zb: -.05, zf: .14 }); b.g.position.set(cx, 0, R.z1); b.g.rotation.y = Math.PI; add(b.g); R.batente = b; }   // a moldura entra .05 na parede; a folha abre pra dentro da sala
+    { const b = batente({ cor: o.porta || '#5a3420', zb: -.05, zf: .14 }); b.g.position.set(cx, 0, R.z1); b.g.rotation.y = Math.PI; add(b.g); R.batente = b; }   // a moldura entra .05 na parede; a folha abre pra dentro da sala
     R.anda = (x, z) => x > R.x0 + .3 && x < R.x1 - .3 && z > R.z0 + .3 && z < R.z1 - .3;
 
     /* ---------- móveis (colisão em círculo ou caixa) ---------- */
@@ -151,13 +151,15 @@ export function criaInteriores(E, L, cfg = {}) {
     // v2.26: a mira (raio) só acerta caixa de fora pra dentro: quem encostava na porta ficava DENTRO da caixa grande e perdia o [E]. A laje fina cola na porta e fica na frente da parede.
     { const lj = E.hitbox(1.2, 2.1, .12, fora.x - Math.sin(fora.yaw) * .49, 1.05, fora.z - Math.cos(fora.yaw) * .49); lj.rotation.y = fora.yaw; ponto(lj, rotulo, entra); }
     const sf = o.volta || fora, volta = { x: sf.x + Math.sin(sf.yaw) * 1.3, z: sf.z + Math.cos(sf.yaw) * 1.3 };   // na frente da porta, olhando pra fora
-    const sai = () => { R.batente && R.batente.toca(0, 1.0); teleporta(volta.x, volta.z, sf.yaw + Math.PI, () => { const r = dentro; dentro = null; acende(null); cfg.aoSair && cfg.aoSair(r); o.aoSair && o.aoSair(); o.visual && o.visual.toca(0, 1.0); }); };
+    const sai = () => { if (o.antesSair && o.antesSair()) return; R.batente && R.batente.toca(0, 1.0); teleporta(volta.x, volta.z, sf.yaw + Math.PI, () => { const r = dentro; dentro = null; acende(null); cfg.aoSair && cfg.aoSair(r); o.aoSair && o.aoSair(); o.visual && o.visual.toca(0, 1.0); }); };
     ponto(E.hitbox(1.3, 2.1, .6, R.cx, 1.05, R.z1 - .3), () => 'Sair', sai);
     ponto(E.hitbox(1.2, 2.1, .12, R.cx, 1.05, R.z1 - .06), () => 'Sair', sai);   // laje fina: vale pra quem encosta na porta
     R.fora = fora;
   }
+  // v1.19.0: sai sem piscar (uma cena já escureceu a tela): quem chama escolhe onde o jogador aparece
+  function solta(x, z, yaw) { const r = dentro; dentro = null; indo = false; acende(null); E.player.pos.set(x, 0, z); E.player.yaw = yaw; E.player.pitch = 0; if (r && cfg.aoSair) cfg.aoSair(r); }
   return {
-    sala, porta, teleporta, salas, batente,
+    solta, sala, porta, teleporta, salas, batente,
     anda: (x, z) => salas.some(R => R.anda(x, z)),
     dentro: () => dentro,
     acende,

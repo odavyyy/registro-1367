@@ -3,7 +3,12 @@ export const realU = { value: 1 };
 export function detalhe(sh) {
   sh.uniforms.uReal = realU;
   sh.vertexShader = 'varying vec3 vRPos;\nvarying vec3 vRNor;\n' + sh.vertexShader.replace('#include <fog_vertex>', `#include <fog_vertex>
-    vRPos = (modelMatrix * vec4(transformed, 1.)).xyz; vRNor = normalize(mat3(modelMatrix) * objectNormal);`);
+    #ifdef USE_INSTANCING
+    mat4 mInst = modelMatrix * instanceMatrix;
+    #else
+    mat4 mInst = modelMatrix;
+    #endif
+    vRPos = (mInst * vec4(transformed, 1.)).xyz; vRNor = normalize(mat3(mInst) * objectNormal);`);
   sh.fragmentShader = `uniform float uReal; varying vec3 vRPos; varying vec3 vRNor;
     float rH(vec3 p){ return fract(sin(dot(p, vec3(127.1,311.7,74.7))) * 43758.5453); }
     float rN(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
@@ -38,12 +43,12 @@ export function instalarGrafico(E, { renderer, rt, snapU, postU, OPT, toque, atm
   const ligado = () => OPT.grafico !== 'fita';
   function aplica() {
     const r = ligado(); E.mip = r; realU.value = r ? 1 : 0; postU.real.value = r ? 1 : 0;
-    const [w0, h0, bordas, ar] = r ? preset() : [426, 240, 0, 0], [w, h] = medida(w0, h0, E.camera.aspect, toque && r), tipo = r && hdr ? HalfFloatType : UnsignedByteType;
+    const [w0, h0, bordas0, ar] = r ? preset() : [426, 240, 0, 0], bordas = E.ps1 && E.ps1.serra() ? 0 : bordas0, [w, h] = medida(w0, h0, E.camera.aspect, toque && r), tipo = r && hdr ? HalfFloatType : UnsignedByteType;
     if (rt.samples !== bordas || rt.texture.type !== tipo) { rt.samples = bordas; rt.texture.type = tipo; rt.dispose(); }
     if (!E.state.foto && (rt.width !== w || rt.height !== h)) rt.setSize(w, h);
     atmosfera.nivel(hdr ? ar : 0);
     rt.texture.magFilter = rt.texture.minFilter = r ? E.THREE.LinearFilter : E.THREE.NearestFilter; rt.texture.needsUpdate = true;
-    snapU.value.set(r ? 4000 : w / 2, r ? 4000 : h / 2);
+    snapU.value.set(r ? 4000 : w / 2, r ? 4000 : h / 2); E.ps1 && E.ps1.tick(0);   // v1.19.0: o tremor dos vértices vem da tabela de cada lugar (ps1.js)
     for (const l of luzes) l.castShadow = r;
   }
   // chamado depois que a fase monta: escolhe as luzes que fazem sombra e marca quem projeta e quem recebe

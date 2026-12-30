@@ -6,6 +6,7 @@
 import { criaPiado, blocos, vox } from './piado.js';
 import { modeloPassarex } from '../passarex.js';
 import { criaBlaster } from './blaster.js';
+import { criaMira, somTiro } from '../mira3d.js';
 import { criaMao } from './distinto3d.js';
 export const TEMA = 'conexao-perdida';   // audio/batalha/<nome>.mp3 (gerado por ferramentas/musica-conexao.py)
 // o que não muda com a dificuldade; dano: [bico, corpo]
@@ -108,7 +109,7 @@ export function build(E, L) {
     return { g, tiro() { coice = 1; }, boca: o => o.set(-.34, .03, -.24).applyMatrix4(g.matrixWorld), tick(dt, ver) { t += dt; coice = Math.max(0, coice - dt * 7); const a = geo.attributes.position; for (let i = 0; i < a.count; i++) { const x = p0[i * 3]; a.setY(i, p0[i * 3 + 1] + Math.sin(t * 6 + x * 13) * .012 * (.4 - x) * 1.6 + Math.sin(x * 30 - t * 40) * .02 * coice); a.setZ(i, Math.cos(t * 5 + x * 9) * .014); } a.needsUpdate = true; g.visible = ver; if (!ver) return; const c = E.camera, q = E.player.bob || 0; v.set(.2 + Math.sin(q * .5) * .008, -.15 + Math.abs(Math.sin(q * .5)) * .01, -.46 + coice * .04).applyQuaternion(c.quaternion); g.position.copy(c.position).add(v); g.quaternion.copy(c.quaternion); g.rotateX(coice * .09); g.updateMatrixWorld(); } };
   }
   const arma = criaLinha(); L.miraPose = () => R.luta ? E.player.pitch : null;
-  L.armaAvatar = () => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(1.3, .12), matF), n = new THREE.Mesh(new THREE.PlaneGeometry(1.3, .12), matB); n.position.z = -.004; g.add(m, n); const x = V3(0, -.42, .9).normalize(), z = V3(0, .9, .42).normalize(); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, z.clone().cross(x), z)); g.position.set(0, -.36, 0).addScaledVector(x, .62); return g; };   // em 3ª pessoa, a linha sai da mão do boneco
+  L.armaAvatar = () => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(1.3, .12), matF), n = new THREE.Mesh(new THREE.PlaneGeometry(1.3, .12), matB); n.position.z = -.004; g.add(m, n); const x = V3(0, -.42, .9).normalize(), z = V3(0, .9, .42).normalize(); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, z.clone().cross(x), z)); g.position.set(0, -.36, 0).addScaledVector(x, .62); g.userData.boca = V3(.65, 0, 0); return g; };   // em 3ª pessoa, a linha sai da mão do boneco
 
   /* ================= O QUE VOA, O QUE AVISA ================= */
   const vB = V3(), vC = V3(), vH = V3(), vT = V3(), vD = V3(), vM = V3(), pool = (n, f) => Array.from({ length: n }, () => { const m = f(); m.visible = false; mundo.add(m); return { m, on: false, v: V3(), t: 0 }; }), livre = p => p.find(o => !o.on), some = o => { o.on = false; o.m.visible = false; };
@@ -157,7 +158,7 @@ export function build(E, L) {
   let bT = null; if (E.isTouch) { bT = document.createElement('button'); bT.id = 'bLinha'; bT.textContent = '{;}'; bT.setAttribute('aria-label', 'Disparar a linha de código'); bT.style.display = 'none'; $('touch').appendChild(bT); bT.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); R.fogo = true; bT.classList.add('on'); }, { passive: false }); for (const ev of ['touchend', 'touchcancel']) bT.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); R.fogo = false; bT.classList.remove('on'); }, { passive: false }); }
   const espeto = E.segurando; L.exit = () => { bl.sai(); hud.remove(); bT && bT.remove(); on.forEach(([a, e, f]) => a.removeEventListener(e, f)); E.temaFim && E.temaFim(false); if (R.guardou) E.segurando = espeto; };
 
-  const bl = R.bl = criaBlaster(E, L, R, { pai: mundo, hud, corrupto: true, mat: corrompe(lam({ vertexColors: true, emissive: 0x102a1c }), uKc), vB, vC, vH, estoura, da: () => b.hp > 0 && !b.some && b.st !== 'furia', acerta: d => fere(d, false, true) });   // o Blaster de Goiaba, do jeito que o código estragado lembra dele
+  const bl = R.bl = criaBlaster(E, L, R, { pai: mundo, hud, corrupto: true, mat: corrompe(lam({ vertexColors: true, emissive: 0x102a1c }), uKc), vB, get mira() { return R.mira; }, alvos: () => R.alvosB(), estoura, da: () => b.hp > 0 && !b.some && b.st !== 'furia', acerta: d => fere(d, false, true) });   // o Blaster de Goiaba, do jeito que o código estragado lembra dele
 
   /* ================= A BATALHA ================= */
   const poe = st => { b.st = st; b.t = 0; b.k = 0; }, ritmo = v => { try { const s = E.MUS && E.MUS.name === 'batalha/' + TEMA && E.MUS.src; if (s && s.playbackRate) s.playbackRate.value = v; } catch (e) {} };
@@ -227,15 +228,17 @@ export function build(E, L) {
     mostra(dt, o); clarao.intensity = b.some ? 0 : o.brilha ? 26 : o.abre > .6 ? 12 : 0;
   }
   function mostra(dt, o) { const q = b.tremor > 0 || U() < .012 * (1 + b.fase) ? .5 : 0; px.g.visible = !b.some; px.g.position.set(b.x + (U() - .5) * q, b.y, b.z + (U() - .5) * q); px.g.rotation.y = b.yaw; posa(dt, o); px.g.updateMatrixWorld(true); px.bico(vB); px.corpo(vC); px.cabeca(vH); clarao.position.copy(vB); }
-  function atira() {   // mesma mira da batalha do final C: sai da mão (ou do peito, em 3ª pessoa), com uma ajudinha no toque e no controle
-    const o = livre(tiros); if (!o) return; const cam = E.camera, t3 = E.third && E.third(); if (t3) { E.dirOlhar(vD); vM.set(P.x, 1.05, P.z); } else { cam.getWorldDirection(vD); arma.boca(vM); }
-    const og = t3 ? vM : cam.position; vT.copy(vB).sub(og); const dB = vT.length(), an = vT.normalize().dot(vD), aj = E.isTouch || E.entrada === 'pad' ? .975 : .9985; if (an > aj && !b.some) vD.copy(vT);
-    vT.copy(og).addScaledVector(vD, Math.max(6, dB)); o.on = true; o.t = 1.5; o.m.material = GV[U() * GV.length | 0]; o.m.visible = true; o.m.position.copy(vM); o.v.copy(vT).sub(vM).normalize().multiplyScalar(42); arma.tiro(); E.tone(980 + U() * 500, .04, .022, 'square', null, 0, 0, 1700); E.noiseHit(.03, .04, 5200, null, 'highpass');
-    if (b.st === 'voa' && b.esq <= 0 && an > .985 && U() < .4) { b.esq = 1.8; b.dx = (U() < .5 ? -1 : 1) * 1.8; }
+  const mira = R.mira = criaMira(E, { cob }), alvosB = () => b.hp > 0 && !b.some ? [{ id: 'bico', p: vB, r: 1.35, antes: .4 }, { id: 'corpo', p: vC, r: 2.4 }, { id: 'cabeca', p: vH, r: 1.4 }] : [];
+  R.alvosB = alvosB; R.tirosP = tiros;
+  function atira() {   // v1.19.0: sai da boca da arma e vai até o ponto exato do retículo (mira3d.js)
+    const o = livre(tiros); if (!o) return; o.m.material = GV[U() * GV.length | 0]; mira.boca(arma, vM); const A = mira.solta(o, vM, alvosB()); arma.tiro(); somTiro(E, .75); E.tone(980 + U() * 500, .04, .03, 'square', null, 0, 0, 1700);
+    const an = vT.copy(vB).sub(A.og).normalize().dot(A.dir);
+    if (b.st === 'voa' && b.esq <= 0 && an > .985 && U() < .4) { b.esq = 1.8; tiros.forEach(q => { q.solto = true; }); b.dx = (U() < .5 ? -1 : 1) * 1.8; }
   }
   const coberto = p => { for (const c of cob) if (p.y < c.h && Math.hypot(p.x - c.x, p.z - c.z) < c.r) return true; return false; };
   function voam(dt) {
-    for (const o of tiros) if (o.on) { const p = o.m.position; o.t -= dt; p.addScaledVector(o.v, dt); if (R.luta && !b.some && p.distanceTo(vB) < 1.35) { fere(1, true); R.mk = .12; estoura(p, 3, 0xb8ffd8); E.noiseHit(.05, .09, 2600, null, 'highpass'); some(o); } else if (R.luta && !b.some && (p.distanceTo(vC) < 2.4 || p.distanceTo(vH) < 1.4)) { fere(1, false); estoura(p, 2, 0x4ae88a); some(o); } else if (o.t <= 0 || p.y < 0 || coberto(p)) { if (p.y < .1) estoura(p, 1, 0x4ae88a, 2); some(o); } }
+    const AL = R.luta ? alvosB() : []; if (R.fogo && R.luta) mira.ima(dt, vB);
+    for (const o of tiros) if (o.on) { const h = mira.voa(o, dt, AL); if (!h) continue; const p = h.ponto; if (h.alvo && R.luta && b.hp > 0) { const bico = h.alvo.id === 'bico'; fere(1, bico); if (bico) { R.mk = .12; estoura(p, 3, 0xb8ffd8); E.noiseHit(.05, .09, 2600, null, 'highpass'); } else estoura(p, 2, 0x4ae88a); } else estoura(p, 1, 0x4ae88a, 2); some(o); }
     for (const o of balas) if (o.on) { const p = o.m.position; o.t -= dt; p.addScaledVector(o.v, dt); p.y += (o.y1 - p.y) * Math.min(1, dt * 3); if (Math.hypot(p.x - P.x, p.z - P.z) < .58 && p.y < 2.1) { machuca(); some(o); } else if (o.t <= 0 || Math.hypot(p.x, p.z) > AR + 6 || coberto(p)) some(o); }
     for (const o of avisos) if (o.on) { o.t -= dt; const k = 1 - o.t / o.T; o.m.userData.d.scale.setScalar(Math.max(.05, k)); o.m.children[0].material.opacity = .6 + Math.sin(L.t * 12) * .25; if (o.t <= 0) { some(o); if (R.luta) o.f(); } }
     for (const o of faixas) if (o.on) { o.t -= dt; const { a, c } = o.m.userData, k = Math.max(0, Math.min(1, 1 - o.t / o.T)); a.material.opacity = o.verde ? .34 : .24 + .06 * Math.sin(L.t * 6); if (!o.verde) { c.scale.x = Math.max(.01, o.w * k); c.material.opacity = .2 + k * .4; } if (o.t <= 0) some(o); }

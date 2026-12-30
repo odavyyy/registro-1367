@@ -12,6 +12,7 @@ const TELAS = ['#saveIO',
   '.cenaPula',   // v2.21: numa cutscene o cursor aparece (sem pausar) pra dar pra clicar em PULAR (v1.0: só quando o botão está visível, depois do 1º toque)
   '#telP', '#linhaP',   // o telefone da sala (telefone.js)
   '#masP', '#masB',       // v1.9.0: as telas da masmorra
+  '#livro',      // v1.19.0: o livro aberto da biblioteca
   '#colorir',    // v1.0: a página de colorir da avenida (e o controle, que usa cursor virtual nela)
 ];
 const visivel = el => !!el && el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';

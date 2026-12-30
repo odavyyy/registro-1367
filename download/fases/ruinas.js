@@ -5,6 +5,7 @@ import { amigos, ALIADOS, desenhaCida } from './aliados.js';
 import { criaPiado, criaMaquina, criaArmas, blocos, vox } from './piado.js';
 import { escuro } from './despertar.js';
 import { criaBlaster } from './blaster.js';
+import { criaMira, somTiro } from '../mira3d.js';
 import { criaJerualdo, VIDA_EXTRA } from './jerualdo3d.js';
 import { tela as desenhoVila, COR as CORV } from './vilarejo-elenco.js';
 export const TEMA_PIADO = 'run';   // audio/batalha/<nome>.mp3 (trocou o arquivo: mude aqui)
@@ -140,7 +141,7 @@ export function build(E, L) {
   const espeto = E.segurando; L.miraPose = () => R.luta ? E.player.pitch : null;   // em 3ª pessoa o boneco aponta a máquina de goiabas
   L.exit = () => { bl.sai(); hud.remove(); bT && bT.remove(); on.forEach(([a, e, f]) => a.removeEventListener(e, f)); E.temaFim && E.temaFim(false); if (R.guardou) E.segurando = espeto; if (document.getElementById('escuro') && !S.trans) escuro(false, 0); };
 
-  const bl = R.bl = criaBlaster(E, L, R, { pai: rui, hud, vB, vC, vH, estoura, da: () => b.hp > 0 && b.st !== 'furia', acerta: d => fere(d, false, 0, true) });   // v1.7.1: o especial por cartas
+  const bl = R.bl = criaBlaster(E, L, R, { pai: rui, hud, vB, get mira() { return R.mira; }, alvos: () => R.alvosB(), estoura, da: () => b.hp > 0 && b.st !== 'furia', acerta: d => fere(d, false, 0, true) });   // v1.7.1: o especial por cartas
 
   /* ================= A BATALHA ================= */
   const limpa = () => { [tiros, joga, inim, avisos, itens].forEach(p => p.forEach(some)); onda.on = false; onda.carga = 0; onda.g.visible = onda.s.visible = faixa.visible = false; R.aliados.forEach(a => { a.arma = false; if (a.f2) { a.f.visible = true; a.f2.visible = false; } }); };
@@ -226,15 +227,17 @@ export function build(E, L) {
   }
   function lanca(a) { const o = livre(joga); if (!o) return; const w = ARM[a.A.arma]; o.on = true; o.t = 2.2; o.a = a; o.volta = false; o.bico = b.st === 'tonto' || b.st === 'pousa' ? U() < .85 : U() < .5; o.m.material = w.m; o.m.scale.setScalar(w.s); o.m.visible = true; o.m.position.copy(a.g.position).setY(a.A.alt * .8); a.gira.rotation.z = .3; if (a.f2) { a.arma = true; a.f.visible = false; a.f2.visible = true; } E.tone(500 + a.A.vel * 12, .06, .012, 'triangle'); }
   const volta = a => { a.arma = false; if (a.f2) { a.f.visible = true; a.f2.visible = false; } };
-  function atira() {   // sai do cano (ou do seu peito, em 3ª pessoa) na direção da mira; no toque e no controle a mira ajuda um pouco
-    const o = livre(tiros); if (!o) return; const cam = E.camera, t3 = E.third && E.third(); if (t3) { E.dirOlhar(vD); vM.set(P.x, 1.35, P.z); } else { cam.getWorldDirection(vD); maq.boca(vM); }
-    const og = t3 ? vM : cam.position; vT.copy(vB).sub(og); const dB = vT.length(), an = vT.normalize().dot(vD), aj = E.isTouch || E.entrada === 'pad' ? .975 : .9985; if (an > aj) vD.copy(vT);
-    vT.copy(og).addScaledVector(vD, Math.max(6, dB)); o.on = true; o.t = 1.5; o.m.visible = true; o.m.position.copy(vM); o.v.copy(vT).sub(vM).normalize().multiplyScalar(40); maq.tiro(); E.tone(760 + U() * 120, .05, .022, 'square', null, 0, 0, 320); E.noiseHit(.05, .05, 1500);
-    if (b.st === 'voa' && b.esq <= 0 && an > .985 && U() < .5) { b.esq = b.fase ? 1.3 : 2; b.dx = (U() < .5 ? -1 : 1) * 1.9; E.noiseHit(.25, .1, 900); }   // ele vê o tiro saindo e desvia
+  const mira = R.mira = criaMira(E, { cob }), alvosB = () => b.hp > 0 ? [{ id: 'bico', p: vB, r: 1.35, antes: .4 }, { id: 'corpo', p: vC, r: 2.4 }, { id: 'cabeca', p: vH, r: 1.4 }] : [];
+  R.alvosB = alvosB; R.tirosP = tiros;
+  function atira() {   // v1.19.0: sai da boca da arma e vai até o ponto exato do retículo (mira3d.js)
+    const o = livre(tiros); if (!o) return; mira.boca(maq, vM); const A = mira.solta(o, vM, alvosB()); maq.tiro(); somTiro(E);
+    const an = vT.copy(vB).sub(A.og).normalize().dot(A.dir);
+    if (b.st === 'voa' && b.esq <= 0 && an > .985 && U() < .5) { b.esq = b.fase ? 1.3 : 2; tiros.forEach(q => { q.solto = true; }); b.dx = (U() < .5 ? -1 : 1) * 1.9; E.noiseHit(.25, .1, 900); }   // ele vê o tiro saindo e desvia
   }
   const coberto = (p) => { for (const c of cob) if (p.y < c.h && Math.hypot(p.x - c.x, p.z - c.z) < c.r) return true; return false; };
   function voam(dt) {
-    for (const o of tiros) if (o.on) { const p = o.m.position; o.t -= dt; p.addScaledVector(o.v, dt); if (R.luta && p.distanceTo(vB) < 1.35) { fere(1, true); R.mk = .12; estoura(p, 3, 0xff8fb1); E.noiseHit(.05, .09, 2600, null, 'highpass'); some(o); } else if (R.luta && (p.distanceTo(vC) < 2.4 || p.distanceTo(vH) < 1.4)) { fere(1, false); estoura(p, 2, 0xe8708a); some(o); } else if (o.t <= 0 || p.y < 0 || coberto(p)) { if (p.y < .1) estoura(p, 1, 0xe8708a, 2); some(o); } }
+    const AL = R.luta ? alvosB() : []; if (R.fogo && R.luta) mira.ima(dt, vB);
+    for (const o of tiros) if (o.on) { const h = mira.voa(o, dt, AL); if (!h) continue; const p = h.ponto; if (h.alvo && R.luta && b.hp > 0) { const bico = h.alvo.id === 'bico'; fere(1, bico); if (bico) { R.mk = .12; estoura(p, 3, 0xff8fb1); E.noiseHit(.05, .09, 2600, null, 'highpass'); } else estoura(p, 2, 0xe8708a); } else estoura(p, 1, 0xe8708a, 2); some(o); }
     for (const o of joga) if (o.on) { const p = o.m.position, A = o.a.A; o.t -= dt; const al = o.volta ? vT.copy(o.a.g.position).setY(1.4) : o.bico ? vB : vC, d = vD.copy(al).sub(p), l = d.length(); p.addScaledVector(d, Math.min(1, A.vel * dt / (l || 1))); o.m.material.rotation = L.t * 11; if (l < (o.volta ? .6 : 1)) { if (o.volta) { volta(o.a); some(o); } else { if (R.luta) fere(A.dano * EQ.amigo, o.bico, .4); estoura(p, 4, parseInt(A.cor.slice(1), 16)); if (o.a.f2) { o.volta = true; o.t = 3; } else some(o); } } else if (o.t <= 0) { volta(o.a); some(o); } }
     for (const o of inim) if (o.on) { const p = o.m.position; o.t -= dt; if (o.tipo === 'galho') o.v.y -= 18 * dt; p.addScaledVector(o.v, dt); if (o.tipo === 'galho') { o.m.rotation.x += dt * 9; o.m.rotation.y += dt * 4; } else { vT.copy(p).add(o.v); o.m.lookAt(vT); if (o.tipo === 'pena') { o.m.rotateZ(L.t * 8); if (p.y < 2.1 && Math.hypot(p.x - P.x, p.z - P.z) < .62) { machuca(); some(o); continue; } let hit = false; for (const a of R.aliados) if (!a.cai && p.y < 2 && Math.hypot(p.x - a.g.position.x, p.z - a.g.position.z) < .55) { machucaA(a); hit = true; break; } if (hit || p.y < .05 || coberto(p)) { some(o); continue; } } } if (o.t <= 0) some(o); }
     for (const o of avisos) if (o.on) { o.t -= dt; const k = 1 - o.t / o.T; o.m.userData.d.scale.setScalar(Math.max(.05, k)); o.m.children[0].material.opacity = .55 + Math.sin(L.t * 20) * .3; if (o.t <= 0) { some(o); if (R.luta) o.f(); } }

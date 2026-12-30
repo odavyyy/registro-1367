@@ -259,7 +259,8 @@ export function build(E, L) {
 
   /* TV */
   const pxTV = E.passarexCanvas(.06, { outline: true });
-  const TV_LINES = [[9, 'p_ola_amiguinhos', 'Olá, amiguinhos.'], [12.5, 'p_conhecer', 'Hoje vamos conhecer um passarinho... de Naviraí.'], [19, 'p_so_assobia', 'Ele não fala. Só assobia.'], [25.5, 'p_ainda_aqui', 'Vocês ainda estão aqui?'], [31, 'p_mais_perto_tv', 'Cheguem mais perto da TV.']];
+  const TV_LINES = [[9, 'p_ola_amiguinhos', 'Olá, amiguinhos.'], [12.5, 'p_conhecer', 'Hoje vamos conhecer um passarinho... de Naviraí.'], [19, 'p_so_assobia', 'Ele não fala. Só assobia.'], [23.6, 'p_ainda_aqui', 'Vocês ainda estão aqui?'], [26.7, 'p_mais_perto_tv', 'Cheguem mais perto da TV.']];   // v1.19.0: 1,4 s de silêncio depois da pergunta (eram quase 4)
+  const PUXA = 26.7;   // daqui em diante a TV puxa
   const tvVoice = (id, text) => E.voice(id, text, 'tv', { dest: tvBus || undefined, vol: 1.8 });
   function drawStatic(g) {
     const img = g.createImageData(160, 120), d = img.data;
@@ -338,7 +339,7 @@ export function build(E, L) {
         if (C.nextLine === 2) E.whistle(.12, { dest: tvBus, delay: 1.2 });
         C.nextLine++;
       }
-      if (t > 41 && Math.floor((t - 41) / 10) !== Math.floor((t - 41 - dt) / 10)) tvVoice('p_mais_perto', 'Mais perto.');
+      if (t > PUXA + 6 && !C.suga && Math.floor((t - PUXA - 6) / 8) !== Math.floor((t - PUXA - 6 - dt) / 8)) tvVoice('p_mais_perto', 'Mais perto.');
       if (t > 19 && !C.birdGone) { C.birdGone = true; picMat.map = birdEmpty; }
       L.red = (t > 19.4 && t < 19.55) ? 1 : 0;
       if (t > 8.5) { C.noteT -= dt; if (C.noteT <= 0) { C.noteT = .42 + Math.max(0, t - 20) * .006; musicNote(C.noteIdx++, (t - 8) * 3 + (Math.random() - .5) * 20); } }
@@ -374,17 +375,58 @@ export function build(E, L) {
     // a TV puxa você
     tmp.copy(TV_POS).sub(E.camera.position).normalize();
     const facing = tmp.dot(E.fwd) > .85;
-    if (C.tapeT > 31 && dTV < 1.5 && facing) {
-      L.pull = Math.min(1, (L.pull || 0) + dt * .2);
+    if (C.tapeT > PUXA && dTV < 1.7 && facing && !C.suga) {
+      L.pull = Math.min(1, (L.pull || 0) + dt * .3);
       if (!C.saidPull) { C.saidPull = true; tvVoice('p_isso', 'Isso. Mais perto...'); }
-    } else L.pull = Math.max(0, (L.pull || 0) - dt * .35);
-    if (L.pull > .7 && !C.pullFlash) { C.pullFlash = true; E.flash(); }
+    } else if (!C.suga) L.pull = Math.max(0, (L.pull || 0) - dt * .35);
+    if (L.pull > .34 && !C.suga && !S.cine) { C.suga = true; sugado(); }   // v1.19.0: antes a tela só girava; agora dá para ver o corpo indo (sugado, abaixo)
     if (L.pull >= 1 && !C.pulled) { C.pulled = true; E.diario && E.diario.desbloqueia(); E.goTo('colinas'); }   // v2.19: a primeira vez dentro da TV desbloqueia o diário
     if (glitchT > 0) glitchT -= dt;
     L.glitch = Math.max(glitchT > 0 ? .6 : 0, C.tapeT > 0 && C.tapeT < 2.5 ? .4 : 0);
     drawer.position.z += ((C.drawerOpen ? tz + .3 : tz) - drawer.position.z) * Math.min(1, dt * 10);
   };
   L.exit = () => { L.pull = 0; };
+
+  /* v1.19.0 · A SUCÇÃO: a TV puxa o seu corpo para dentro da tela, e a câmera vê de fora.
+     1) ele resiste, com os pés escorregando no tapete · 2) o chão larga: a TV vê ele vindo · 3) o corpo estica e entra pela tela · 4) a câmera vai atrás */
+  function sugado() {
+    const P = E.player.pos, x0 = P.x, z0 = P.z, V = (x, y, z) => new THREE.Vector3(x, y, z), K = E.corpoCena = { pos: V(x0, .8, z0), rx: 0, ry: Math.atan2(TV_POS.x - x0, TV_POS.z - z0), rz: 0, esc: V(1, 1, 1), est: {} }, R = { t: 0, f: 0, t0: 0 }, calma = E.calma(), q = V(), suga = E.post.suga.value; L.pull = 0;
+    // anéis de chuvisco que nascem no quarto e fecham na tela, e as coisas leves da sala indo junto
+    const chia = E.canvasTex(64, 8, g => { for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${190 + Math.random() * 65 | 0},${205 + Math.random() * 50 | 0},255,${.25 + Math.random() * .7})`; g.fillRect(Math.random() * 64 | 0, Math.random() * 8 | 0, 1 + Math.random() * 5, 1); } }, [6, 1]);
+    const aneis = Array.from({ length: 7 }, (_, i) => { const m = E.add(new THREE.Mesh(new THREE.CylinderGeometry(1, .8, .5, 18, 1, true), new THREE.MeshBasicMaterial({ map: chia, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }))); m.rotation.x = Math.PI / 2; m.userData.k = i / 7; return m; });
+    const nD = 34, det = E.add(new THREE.InstancedMesh(new THREE.BoxGeometry(.07, .012, .1), basic({ color: 0xe8e0c8, fog: false }), nD)), O = new THREE.Object3D(), dd = Array.from({ length: nD }, () => ({ a: Math.random() * 6.28, r: .7 + Math.random() * 1.5, k: Math.random(), v: .35 + Math.random() * .5, z: 1 + Math.random() * 3 })); det.frustumCulled = false;
+    const vento = E.ac() && E.loopNoise('bandpass', 380, 1.1, 0, null), fim = () => { E.corpoCena = null; suga.z = 0; if (vento) vento.gain.setTargetAtTime(0, E.ac().currentTime, .15); };
+    let vivo = true;
+    (L._anims || (L._anims = [])).push(dt => {
+      if (!vivo) return false; R.t += dt; const f = R.f, k = Math.min(1, (R.t - R.t0) / (R.dur || 1)), forca = f === 1 ? .35 + .3 * k : f === 2 ? .7 : 1;
+      if (vento) { vento.gain.value = .05 + .2 * forca; }
+      aneis.forEach(m => { m.userData.k = (m.userData.k + dt * (.35 + forca * .9)) % 1; const u = m.userData.k, e = 1 - u; m.position.set(TV_POS.x, TV_POS.y + e * .35, TV_POS.z + .05 + e * e * 3.6); m.scale.set(.22 + e * 1.5, 1 + e, .18 + e * 1.3); m.rotation.y = R.t * 3 + u * 5; m.material.opacity = Math.sin(u * Math.PI) * (f === 2 ? .42 : .17) * forca; });
+      dd.forEach((o, i) => { o.k = (o.k + dt * o.v * (.4 + forca)) % 1; const e = 1 - o.k, a = o.a + o.k * 5; O.position.set(TV_POS.x + Math.cos(a) * o.r * e, TV_POS.y + (Math.sin(a) * o.r * .7 + .3) * e, TV_POS.z + .04 + o.z * e * e); O.rotation.set(R.t * 6 + i, a, i); O.scale.setScalar(Math.max(.05, e) * 1.2); O.updateMatrix(); det.setMatrixAt(i, O.matrix); }); det.instanceMatrix.needsUpdate = true;
+      if (f === 1) {   // inclina para trás e escorrega
+        K.rx = -.42 * Math.min(1, k * 2.4) + Math.sin(R.t * 19) * .02; K.pos.set(x0 + (TV_POS.x - x0) * .25 * k, .8, z0 + Math.max(0, z0 - (TV_POS.z + 1)) * -.3 * k); K.est = { v: 0, gesto: { nome: 'susto', k: .5 }, pousou: .35 };
+      } else if (f === 2) {   // de cabeça para a tela, no ar
+        const e = k * k * (3 - 2 * k), a = R.de; K.rx = -.42 + (Math.PI / 2 + .42) * e; K.pos.set(a.x + (TV_POS.x - a.x) * e, .8 + .28 * Math.sin(e * 1.6), a.z + (TV_POS.z + 1.15 - a.z) * e * .8); K.rz = Math.sin(R.t * 9) * .16; K.est = { ar: 'desce' };
+      } else if (f === 3) {   // estica e afina até caber na tela
+        const e = k * k, a = R.de; K.rx = Math.PI / 2; K.rz = e * 2.6; K.pos.set(a.x + (TV_POS.x - a.x) * e, a.y + (TV_POS.y - a.y) * Math.min(1, e * 1.4), a.z + (TV_POS.z - .35 - a.z) * e); const fino = Math.max(.05, 1 - e * .95); K.esc.set(fino, 1 + Math.sin(Math.min(1, k * 1.15) * Math.PI) * 1.3, fino); K.est = { ar: 'desce' }; if (k >= 1) K.some = true;
+      }
+      q.copy(TV_POS).project(E.camera); suga.set(q.x * .5 + .5, q.y * .5 + .5, q.z < 1 ? (f === 3 ? .5 + .9 * k : f === 4 ? 1.4 : .16 + forca * .28) * calma : 0, f >= 3 ? .5 : .36);
+      E.glitchCena = Math.max(E.glitchCena || 0, (.12 + forca * .3) * (Math.random() < .5 ? 1 : .5)); lampLight.intensity *= .35 + Math.random() * .3; tvLight.intensity = (3.4 + Math.random() * 2) * (f >= 3 ? 1.6 : 1); tvLight.distance = 0;
+    });
+    const passo = (f, dur) => { R.f = f; R.t0 = R.t; R.dur = dur; R.de = K.pos.clone(); };
+    E.cena(async c => {
+      const lado = x0 > .4 ? -1 : 1;
+      passo(1, 1.7); E.tone(46, 5.4, .2, 'sawtooth', null, 0, 0, 150); E.noiseHit(.5, .3, 2400, null, 'highpass'); c.treme(.35);
+      c.corta({ x: x0 + lado * 1.35, y: 1.5, z: z0 + 1.55 }, { x: TV_POS.x + lado * .25, y: .85, z: TV_POS.z + .3 }); c.camera({ x: x0 + lado * 1.15, y: 1.05, z: z0 + 1.15 }, { x: TV_POS.x + lado * .2, y: .85, z: TV_POS.z + .3 }, 1.7); await c.espera(1.7);
+      passo(2, 1.25); E.flash(); E.noiseHit(1.2, .4, 900, null, 'bandpass'); E.whistle(.1, { pitch: .8 }); c.treme(.6);   // o que a TV vê
+      c.corta({ x: TV_POS.x + .12, y: .95, z: TV_POS.z + .12 }, { x: x0 * .6, y: .95, z: z0 + .4 }); await c.espera(1.25);
+      passo(3, 1.15); E.tone(300, 1.2, .14, 'square', null, 0, 0, 38); E.noiseHit(1.1, .5, 1500, null, 'bandpass'); c.treme(.9);
+      c.corta({ x: TV_POS.x + lado * 1.05, y: 1.5, z: TV_POS.z + 2.15 }, { x: TV_POS.x, y: .85, z: TV_POS.z + .2 }); c.camera({ x: TV_POS.x + lado * .55, y: 1.15, z: TV_POS.z + 1.5 }, TV_POS, 1.15); await c.espera(1.15);
+      K.some = true; passo(4, .9); E.noiseHit(.25, .7, 240); E.tone(70, .5, .3, 'sine', null, 0, 0, 28); C.tvStaticT = 3; c.treme(.5); await c.espera(.32);   // a sala vazia, um instante
+      c.camera({ x: TV_POS.x, y: TV_POS.y, z: TV_POS.z + .16 }, { x: TV_POS.x, y: TV_POS.y, z: TV_POS.z - 1 }, .75); for (let i = 1; i <= 7; i++) { L.pull = i / 8; await c.espera(.1); }
+      L.pull = 1; if (!C.pulled) { C.pulled = true; E.diario && E.diario.desbloqueia(); E.goTo('colinas'); }   // v2.19: a primeira vez dentro da TV desbloqueia o diário
+      await c.espera(1.2);
+    }).finally(() => { vivo = false; fim(); });
+  }
 
   /* segredo do Clubex: uma fita a mais na estante */
   { const t2 = E.canvasTex(64, 32, g => { g.fillStyle = '#241726'; g.fillRect(0, 0, 64, 32); g.fillStyle = '#c8a04a'; g.font = 'bold 7px monospace'; g.fillText('OS PORTÕES', 4, 13); g.fillText('DO CLUBEX', 4, 22); g.fillStyle = '#c8202c'; g.fillRect(0, 27, 64, 5); });
@@ -398,7 +440,7 @@ export function build(E, L) {
   L.hint = () => {
     if (!C.hasTape && !C.tapeIn) return { text: 'Tem uma fita diferente na estante.', target: tape.position.clone() };
     if (C.hasTape) return { text: 'Coloque a fita no videocassete, embaixo da TV.', target: vcr.position.clone() };
-    if (C.tapeT < 31) return { text: 'Assista à fita. E de vez em quando, olhe pela janela.', target: TV_POS.clone() };
+    if (C.tapeT < PUXA) return { text: 'Assista à fita. E de vez em quando, olhe pela janela.', target: TV_POS.clone() };
     return { text: 'Chegue bem perto da TV e olhe para a tela.', target: TV_POS.clone() };
   };
   L.debug = { skipTape: () => { if (!C.hasTape && !C.tapeIn) pickTape(); insertTape(); }, C };

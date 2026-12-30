@@ -97,8 +97,9 @@ async function confiou() {
   await drena(j, [0]);   // confiar nas teorias
   diz(await j.jogo(() => G.L.debug.F.rota) === 'confiou' && await j.jogo(() => G.E.decidiu('bicho_confiou')) === 2, 'rota confiou (+2)');
   await j.page.waitForTimeout(800); await j.foto('bicho-sala');
-  for (const i of [0, 1, 2]) { await acha(j, i); await drena(j, []); if (i === 0) await j.foto('bicho-pista-assobio'); }
-  diz(await j.jogo(() => Object.keys(G.L.debug.F.pistas).length) === 3, 'três pistas anotadas');
+  diz(await j.jogo(() => G.L.debug.brilhos.filter(b => b.s.visible).length) === 5, 'as cinco pistas brilham');
+  for (const i of [0, 1]) { await acha(j, i); await drena(j, []); if (i === 0) await j.foto('bicho-pista-assobio'); }
+  diz(await j.jogo(() => Object.keys(G.L.debug.F.pistas).length === 2 && !!G.L.debug.F.teoria && G.L.debug.brilhos.every(b => !b.s.visible)), 'duas pistas já montam a teoria: ' + await j.jogo(() => G.L.debug.F.teoria));
   // o Passarex no alto da escada: some quando olhado e o assobio tem nove notas
   { const ok = await j.jogo(async () => {
       const px = G.L.group.children.find(c => c.type === 'Group' && c.position.y > 4.5 && c.position.x < -6 && c.position.z < -13); if (!px) return 'sem passarex';
@@ -108,9 +109,7 @@ async function confiou() {
       return 'não achou o ângulo'; });
     diz(ok === 'olhando', 'Passarex aparece e dá pra olhar para ele: ' + ok); await j.foto('bicho-passarex'); }
   await j.espera(() => G.L.debug.F.passarex === 1, 6000).then(() => diz(true, 'olhou: ele sumiu (flag passarex)'), () => diz(false, 'o Passarex não sumiu'));
-  // ele para de andar e duvida: acolher
-  await j.page.waitForTimeout(600); await bicho(j); await drena(j, [0]);
-  diz(await j.jogo(() => G.E.decidiu('bicho_acolheu')) === 1, 'acolher a dúvida (+1)');
+  await acha(j, 2); await drena(j, []);
   await acha(j, 3); await drena(j, []); await acha(j, 4); await drena(j, []);
   await j.foto('bicho-inquieto');
   // mesa de montagem: primeira ficha = a primeira da lista, junto com a primeira que sobra
@@ -123,8 +122,9 @@ async function confiou() {
   diz(await j.jogo(() => G.L.debug.F.teorias.length) >= 2, 'duas teorias diferentes montadas');
   // o fechamento: a conversa, a batalha estilo Undertale e o final BOM (FALAR x3, depois PERDOAR)
   await j.jogo(() => G.player.pos.set(0, 0, -2));
-  await bicho(j);
+  await bicho(j);   // a conversa única: a dúvida (acolher) e, dela, direto para a batalha
   await ate3D(j, 'G.L.debug.bat && G.L.debug.bat.ativo()'); await j.page.waitForTimeout(1800); await j.foto('bicho-batalha-entrada');
+  diz(await j.jogo(() => G.E.decidiu('bicho_acolheu')) === 1, 'acolher a dúvida (+1)');
   diz(await j.jogo(() => G.L.debug.C.climax && G.L.debug.C.u > .5), 'a conversa de clímax entortou a sala antes da batalha');
   diz(!!await j.jogo(() => G.L.debug.bat.ativo()), 'a batalha abriu');
   diz(await j.jogo(() => { const d = G.L.debug.bat.passaroCanvas().getContext('2d').getImageData(6, 7, 1, 1).data, c = G.E.passaro.atual().c[0], h = n => parseInt(c.slice(n, n + 2), 16); return d[0] === h(1) && d[1] === h(3) && d[2] === h(5); }), 'o passarinho usa a skin atual (' + await j.jogo(() => G.E.passaro.atual().nome) + ')');
@@ -152,15 +152,12 @@ async function sozinho() {
   diz(await j.jogo(() => G.L.debug.F.rota) === 'sozinho' && await j.jogo(() => G.E.decidiu('bicho_confiou')) === undefined, 'rota sozinho (sem decisão ainda)');
   await acha(j, 2); await drena(j, []); await acha(j, 3); await drena(j, []);
   diz(await j.jogo(() => G.L.debug.C.busy) === false, 'sem comentário do Bicho na rota sozinho (nada preso)');
-  await j.page.waitForTimeout(800); await j.jogo(() => G.player.pos.set(0, 0, -1)); await bicho(j); await drena(j, [1]);   // esconder
-  diz(await j.jogo(() => G.E.decidiu('bicho_escondeu')) === -2 && await j.jogo(() => G.L.debug.F.contou) === 'escondeu', 'esconder o que achou (-2)');
-  await acha(j, 1); await drena(j, []); await bicho(j); await drena(j, [1]);   // provocar
-  diz(await j.jogo(() => G.E.decidiu('bicho_provocou')) === -1, 'provocar a dúvida (-1)');
   await j.jogo(() => G.player.pos.set(0, 0, -11.2)); await age(j, '[E] Mesa de montagem'); await drena(j, [0, 0]);
   diz(!!await j.jogo(() => G.L.debug.F.teoria), 'teoria montada sem o Bicho');
   // o fechamento pelo lado ruim: PERDOAR cedo não vale; BATALHAR até o fim; PERDOAR depois de bater também não vale
   await j.jogo(() => G.player.pos.set(0, 0, -2)); await bicho(j);
-  await ate3D(j, 'G.L.debug.bat && G.L.debug.bat.ativo()'); await j.page.waitForTimeout(1500);
+  await drena(j, [1], 'G.L.debug.bat && G.L.debug.bat.ativo()'); await j.page.waitForTimeout(1500);   // esconder
+  diz(await j.jogo(() => G.E.decidiu('bicho_escondeu')) === -2 && await j.jogo(() => G.L.debug.F.contou) === 'escondeu', 'esconder o que achou (-2)');
   const planoBat = e => e.menus === 0 ? { m: 2 } : e.menus === 2 ? { m: 2 } : { m: 0 };
   const log = {}; await j.jogo(() => { G.L.debug.bat.B.vel = 1; });
   const vigia = setInterval(() => j.jogo(() => { const d = G.L.debug.bat; if (!d || !d.ativo() || !d.B.fala) return; const t = d.B.fala.l[d.B.fala.i].t; if (/terminei de não saber|finished not knowing/.test(t)) window.__r1 = 1; if (/Eu ia\. Não consigo|I was going to\. I can/.test(t)) window.__r2 = 1; }).catch(() => {}), 120);

@@ -284,7 +284,7 @@ function criaBatalha(E, S, F, TEORIAS, opts) {
     addEventListener('keydown', tecla, true); addEventListener('keyup', tecla, true);
     N_(.5, .3, 1800, null, 'bandpass'); T_(110, .8, .1, 'sawtooth', null, 0, 0, 55);
     await pausa(.8);
-    await dizer([['N', '* Você demora a responder. O arquivo, não.'], ['B', 'Calma. Eu estou calmo. Estou pondo o pânico em ordem alfabética.'], ['B', 'A, de arquivo. B, de bicho. C, de CADÊ A RESPOSTA?!'], ['B', 'Se eu não sei, o arquivo errou. Se o arquivo errou, EU errei!'], ['B', 'Fichas! Me ajudem a lembrar!'], ['N', E.isTouch ? '* Arraste na tela pra mover o passarinho.' : '* Desvie com as setas. O passarinho é você.']]);
+    await dizer([['N', '* Você demora a responder. O arquivo, não.'], ['B', 'Calma. Eu estou calmo. Estou pondo o pânico em ordem alfabética.'], ['B', 'Se eu não sei, o arquivo errou. Se o arquivo errou, EU errei!'], ['B', 'Fichas! Me ajudem a lembrar!'], ['N', E.isTouch ? '* Arraste na tela pra mover o passarinho.' : '* Desvie com as setas. O passarinho é você.']]);
     await ataque();
     let r = null;
     for (;;) {
@@ -481,7 +481,7 @@ export function build(E, L) {
   if (F && F.fim) { (S.flags.portas = S.flags.portas || {}).bicho = 1; S.clues.diario = true; E.later(.8, () => E.goTo('salabranca')); }   // fechou o jogo durante o desfecho: a fase já valeu
   if (!F) F = S.flags.bichoF = { pistas: {}, teoria: null, rota: null, fim: null };
   F.teorias = F.teorias || [];
-  const NP = () => Object.keys(F.pistas).length;
+  const META_P = 2, NP = () => Object.keys(F.pistas).length;   // v1.19.0: duas pistas (de cinco) levam à batalha
   const C = { batalha: false, busy: false, parou: false, u: 0, climax: false, final: false, porta: 0, ponteT: 0, avisou: 0, pxVis: false, pxLook: 0, tick: 0, rustle: 6, mut: 22, bi: 0, falaI: 0 };
   const esp = s => new Promise(r => E.later(s, r));
   const marco = () => { const p = E.player; E.save({ pos: { x: p.pos.x, z: p.pos.z, yaw: p.yaw } }); };
@@ -645,9 +645,11 @@ export function build(E, L) {
         const nova = !F.pistas[c.id]; F.pistas[c.id] = 1;
         await lerNota(c.html(F.rota === 'sozinho'));
         if (nova) {
-          marco(); E.sfx.pick();
-          E.toast('Pista achada<small>' + NP() + '/5 · [H] dica</small>');
-          if (F.rota === 'confiou') await E.conversa(c.bicho);
+          F.ordem = [...(F.ordem || []), c.id]; E.sfx.pick();
+          if (NP() >= 2 && !F.teoria) teoriza();   // v1.19.0: a segunda pista já monta a teoria. A mesa ficou opcional, para trocar de ideia
+          marco();
+          if (F.teoria) E.toast('Teoria: ' + TEORIAS[F.teoria].nome + '<small>conte ao Bicho</small>'); else E.toast('Pista achada<small>' + NP() + '/' + META_P + ' · [H] dica</small>');
+          if (F.rota === 'confiou' && NP() <= META_P) await E.conversa(c.bicho.slice(1, 2));
         }
       } finally { C.busy = false; }
     };
@@ -680,6 +682,12 @@ export function build(E, L) {
   }
   // um alvo maior para os papéis pequenos
   CLUES.forEach(c => { const p = c.pos; if (c.id !== 'fita' && c.id !== 'rec') E.interact(E.hitbox(.7, .8, .7, p.x, p.y, p.z), { label: () => F.fim ? '' : F.pistas[c.id] ? '[E] Reler: ' + c.curto : '[E] Examinar', act: pista(c) }); });
+
+  // v1.19.0: o que falta ler brilha, e o Bicho ganha um aviso quando quer ouvir. Nada disso pisca
+  const brT = E.canvasTex(24, 24, g => { const q = g.createRadialGradient(12, 12, 1, 12, 12, 12); q.addColorStop(0, 'rgba(255,248,200,.95)'); q.addColorStop(.35, 'rgba(255,214,90,.55)'); q.addColorStop(1, 'rgba(255,200,60,0)'); g.fillStyle = q; g.fillRect(0, 0, 24, 24); g.fillStyle = '#fffbe0'; g.fillRect(11, 6, 2, 12); g.fillRect(6, 11, 12, 2); });
+  const brilho3 = (x, y, z, k) => { const s = E.add(new THREE.Sprite(new THREE.SpriteMaterial({ map: brT, transparent: true, depthWrite: false, fog: false }))); s.position.set(x, y, z); s.scale.setScalar(k); s.visible = false; return s; };
+  const brilhos = CLUES.map(c => ({ c, s: brilho3(c.pos.x, c.pos.y + .5, c.pos.z, .62) })), avisoB = brilho3(0, 2.2, 0, .8);
+  const tickBrilhos = t => { for (const { c, s } of brilhos) { s.visible = !!F.intro && !F.teoria && !F.fim && !F.pistas[c.id]; s.position.y = c.pos.y + .5 + Math.sin(t * 1.6 + c.pos.x) * .07; } avisoB.visible = pendente() && !C.busy; avisoB.position.set(bicho.position.x, 2.15 + Math.sin(t * 1.8) * .07, bicho.position.z); };
 
   /* ---------- a mesa de montagem ---------- */
   const mad = lam({ color: 0x7a5a3a });
@@ -726,6 +734,8 @@ export function build(E, L) {
   };
   const TEORIA_DE = {};
   for (const [id, t] of Object.entries(TEORIAS)) for (const par of t.pares.split(' ')) TEORIA_DE[par] = id;
+  function teoriza() { const k = [...new Set([...(F.ordem || []), ...Object.keys(F.pistas)])].slice(0, 2).sort().join('+'), id = TEORIA_DE[k]; if (!id) return; F.teoria = id; if (!F.teorias.includes(id)) F.teorias.push(id); }
+  if (NP() >= META_P && !F.teoria && !F.fim) teoriza();   // save de antes da v1.19.0
   async function mesa() {
     if (C.busy || S.dlg || F.fim) return;
     const tem = CLUES.filter(c => F.pistas[c.id]);
@@ -760,25 +770,19 @@ export function build(E, L) {
     [['BICHO QUE SABE', 'Silêncio. Ouviu? É o arquivo pensando. Ele também não sabe.', COR]],
   ];
   E.interact(bhit, { label: () => (C.busy || S.dlg || F.fim) ? '' : '[E] Falar com o Bicho que Sabe', act: () => falar() });
-  const pendente = () => F.rota && !C.final && ((F.rota === 'sozinho' && NP() >= 2 && !F.contou) || (NP() >= 3 && !F.duvida));
+  const pendente = () => !!(F.rota && F.teoria && !C.final && !F.fim);
 
   async function intro() {
     if (C.busy || F.intro) return; C.busy = true; C.parou = true;
     try {
       await E.conversa([
         ['BICHO QUE SABE', 'Parado. Não. Pode vir. Eu sei quem você é. Sei sim. Sei muito.', COR],
-        ['VOCÊ', 'Eu só desci a escada.'],
-        ['BICHO QUE SABE', 'Eu sei que você desceu a escada. Eu sabia que ia descer. Sabia antes de você.', COR],
-        ['BICHO QUE SABE', 'Mas olha isto aqui.', COR],
         ['VOCÊ', '(Ele me estende uma ficha de arquivo. Na linha, a tinta ainda parece molhada: XIMILIXIRULICIMII.)'],
       ]);
       E.diario && E.diario.ver('ximi', true);
       await E.conversa([
         ['BICHO QUE SABE', 'Ontem esta ficha estava em branco. Hoje, isso. Ninguém escreveu. Eu estava aqui. Eu sempre estou aqui.', COR, { anim: 'treme' }],
-        ['VOCÊ', 'Como se lê?'],
-        ['BICHO QUE SABE', 'Xi-mi-li-xi-ru-li-ci-mi-i. Nove sílabas. Ler eu sei. O difícil é o resto.', COR],
         ['VOCÊ', 'E o que significa?'],
-        ['BICHO QUE SABE', 'Significa... significa. É claro que eu sei o que significa. Eu ia dizer.', COR],
         ['BICHO QUE SABE', 'Você sabe? Não. Ninguém sabe. EU sei. Eu ia saber.', COR, { anim: 'susto', ico: '!' }],
         ['BICHO QUE SABE', 'Eu tenho umas teorias. Ótimas. Várias. Ou você prefere procurar por conta própria, tipo detetive? Eu não me ofendo. Eu me ofendo um pouco.', COR],
       ]);
@@ -788,21 +792,16 @@ export function build(E, L) {
         await E.conversa([
           ['VOCÊ', 'Pode contar as suas teorias.'],
           ['BICHO QUE SABE', 'Obrigado. Finalmente alguém que confia em quem sabe.', COR],
-          ['BICHO QUE SABE', 'Primeira: é um assobio. Segunda: é um nome. Terceira: é pegadinha do Arquivo. Quarta, que é a primeira de outro jeito: é um assobio.', COR],
-          ['VOCÊ', 'Isso são duas.'],
-          ['BICHO QUE SABE', 'São quatro. Eu sou o Bicho que Sabe, eu sei contar.', COR],
-          ['BICHO QUE SABE', 'Procure pelo arquivo. Cinco coisas pedem pra ser lidas. Eu digo o que significam. Eu grito de longe, se precisar.', COR],
         ]);
       } else {
         F.rota = 'sozinho';
         await E.conversa([
           ['VOCÊ', 'Prefiro olhar com os meus próprios olhos.'],
-          ['BICHO QUE SABE', 'Claro. Claro! Perfeito. Eu ia sugerir isso.', COR],
           ['BICHO QUE SABE', 'Se achar alguma coisa, não precisa me contar. Pode me contar. Quer dizer, conta, mas só se quiser.', COR],
         ]);
       }
       F.intro = true; if (F.rota === 'confiou') E.decide('bicho_confiou', 2, 'bicho'); marco();
-      E.toast('O Bicho que Não Sabe<small>' + 'ache as pistas do arquivo · [H] dica</small>');
+      E.toast('Ache duas pistas<small>elas brilham pelo arquivo · [H] dica</small>');
     } finally { C.busy = false; C.parou = false; }
   }
 
@@ -816,14 +815,12 @@ export function build(E, L) {
       await E.conversa([
         ['VOCÊ', 'Achei umas fichas. Posso te mostrar.'],
         ['BICHO QUE SABE', 'Mostra! Não. Conta. Não. Mostra. ...Obrigado. Ninguém me conta nada. Eles perguntam.', COR],
-        ['BICHO QUE SABE', 'A teoria que você montar, eu quero ouvir no fim. Se você quiser dizer.', COR],
       ]);
     } else {
       F.contou = 'escondeu'; E.decide('bicho_escondeu', -2, 'bicho');
       await E.conversa([
         ['VOCÊ', 'Não achei nada.'],
         ['BICHO QUE SABE', 'Nada. Hum. Nada, é? ...Eu sei que é mentira. Eu sei de tudo. Não. Não sei. Eu prefiro achar que sei.', COR],
-        ['BICHO QUE SABE', 'Tudo bem. Todo mundo tem uma gaveta que não abre.', COR],
       ]);
     }
     marco();
@@ -831,11 +828,8 @@ export function build(E, L) {
 
   async function duvida() {
     await E.conversa([
-      ['BICHO QUE SABE', 'Pode chegar mais perto. Eu não vou fugir. Parei de andar. Isso nunca acontece.', COR],
       ['BICHO QUE SABE', 'Sabe o que eu fiquei pensando? Olhei tudo. Cada ficha, cada gaveta. A palavra não está em nenhuma. Em nenhuma!', COR, { anim: 'treme' }],
       ['BICHO QUE SABE', 'Se tem uma coisa que eu não sei... o que garante que eu sabia as outras?', COR],
-      ['BICHO QUE SABE', 'O nome do Passarex. O tamanho do mar. E se eu soube errado esse tempo todo?', COR],
-      ['VOCÊ', '(Ele me olha como quem pede o gabarito.)'],
     ]);
     const i = await E.choice('O Bicho duvida de si mesmo.', ['Acolher: “Isso não apaga o que você sabe”', 'Provocar: “Talvez você nunca tenha sabido”'], 0, 30);
     if (i === 0) {
@@ -843,14 +837,11 @@ export function build(E, L) {
       await E.conversa([
         ['VOCÊ', 'Você sabe muita coisa. Uma pergunta sem resposta não apaga as outras respostas.'],
         ['BICHO QUE SABE', '...Isso é bonito. É falso, mas é bonito. Quer dizer, é verdade. Eu sabia que você ia dizer isso.', COR],
-        ['BICHO QUE SABE', 'Obrigado. Não conta pra ninguém que eu agradeci.', COR],
       ]);
     } else {
       F.duvida = 'provocou'; E.decide('bicho_provocou', -1, 'bicho');
       await E.conversa([
         ['VOCÊ', 'Talvez você nunca tenha sabido nada. Talvez só tenha andado bem rápido de um lado pro outro.'],
-        ['BICHO QUE SABE', 'Ah. Ah, é? É?', COR, { anim: 'treme' }],
-        ['BICHO QUE SABE', 'Isso é uma teoria. Péssima. Vou guardar na gaveta das péssimas, do lado da minha.', COR],
         ['BICHO QUE SABE', 'E se for verdade? ...Não. Não. Mas e se for?', COR],
       ]);
     }
@@ -858,18 +849,16 @@ export function build(E, L) {
   }
 
   async function fecho() {
-    const ok = await E.choice('Falar com ele sobre a palavra agora?', ['Sim, conversar de verdade', 'Ainda não'], 1, 25);
-    if (ok !== 0) return;
     await E.conversa([
       ['BICHO QUE SABE', 'Então. Chegou a hora. A hora em que eu digo o que significa.', COR],
       ['BICHO QUE SABE', 'XIMILIXIRULICIMII. Significa... significa...', COR, { anim: 'treme' }],
     ]);
     C.climax = true; E.voice('n_bicho_clima', 'Todas as etiquetas começaram a dizer a mesma coisa.', 'nar');
-    await esp(4.5);
+    await esp(2.6);
     await E.conversa([
       ['BICHO QUE SABE', 'Não sei.', COR, { anim: 'susto' }],
     ]);
-    await esp(1.8);
+    await esp(.7);
     await E.conversa([
       ['BICHO QUE SABE', 'Eu não sei! A sala inteira está dizendo e eu não sei!', COR, { anim: 'treme', ico: '!' }],
       ['BICHO QUE SABE', 'Fala alguma coisa. Qualquer coisa. Eu sei todas as respostas menos essa. Me dá uma que eu ainda não tenha.', COR],
@@ -930,9 +919,10 @@ export function build(E, L) {
     if (!F.intro) { intro(); return; }
     C.busy = true; C.parou = true;
     try {
-      if (F.rota === 'sozinho' && NP() >= 2 && !F.contou) await perguntaSozinho();
-      else if (NP() >= 3 && !F.duvida) await duvida();
-      else if (F.teoria) await fecho();
+      if (F.teoria) {   // v1.19.0: uma conversa só, e dela direto para a batalha
+        if (F.rota === 'sozinho') { if (!F.contou) await perguntaSozinho(); } else if (!F.duvida) await duvida();
+        await fecho();
+      }
       else if (NP() === 0) {
         if (F.rota === 'confiou') await E.conversa([['BICHO QUE SABE', 'Começa pelo assobio da escada. Eu falei. Falei? Falei agora.', COR]]);
         else await E.conversa([['BICHO QUE SABE', 'Pode procurar. Eu fico aqui, sabendo. E andando.', COR]]);
@@ -958,20 +948,16 @@ export function build(E, L) {
   L.objetivo = () => {
     if (F.fim) return 'Siga a luz da porta azul';
     if (!F.intro) return 'Fale com o Bicho que Sabe';
-    if (pendente()) return 'O Bicho parou de andar: fale com ele';
-    if (F.teoria) return 'Diga a sua teoria ao Bicho, ou ache mais pistas';
-    if (NP() >= 2) return 'Ache pistas e junte duas na mesa de montagem';
-    return 'Ache e examine as pistas do arquivo';
+    if (F.teoria) return 'Conte a sua teoria ao Bicho que Sabe';
+    return 'Examine duas pistas: elas brilham pelo arquivo';
   };
-  L.objetivoProg = () => (F.intro && !F.fim) ? [NP(), 5] : null;
+  L.objetivoProg = () => (F.intro && !F.fim) ? [Math.min(META_P, NP()), META_P] : null;
   const alvoBicho = () => new THREE.Vector3(bicho.position.x, 1.2, bicho.position.z);
   L.hint = () => {
     const falta = CLUES.filter(c => !F.pistas[c.id]);
     if (F.fim) return { text: 'A porta azul abriu, lá no alto.', target: new THREE.Vector3(0, 7, -16) };
     if (!F.intro) return { text: 'O Bicho anda de um lado pro outro, falando sozinho. Fale com ele.', target: alvoBicho() };
-    if (pendente()) return { text: 'O Bicho parou de andar. Ele quer falar com você.', target: alvoBicho() };
-    if (F.teoria) return { text: 'Você tem uma teoria. Diga a ele. Ou ache as pistas que faltam.', target: alvoBicho() };
-    if (NP() >= 2 && (!falta.length || F.pistas.ass)) return { text: 'Duas pistas já dão uma teoria. A mesa de montagem fica no fundo.', target: new THREE.Vector3(0, 1, -13.2) };
+    if (F.teoria) return { text: 'Você tem uma teoria. O Bicho parou de andar e quer ouvir.', target: alvoBicho() };
     const p = E.player.pos, c = falta.sort((a, b) => a.pos.distanceTo(p) - b.pos.distanceTo(p))[0];
     return { text: F.rota === 'confiou' ? 'O Bicho jura que tem mais coisa pra ler. ' + c.dica : c.dica, target: c.pos.clone() };
   };
@@ -1002,7 +988,7 @@ export function build(E, L) {
     // inquietação: a falta de uma resposta entorta a sala
     const alvo = C.climax ? 1 : C.final ? (F.fim === 'batalha' ? .6 : 0) : Math.min(.8, .09 * NP() + (F.teoria ? .1 : 0) + (F.duvida ? .08 : 0));
     C.u += (alvo - C.u) * Math.min(1, dt * (C.climax ? .5 : .35));
-    const u = C.u;
+    const u = C.u; tickBrilhos(t);
     for (const s of shelves) { s.t.rotation.x = s.amp * u + Math.sin(t * .35 + s.ph) * .007 * u; s.t.rotation.z = s.tw * u; }
     labels.forEach(l => { const quer = (C.final && (l === guardadas[0] || (F.fim === 'mentira' && guardadas.includes(l)))) || u > l.th; if (quer !== l.on) pintaLab(l, quer); });
     const cw = u > .5 ? cardWord : cardBlank; if (cardMat.map !== cw) { cardMat.map = cw; cardMat.needsUpdate = true; }
@@ -1049,5 +1035,5 @@ export function build(E, L) {
       if (C.pxLook > .6) { px.visible = false; F.passarex = 1; assobio(); E.say('(Nove sons. Nove sílabas. Contei duas vezes. Ele já não estava lá.)', 5); E.salvaFlags(); }
     }
   };
-  L.debug = { F, C, CLUES, TEORIAS, falar, mesa, intro, fecho, get bat() { return L.bat; } };
+  L.debug = { F, C, CLUES, brilhos, TEORIAS, falar, mesa, intro, fecho, get bat() { return L.bat; } };
 }

@@ -10,9 +10,21 @@ Um jogo curto de terror **dreamcore** em primeira pessoa, no estilo PS1 e fita V
 
 ![Capa](imagens/capa.jpg)
 
-> ✅ **Versão 1.18.0: mais leve.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
+> ✅ **Versão 1.19.0: não encare o homem do caixa.** Achou um bug? **[Relate aqui](https://github.com/odavyyy/registro-1367/issues/new?template=bug.yml)** (é só um formulário).
 
 ## Atualizações
+
+### 1.19.0 · Não encare o homem do caixa (dezembro de 2026)
+
+- **Mira nas batalhas em 3D**: O tiro vai exatamente para onde a mira aponta, em todas as batalhas em 3D, no PC e no celular. O blaster ganhou um som mais forte, e a goiaba sai do cano da arma.
+- **Biblioteca dos Acerolitos**: Tem um prédio de pedra novo no nordeste da vila. Dá para entrar e ler quatro livros ilustrados, virando as páginas. Outros quatro ainda estão sendo copiados.
+- **Lojas abertas na avenida**: Agora dá para entrar em alguns lugares da avenida de Naviraí: a farmácia, a locadora, o estúdio de fotos, uma das padarias e um mercado. Nenhum é obrigatório. No mercado, entre por sua conta.
+- **A TV puxa você**: A cena da primeira fita ficou mais curta e mostra o que acontece com quem chega perto demais. Quase toda fase agora começa com você caindo de um portal.
+- **Uma cara para cada lugar**: Texturas, luz, névoa, cores e granulado foram refeitos no estilo do PS1, com uma medida para cada fase. As fases de terror ficaram mais pesadas, e a vila e o Clubex continuam limpos. A opção Conforto tira o tremor.
+- **O Bicho que Sabe**: Ficou mais direto: duas pistas, uma teoria e a conversa já leva à batalha.
+- **Segunda forma do Homem-Distinto**: A segunda parte do Julgamento tem música própria.
+- **Clubex**: Só toca a música do Clubex enquanto você está lá, e a da próxima área começa quando você sai.
+- **Correções**: A narração das salas amarelas só toca no ambiente das salas amarelas.
 
 ### 1.18.0 · Mais leve (dezembro de 2026)
 

@@ -2,6 +2,7 @@
 // Parkour (3 percursos), Pega-pega, Esconde-esconde, Piso Instável, Batalha de Goiabas, Sinuca e o Arquivo (fases antigas).
 // A lógica das partidas é do anfitrião da sala (E.net.isHost()); os outros só obedecem e mostram. Veja net.js.
 import { abrirSinuca } from '../sinuca.js';
+import { criaMira } from '../mira3d.js';
 import { instalaMenus, convida } from './clubex-menus.js';
 
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -587,6 +588,8 @@ export function build(E, L) {
   let seqTiro = 0;
   const vivoPvp = id => (id === me.id ? pvp.hp : (hpDe[id] ?? 3)) > 0;
   const inimigoPvp = id => id !== me.id && !(jogoAtual && jogoAtual.go.cfg.modo === 'time' && timeDe(id) === timeDe(me.id));
+  // v1.19.0: do peito até o ponto que o retículo mostra (mira3d.js). Antes ia paralelo à câmera, e em 3ª pessoa passava por cima ou por baixo
+  const MIRA = criaMira(E); const dirDaMira = (de, alvos) => MIRA.aponta(alvos).ponto.sub(de).normalize();
   function miraAssistida(dir) {   // celular: puxa a mira pro adversário mais perto do centro (cone de ~9°)
     if (!E.isTouch || !jogoAtual) return;
     let melhor = null, mc = Math.cos(.16);
@@ -601,7 +604,8 @@ export function build(E, L) {
     const J = jogoAtual; if (J && J.g === 'rei') return reiPush();
     if (J && J.g === 'tiro') return apAtira();
     if (!J || J.g !== 'pvp' || pvp.morto > 0 || pvp.cd > 0 || T() < J.t0) return;
-    const tp_ = TIPOS[pvp.tipo], dir = new THREE.Vector3(); E.dirOlhar ? E.dirOlhar(dir) : E.camera.getWorldDirection(dir);
+    const tp_ = TIPOS[pvp.tipo], dir = dirDaMira(new THREE.Vector3(player.pos.x, v.y + 1.35, player.pos.z), jogoAtual.go.ids.filter(id => inimigoPvp(id) && vivoPvp(id)).map(id => { const q = NET.visPos(id); return q && { id, p: new THREE.Vector3(q.x, q.y, q.z), r: .5, h: 1.8 }; }).filter(Boolean));
+    if (tp_.area) dir.y -= .02;
     miraAssistida(dir);
     const o = { x: player.pos.x, y: v.y + 1.35, z: player.pos.z, dx: dir.x, dy: dir.y, dz: dir.z, t: pvp.tipo, id: me.id, n: ++seqTiro };
     disparo(o, true); NET.say('pvp.tiro', o); pvp.cd = tp_.cd; NET.sfx('em');
@@ -916,8 +920,7 @@ export function build(E, L) {
     const J = jogoAtual; if (!J || J.g !== 'tiro' || ap.caido || ap.cd > 0 || ap.rec > 0 || T() < J.t0) return;
     if (ap.pente <= 0) return apRecarrega();
     ap.cd = .2; ap.pente--; if (ap.pente <= 0) apRecarrega();
-    const dir = apV1; E.dirOlhar ? E.dirOlhar(dir) : E.camera.getWorldDirection(dir);
-    const ori = apV2.set(player.pos.x, v.y + 1.45, player.pos.z);
+    const ori = apV2.set(player.pos.x, v.y + 1.45, player.pos.z), dir = apV1.copy(dirDaMira(ori, [...ap.vis].map(([id, o]) => ({ id, p: new THREE.Vector3(o.x, o.y + o.ty.tam * .5, o.z), r: o.ty.tam * .42 }))));
     // celular: mira assistida (o Passarex mais perto do centro, num cone de ~10°)
     if (E.isTouch) { let mc = Math.cos(.18), melhor = null; for (const [id, o] of ap.vis) { const dx = o.x - ori.x, dy = o.y + o.ty.tam * .5 - ori.y, dz = o.z - ori.z, l = Math.hypot(dx, dy, dz); if (l > 30) continue; const c = (dx * dir.x + dy * dir.y + dz * dir.z) / l; if (c > mc) { mc = c; melhor = [dx / l, dy / l, dz / l]; } } if (melhor) dir.set(...melhor); }
     apRaio.set(ori, dir.normalize()); apRaio.far = 40;

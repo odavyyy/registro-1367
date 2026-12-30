@@ -1,4 +1,4 @@
-# Gera download/audio/batalha/juizo-final.mp3 e juizo-final-2.mp3, os temas da batalha contra o Homem-Distinto (v1.17.0).
+# Gera download/audio/batalha/juizo-final.mp3, o tema da primeira forma do Homem-Distinto (v1.17.0). A segunda é de musica-juizo-2.py.
 # Rock eletrônico instrumental: bateria, baixo, guitarra distorcida e sintetizador 8-bit. Melodia própria, tudo síntese.   uso: python3 ferramentas/musica-juizo.py
 import numpy as np, subprocess, os
 from scipy.signal import butter, sosfilt
@@ -79,5 +79,5 @@ def faz(nome, bpm, tom0, secoes):
     for c in (0, 1): out[:, c] = filt(out[:, c], 32, 'high')
     out = np.tanh(out / np.percentile(np.abs(out), 99.7) * 1.25); out *= .66 / np.abs(out).max()
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-b:a', '160k', os.path.join(D, nome + '.mp3')], input=out.astype(np.float32).tobytes(), check=True); print(nome, round(N / SR, 1), 's')
-faz('juizo-final', 164, 52, [('fria', 4), ('riff', 4), ('tema', 8), ('resp', 8), ('meio', 4), ('fria2', 4), ('riff', 4), ('solo', 8), ('tema', 8)])
-faz('juizo-final-2', 184, 54, [('riff', 4), ('furia', 8), ('resp', 8), ('solo', 8), ('meio', 4), ('furia', 8), ('fria2', 4), ('resp', 8)])
+if __name__ == '__main__':   # v1.19.0: a segunda forma tem música própria (musica-juizo-2.py), que usa os instrumentos daqui
+    faz('juizo-final', 164, 52, [('fria', 4), ('riff', 4), ('tema', 8), ('resp', 8), ('meio', 4), ('fria2', 4), ('riff', 4), ('solo', 8), ('tema', 8)])

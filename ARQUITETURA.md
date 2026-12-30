@@ -2,7 +2,7 @@
 
 Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra quem for fazer a próxima atualização não precisar investigar tudo de novo. Atualize este arquivo junto com o código.
 
-> Última revisão: **1.18.0** (dezembro de 2026).
+> Última revisão: **1.19.0** (dezembro de 2026).
 
 ## 1. Visão geral
 
@@ -73,6 +73,11 @@ Documento técnico central do jogo do Passarex (pasta `download/`). Serve pra qu
 | `fases/juizo-chefe.js` (1.17) | A batalha: duas formas e a última fase (`NIVELJ`, `EQJ`, `AT1`, `AT2`) |
 | `fases/juizo-falas.js` (1.17) | O que ele diz: `ACUSA` (uma entrada por culpa), `discurso`, `lembra` |
 | `fases/distinto3d.js` (1.17) | Modelo 3D dele: `criaMao`, `criaRosto`, `criaCorpo` |
+| `mira3d.js` (1.19) | A mira única das batalhas 3D: ponto embaixo da mira, boca da arma, sons do tiro |
+| `ps1.js` (1.19) | A cara de PS1, com uma medida por lugar |
+| `livros.js`, `livros-dados.js`, `livros-arte.js`, `fases/biblioteca.js`, `fases/livro3d.js` (1.19) | A Biblioteca dos Acerolitos e a leitura |
+| `fases/avenida-lojas.js`, `fases/lojas-kit.js`, `fases/mercado.js`, `fases/homem-caixa.js` (1.19) | As lojas abertas da avenida e o mercado |
+| `fases/portal.js` (1.19) | A queda do portal na chegada das fases |
 | `otimiza.js` (1.18) | O que não precisa ser desenhado: fora da câmera, atrás de parede, longe demais, sombra repetida |
 | `saveio.js` (1.18) | Exportar e importar campanha: `leSave` (valida, sem DOM) e o painel `#saveIO` |
 | `premios.js` (1.18) | `E.conquista`, metais, moedas, marcos e a tela de Conquistas |
@@ -373,6 +378,22 @@ Os testes **nunca** prendem o mouse de verdade (`apoio.mjs` troca o pointer lock
 - No navio (`fases/navio.js`): sprite `download/img/tuctuc.png` no convés (billboard) + 4 jacarés (`crocs`) que pulam e levam soco; contador `C.defended`. Arte gerada em pixel art cartoon a partir das fotos do Davy.
 - v2.24: quadro movido pra z=.35 (a estante tampava), áudio `audio/sfx/tuctuc.mp3` ao falar com o TUCTUC (`E.somGravado('tuctuc')`), 6 jacarés nadando junto do casco (`bx`/`bz`), lunge a cada 2-4 s. Cuidado: o timer `c.t` dos jacarés só desce no estado `nada`.
 - v2.25: etiqueta de versão (`#versao`, constante `VERSAO` no topo do `main.js`). A cada versão nova, troque `VERSAO`, o `CACHE` do `sw.js` e o log do `index.html`.
+
+## v1.19.0 · Notas rápidas (mira, biblioteca, mercado, portais e a cara de PS1)
+
+- **Mira** (`mira3d.js`): `criaMira(E, { cob })` acha o ponto do mundo que está embaixo da mira (alvo ou cenário) e o tiro sai do cano da arma (`E.bocaAvatar`) até ele. Toda batalha 3D usa isto; não calcule direção de tiro na fase. Som do blaster: `somBlaster`. Teste: `mira.mjs`.
+- **Cara de PS1** (`ps1.js`): a tabela `PS1` tem uma linha por lugar (`treme`, `entorta`, `bloco`, `degrau`, `nevoa`, `cor`, `grao`, `contraste`, `saturacao`, `tom`, `serra`). `sotaque(sh)` entra em `E.lam` e `E.basic`; `PS_POST` entra no `postMat`. Fase com mais de um lugar define `L.ps1Lugar = () => 'id'`. HUD, diálogos, livros e miras são HTML e não passam por aqui. `OPT.calmo` zera o tremor. `E.ps1.liga = false` mostra sem. Teste: `ps1.mjs`.
+- **Instâncias**: `vRPos` e `vRNor` (`grafico.js`) agora contam a `instanceMatrix`.
+- **Biblioteca** (`fases/biblioteca.js`, `livros.js`, `livros-dados.js`, `livros-arte.js`, `fases/livro3d.js`): `E.abreLivro(id)` abre a leitura (`#livro`, HTML). Texto em PT e EN no próprio dado; quem quebra em páginas é o `pagina()` de `livros.js`, pela altura real da letra. Livro novo: tire o `breve: true` e escreva os blocos (`h`, `p`, `c`, figura) como nos outros; a estante e o atril já existem. Nenhum texto pode citar fita, gravação, código ou arquivo digital: quem escreve mora naquele mundo. Teste: `biblioteca.mjs`.
+- **Lojas da avenida** (`fases/avenida-lojas.js`, `fases/lojas-kit.js`): salas do `interiores.js` em x ≥ 340, com luzes pelo mesmo `criaLuzes` (nenhuma luz de verdade nova). Dentro de uma loja o resto da avenida não atualiza. Tudo opcional. O módulo usa um `E` derivado: para mudar estado do motor (`corpoCena`) use o `E0`.
+- **Mercado Alvorada** (`fases/mercado.js`): fases 0 (olhar), 1 (silêncio), 2 (perseguição por ondas numa grade de 40 cm), 3 (cena da porta), 4 (fechado). `S.flags.mercado = 'fim'` fecha para sempre. A música do olhar (`audio/sfx/mercado-olhar.mp3`, `ferramentas/musica-mercado.py`) liga em 8 ms e corta em 12 ms. O homem não tem fala, legenda nem rótulo: o texto da ação é só `[E]`. Teste: `mercado.mjs`.
+- **O homem do caixa** (`fases/homem-caixa.js`, `ferramentas/homem-caixa.py`): rosto inventado, esculpido por contas e gravado em `img/caixa/`. Não passa pelo `ps1.js` de propósito.
+- **Planos que se encostam**: ao montar a fase, o motor troca o material de planos deitados por uma cópia. Guarde a malha, não o material, se for mexer na opacidade depois.
+- **Portais** (`fases/portal.js`): tabela `ENTRADAS`, uma vez por campanha (`S.flags.entradas`), nunca no passeio. Ficam sem portal: finais, juízo, ruínas, conexão, fita, arquivo, escola, pizzaria, masmorra e a praça do Clubex. Os testes pulam o portal (`window.__semEntrada`), menos o `portal.mjs`.
+- **Cena da TV**: `sugado()` em `casa.js`, com o uniforme `suga` (centro, força, raio) no shader final e `E.corpoCena` mandando no boneco.
+- **Música**: `portoes: null` em `MUSICA_FASE` (o hino é da própria fase). `juizo-final-2.mp3` é a segunda forma do Homem-Distinto (`ferramentas/musica-juizo-2.py`); a primeira não mudou.
+- **Bicho**: `META_P = 2` pistas; `teoriza()` monta a teoria sozinha.
+- **Inglês**: `i18n-en-v1190.js` (os livros têm o inglês em `livros-dados.js`).
 
 ## v1.18.0 · Notas rápidas (desempenho, saves em arquivo e sessão por capítulos)
 

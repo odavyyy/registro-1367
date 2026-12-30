@@ -1,5 +1,5 @@
 // Abre cada capítulo, joga alguns segundos e falha se houver erro de console, arquivo ausente ou laço parado.
-// uso: node fases.mjs [capítulos...]   (5 por vez, cada um na sua aba, num navegador só)
+// uso: node fases.mjs [capítulos...]   (5 por vez, ou ABAS=2 em máquina fraca, cada um na sua aba, num navegador só)
 import { chromium } from 'playwright-core';
 // TOQUE=1 abre como celular deitado · EN=1 abre em inglês e lista o que apareceu sem tradução
 import { abre, servidor, ANGLE } from './apoio.mjs';
@@ -17,5 +17,5 @@ async function um(c) {
   } catch (e) { ruim++; console.log('FALHA', c, e.message.split('\n')[0], j ? j.erros.slice(0, 3).join(' | ') : ''); }
   if (j) await j.fecha();
 }
-await Promise.all(Array.from({ length: 5 }, async () => { while (fila.length) await um(fila.shift()); }));
+await Promise.all(Array.from({ length: +process.env.ABAS || 5 }, async () => { while (fila.length) await um(fila.shift()); }));
 await nav.close(); srv.fecha(); console.log(ruim ? ruim + ' com falha' : 'todas ok'); process.exit(ruim ? 1 : 0);

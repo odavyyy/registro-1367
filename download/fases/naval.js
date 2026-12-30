@@ -116,7 +116,7 @@ export function criaNaval(E, L, { C, wrap, velas, aoVencer }) {
   /* ---------- tiros ---------- */
   const mirado = () => { const a = -E.player.yaw; let m = null, md = 9; for (const e of vivos()) { if (e.st === 'vem' && e.r > 70) continue; const d = Math.abs(wrap(e.B - C.H - a)), tol = .035 + 3.6 * e.s / e.r; if (d < tol && d < md) { md = d; m = e; } } return m; };
   N.fogo = () => {
-    if (!N.ativa || N.recarga > 0 || S.cine || N.pausa > 0) return; N.recarga = RECARGA(); N.tiros++; const c = canhoes[vez = 1 - vez], de = new V3(0, 0, -1.3).applyEuler(c.rotation).add(c.position), alvo = mirado(), a = -E.player.yaw, r = 40;
+    if (!N.ativa || N.recarga > 0 || S.cine || N.pausa > 0) return; N.recarga = RECARGA(); N.tiros++; const c = canhoes[vez = 1 - vez], de = new V3(0, 0, -1.3).applyEuler(c.rotation).add(c.position), alvo = mirado(), a = -E.player.yaw, inc = Math.tan(-E.player.pitch), r = inc > .02 ? Math.max(9, Math.min(80, (E.camera.position.y + 1.4) / inc)) : 80;   // v1.19.0: quem não acerta navio cai no ponto do mar que o retículo mostra
     c.userData.coice = 1; canhao(de, true); sopro(fogoT, de, 1.5, .16, { luz: 1, cresce: 1, sobe: 0 }); for (let k = 0; k < 4; k++) sopro(fumoT, de.clone().add(new V3((Math.random() - .5) * .5, (Math.random() - .5) * .3, -k * .4)), .9 + k * .2, .8 + k * .12, { cresce: 2, sobe: .5, op: .6 }); N.tremor = Math.max(N.tremor, .25);
     const m = new THREE.Mesh(gBala, mBala); m.position.copy(de); grupo.add(m); const fim = new V3(Math.sin(a) * r, -1.4, -Math.cos(a) * r); N.balas.push({ m, de, fim, alvo, t: 0, T: .4 + (alvo ? alvo.r : r) / 85, meu: true, alto: 3 });
   };
